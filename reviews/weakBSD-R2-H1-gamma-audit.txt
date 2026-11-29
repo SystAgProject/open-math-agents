@@ -1,0 +1,15 @@
+Lean 4.33.1
+formal-conjectures 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+mathlib 0df444a360eaa60ab8c11dca51a86af692955474
+Reduction source: manolosake/open-math-agents, 6875b359ac1948ef0ee5d90c384bb05fb24f45e3
+Reduction Git blob: 82a6c7d02040be02e3defa15b1f47f20f7cdeef9
+Disproof Git blob: 23651209221b8bbb45dc6b352cfec261c3581890
+
+Compile the reduction as OMAReductions.R_WeierstrassCurve_Affine_Rat_weakBSD_R2
+in the pinned project. Compile the published proof with these two lines appended:
+
+example : ¬ (_root_.OMA.R_WeierstrassCurve_Affine_Rat_weakBSD_R2.H1) := _root_.OMA.disproof
+#print axioms OMA.disproof
+
+Local kernel exit status: 0
+'OMA.disproof' depends on axioms: [propext, Classical.choice, Quot.sound]
