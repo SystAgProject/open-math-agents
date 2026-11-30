@@ -9455,7 +9455,8 @@ library, whose kernel is `2Γ` (`WeierstrassCurve.Affine.ker_μ_eq`).
 -/
 
 
-/-- The discriminant of `E1` is `64 = 2 ^ 6`. -/
+-- The discriminant of `E1` is `64 = 2 ^ 6`. (An ordinary comment on purpose: if an assembly script
+-- removes the line `abbrev E1 ...` but not its docstring, that docstring lands on this lemma.)
 lemma cm8R1_discr_E1 : E1.Δ = 64 := by
   simp only [WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄, WeierstrassCurve.b₆,
     WeierstrassCurve.b₈]
@@ -12060,6 +12061,59 @@ section cm8Rn8_piece
 
 namespace OMACM8
 
+/-! Package cm8Rn8: the group of rational points of the curve `y² = x³ + 8x` has rank 1.
+
+The two results of this file are
+
+* `OMACM8.isElliptic_En8`: the curve is elliptic, its discriminant being `-32768 = -2 ^ 15`;
+* `OMACM8.finrank_point_En8`: its group `Γ` of rational points has rank one.
+
+The proof of the second statement is a complete 2-descent with the homomorphism `μ` of the
+library, whose kernel is `2 Γ`. Let `T = (0, 0)` and `G = (1, 3)`, and let `θ` be the class of `X`
+in `ℚ[X] / (X ^ 2 + 8)`, so that `θ ^ 2 = -8`.
+
+* Rank formula (`cm8Rn8_card_range_mu`): by the Mordell-Weil theorem, the number of elements of
+  the image of `μ` is `2 ^ rank` times the number of elements of `Γ[2]`. Here `Γ[2] = {0, T}`
+  (`cm8Rn8_card_ker`), so the claim is that the image of `μ` has `4` elements.
+* Components (`cm8Rn8_pi1`, `cm8Rn8_pi2`, `cm8Rn8_mu_eq_one`): the Chinese remainder isomorphism
+  `ℚ[X] / (X ^ 3 + 8 X) ≃ ℚ × ℚ[X] / (X ^ 2 + 8)` turns `μ` into a pair of homomorphisms, and
+  `μ(P) = 1` as soon as both components of `P` are trivial. The first component of `(x, y)` with
+  `x ≠ 0` is the class of `x` modulo rational squares, that of `T` is the class of `8`; the second
+  component of `(x, y)` with `x ≠ 0` is the class of `x - θ`.
+* The first component takes at most the two values `1` and the class of `2` (`cm8Rn8_alpha_mem`):
+  if `y² = x (x² + 8)` and `x ≠ 0`, then `x > 0` and `x` is a square or twice a square
+  (`cm8Rn8_x_class`).
+* Key identity (`cm8Rn8_key`, `cm8Rn8_exists_param`): if `x = u²` and `t = y / u + x`, then
+  `2 t x = t² - 8` and `2 t (x - θ) = (t - θ)²`, so the second component of `(x, y)` is the class of
+  the rational number `2 t`. Moreover `2 t ((2 t)² - 32) = (4 t u)²`, so one of `2 t`, `-2 t`,
+  `4 t`, `-4 t` is a rational square. A rational number `q` is a square in `ℚ[X] / (X ^ 2 + 8)` iff
+  `q` or `-8 q` is a rational square (`cm8Rn8_isSquare_of_En8_iff`). Hence `2 t` or `16 t` is a
+  square in `ℚ[X] / (X ^ 2 + 8)` (`cm8Rn8_isSquare_of_or`), and `16 t` is the product of `2 t` with
+  the value `8` of `2 t` at the point `G`: on the kernel of the first component, `μ` takes at most
+  the two values `1` and `μ(G)` (`cm8Rn8_mu_of_alpha_eq_one`).
+* Hence the image of `μ` is `{1, μ(T), μ(G), μ(T) μ(G)}` (`cm8Rn8_mu_mem`). These four elements
+  are distinct (`cm8Rn8_card_range`): the first components of `T` and `G` differ because `8` is
+  not a rational square, and the second component of `G` is not trivial because `8` is not a
+  square in `ℚ[X] / (X ^ 2 + 8)`, neither `8` nor `-64` being a rational square.
+
+The statements up to and including the section `cm8Rn8_quadratic` do not depend on the curve
+`En8`:
+
+* the descent step on rational numbers: `cm8Rn8_rat_sq_class`;
+* classes of units modulo squares: `cm8Rn8_cls`, `cm8Rn8_cls_eq_one_iff`, `cm8Rn8_cls_eq_iff`,
+  `cm8Rn8_cls_mul`, `cm8Rn8_map_cls`, and the count `cm8Rn8_ncard_four`;
+* the rank formula over a number field: `cm8Rn8_card_range_mu`;
+* for a curve `y ^ 2 = cubic` over a field and a root `x₀` of the cubic in this field, the two
+  components of `μ`: `cm8Rn8_ev`, `cm8Rn8_pr`, `cm8Rn8_pi1`, `cm8Rn8_pi2`, `cm8Rn8_mu_eq_one`,
+  their values `cm8Rn8_mu_some`, `cm8Rn8_mu_root`, `cm8Rn8_pi1_some`, `cm8Rn8_pi1_root`,
+  `cm8Rn8_pi2_some`, and the points killed by `2` when `x₀` is the only root:
+  `cm8Rn8_card_ker_two`;
+* for a curve `y² = x³ + b x` over a field, the quadratic algebra `K[X] / (X ^ 2 + b)`:
+  `cm8Rn8_of`, `cm8Rn8_theta`, `cm8Rn8_theta_sq`, `cm8Rn8_isSquare_of_iff`, `cm8Rn8_key`,
+  `cm8Rn8_pi2_of_param`, `cm8Rn8_exists_param`.
+-/
+
+-- The elliptic curve `y² = x³ + 8x` over the rationals.
 
 /-- The discriminant of `En8` is `-32768 = -2 ^ 15`. -/
 lemma cm8Rn8_discr : En8.Δ = -32768 := by
@@ -12071,7 +12125,14 @@ lemma cm8Rn8_discr : En8.Δ = -32768 := by
 theorem isElliptic_En8 : En8.IsElliptic :=
   ⟨by rw [cm8Rn8_discr]; exact isUnit_iff_ne_zero.mpr (by norm_num)⟩
 
-/-! ### A descent step on rational numbers -/
+/-! ### A descent step on rational numbers
+
+If `x * (α * x ^ 2 + β)` is a rational square, where the integers `α` and `β` have no odd prime
+factor, then one of `x`, `-x`, `2 * x`, `-2 * x` is a rational square (`cm8Rn8_rat_sq_class`).
+Write `x = a / b` in lowest terms: `a * b * (α * a ^ 2 + β * b ^ 2)` is an integer square and the
+only prime that can divide both `a * b` and `α * a ^ 2 + β * b ^ 2` is `2`. (This is the argument
+of the package `cm2Aa` for the curve `y² = x³ - 2x`, with the conclusion stated with `IsSquare`.)
+-/
 
 /-- A rational number whose square is an integer is an integer. -/
 lemma cm8Rn8_rat_eq_int_of_sq_eq_int {q : ℚ} {n : ℤ} (h : q ^ 2 = (n : ℚ)) :
@@ -12103,6 +12164,7 @@ lemma cm8Rn8_int_sq_class {m n c : ℤ} (h : m * n = c ^ 2)
       have h2 : z ∣ 2 := hp z hz hzm' hzn
       exact hodd (((hz.dvd_prime_iff_associated Int.prime_two).mp h2).symm.dvd.trans hzm)
   have heq : m' * (2 ^ i * n) = c ^ 2 := by rw [← h, hm']; ring
+  -- hence `m'` is a square up to sign, and the parity of `i` decides between the four cases
   obtain ⟨s, hs⟩ := Int.sq_of_isCoprime hcop heq
   obtain ⟨k, hk | hk⟩ := Nat.even_or_odd' i
   · rcases hs with hs | hs
@@ -12150,29 +12212,16 @@ lemma cm8Rn8_rat_sq_class {α β : ℤ} {k l : ℕ} (hα : α ∣ 2 ^ k) (hβ : 
   have keyZ : x.num * (x.den : ℤ) * (α * x.num ^ 2 + β * (x.den : ℤ) ^ 2) = c ^ 2 := by
     exact_mod_cast key.symm
   obtain ⟨ε, hε, r, hr⟩ := cm8Rn8_int_class_of_coprime hα hβ x.isCoprime_num_den keyZ
+  -- `ε * x = ε * a * b / b ^ 2` is the square of `r / b`
   refine ⟨(ε : ℚ), ?_, (r : ℚ) / x.den, ?_⟩
-  · rcases hε with rfl | rfl | rfl | rfl <;> simp
+  · rcases hε with rfl | rfl | rfl | rfl
+    · exact Or.inl (by norm_cast)
+    · exact Or.inr (Or.inl (by norm_cast))
+    · exact Or.inr (Or.inr (Or.inl (by norm_cast)))
+    · exact Or.inr (Or.inr (Or.inr (by norm_cast)))
   · have hr' : (ε : ℚ) * ((x.num : ℚ) * (x.den : ℚ)) = (r : ℚ) * r := by exact_mod_cast hr
     rw [div_mul_div_comm, eq_div_iff (mul_ne_zero hb hb)]
     linear_combination ((ε : ℚ) * x.den) * (Rat.mul_den_eq_num x) + hr'
-
-/-- The `x`-coordinate of a rational point of `y² = x³ + 8x` other than `(0, 0)` is a square or
-twice a square. -/
-lemma cm8Rn8_x_class {x y : ℚ} (h : y ^ 2 = x ^ 3 + 8 * x) (hx : x ≠ 0) :
-    IsSquare x ∨ IsSquare (x * 8) := by
-  obtain ⟨ε, hε, v, hv⟩ := cm8Rn8_rat_sq_class (α := 1) (β := 8) (k := 0) (l := 3)
-    (by norm_num) (by norm_num) (x := x) (z := y) (by rw [h]; push_cast; ring)
-  have hpos : 0 < x := by
-    by_contra hneg
-    have hx' : x < 0 := lt_of_le_of_ne (not_lt.mp hneg) hx
-    nlinarith [sq_nonneg y, mul_pos (neg_pos.mpr hx') (show (0 : ℚ) < x ^ 2 + 8 by positivity)]
-  rcases hε with rfl | rfl | rfl | rfl
-  · exact Or.inl ⟨v, by linarith⟩
-  · exfalso
-    nlinarith [mul_self_nonneg v]
-  · exact Or.inr ⟨2 * v, by linear_combination 4 * hv⟩
-  · exfalso
-    nlinarith [mul_self_nonneg v]
 
 /-! ### Classes of units modulo squares -/
 
@@ -12186,6 +12235,7 @@ lemma cm8Rn8_cls_eq_one_iff {α : Type*} [CommMonoid α] {a : α} (ha : IsUnit a
     cm8Rn8_cls a ha = 1 ↔ IsSquare a := by
   rw [cm8Rn8_cls, Units.modPow.mk_eq_one_iff_isSquare, IsUnit.unit_spec]
 
+/-- The class of a product of units is the product of the classes. -/
 lemma cm8Rn8_cls_mul {α : Type*} [CommMonoid α] {a b : α} (ha : IsUnit a) (hb : IsUnit b) :
     cm8Rn8_cls a ha * cm8Rn8_cls b hb = cm8Rn8_cls (a * b) (ha.mul hb) := by
   change (QuotientGroup.mk ha.unit * QuotientGroup.mk hb.unit : Units.modPow α 2) =
@@ -12203,10 +12253,11 @@ lemma cm8Rn8_cls_eq_iff {α : Type*} [CommMonoid α] {a b : α} (ha : IsUnit a) 
   rw [← cm8Rn8_cls_eq_one_iff (ha.mul hb), ← cm8Rn8_cls_mul ha hb, mul_eq_one_iff_eq_inv,
     inv_eq_of_mul_eq_one_right (cm8Rn8_modPow_mul_self _)]
 
-/-- The image of the class of a unit under the map induced by a homomorphism. -/
+/-- The image of the class of a unit `a` under the map induced by a homomorphism `φ` is the class
+of `φ a`. -/
 lemma cm8Rn8_map_cls {α β : Type*} [CommMonoid α] [CommMonoid β] (φ : α →* β) {a : α}
-    (ha : IsUnit a) {b : β} (hb : φ a = b) :
-    Units.modPow.map φ 2 (cm8Rn8_cls a ha) = cm8Rn8_cls b (hb ▸ ha.map φ) := by
+    (ha : IsUnit a) {b : β} (hb : φ a = b) (hu : IsUnit b) :
+    Units.modPow.map φ 2 (cm8Rn8_cls a ha) = cm8Rn8_cls b hu := by
   subst hb
   exact Units.modPow.map_unit φ 2 ha
 
@@ -12224,6 +12275,301 @@ lemma cm8Rn8_ncard_four {G : Type*} [Group G] {a b : G} (ha : a ≠ 1) (hb : b �
     rw [mul_eq_one_iff_eq_inv.mp h.symm, inv_eq_of_mul_eq_one_right hb2]
   rw [Set.ncard_insert_of_notMem h1, Set.ncard_insert_of_notMem h2, Set.ncard_pair h3]
 
+/-! ### The rank formula of the 2-descent -/
+
+/-- The rank formula of the 2-descent over a number field: for an elliptic curve `y ^ 2 = cubic`,
+the number of elements of the image of the descent homomorphism `μ` is `2 ^ rank` times the number
+of points killed by `2`. -/
+lemma cm8Rn8_card_range_mu {F : Type*} [Field F] [NumberField F] [DecidableEq F]
+    (W : WeierstrassCurve.Affine F) [W.IsElliptic] [W.IsCharNeTwoNF] :
+    Nat.card (WeierstrassCurve.Affine.μ (W := W)).range =
+      2 ^ Module.finrank ℤ W.Point * Nat.card (nsmulAddMonoidHom (α := W.Point) 2).ker := by
+  haveI : IsAddFG W.Point := WeierstrassCurve.Affine.fg_point_of_numberField
+  rw [← AddSubgroup.index_range_nsmul_of_fg W.Point two_ne_zero, ← Subgroup.index_ker,
+    WeierstrassCurve.Affine.ker_μ_eq, AddSubgroup.index_toSubgroup]
+
+/-! ### The two components of the descent homomorphism at a rational root -/
+
+section cm8Rn8_components
+
+open WeierstrassCurve.Affine Polynomial
+
+variable {K : Type*} [Field K] {W : WeierstrassCurve.Affine K} [W.IsElliptic] [W.IsCharNeTwoNF]
+  {x₀ : K} (hx₀ : W.f.eval x₀ = 0)
+
+/-- Evaluation at a root `x₀` of `f` in the base field, as a ring homomorphism
+`K[X] / (f) → K`. -/
+noncomputable def cm8Rn8_ev : W.A →+* K :=
+  (RingHom.fst K (W.A' x₀)).comp (W.equivProdA' hx₀).toRingHom
+
+/-- The projection `K[X] / (f) → K[X] / (g)`, where `f = g * (X - x₀)`. -/
+noncomputable def cm8Rn8_pr : W.A →+* W.A' x₀ :=
+  (RingHom.snd K (W.A' x₀)).comp (W.equivProdA' hx₀).toRingHom
+
+/-- `cm8Rn8_ev` maps the class of a polynomial `p` to `p(x₀)`. -/
+lemma cm8Rn8_ev_mk (p : K[X]) : cm8Rn8_ev hx₀ (AdjoinRoot.mk W.f p) = p.eval x₀ := rfl
+
+/-- `cm8Rn8_pr` maps the class of a polynomial `p` modulo `f` to its class modulo `g`. -/
+lemma cm8Rn8_pr_mk (p : K[X]) :
+    cm8Rn8_pr hx₀ (AdjoinRoot.mk W.f p) = AdjoinRoot.mk (W.fCofactor x₀) p := rfl
+
+/-- A class of `K[X] / (f)` modulo squares is trivial as soon as its two components are: a unit of
+a product of two rings is a square iff both of its components are squares. -/
+lemma cm8Rn8_eq_one_of_map_eq_one (m : W.M)
+    (h1 : Units.modPow.map (cm8Rn8_ev hx₀ : W.A →* K) 2 m = 1)
+    (h2 : Units.modPow.map (cm8Rn8_pr hx₀ : W.A →* W.A' x₀) 2 m = 1) : m = 1 := by
+  induction m using QuotientGroup.induction_on with
+  | H u =>
+    rw [Units.modPow.map_mk, Units.modPow.mk_eq_one_iff_isSquare] at h1 h2
+    obtain ⟨r, hr⟩ := h1
+    obtain ⟨s, hs⟩ := h2
+    rw [Units.modPow.mk_eq_one_iff_isSquare]
+    have hsq : IsSquare (W.equivProdA' hx₀ (u : W.A)) := ⟨(r, s), Prod.ext hr hs⟩
+    have h3 := hsq.map (W.equivProdA' hx₀).symm
+    rwa [RingEquiv.symm_apply_apply] at h3
+
+variable [DecidableEq K]
+
+/-- The first component of the 2-descent homomorphism at the root `x₀`, with values in the
+nonzero elements of the base field modulo squares. -/
+noncomputable def cm8Rn8_pi1 : Multiplicative W.Point →* Units.modPow K 2 :=
+  (Units.modPow.map (cm8Rn8_ev hx₀ : W.A →* K) 2).comp μ
+
+/-- The second component of the 2-descent homomorphism at the root `x₀`, with values in the units
+of `K[X] / (g)` modulo squares, where `f = g * (X - x₀)`. -/
+noncomputable def cm8Rn8_pi2 : Multiplicative W.Point →* Units.modPow (W.A' x₀) 2 :=
+  (Units.modPow.map (cm8Rn8_pr hx₀ : W.A →* W.A' x₀) 2).comp μ
+
+/-- A point is in the kernel of `μ` as soon as it is in the kernels of both components. -/
+lemma cm8Rn8_mu_eq_one {P : Multiplicative W.Point} (h1 : cm8Rn8_pi1 hx₀ P = 1)
+    (h2 : cm8Rn8_pi2 hx₀ P = 1) : μ P = 1 :=
+  cm8Rn8_eq_one_of_map_eq_one hx₀ _ h1 h2
+
+/-- The value of `μ` at a point `(x, y)` with `f(x) ≠ 0` is the class of `x - X`. -/
+lemma cm8Rn8_mu_some {x y : K} (h : W.Nonsingular x y) (hf : W.f.eval x ≠ 0) :
+    μ (Multiplicative.ofAdd (Point.some x y h)) =
+      cm8Rn8_cls (AdjoinRoot.mk W.f (C x - X)) (isUnit_mk_sub_X_of_eval_f_ne_zero hf) := by
+  rw [μ_apply, μ₀_some, μX_of_eval_f_ne_zero hf]
+  rfl
+
+/-- The value of `μ` at a point `(x, y)` with `f(x) = 0` is the class of `x - X + f / (X - x)`. -/
+lemma cm8Rn8_mu_root {x y : K} (h : W.Nonsingular x y) (hf : W.f.eval x = 0) :
+    μ (Multiplicative.ofAdd (Point.some x y h)) =
+      cm8Rn8_cls (AdjoinRoot.mk W.f (C x - X + W.fCofactor x))
+        (isUnit_mk_sub_X_add_fCofactor_of_eval_f_eq_zero hf) := by
+  rw [μ_apply, μ₀_some, μX_of_eval_f_eq_zero hf]
+  rfl
+
+/-- The first component of a point `(x, y)` with `f(x) ≠ 0` is the class of `x - x₀`. -/
+lemma cm8Rn8_pi1_some {x y : K} (h : W.Nonsingular x y) (hf : W.f.eval x ≠ 0) {c : K}
+    (hc : x - x₀ = c) (hu : IsUnit c) :
+    cm8Rn8_pi1 hx₀ (Multiplicative.ofAdd (Point.some x y h)) = cm8Rn8_cls c hu := by
+  rw [cm8Rn8_pi1, MonoidHom.comp_apply, cm8Rn8_mu_some h hf]
+  refine cm8Rn8_map_cls _ _ ?_ hu
+  change cm8Rn8_ev hx₀ (AdjoinRoot.mk W.f (C x - X)) = c
+  rw [cm8Rn8_ev_mk, eval_sub, eval_C, eval_X, hc]
+
+/-- The first component of the point `(x₀, 0)` is the class of `f'(x₀)`. -/
+lemma cm8Rn8_pi1_root {y : K} (h : W.Nonsingular x₀ y) {c : K}
+    (hc : 3 * x₀ ^ 2 + 2 * W.a₂ * x₀ + W.a₄ = c) (hu : IsUnit c) :
+    cm8Rn8_pi1 hx₀ (Multiplicative.ofAdd (Point.some x₀ y h)) = cm8Rn8_cls c hu := by
+  rw [cm8Rn8_pi1, MonoidHom.comp_apply, cm8Rn8_mu_root h hx₀]
+  refine cm8Rn8_map_cls _ _ ?_ hu
+  change cm8Rn8_ev hx₀ (AdjoinRoot.mk W.f (C x₀ - X + W.fCofactor x₀)) = c
+  rw [cm8Rn8_ev_mk, eval_add, eval_sub, eval_C, eval_X, eval_fCofactor_self, sub_self, zero_add,
+    hc]
+
+/-- The second component of a point `(x, y)` with `f(x) ≠ 0` is the class of `x - X` in
+`K[X] / (g)`. -/
+lemma cm8Rn8_pi2_some {x y : K} (h : W.Nonsingular x y) (hf : W.f.eval x ≠ 0) {c : W.A' x₀}
+    (hc : AdjoinRoot.mk (W.fCofactor x₀) (C x - X) = c) :
+    ∃ hu : IsUnit c,
+      cm8Rn8_pi2 hx₀ (Multiplicative.ofAdd (Point.some x y h)) = cm8Rn8_cls c hu := by
+  have hb : (cm8Rn8_pr hx₀ : W.A →* W.A' x₀) (AdjoinRoot.mk W.f (C x - X)) = c := hc
+  have hu : IsUnit c := by
+    rw [← hb]
+    exact (isUnit_mk_sub_X_of_eval_f_ne_zero hf).map _
+  refine ⟨hu, ?_⟩
+  rw [cm8Rn8_pi2, MonoidHom.comp_apply, cm8Rn8_mu_some h hf]
+  exact cm8Rn8_map_cls _ _ hb hu
+
+/-- If `x₀` is the only root of `f` in the base field, then exactly two points are killed by `2`:
+the points `0` and `(x₀, 0)`. -/
+lemma cm8Rn8_card_ker_two (hroot : ∀ x : K, W.f.eval x = 0 ↔ x = x₀) :
+    Nat.card (nsmulAddMonoidHom (α := W.Point) 2).ker = 2 := by
+  have hT : W.Nonsingular x₀ 0 := nonsingular_of_eval_f_eq_zero ((hroot x₀).mpr rfl)
+  have key : ∀ P : W.Point, 2 • P = 0 ↔ P = 0 ∨ P = Point.some x₀ 0 hT := by
+    intro P
+    rcases P with _ | ⟨x, y, h⟩
+    · exact ⟨fun _ ↦ Or.inl rfl, fun _ ↦ nsmul_zero 2⟩
+    · rw [two_nsmul, add_eq_zero_iff_eq_neg, Point.neg_some, Point.some.injEq]
+      constructor
+      · rintro ⟨-, hy⟩
+        rw [negY_of_isCharNeTwoNF] at hy
+        have h2y : 2 * y = 0 := by linear_combination hy
+        obtain rfl : y = 0 := (mul_eq_zero.mp h2y).resolve_left W.two_ne_zero
+        obtain rfl : x = x₀ := (hroot x).mp
+          (((equation_iff_eval_f_eq_sq W x 0).mp h.1).trans (zero_pow two_ne_zero))
+        exact Or.inr rfl
+      · rintro (h0 | h0)
+        · exact absurd h0 (Point.some_ne_zero h)
+        · rw [Point.some.injEq] at h0
+          obtain ⟨rfl, rfl⟩ := h0
+          exact ⟨rfl, by rw [negY_of_isCharNeTwoNF, neg_zero]⟩
+  have hset : ((nsmulAddMonoidHom (α := W.Point) 2).ker : Set W.Point) =
+      {0, Point.some x₀ 0 hT} := by
+    ext P
+    rw [SetLike.mem_coe, AddMonoidHom.mem_ker, nsmulAddMonoidHom_apply, key, Set.mem_insert_iff,
+      Set.mem_singleton_iff]
+  have h : Nat.card (nsmulAddMonoidHom (α := W.Point) 2).ker =
+      ((nsmulAddMonoidHom (α := W.Point) 2).ker : Set W.Point).ncard := rfl
+  rw [h, hset, Set.ncard_pair (Point.some_ne_zero _).symm]
+
+end cm8Rn8_components
+
+/-! ### The quadratic algebra `K[X] / (X ^ 2 + b)` of a curve `y² = x³ + b x` -/
+
+section cm8Rn8_quadratic
+
+open WeierstrassCurve.Affine Polynomial
+
+variable {K : Type*} [Field K] (W : WeierstrassCurve.Affine K)
+
+/-- The structure map from the base field `K` to the quadratic algebra `K[X] / (g)`, where
+`f = g * X`. -/
+noncomputable def cm8Rn8_of : K →+* W.A' 0 := AdjoinRoot.of (W.fCofactor 0)
+
+/-- The class `θ` of `X` in the quadratic algebra `K[X] / (g)`, where `f = g * X`. -/
+noncomputable def cm8Rn8_theta : W.A' 0 := AdjoinRoot.root (W.fCofactor 0)
+
+/-- The class of `r X + s` in `K[X] / (g)` is `r θ + s`. -/
+lemma cm8Rn8_mk_linear (r s : K) :
+    AdjoinRoot.mk (W.fCofactor 0) (C r * X + C s) =
+      cm8Rn8_of W r * cm8Rn8_theta W + cm8Rn8_of W s := by
+  rw [map_add, map_mul]
+  rfl
+
+/-- The class of `x - X` in `K[X] / (g)` is `x - θ`. -/
+lemma cm8Rn8_mk_sub (x : K) :
+    AdjoinRoot.mk (W.fCofactor 0) (C x - X) = cm8Rn8_of W x - cm8Rn8_theta W := by
+  rw [map_sub]
+  rfl
+
+variable {W} {b : K}
+
+/-- For a curve `y² = x³ + b x`, the cofactor of `X` in `f = X ^ 3 + b X` is `X ^ 2 + b`. -/
+lemma cm8Rn8_fCofactor_zero (h₂ : W.a₂ = 0) (h₄ : W.a₄ = b) : W.fCofactor 0 = X ^ 2 + C b := by
+  change X ^ 2 + C (0 + W.a₂) * X + C (0 ^ 2 + W.a₂ * 0 + W.a₄) = X ^ 2 + C b
+  rw [h₂, h₄, add_zero, C_0, zero_mul, add_zero, zero_pow two_ne_zero, mul_zero, add_zero,
+    zero_add]
+
+/-- For a curve `y² = x³ + b x`: `θ ^ 2 = -b`. -/
+lemma cm8Rn8_theta_sq (h₂ : W.a₂ = 0) (h₄ : W.a₄ = b) :
+    cm8Rn8_theta W * cm8Rn8_theta W = -cm8Rn8_of W b := by
+  have h : AdjoinRoot.mk (W.fCofactor 0) (X * X + C b) = 0 := by
+    rw [AdjoinRoot.mk_eq_zero, cm8Rn8_fCofactor_zero h₂ h₄]
+    exact ⟨1, by ring⟩
+  rw [map_add, map_mul] at h
+  have h' : cm8Rn8_theta W * cm8Rn8_theta W + cm8Rn8_of W b = 0 := h
+  linear_combination h'
+
+/-- For a curve `y² = x³ + b x` with `b ≠ 0`: an element `q` of the base field is a square in the
+quadratic algebra `K[X] / (X ^ 2 + b)` iff `q` or `-b * q` is a square in the base field. -/
+lemma cm8Rn8_isSquare_of_iff (h₂ : W.a₂ = 0) (h₄ : W.a₄ = b) (h2 : (2 : K) ≠ 0) (hb : b ≠ 0)
+    (q : K) : IsSquare (cm8Rn8_of W q) ↔ IsSquare q ∨ IsSquare (-b * q) := by
+  constructor
+  · rintro ⟨a, ha⟩
+    -- `a = r θ + s`, and `(r θ + s) ^ 2 = (s ^ 2 - b r ^ 2) + 2 r s θ`
+    obtain ⟨r, s, rfl⟩ := W.exists_mk_eq' a
+    rw [cm8Rn8_mk_linear] at ha
+    have hlin : AdjoinRoot.mk (W.fCofactor 0)
+        (C (2 * r * s) * X + C (s ^ 2 - b * r ^ 2 - q)) = 0 := by
+      rw [cm8Rn8_mk_linear]
+      simp only [map_mul, map_sub, map_pow, map_ofNat]
+      linear_combination (-1 : W.A' 0) * ha - (cm8Rn8_of W r) ^ 2 * cm8Rn8_theta_sq h₂ h₄
+    -- a polynomial of degree at most `1` that is divisible by `X ^ 2 + b` vanishes
+    have hzero := Polynomial.eq_zero_of_dvd_of_natDegree_lt (AdjoinRoot.mk_eq_zero.mp hlin)
+      (by rw [natDegree_fCofactor]; exact natDegree_linear_le.trans_lt one_lt_two)
+    have h0 := congrArg (eval 0) hzero
+    have h1 := congrArg (eval 1) hzero
+    simp only [eval_add, eval_mul, eval_C, eval_X, eval_zero, mul_zero, zero_add, mul_one]
+      at h0 h1
+    have hrs : 2 * r * s = 0 := by linear_combination h1 - h0
+    rcases mul_eq_zero.mp hrs with hr | rfl
+    · obtain rfl : r = 0 := (mul_eq_zero.mp hr).resolve_left h2
+      exact Or.inl ⟨s, by linear_combination -h0⟩
+    · exact Or.inr ⟨b * r, by linear_combination b * h0⟩
+  · rintro (⟨v, hv⟩ | ⟨v, hv⟩)
+    · exact ⟨cm8Rn8_of W v, by rw [hv, map_mul]⟩
+    · -- `q = -b (v / b) ^ 2` is the square of `(v / b) θ`
+      refine ⟨cm8Rn8_of W (v / b) * cm8Rn8_theta W, ?_⟩
+      have hvb : v / b * b = v := div_mul_cancel₀ v hb
+      have hq : q = -(v / b * (v / b) * b) :=
+        mul_left_cancel₀ hb (by linear_combination (-1 : K) * hv + (v / b * b + v) * hvb)
+      rw [hq]
+      simp only [map_mul, map_neg]
+      linear_combination (-(cm8Rn8_of W (v / b)) ^ 2) * cm8Rn8_theta_sq h₂ h₄
+
+/-- The key identity for a curve `y² = x³ + b x`: if `2 t x = t ^ 2 - b`, then
+`2 t (x - θ) = (t - θ) ^ 2` in `K[X] / (X ^ 2 + b)`. -/
+lemma cm8Rn8_key (h₂ : W.a₂ = 0) (h₄ : W.a₄ = b) {x t : K} (hrel : 2 * t * x = t ^ 2 - b) :
+    (cm8Rn8_of W x - cm8Rn8_theta W) * cm8Rn8_of W (2 * t) =
+      (cm8Rn8_of W t - cm8Rn8_theta W) * (cm8Rn8_of W t - cm8Rn8_theta W) := by
+  have h2 := congrArg (cm8Rn8_of W) hrel
+  simp only [map_mul, map_sub, map_pow, map_ofNat] at h2 ⊢
+  linear_combination h2 - cm8Rn8_theta_sq h₂ h₄
+
+/-- For a curve `y² = x³ + b x`: if `2 t x = t ^ 2 - b`, then the second component (at the root
+`0`) of a point `(x, y)` with `f(x) ≠ 0` is the class of the element `2 t` of the base field. -/
+lemma cm8Rn8_pi2_of_param [DecidableEq K] [W.IsElliptic] [W.IsCharNeTwoNF] (h₂ : W.a₂ = 0)
+    (h₄ : W.a₄ = b) (hx₀ : W.f.eval 0 = 0) {x y : K} (h : W.Nonsingular x y)
+    (hf : W.f.eval x ≠ 0) {t : K} (ht : 2 * t ≠ 0) (hrel : 2 * t * x = t ^ 2 - b) :
+    cm8Rn8_pi2 hx₀ (Multiplicative.ofAdd (Point.some x y h)) =
+      cm8Rn8_cls (cm8Rn8_of W (2 * t)) (ht.isUnit.map (cm8Rn8_of W)) := by
+  obtain ⟨hu, hπ⟩ := cm8Rn8_pi2_some hx₀ h hf (cm8Rn8_mk_sub W x)
+  rw [hπ, cm8Rn8_cls_eq_iff]
+  exact ⟨_, cm8Rn8_key h₂ h₄ hrel⟩
+
+/-- Let `(x, y)` satisfy `y² = x³ + b x` with `b ≠ 0` and `x = u ^ 2 ≠ 0`. Then `t = y / u + x` is
+nonzero and satisfies `2 t x = t ^ 2 - b`, and `2 t ((2 t) ^ 2 - 4 b)` is the square of
+`4 t u`. -/
+lemma cm8Rn8_exists_param {b x y u : K} (he : y ^ 2 = x ^ 3 + b * x) (hu : x = u * u)
+    (hx : x ≠ 0) (hb : b ≠ 0) :
+    ∃ t : K, t ≠ 0 ∧ 2 * t * x = t ^ 2 - b ∧ (4 * t * u) ^ 2 = 2 * t * ((2 * t) ^ 2 - 4 * b) := by
+  have hu0 : u ≠ 0 := by
+    rintro rfl
+    exact hx (by rw [hu, mul_zero])
+  have hw : (y / u) ^ 2 = x ^ 2 + b := by
+    rw [div_pow, div_eq_iff (pow_ne_zero 2 hu0), he, hu]
+    ring
+  have hrel : 2 * (y / u + x) * x = (y / u + x) ^ 2 - b := by linear_combination -hw
+  refine ⟨y / u + x, fun h0 ↦ hb ?_, hrel,
+    by linear_combination (8 * (y / u + x)) * hrel - (16 * (y / u + x) ^ 2) * hu⟩
+  rw [h0] at hrel
+  linear_combination hrel
+
+end cm8Rn8_quadratic
+
+/-! ### The curve `y² = x³ + 8x` -/
+
+/-- The `x`-coordinate of a rational point of `y² = x³ + 8x` other than `(0, 0)` is a square or
+twice a square. -/
+lemma cm8Rn8_x_class {x y : ℚ} (h : y ^ 2 = x ^ 3 + 8 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (x * 8) := by
+  obtain ⟨ε, hε, v, hv⟩ := cm8Rn8_rat_sq_class (α := 1) (β := 8) (k := 0) (l := 3)
+    (by norm_num) (by norm_num) (x := x) (z := y) (by rw [h]; push_cast; ring)
+  have hpos : 0 < x := by
+    by_contra hneg
+    have hx' : x < 0 := lt_of_le_of_ne (not_lt.mp hneg) hx
+    linarith [sq_nonneg y, mul_pos (neg_pos.mpr hx') (show (0 : ℚ) < x ^ 2 + 8 by positivity)]
+  rcases hε with rfl | rfl | rfl | rfl
+  · exact Or.inl ⟨v, by linear_combination hv⟩
+  · exfalso
+    linarith [mul_self_nonneg v]
+  · exact Or.inr ⟨2 * v, by linear_combination 4 * hv⟩
+  · exfalso
+    linarith [mul_self_nonneg v]
+
 section cm8Rn8_descent
 
 open WeierstrassCurve.Affine Polynomial
@@ -12235,7 +12581,7 @@ theorem cm8Rn8_isCharNeTwoNF : (En8 : WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨
 
 attribute [local instance] cm8Rn8_isCharNeTwoNF
 
-/-! ### Elementary facts on the equation -/
+/-! #### Elementary facts on the equation -/
 
 /-- The Weierstrass equation of `En8` in explicit form. -/
 lemma cm8Rn8_equation_iff (x y : ℚ) : En8.Equation x y ↔ y ^ 2 = x ^ 3 + 8 * x := by
@@ -12257,11 +12603,16 @@ lemma cm8Rn8_eval_f_eq_zero_iff (x : ℚ) : En8.f.eval x = 0 ↔ x = 0 := by
     have h' : x * (x ^ 2 + 8) = 0 := by linear_combination h
     rcases mul_eq_zero.mp h' with h0 | h0
     · exact h0
-    · nlinarith [sq_nonneg x]
+    · exact absurd h0 (by positivity)
   · rintro rfl
     norm_num
 
+/-- `0` is a root of `f = X ^ 3 + 8 X`. -/
 lemma cm8Rn8_eval_f_zero : En8.f.eval 0 = 0 := (cm8Rn8_eval_f_eq_zero_iff 0).mpr rfl
+
+/-- `f = X ^ 3 + 8 X` does not vanish at a nonzero rational number. -/
+lemma cm8Rn8_eval_f_ne_zero {x : ℚ} (hx : x ≠ 0) : En8.f.eval x ≠ 0 :=
+  fun h0 ↦ hx ((cm8Rn8_eval_f_eq_zero_iff x).mp h0)
 
 /-- The point `T = (0, 0)` of order two is nonsingular. -/
 lemma cm8Rn8_nonsingular_T : En8.Nonsingular 0 0 :=
@@ -12271,239 +12622,96 @@ lemma cm8Rn8_nonsingular_T : En8.Nonsingular 0 0 :=
 lemma cm8Rn8_nonsingular_G : En8.Nonsingular 1 3 :=
   equation_iff_nonsingular.mp ((cm8Rn8_equation_iff 1 3).mpr (by norm_num))
 
-/-! ### The points killed by `2` -/
-
-/-- A rational point of `En8` is killed by `2` iff it is `0` or `T = (0, 0)`. -/
-lemma cm8Rn8_two_nsmul_eq_zero_iff (P : En8.Point) :
-    2 • P = 0 ↔ P = 0 ∨ P = Point.some 0 0 cm8Rn8_nonsingular_T := by
-  rcases P with _ | ⟨x, y, h⟩
-  · exact ⟨fun _ ↦ Or.inl rfl, fun _ ↦ nsmul_zero 2⟩
-  · rw [two_nsmul, add_eq_zero_iff_eq_neg, Point.neg_some, Point.some.injEq]
-    constructor
-    · rintro ⟨-, hy⟩
-      have hy0 : y = 0 := by
-        rw [negY_of_isCharNeTwoNF] at hy
-        linarith
-      subst hy0
-      have hx : x = 0 := by
-        have he := (cm8Rn8_equation_iff x 0).mp h.1
-        apply (cm8Rn8_eval_f_eq_zero_iff x).mp
-        rw [cm8Rn8_eval_f]
-        linear_combination -he
-      subst hx
-      exact Or.inr rfl
-    · rintro (h0 | h0)
-      · exact absurd h0 (Point.some_ne_zero h)
-      · rw [Point.some.injEq] at h0
-        obtain ⟨rfl, rfl⟩ := h0
-        exact ⟨rfl, by rw [negY_of_isCharNeTwoNF]; norm_num⟩
-
 /-- The rational points of `En8` killed by `2` are `0` and `T = (0, 0)`. -/
-lemma cm8Rn8_card_ker : Nat.card (nsmulAddMonoidHom (α := En8.Point) 2).ker = 2 := by
-  have hset : ((nsmulAddMonoidHom (α := En8.Point) 2).ker : Set En8.Point) =
-      {0, Point.some 0 0 cm8Rn8_nonsingular_T} := by
-    ext P
-    rw [SetLike.mem_coe, AddMonoidHom.mem_ker, nsmulAddMonoidHom_apply,
-      cm8Rn8_two_nsmul_eq_zero_iff, Set.mem_insert_iff, Set.mem_singleton_iff]
-  have h : Nat.card (nsmulAddMonoidHom (α := En8.Point) 2).ker =
-      ((nsmulAddMonoidHom (α := En8.Point) 2).ker : Set En8.Point).ncard := rfl
-  rw [h, hset, Set.ncard_pair (Point.some_ne_zero _).symm]
+lemma cm8Rn8_card_ker : Nat.card (nsmulAddMonoidHom (α := En8.Point) 2).ker = 2 :=
+  cm8Rn8_card_ker_two cm8Rn8_eval_f_eq_zero_iff
 
-/-! ### The quadratic algebra `ℚ[X] / (X ^ 2 + 8)` -/
+/-! #### The two components of the descent homomorphism -/
 
-/-- The cofactor of `X` in `f = X ^ 3 + 8 X` is `X ^ 2 + 8`. -/
-lemma cm8Rn8_fCofactor : En8.fCofactor 0 = X ^ 2 + C 8 := by
-  change X ^ 2 + C ((0 : ℚ) + 0) * X + C ((0 : ℚ) ^ 2 + 0 * 0 + 8) = X ^ 2 + C 8
-  norm_num
+/-- The first component of the 2-descent homomorphism of `En8`, with values in the nonzero
+rationals modulo squares. -/
+noncomputable abbrev cm8Rn8_alpha : Multiplicative En8.Point →* Units.modPow ℚ 2 :=
+  cm8Rn8_pi1 cm8Rn8_eval_f_zero
 
-/-- The structure map from `ℚ` to the quadratic algebra `ℚ[X] / (X ^ 2 + 8)`. -/
-noncomputable def cm8Rn8_of : ℚ →+* En8.A' 0 := AdjoinRoot.of (En8.fCofactor 0)
+/-- The second component of the 2-descent homomorphism of `En8`, with values in the units of
+`ℚ[X] / (X ^ 2 + 8)` modulo squares. -/
+noncomputable abbrev cm8Rn8_beta : Multiplicative En8.Point →* Units.modPow (En8.A' 0) 2 :=
+  cm8Rn8_pi2 cm8Rn8_eval_f_zero
 
-/-- The class `θ` of `X` in `ℚ[X] / (X ^ 2 + 8)`. -/
-noncomputable def cm8Rn8_theta : En8.A' 0 := AdjoinRoot.root (En8.fCofactor 0)
+/-- The value of `cm8Rn8_alpha` at a point `(x, y)` with `x ≠ 0` is the class of `x`. -/
+lemma cm8Rn8_alpha_some {x y : ℚ} (h : En8.Nonsingular x y) (hx : x ≠ 0) :
+    cm8Rn8_alpha (Multiplicative.ofAdd (Point.some x y h)) = cm8Rn8_cls x hx.isUnit :=
+  cm8Rn8_pi1_some cm8Rn8_eval_f_zero h (cm8Rn8_eval_f_ne_zero hx) (sub_zero x) hx.isUnit
 
-/-- The class of `r X + s` in `ℚ[X] / (X ^ 2 + 8)` is `r θ + s`. -/
-lemma cm8Rn8_mk_linear (r s : ℚ) :
-    AdjoinRoot.mk (En8.fCofactor 0) (C r * X + C s) =
-      cm8Rn8_of r * cm8Rn8_theta + cm8Rn8_of s := by
-  rw [map_add, map_mul]
-  rfl
+/-- The value of `cm8Rn8_alpha` at the point `T = (0, 0)` is the class of `8`. -/
+lemma cm8Rn8_alpha_zero {y : ℚ} (h : En8.Nonsingular 0 y) :
+    cm8Rn8_alpha (Multiplicative.ofAdd (Point.some 0 y h)) =
+      cm8Rn8_cls 8 (Ne.isUnit (by norm_num)) :=
+  cm8Rn8_pi1_root cm8Rn8_eval_f_zero h
+    (by change (3 : ℚ) * 0 ^ 2 + 2 * 0 * 0 + 8 = 8; norm_num) _
 
-/-- The class of `x - X` in `ℚ[X] / (X ^ 2 + 8)` is `x - θ`. -/
-lemma cm8Rn8_mk_sub (x : ℚ) :
-    AdjoinRoot.mk (En8.fCofactor 0) (C x - X) = cm8Rn8_of x - cm8Rn8_theta := by
-  rw [map_sub]
-  rfl
+/-- If `2 t x = t ^ 2 - 8` with `t ≠ 0`, then the value of `cm8Rn8_beta` at a point `(x, y)` with
+`x ≠ 0` is the class of the rational number `2 t`. -/
+lemma cm8Rn8_beta_of_param {x y : ℚ} (h : En8.Nonsingular x y) (hx : x ≠ 0) {t : ℚ} (ht : t ≠ 0)
+    (hrel : 2 * t * x = t ^ 2 - 8) :
+    cm8Rn8_beta (Multiplicative.ofAdd (Point.some x y h)) =
+      cm8Rn8_cls (cm8Rn8_of En8 (2 * t))
+        ((mul_ne_zero two_ne_zero ht).isUnit.map (cm8Rn8_of En8)) :=
+  cm8Rn8_pi2_of_param rfl rfl cm8Rn8_eval_f_zero h (cm8Rn8_eval_f_ne_zero hx)
+    (mul_ne_zero two_ne_zero ht) hrel
 
-/-- `θ ^ 2 = -8`. -/
-lemma cm8Rn8_theta_sq : cm8Rn8_theta * cm8Rn8_theta = -8 := by
-  have h : AdjoinRoot.mk (En8.fCofactor 0) (X * X + C 8) = 0 := by
-    rw [AdjoinRoot.mk_eq_zero, cm8Rn8_fCofactor]
-    exact ⟨1, by ring⟩
-  rw [map_add, map_mul] at h
-  have h' : cm8Rn8_theta * cm8Rn8_theta + cm8Rn8_of 8 = 0 := h
-  rw [map_ofNat] at h'
-  linear_combination h'
-
-/-- A rational number is a square in `ℚ[X] / (X ^ 2 + 8)` iff it is a rational square or `-2`
-times a rational square. -/
-lemma cm8Rn8_isSquare_of_iff (q : ℚ) :
-    IsSquare (cm8Rn8_of q) ↔ IsSquare q ∨ IsSquare (-2 * q) := by
-  constructor
-  · rintro ⟨a, ha⟩
-    obtain ⟨r, s, rfl⟩ := En8.exists_mk_eq' a
-    rw [cm8Rn8_mk_linear] at ha
-    have hlin : AdjoinRoot.mk (En8.fCofactor 0)
-        (C (2 * r * s) * X + C (s ^ 2 - 8 * r ^ 2 - q)) = 0 := by
-      rw [cm8Rn8_mk_linear]
-      simp only [map_mul, map_sub, map_pow, map_ofNat]
-      linear_combination (-1 : En8.A' 0) * ha - (cm8Rn8_of r) ^ 2 * cm8Rn8_theta_sq
-    have hzero := Polynomial.eq_zero_of_dvd_of_natDegree_lt (AdjoinRoot.mk_eq_zero.mp hlin)
-      (by rw [natDegree_fCofactor]; exact natDegree_linear_le.trans_lt one_lt_two)
-    have h0 := congrArg (eval 0) hzero
-    have h1 := congrArg (eval 1) hzero
-    simp only [eval_add, eval_mul, eval_C, eval_X, eval_zero, mul_zero, zero_add, mul_one]
-      at h0 h1
-    have hrs : r * s = 0 := by linarith
-    rcases mul_eq_zero.mp hrs with rfl | rfl
-    · exact Or.inl ⟨s, by linear_combination -h0⟩
-    · exact Or.inr ⟨4 * r, by linear_combination 2 * h0⟩
-  · rintro (⟨v, hv⟩ | ⟨v, hv⟩)
-    · exact ⟨cm8Rn8_of v, by rw [hv, map_mul]⟩
-    · refine ⟨cm8Rn8_of (v / 4) * cm8Rn8_theta, ?_⟩
-      have hq : q = v / 4 * (v / 4) * (-8) := by linear_combination (-1 / 2 : ℚ) * hv
-      rw [hq]
-      simp only [map_mul, map_neg, map_ofNat]
-      linear_combination (-(cm8Rn8_of (v / 4)) ^ 2) * cm8Rn8_theta_sq
+/-- A rational number `q` is a square in `ℚ[X] / (X ^ 2 + 8)` iff `q` or `-8 q` is a rational
+square. -/
+lemma cm8Rn8_isSquare_of_En8_iff (q : ℚ) :
+    IsSquare (cm8Rn8_of En8 q) ↔ IsSquare q ∨ IsSquare (-8 * q) :=
+  cm8Rn8_isSquare_of_iff rfl rfl two_ne_zero (by norm_num) q
 
 /-- If `s * (s ^ 2 - 32)` is a rational square, then `s` or `8 * s` is a square in
 `ℚ[X] / (X ^ 2 + 8)`. -/
 lemma cm8Rn8_isSquare_of_or {s z : ℚ} (h : z ^ 2 = s * (s ^ 2 - 32)) :
-    IsSquare (cm8Rn8_of s) ∨ IsSquare (cm8Rn8_of (s * 8)) := by
+    IsSquare (cm8Rn8_of En8 s) ∨ IsSquare (cm8Rn8_of En8 (s * 8)) := by
   obtain ⟨ε, hε, v, hv⟩ := cm8Rn8_rat_sq_class (α := 1) (β := -32) (k := 0) (l := 5)
     (by norm_num) (by norm_num) (x := s) (z := z) (by rw [h]; push_cast; ring)
-  rw [cm8Rn8_isSquare_of_iff, cm8Rn8_isSquare_of_iff]
+  rw [cm8Rn8_isSquare_of_En8_iff, cm8Rn8_isSquare_of_En8_iff]
   rcases hε with rfl | rfl | rfl | rfl
-  · exact Or.inl (Or.inl ⟨v, by linarith⟩)
-  · exact Or.inr (Or.inr ⟨4 * v, by linear_combination 16 * hv⟩)
+  · exact Or.inl (Or.inl ⟨v, by linear_combination hv⟩)
+  · exact Or.inr (Or.inr ⟨8 * v, by linear_combination 64 * hv⟩)
   · exact Or.inr (Or.inl ⟨2 * v, by linear_combination 4 * hv⟩)
-  · exact Or.inl (Or.inr ⟨v, by linear_combination hv⟩)
+  · exact Or.inl (Or.inr ⟨2 * v, by linear_combination 4 * hv⟩)
 
-/-! ### The two components of the descent homomorphism -/
-
-/-- Evaluation at the rational root `0` of `f`, as a ring homomorphism `ℚ[X] / (f) → ℚ`. -/
-noncomputable def cm8Rn8_ev : En8.A →+* ℚ :=
-  (RingHom.fst ℚ (En8.A' 0)).comp (En8.equivProdA' cm8Rn8_eval_f_zero).toRingHom
-
-/-- The projection `ℚ[X] / (f) → ℚ[X] / (X ^ 2 + 8)`. -/
-noncomputable def cm8Rn8_pr : En8.A →+* En8.A' 0 :=
-  (RingHom.snd ℚ (En8.A' 0)).comp (En8.equivProdA' cm8Rn8_eval_f_zero).toRingHom
-
-lemma cm8Rn8_ev_mk (p : ℚ[X]) : cm8Rn8_ev (AdjoinRoot.mk En8.f p) = p.eval 0 := rfl
-
-lemma cm8Rn8_pr_mk (p : ℚ[X]) :
-    cm8Rn8_pr (AdjoinRoot.mk En8.f p) = AdjoinRoot.mk (En8.fCofactor 0) p := rfl
-
-/-- A class of `ℚ[X] / (f)` modulo squares is trivial as soon as its two components are. -/
-lemma cm8Rn8_eq_one_of_map_eq_one (m : En8.M)
-    (h1 : Units.modPow.map (cm8Rn8_ev : En8.A →* ℚ) 2 m = 1)
-    (h2 : Units.modPow.map (cm8Rn8_pr : En8.A →* En8.A' 0) 2 m = 1) : m = 1 := by
-  induction m using QuotientGroup.induction_on with
-  | H u =>
-    rw [Units.modPow.map_mk, Units.modPow.mk_eq_one_iff_isSquare] at h1 h2
-    obtain ⟨r, hr⟩ := h1
-    obtain ⟨s, hs⟩ := h2
-    rw [Units.modPow.mk_eq_one_iff_isSquare]
-    have hsq : IsSquare (En8.equivProdA' cm8Rn8_eval_f_zero (u : En8.A)) :=
-      ⟨(r, s), Prod.ext hr hs⟩
-    have h3 := hsq.map (En8.equivProdA' cm8Rn8_eval_f_zero).symm
-    rwa [RingEquiv.symm_apply_apply] at h3
-
-/-- The first component of the 2-descent homomorphism, with values in the nonzero rationals
-modulo squares. -/
-noncomputable def cm8Rn8_pi1 : Multiplicative En8.Point →* Units.modPow ℚ 2 :=
-  (Units.modPow.map (cm8Rn8_ev : En8.A →* ℚ) 2).comp μ
-
-/-- The second component of the 2-descent homomorphism, with values in the units of
-`ℚ[X] / (X ^ 2 + 8)` modulo squares. -/
-noncomputable def cm8Rn8_pi2 : Multiplicative En8.Point →* Units.modPow (En8.A' 0) 2 :=
-  (Units.modPow.map (cm8Rn8_pr : En8.A →* En8.A' 0) 2).comp μ
-
-/-- A point is in the kernel of `μ` as soon as it is in the kernels of both components. -/
-lemma cm8Rn8_mu_eq_one {P : Multiplicative En8.Point} (h1 : cm8Rn8_pi1 P = 1)
-    (h2 : cm8Rn8_pi2 P = 1) : μ P = 1 :=
-  cm8Rn8_eq_one_of_map_eq_one _ h1 h2
-
-/-- The value of `μ` at a point `(x, y)` with `x ≠ 0` is the class of `x - X`. -/
-lemma cm8Rn8_mu_some {x y : ℚ} (h : En8.Nonsingular x y) (hx : x ≠ 0) :
-    ∃ hu : IsUnit (AdjoinRoot.mk En8.f (C x - X)),
-      μ (Multiplicative.ofAdd (Point.some x y h)) = cm8Rn8_cls _ hu := by
-  have hf : En8.f.eval x ≠ 0 := fun h0 ↦ hx ((cm8Rn8_eval_f_eq_zero_iff x).mp h0)
-  refine ⟨isUnit_mk_sub_X_of_eval_f_ne_zero hf, ?_⟩
-  rw [μ_apply, μ₀_some, μX_of_eval_f_ne_zero hf]
-  rfl
-
-/-- The value of `cm8Rn8_pi1` at a point `(x, y)` with `x ≠ 0` is the class of `x`. -/
-lemma cm8Rn8_pi1_some {x y : ℚ} (h : En8.Nonsingular x y) (hx : x ≠ 0) :
-    cm8Rn8_pi1 (Multiplicative.ofAdd (Point.some x y h)) = cm8Rn8_cls x hx.isUnit := by
-  obtain ⟨hu, hμ⟩ := cm8Rn8_mu_some h hx
-  rw [cm8Rn8_pi1, MonoidHom.comp_apply, hμ]
-  exact cm8Rn8_map_cls _ hu (by
-    change cm8Rn8_ev (AdjoinRoot.mk En8.f (C x - X)) = x
-    rw [cm8Rn8_ev_mk, eval_sub, eval_C, eval_X, sub_zero])
-
-/-- The value of `cm8Rn8_pi1` at the point `T = (0, 0)` is the class of `8`. -/
-lemma cm8Rn8_pi1_zero {y : ℚ} (h : En8.Nonsingular 0 y) :
-    cm8Rn8_pi1 (Multiplicative.ofAdd (Point.some 0 y h)) =
-      cm8Rn8_cls 8 (Ne.isUnit (by norm_num)) := by
-  rw [cm8Rn8_pi1, MonoidHom.comp_apply, μ_apply, μ₀_some,
-    μX_of_eval_f_eq_zero cm8Rn8_eval_f_zero]
-  refine cm8Rn8_map_cls _
-    (isUnit_mk_sub_X_add_fCofactor_of_eval_f_eq_zero cm8Rn8_eval_f_zero) ?_
-  change cm8Rn8_ev (AdjoinRoot.mk En8.f (C 0 - X + En8.fCofactor 0)) = 8
-  rw [cm8Rn8_ev_mk, eval_add, eval_sub, eval_C, eval_X, eval_fCofactor_self]
-  change (0 : ℚ) - 0 + (3 * 0 ^ 2 + 2 * 0 * 0 + 8) = 8
-  norm_num
-
-/-- The key identity: if `2 t x = t ^ 2 - 8` with `t ≠ 0`, then `2 t (x - θ) = (t - θ) ^ 2`,
-so that the value of `cm8Rn8_pi2` at a point `(x, y)` is the class of the rational number
-`2 t`. -/
-lemma cm8Rn8_pi2_of_param {x y : ℚ} (h : En8.Nonsingular x y) (hx : x ≠ 0) {t : ℚ} (ht : t ≠ 0)
-    (hrel : 2 * t * x = t ^ 2 - 8) :
-    cm8Rn8_pi2 (Multiplicative.ofAdd (Point.some x y h)) =
-      cm8Rn8_cls (cm8Rn8_of (2 * t)) ((mul_ne_zero two_ne_zero ht).isUnit.map cm8Rn8_of) := by
-  obtain ⟨hu, hμ⟩ := cm8Rn8_mu_some h hx
-  have hb : (cm8Rn8_pr : En8.A →* En8.A' 0) (AdjoinRoot.mk En8.f (C x - X)) =
-      cm8Rn8_of x - cm8Rn8_theta := by
-    change AdjoinRoot.mk (En8.fCofactor 0) (C x - X) = _
-    exact cm8Rn8_mk_sub x
-  rw [cm8Rn8_pi2, MonoidHom.comp_apply, hμ, cm8Rn8_map_cls _ hu hb, cm8Rn8_cls_eq_iff]
-  refine ⟨cm8Rn8_of t - cm8Rn8_theta, ?_⟩
-  have h2 := congrArg cm8Rn8_of hrel
-  simp only [map_mul, map_sub, map_pow, map_ofNat] at h2 ⊢
-  linear_combination h2 - cm8Rn8_theta_sq
-
-/-! ### The image of the descent homomorphism -/
+/-! #### The image of the descent homomorphism -/
 
 /-- The first component takes at most two values: `1` and its value at `T = (0, 0)`. -/
-lemma cm8Rn8_pi1_mem (P : En8.Point) :
-    cm8Rn8_pi1 (Multiplicative.ofAdd P) = 1 ∨
-      cm8Rn8_pi1 (Multiplicative.ofAdd P) =
-        cm8Rn8_pi1 (Multiplicative.ofAdd (Point.some 0 0 cm8Rn8_nonsingular_T)) := by
+lemma cm8Rn8_alpha_mem (P : En8.Point) :
+    cm8Rn8_alpha (Multiplicative.ofAdd P) = 1 ∨
+      cm8Rn8_alpha (Multiplicative.ofAdd P) =
+        cm8Rn8_alpha (Multiplicative.ofAdd (Point.some 0 0 cm8Rn8_nonsingular_T)) := by
   rcases P with _ | ⟨x, y, h⟩
-  · exact Or.inl (map_one cm8Rn8_pi1)
+  · exact Or.inl (map_one cm8Rn8_alpha)
   · by_cases hx : x = 0
     · subst hx
       right
-      rw [cm8Rn8_pi1_zero, cm8Rn8_pi1_zero]
-    · rw [cm8Rn8_pi1_some h hx, cm8Rn8_pi1_zero]
+      rw [cm8Rn8_alpha_zero, cm8Rn8_alpha_zero]
+    · rw [cm8Rn8_alpha_some h hx, cm8Rn8_alpha_zero]
       rcases cm8Rn8_x_class ((cm8Rn8_equation_iff x y).mp h.1) hx with hsq | hsq
       · exact Or.inl ((cm8Rn8_cls_eq_one_iff _).mpr hsq)
       · exact Or.inr ((cm8Rn8_cls_eq_iff _ _).mpr hsq)
 
+/-- The values of the two components at the point `G = (1, 3)`: the first one is trivial and the
+second one is the class of `8` (here `u = 1` and `t = 4`). -/
+lemma cm8Rn8_alpha_beta_G :
+    cm8Rn8_alpha (Multiplicative.ofAdd (Point.some 1 3 cm8Rn8_nonsingular_G)) = 1 ∧
+      cm8Rn8_beta (Multiplicative.ofAdd (Point.some 1 3 cm8Rn8_nonsingular_G)) =
+        cm8Rn8_cls (cm8Rn8_of En8 (2 * 4))
+          ((mul_ne_zero two_ne_zero (by norm_num)).isUnit.map (cm8Rn8_of En8)) := by
+  refine ⟨?_, cm8Rn8_beta_of_param cm8Rn8_nonsingular_G one_ne_zero (by norm_num) (by norm_num)⟩
+  rw [cm8Rn8_alpha_some _ one_ne_zero, cm8Rn8_cls_eq_one_iff]
+  exact ⟨1, by norm_num⟩
+
 /-- On the kernel of the first component, `μ` takes at most two values: `1` and its value at
 `G = (1, 3)`. -/
-lemma cm8Rn8_mu_of_pi1_eq_one (Q : En8.Point) (h1 : cm8Rn8_pi1 (Multiplicative.ofAdd Q) = 1) :
+lemma cm8Rn8_mu_of_alpha_eq_one (Q : En8.Point)
+    (h1 : cm8Rn8_alpha (Multiplicative.ofAdd Q) = 1) :
     μ (Multiplicative.ofAdd Q) = 1 ∨
       μ (Multiplicative.ofAdd Q) =
         μ (Multiplicative.ofAdd (Point.some 1 3 cm8Rn8_nonsingular_G)) := by
@@ -12511,43 +12719,33 @@ lemma cm8Rn8_mu_of_pi1_eq_one (Q : En8.Point) (h1 : cm8Rn8_pi1 (Multiplicative.o
   · exact Or.inl (map_one μ)
   · by_cases hx : x = 0
     · subst hx
-      rw [cm8Rn8_pi1_zero, cm8Rn8_cls_eq_one_iff] at h1
+      rw [cm8Rn8_alpha_zero, cm8Rn8_cls_eq_one_iff] at h1
       exact absurd h1 (by norm_num)
-    · have h1' := h1
-      rw [cm8Rn8_pi1_some h hx, cm8Rn8_cls_eq_one_iff] at h1'
+    · -- `x` is a nonzero square `u ^ 2`, and `t = y / u + x`
+      have h1' := h1
+      rw [cm8Rn8_alpha_some h hx, cm8Rn8_cls_eq_one_iff] at h1'
       obtain ⟨u, hu⟩ := h1'
-      have hu0 : u ≠ 0 := by
-        rintro rfl
-        exact hx (by rw [hu, mul_zero])
-      have he := (cm8Rn8_equation_iff x y).mp h.1
-      -- `w = y / u` satisfies `w ^ 2 = x ^ 2 + 8`, and `t = w + x`
-      have hw : (y / u) ^ 2 = x ^ 2 + 8 := by
-        rw [div_pow, div_eq_iff (pow_ne_zero 2 hu0), he, hu]
-        ring
-      have hrel : 2 * (y / u + x) * x = (y / u + x) ^ 2 - 8 := by linear_combination -hw
-      have ht0 : y / u + x ≠ 0 := by
-        intro h0
-        rw [h0] at hrel
-        norm_num at hrel
-      have hπ2 := cm8Rn8_pi2_of_param h hx ht0 hrel
-      have hG1 : cm8Rn8_pi1 (Multiplicative.ofAdd (Point.some 1 3 cm8Rn8_nonsingular_G)) = 1 := by
-        rw [cm8Rn8_pi1_some _ one_ne_zero, cm8Rn8_cls_eq_one_iff]
-        exact ⟨1, by norm_num⟩
-      have hG2 := cm8Rn8_pi2_of_param cm8Rn8_nonsingular_G one_ne_zero (t := 4)
-        (by norm_num) (by norm_num)
-      rcases cm8Rn8_isSquare_of_or (s := 2 * (y / u + x)) (z := 4 * (y / u + x) * u)
-        (by linear_combination (8 * (y / u + x)) * hrel - (16 * (y / u + x) ^ 2) * hu)
+      obtain ⟨t, ht0, hrel, hz⟩ :=
+        cm8Rn8_exists_param ((cm8Rn8_equation_iff x y).mp h.1) hu hx (by norm_num)
+      have hβ := cm8Rn8_beta_of_param h hx ht0 hrel
+      obtain ⟨hG1, hG2⟩ := cm8Rn8_alpha_beta_G
+      rcases cm8Rn8_isSquare_of_or (s := 2 * t) (z := 4 * t * u) (by linear_combination hz)
         with hsq | hsq
-      · refine Or.inl (cm8Rn8_mu_eq_one h1 ?_)
-        rw [hπ2, cm8Rn8_cls_eq_one_iff]
+      · -- `2 t` is a square in `ℚ[X] / (X ^ 2 + 8)`: both components are trivial
+        refine Or.inl (cm8Rn8_mu_eq_one cm8Rn8_eval_f_zero h1 ?_)
+        change cm8Rn8_beta (Multiplicative.ofAdd (Point.some x y h)) = 1
+        rw [hβ, cm8Rn8_cls_eq_one_iff]
         exact hsq
-      · right
+      · -- `16 t` is a square in `ℚ[X] / (X ^ 2 + 8)`: both components of `(x, y) + G` are trivial
+        right
         have h3 : μ (Multiplicative.ofAdd (Point.some x y h) *
             Multiplicative.ofAdd (Point.some 1 3 cm8Rn8_nonsingular_G)) = 1 := by
-          refine cm8Rn8_mu_eq_one ?_ ?_
-          · rw [map_mul, h1, hG1, mul_one]
-          · rw [map_mul, hπ2, hG2, cm8Rn8_cls_mul, cm8Rn8_cls_eq_one_iff, ← map_mul]
-            have e : 2 * (y / u + x) * (2 * 4) = 2 * (y / u + x) * 8 := by ring
+          refine cm8Rn8_mu_eq_one cm8Rn8_eval_f_zero ?_ ?_
+          · change cm8Rn8_alpha _ = 1
+            rw [map_mul, h1, hG1, mul_one]
+          · change cm8Rn8_beta _ = 1
+            rw [map_mul, hβ, hG2, cm8Rn8_cls_mul, cm8Rn8_cls_eq_one_iff, ← map_mul]
+            have e : 2 * t * (2 * 4) = 2 * t * 8 := by ring
             rw [e]
             exact hsq
         rw [map_mul] at h3
@@ -12561,14 +12759,15 @@ lemma cm8Rn8_mu_mem (P : En8.Point) :
         μ (Multiplicative.ofAdd (Point.some 0 0 cm8Rn8_nonsingular_T)) *
           μ (Multiplicative.ofAdd (Point.some 1 3 cm8Rn8_nonsingular_G))} : Set En8.M) := by
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
-  rcases cm8Rn8_pi1_mem P with h1 | h1
-  · rcases cm8Rn8_mu_of_pi1_eq_one P h1 with h | h
+  rcases cm8Rn8_alpha_mem P with h1 | h1
+  · rcases cm8Rn8_mu_of_alpha_eq_one P h1 with h | h
     · exact Or.inl h
     · exact Or.inr (Or.inr (Or.inl h))
-  · have h2 : cm8Rn8_pi1 (Multiplicative.ofAdd
+  · -- the first component of `P + T` is trivial
+    have h2 : cm8Rn8_alpha (Multiplicative.ofAdd
         (P + Point.some 0 0 cm8Rn8_nonsingular_T)) = 1 := by
       rw [ofAdd_add, map_mul, h1, cm8Rn8_modPow_mul_self]
-    rcases cm8Rn8_mu_of_pi1_eq_one _ h2 with h | h
+    rcases cm8Rn8_mu_of_alpha_eq_one _ h2 with h | h
     · rw [ofAdd_add, map_mul] at h
       right; left
       rw [mul_eq_one_iff_eq_inv.mp h, M.inv_eq_self]
@@ -12576,7 +12775,7 @@ lemma cm8Rn8_mu_mem (P : En8.Point) :
       right; right; right
       rw [mul_comm, ← h, mul_assoc, M.mul_self, mul_one]
 
-/-- The image of `μ` has four elements. -/
+/-- The image of `μ` has four elements: `1`, `μ(T)`, `μ(G)` and `μ(T) μ(G)`. -/
 lemma cm8Rn8_card_range : Nat.card (μ (W := En8)).range = 4 := by
   have h : Nat.card (μ (W := En8)).range = ((μ (W := En8)).range : Set En8.M).ncard := rfl
   have hset : ((μ (W := En8)).range : Set En8.M) =
@@ -12596,46 +12795,44 @@ lemma cm8Rn8_card_range : Nat.card (μ (W := En8)).range = 4 := by
       · exact ⟨_, rfl⟩
       · exact mul_mem ⟨_, rfl⟩ ⟨_, rfl⟩
   -- the values of the two components at `T` and `G`
-  have hT1 := cm8Rn8_pi1_zero cm8Rn8_nonsingular_T
-  have hG1 := cm8Rn8_pi1_some cm8Rn8_nonsingular_G one_ne_zero
-  have hG2 := cm8Rn8_pi2_of_param cm8Rn8_nonsingular_G one_ne_zero (t := 4)
-    (by norm_num) (by norm_num)
+  have hT1 := cm8Rn8_alpha_zero cm8Rn8_nonsingular_T
+  obtain ⟨hG1, hG2⟩ := cm8Rn8_alpha_beta_G
+  -- `μ(T) ≠ 1`: `8` is not a rational square
   have ha : μ (Multiplicative.ofAdd (Point.some 0 0 cm8Rn8_nonsingular_T)) ≠ 1 := by
     intro h0
-    have h1 : cm8Rn8_pi1 (Multiplicative.ofAdd (Point.some 0 0 cm8Rn8_nonsingular_T)) = 1 := by
-      rw [cm8Rn8_pi1, MonoidHom.comp_apply, h0, map_one]
+    have h1 : cm8Rn8_alpha (Multiplicative.ofAdd (Point.some 0 0 cm8Rn8_nonsingular_T)) = 1 := by
+      rw [cm8Rn8_alpha, cm8Rn8_pi1, MonoidHom.comp_apply, h0, map_one]
     rw [hT1, cm8Rn8_cls_eq_one_iff] at h1
     exact absurd h1 (by norm_num)
+  -- `μ(G) ≠ 1`: `8` is not a square in `ℚ[X] / (X ^ 2 + 8)`
   have hb : μ (Multiplicative.ofAdd (Point.some 1 3 cm8Rn8_nonsingular_G)) ≠ 1 := by
     intro h0
-    have h1 : cm8Rn8_pi2 (Multiplicative.ofAdd (Point.some 1 3 cm8Rn8_nonsingular_G)) = 1 := by
-      rw [cm8Rn8_pi2, MonoidHom.comp_apply, h0, map_one]
-    rw [hG2, cm8Rn8_cls_eq_one_iff, cm8Rn8_isSquare_of_iff] at h1
+    have h1 : cm8Rn8_beta (Multiplicative.ofAdd (Point.some 1 3 cm8Rn8_nonsingular_G)) = 1 := by
+      rw [cm8Rn8_beta, cm8Rn8_pi2, MonoidHom.comp_apply, h0, map_one]
+    rw [hG2, cm8Rn8_cls_eq_one_iff, cm8Rn8_isSquare_of_En8_iff] at h1
     exact absurd h1 (by norm_num)
+  -- `μ(T) ≠ μ(G)`: their first components differ
   have hab : μ (Multiplicative.ofAdd (Point.some 0 0 cm8Rn8_nonsingular_T)) ≠
       μ (Multiplicative.ofAdd (Point.some 1 3 cm8Rn8_nonsingular_G)) := by
     intro h0
-    have h1 : cm8Rn8_pi1 (Multiplicative.ofAdd (Point.some 0 0 cm8Rn8_nonsingular_T)) =
-        cm8Rn8_pi1 (Multiplicative.ofAdd (Point.some 1 3 cm8Rn8_nonsingular_G)) := by
-      rw [cm8Rn8_pi1, MonoidHom.comp_apply, MonoidHom.comp_apply, h0]
-    rw [hT1, hG1, cm8Rn8_cls_eq_iff] at h1
+    have h1 : cm8Rn8_alpha (Multiplicative.ofAdd (Point.some 0 0 cm8Rn8_nonsingular_T)) =
+        cm8Rn8_alpha (Multiplicative.ofAdd (Point.some 1 3 cm8Rn8_nonsingular_G)) := by
+      rw [cm8Rn8_alpha, cm8Rn8_pi1, MonoidHom.comp_apply, MonoidHom.comp_apply, h0]
+    rw [hT1, hG1, cm8Rn8_cls_eq_one_iff] at h1
     exact absurd h1 (by norm_num)
   rw [h, hset]
   exact cm8Rn8_ncard_four ha hb hab (M.mul_self _)
 
-/-- The subgroup of doubles has index `4` in the group of rational points of `En8`. -/
-lemma cm8Rn8_index : (nsmulAddMonoidHom (α := En8.Point) 2).range.index = 4 := by
-  rw [← AddSubgroup.index_toSubgroup, ← ker_μ_eq, Subgroup.index_ker, cm8Rn8_card_range]
-
 end cm8Rn8_descent
 
-/-- The group of rational points of `En8` has rank one: by the Mordell-Weil theorem the index `4`
-of the subgroup of doubles is `2 ^ rank` times the number `2` of points killed by `2`. -/
+/-- The group of rational points of `En8` has rank one: by the Mordell-Weil theorem the number `4`
+of elements of the image of the 2-descent homomorphism is `2 ^ rank` times the number `2` of
+points killed by `2`. -/
 theorem finrank_point_En8 : Module.finrank ℤ En8.Point = 1 := by
   haveI := isElliptic_En8
-  haveI : IsAddFG En8.Point := WeierstrassCurve.Affine.fg_point_of_numberField
-  have h := AddSubgroup.index_range_nsmul_of_fg En8.Point (n := 2) two_ne_zero
-  rw [cm8Rn8_index, cm8Rn8_card_ker] at h
+  haveI := cm8Rn8_isCharNeTwoNF
+  have h := cm8Rn8_card_range_mu En8
+  rw [cm8Rn8_card_range, cm8Rn8_card_ker] at h
   have h2 : 2 ^ Module.finrank ℤ En8.Point = 2 ^ 1 := by omega
   exact Nat.pow_right_injective le_rfl h2
 
