@@ -16790,8 +16790,8 @@ namespace OMATW
 
 /-- A weight that is periodic in the first variable is invariant under the translations of the
 first variable by the multiples of the period. -/
-lemma tw4TG1_periodic_fst {M : ℕ} {φ : ℤ → ℤ → ℤ} (h : IsPeriodic2 M φ) (a b k : ℤ) :
-    φ (a + k * M) b = φ a b := by
+lemma tw4TG1_periodic_fst {M : ℕ} {w : ℤ → ℤ → ℤ} (h : IsPeriodic2 M w) (a b k : ℤ) :
+    w (a + k * M) b = w a b := by
   induction k using Int.induction_on with
   | zero => simp
   | succ i ih =>
@@ -16805,8 +16805,8 @@ lemma tw4TG1_periodic_fst {M : ℕ} {φ : ℤ → ℤ → ℤ} (h : IsPeriodic2 
 
 /-- A weight that is periodic in the second variable is invariant under the translations of the
 second variable by the multiples of the period. -/
-lemma tw4TG1_periodic_snd {M : ℕ} {φ : ℤ → ℤ → ℤ} (h : IsPeriodic2 M φ) (a b k : ℤ) :
-    φ a (b + k * M) = φ a b := by
+lemma tw4TG1_periodic_snd {M : ℕ} {w : ℤ → ℤ → ℤ} (h : IsPeriodic2 M w) (a b k : ℤ) :
+    w a (b + k * M) = w a b := by
   induction k using Int.induction_on with
   | zero => simp
   | succ i ih =>
@@ -16819,8 +16819,8 @@ lemma tw4TG1_periodic_snd {M : ℕ} {φ : ℤ → ℤ → ℤ} (h : IsPeriodic2 
     ring
 
 /-- A periodic weight only depends on the residues of its arguments modulo the period. -/
-lemma tw4TG1_periodic_emod {M : ℕ} {φ : ℤ → ℤ → ℤ} (h : IsPeriodic2 M φ) (a b : ℤ) :
-    φ (a % (M : ℤ)) (b % (M : ℤ)) = φ a b := by
+lemma tw4TG1_periodic_emod {M : ℕ} {w : ℤ → ℤ → ℤ} (h : IsPeriodic2 M w) (a b : ℤ) :
+    w (a % (M : ℤ)) (b % (M : ℤ)) = w a b := by
   have e1 : a % (M : ℤ) = a + (-(a / (M : ℤ))) * M := by
     have := Int.emod_add_mul_ediv a (M : ℤ)
     linarith
@@ -16835,17 +16835,17 @@ lemma tw4TG1_emod_mem {M : ℕ} (hM : 0 < M) (a : ℤ) : a % (M : ℤ) ∈ Finse
   exact Finset.mem_Ico.mpr ⟨Int.emod_nonneg _ hM'.ne', Int.emod_lt_of_pos _ hM'⟩
 
 /-- A periodic weight is bounded. -/
-lemma tw4TG1_exists_bound {M : ℕ} (hM : 0 < M) {φ : ℤ → ℤ → ℤ} (h : IsPeriodic2 M φ) :
-    ∃ B : ℤ, 0 ≤ B ∧ ∀ a b : ℤ, |φ a b| ≤ B := by
-  refine ⟨∑ r ∈ Finset.Ico (0 : ℤ) M, ∑ s ∈ Finset.Ico (0 : ℤ) M, |φ r s|, ?_, fun a b ↦ ?_⟩
+lemma tw4TG1_exists_bound {M : ℕ} (hM : 0 < M) {w : ℤ → ℤ → ℤ} (h : IsPeriodic2 M w) :
+    ∃ B : ℤ, 0 ≤ B ∧ ∀ a b : ℤ, |w a b| ≤ B := by
+  refine ⟨∑ r ∈ Finset.Ico (0 : ℤ) M, ∑ s ∈ Finset.Ico (0 : ℤ) M, |w r s|, ?_, fun a b ↦ ?_⟩
   · exact Finset.sum_nonneg fun r _ ↦ Finset.sum_nonneg fun s _ ↦ abs_nonneg _
   · rw [← tw4TG1_periodic_emod h a b]
-    calc |φ (a % (M : ℤ)) (b % (M : ℤ))|
-        ≤ ∑ s ∈ Finset.Ico (0 : ℤ) M, |φ (a % (M : ℤ)) s| :=
-          Finset.single_le_sum (f := fun s ↦ |φ (a % (M : ℤ)) s|) (fun s _ ↦ abs_nonneg _)
+    calc |w (a % (M : ℤ)) (b % (M : ℤ))|
+        ≤ ∑ s ∈ Finset.Ico (0 : ℤ) M, |w (a % (M : ℤ)) s| :=
+          Finset.single_le_sum (f := fun s ↦ |w (a % (M : ℤ)) s|) (fun s _ ↦ abs_nonneg _)
             (tw4TG1_emod_mem hM b)
-      _ ≤ ∑ r ∈ Finset.Ico (0 : ℤ) M, ∑ s ∈ Finset.Ico (0 : ℤ) M, |φ r s| :=
-          Finset.single_le_sum (f := fun r ↦ ∑ s ∈ Finset.Ico (0 : ℤ) M, |φ r s|)
+      _ ≤ ∑ r ∈ Finset.Ico (0 : ℤ) M, ∑ s ∈ Finset.Ico (0 : ℤ) M, |w r s| :=
+          Finset.single_le_sum (f := fun r ↦ ∑ s ∈ Finset.Ico (0 : ℤ) M, |w r s|)
             (fun r _ ↦ Finset.sum_nonneg fun s _ ↦ abs_nonneg _) (tw4TG1_emod_mem hM a)
 
 -- Part 2: the integer points of the circle and the bound for the coefficients.
