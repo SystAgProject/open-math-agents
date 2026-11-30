@@ -2,26 +2,27 @@ import OMAMW
 
 /-
 # The weak Birch and Swinnerton-Dyer conjecture for the congruent number curve y^2 = x^3 - N^2 x of EVERY squarefree
-# N < 100 other than 34, 41, 65 (58 values of N), and for the 2-isogenous companions of 29 of them.
+# N < 100: 25 curves of rank 0, 33 of rank 1 and 3 of RANK 2 (N = 34, 41, 65); and for the 2-isogenous companions
+# of 29 of them.
 
 Produced during the live event of 29-30 November 2026 on the Birch and Swinnerton-Dyer conjecture
 (FormalConjectures/Millennium/BSD.lean: WeierstrassCurve.Affine.NumberField.WeakBSD E :=
  ∃ L, HasseWeil.HasMeromorphicContinuation E L ∧ meromorphicOrderAt L 1 = Module.finrank ℤ E.Point).
 
-Main theorems (last part of the file, namespace OMACN4):
+Main theorems (last part of the file, namespace OMAR2F):
 
-  theorem weakBSD_congruent_lt_100 (N : ℕ) (hN : Squarefree N) (hlt : N < 100) (h34 : N ≠ 34) (h41 : N ≠ 41)
-      (h65 : N ≠ 65) :
+  theorem weakBSD_congruent_lt_100 (N : ℕ) (hN : Squarefree N) (hlt : N < 100) :
       WeierstrassCurve.Affine.NumberField.WeakBSD
         (⟨0, 0, 0, ((-((N : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ)
-  theorem finrank_congruent_lt_100: for the same N the rank is 1 if N ≡ 5, 6, 7 (mod 8) and 0 otherwise
-      (so, below 100, the squarefree congruent numbers are exactly the N ≡ 5, 6, 7 (mod 8) and 34, 41, 65).
-  theorem finrank_congruent_34_41_65: the three exceptions have rank 2. (Their L-functions vanish to order at least 2
-      at s = 1 numerically; no theorem about that order is proved here, so no statement of weak BSD for them.)
+  theorem finrank_congruent_lt_100: the rank is 2 for N = 34, 41, 65; otherwise 1 if N ≡ 5, 6, 7 (mod 8), 0 if not.
+  theorem rank_two_and_order_two: for N = 34, 41, 65 the rank is 2 and an entire continuation of the L-series has a
+      zero of order EXACTLY 2 at s = 1.
+  theorem weakBSD_rank_two; and OMAR2.weakBSD_C34, weakBSD_C41, weakBSD_C65 with the literals -1156, -1681, -4225.
 
 Rank 0: N = 1, 2, 3, 10, 11, 17, 19, 26, 33, 35, 42, 43, 51, 57, 58, 59, 66, 67, 73, 74, 82, 83, 89, 91, 97.
 Rank 1 (simple zero at s = 1): N = 5, 6, 7, 13, 14, 15, 21, 22, 23, 29, 30, 31, 37, 38, 39, 46, 47, 53, 55, 61, 62, 69,
 70, 71, 77, 78, 79, 85, 86, 87, 93, 94, 95.
+Rank 2 (double zero at s = 1): N = 34, 41, 65.
 
 Companions (namespaces OMACN, OMACN3: theorems weakBSD_C<N>_iso): y^2 = x^3 + 4 N^2 x (N odd) and y^2 = x^3 + (N/2)^2 x
 (N even) for N = 3, 5, 6, 7, 10, 11, 13, 14, 15, 19, 23, 26, 29, 31, 33, 35, 37, 42, 43, 47, 51, 57, 58, 59, 66, 67, 74,
@@ -34,22 +35,32 @@ proofs/WeierstrassCurve.Affine.Rat.weakBSD.R1.H1.lean (git blob 86006b98cb8ae9d4
 repository lefttosolve2/open-math-agents (the Mordell-Weil theorem over ℚ by descent), built as described in the
 header of weakBSD_j1728.lean (same directory).
 
+THE RANK 2 CASES. For N = 34, 41, 65 the functional equation has sign +1, so the order at s = 1 is even, and:
+  (1) L(1) = 0 EXACTLY (namespaces OMABL, OMAR2: Sodd_41, Seven_17, Sodd_65). This is not a numerical statement.
+      By Birch's formula, L(C_p, 1) is a nonzero multiple of Σ_a χ(a) β(a/p), where β(r) in ℤ[i] is the value at the
+      cusp r of the modular symbol of y^2 = x^3 - x (level 32) or y^2 = x^3 - 4x (level 64). The values β are
+      determined by two moves (translation by 1/4, which multiplies by i, and the Fricke involution, β ↦ 1 - β):
+      a continued fraction algorithm computes them in ℤ[i] (leadB2_beta32, leadB2_beta64, with soundness lemmas),
+      and the kernel evaluates the sums: they are (0, 0) for p = 41 at level 32, for p = 17 at level 64 (N = 34),
+      and for 65 = 5 · 13 at level 32 (Birch's formula for two primes). The same evaluator shows, for instance,
+      L(C_113, 1) ≠ 0 and L(C_137, 1) = 0.
+  (2) L'(1) = 0 by the functional equation.
+  (3) L''(1) ≠ 0 (namespace OMAR2: leadO2_order_two): with Λ(1 + u) = 2 ∫_1^∞ θ(t) cosh(u log t) dt one has
+      Λ''(1) = 2 Σ c(m) J2(κ m), J2(a) = ∫_1^∞ exp(-a t) (log t)^2 dt; the sum is positive by kernel-checked rational
+      bounds (≥ 297.0, 134.0, 698.4 for N = 41, 34, 65).
+  (4) Rank 2 (namespace OMART): two independent points and the 2-descent bound.
+
 Structure.
   Parts 1 to 4: the content of hasseWeil_twists.lean (same directory): the eight base curves and their twists.
-  Part 5 (namespace OMARN): functional equations of the twists with their signs; L(C_N, 1) = 0 for N ≡ 5, 6, 7 (mod 8);
-     Hecke's argument for the order at s = 1.
-  Part 6 (namespace OMARK): ranks by 2-descent on the merged Mordell-Weil proof (P ↦ (x(P), x(P) - n) modulo
-     squares, kernel 2E(ℚ)); rank 0 of C_p for every prime p ≡ 3 (mod 8).
-  Part 7 (namespace OMAOR): the exact orders at s = 1 for every squarefree N < 100 except 34, 41, 65, by rigorous
-     numerics (exact tables of coefficients, rational enclosures of exponentials and exponential integrals,
-     geometric tails; the final inequalities are closed rational terms checked by kernel reduction).
-  Part 8 (namespace OMARS): rank 0 families: 2p (p ≡ 5 mod 8), pq, 2pq under residue conditions, products of
-     arbitrarily many primes (Iskra).
-  Part 9 (namespace OMART): the ranks of the 32 remaining curves: explicit generators for the rank 1 cases
-     (for instance N = 53, 61, 71, 79), complete 2-descents on pairs of classes for N = 42, 66, and SECOND descents
-     for N = 17, 73, 89, 97 (conics X^2 + Y^2 = a W^2) and N = 82 (conic X^2 - 2 Y^2 = D W^2), where the first
-     descent leaves a non-trivial 2-Selmer group; rank 2 for N = 34, 41, 65.
-  Part 10 (namespaces OMACN, OMACN3, OMACN4): the combinations.
+  Part 5 (namespace OMARN): functional equations of the twists with their signs; Hecke's argument.
+  Part 6 (namespace OMARK): ranks by 2-descent; rank 0 of C_p for every prime p ≡ 3 (mod 8).
+  Part 7 (namespace OMAOR): the exact orders 0 and 1 at s = 1 by rigorous numerics.
+  Part 8 (namespace OMARS): rank 0 families.
+  Part 9 (namespace OMART): the ranks of 32 further curves (second descents for 17, 73, 82, 89, 97), rank 2 for
+     34, 41, 65.
+  Part 10 (namespace OMABL): modular symbols modulo 2 (content of weakBSD_infinite_family.lean).
+  Part 11 (namespaces OMACN, OMACN3, OMACN4): the combinations for ranks 0 and 1.
+  Part 12 (namespaces OMAR2, OMABL, OMAR2F): the rank 2 cases and the final statements.
 -/
 
 /- Library: everything proved so far (weak BSD for the eight curves; Hasse-Weil for their twists). -/
@@ -44689,6 +44700,3826 @@ theorem leadT_finrank_C65 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
 
 end OMART
 
+/-!
+`L(C_p, 1) ≠ 0` for every prime `p ≡ 3 (mod 8)`, and the weak Birch and Swinnerton-Dyer conjecture
+for infinitely many congruent number curves.
+
+`C_N : y² = x³ - N² x` is the congruent number curve of `N`.
+
+Goal theorems (namespace `OMABL`).
+
+* `congruentNumber_order_zero`: for a prime `p ≡ 3 (mod 8)`, the L-function of `C_p` has an entire
+  continuation `L` with `L 1 ≠ 0`, of order `0` at `s = 1`.
+* `weakBSD_congruent_prime`: the weak Birch and Swinnerton-Dyer conjecture for `C_p`,
+  `p ≡ 3 (mod 8)` prime (order of vanishing `0` = rank `0`).
+* `infinite_weakBSD_congruent`: it holds for infinitely many primes `p`.
+
+The proof: modular symbols modulo `2`.
+
+Let `c(m) = OMACM8.cmTw m` be the coefficients of the L-function of `E₁ : y² = x³ - x`
+(conductor `32`). On the upper half plane let `f(z) = ∑ c(m) e(m z)` and
+`F(z) = ∑ (c(m)/m) e(m z)`.
+
+* S1 (`leadB_hasDerivAt_F`, `leadB_fricke_f`, `leadB_fricke_F`, `leadB_F_add_quarter`,
+  `leadB_f_horizontal`, `leadB_F_horizontal`), for a general sequence and a general level:
+  `F' = 2πi f`; the functional equation of the theta series gives `f(-1/(N z)) = -N z² f(z)`
+  (identity theorem) and `F(-1/(N z)) + F(z) = ω`; `F(z + 1/4) = i F(z)`; horizontal estimates
+  with the sharp exponent `3`.
+* S2 (`leadB_Good`, `leadB_good_add_quarter`, `leadB_good_parabolic`, `leadB_good_inv`,
+  `leadB_cusps`, `leadB_star`): every rational cusp `r` is good: `F(r + i t) → ω₀ β` as `t → 0+`,
+  with `β ∈ ℤ[i]` whose class modulo `(2 + 2i)` is given by a table (`leadB_cls`, checked by
+  `decide`); in particular `β ≡ 1` at the cusps `a / p`.
+* S3 (`leadB_hecke`, `leadB_sum_beta`): the Hecke relation at `p ≡ 3 (mod 4)` gives `∑ β_a = -1`.
+* S4 (`leadB_gauss`, `leadB_birch`, `leadB_birch_limit`): Birch's formula
+  `ω₀ ∑ χ(a) β_a = G ω_p`, where `ω_p = 2 ∑ c_p(m) exp(-κ_p m) / m` for the twisted coefficients.
+* S5 (`leadB_twisted_sum_ne_zero`): parity: `∑ χ(a) β_a ≠ 0` when `p ≡ 3 (mod 8)`.
+* S6 (`leadB_S_ne_zero`, `leadB_entire_of_ne_zero` and the goal theorems): the conclusion, with
+  Hecke's argument from the library (`OMACM8.exists_entire_of_theta_fe_even`), the rank `0` from
+  the library (`OMARK.leadR_finrank_prime_three_mod_eight`) and Dirichlet's theorem.
+
+Supplements (same file, after the goal theorems; not needed for them).
+
+* Supplement 1: the statements for the twists `OMATW.ETw 1 p`, and for the 2-isogenous curves
+  `y² = x³ + 4 p² x`, `p ≡ 3 (mod 8)`: `leadB_weakBSD_companion_prime`,
+  `leadB_infinite_weakBSD_companion`.
+* Supplement 2: **level `64`**. `L(C_{2p}, 1) ≠ 0` for every prime `p ≡ 5 (mod 8)`
+  (`leadB_congruent_two_mul_order_zero`, `leadB_order_zero_ETw_four`), and the same for
+  `y² = x³ + p² x` (`leadB_order_zero_ETw_neg_one`): general Hecke relation, Birch formula and
+  parity lemma (`leadB_hecke_gen`, `leadB_birch_gen`, `leadB_parity_gen`), the table of level `64`
+  (`leadB_cls64`, `leadB_cusps64`, `leadB_star64`).
+* Supplement 3: the rank of `C_{2p}` and of `y² = x³ + p² x` is `0` for a prime `p ≡ 5 (mod 8)`
+  (`leadB_finrank_two_prime`, `leadB_finrank_pos_prime`, 2-descent with the tools of `OMARK`),
+  hence **weak BSD for `C_{2p}`, `p ≡ 5 (mod 8)`**: `leadB_weakBSD_congruent_two_prime`,
+  `leadB_infinite_weakBSD_congruent_two_prime`, `leadB_weakBSD_pos_prime`,
+  `leadB_infinite_weakBSD_pos_prime`; and `leadB_weakBSD_congruent_number_curve` for both
+  families of congruent number curves (`N = p ≡ 3 (mod 8)` and `N = 2 p`, `p ≡ 5 (mod 8)`).
+-/
+
+namespace OMABL
+
+open Filter Topology
+
+/-! ## Stage S1a: the series `f` and `F` on the upper half plane -/
+
+/-- The exponential `e(m z) = exp (2 π i m z)`. -/
+noncomputable def leadB_e (m : ℕ) (z : ℂ) : ℂ :=
+  Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (m : ℂ) * z)
+
+/-- `f(z) = ∑ c(m) e(m z)`. -/
+noncomputable def leadB_f (c : ℕ → ℝ) (z : ℂ) : ℂ :=
+  ∑' m : ℕ, (c m : ℂ) * leadB_e m z
+
+/-- `F(z) = ∑ (c(m) / m) e(m z)`. -/
+noncomputable def leadB_F (c : ℕ → ℝ) (z : ℂ) : ℂ :=
+  ∑' m : ℕ, (c m : ℂ) / (m : ℂ) * leadB_e m z
+
+lemma leadB_norm_e (m : ℕ) (z : ℂ) :
+    ‖leadB_e m z‖ = Real.exp (-(2 * Real.pi * m * z.im)) := by
+  unfold leadB_e
+  rw [Complex.norm_exp]
+  congr 1
+  have h : (2 * (Real.pi : ℂ) * Complex.I * (m : ℂ) * z) =
+      ((2 * Real.pi * m : ℝ) : ℂ) * (Complex.I * z) := by
+    push_cast
+    ring
+  rw [h, Complex.re_ofReal_mul, Complex.I_mul_re]
+  ring
+
+lemma leadB_e_add (m : ℕ) (z w : ℂ) : leadB_e m (z + w) = leadB_e m z * leadB_e m w := by
+  unfold leadB_e
+  rw [← Complex.exp_add]
+  congr 1
+  ring
+
+lemma leadB_e_zero_left (z : ℂ) : leadB_e 0 z = 1 := by
+  unfold leadB_e
+  simp
+
+lemma leadB_hasDerivAt_e (m : ℕ) (z : ℂ) :
+    HasDerivAt (leadB_e m) (leadB_e m z * (2 * (Real.pi : ℂ) * Complex.I * (m : ℂ))) z := by
+  have h := ((hasDerivAt_id z).const_mul (2 * (Real.pi : ℂ) * Complex.I * (m : ℂ))).cexp
+  simp only [id, mul_one] at h
+  exact h
+
+lemma leadB_differentiable_e (m : ℕ) : Differentiable ℂ (leadB_e m) :=
+  fun z ↦ (leadB_hasDerivAt_e m z).differentiableAt
+
+/-! ### The majorant series -/
+
+/-- The majorant `∑ m² exp (-2 π m τ)`. -/
+noncomputable def leadB_B (τ : ℝ) : ℝ :=
+  ∑' m : ℕ, (m : ℝ) ^ 2 * Real.exp (-(2 * Real.pi * m * τ))
+
+lemma leadB_B_term_le {τ : ℝ} (hτ : 0 < τ) (m : ℕ) :
+    (m : ℝ) ^ 2 * Real.exp (-(2 * Real.pi * m * τ)) ≤
+      2 / (Real.pi * τ) ^ 2 * Real.exp (-(Real.pi * τ)) ^ m := by
+  have hpi := Real.pi_pos
+  have hu : 0 ≤ Real.pi * τ * m := by positivity
+  have h1 := Real.quadratic_le_exp_of_nonneg hu
+  have h2 : Real.exp (-(2 * Real.pi * m * τ)) =
+      Real.exp (-(Real.pi * τ * m)) * Real.exp (-(Real.pi * τ * m)) := by
+    rw [← Real.exp_add]
+    congr 1
+    ring
+  have h3 : Real.exp (-(Real.pi * τ)) ^ m = Real.exp (-(Real.pi * τ * m)) := by
+    rw [← Real.exp_nat_mul]
+    congr 1
+    ring
+  have h4 : Real.exp (Real.pi * τ * m) * Real.exp (-(Real.pi * τ * m)) = 1 := by
+    rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+  have hE : 0 < Real.exp (-(Real.pi * τ * m)) := Real.exp_pos _
+  have hpt : 0 < (Real.pi * τ) ^ 2 := by positivity
+  rw [h2, h3, ← mul_assoc]
+  refine mul_le_mul_of_nonneg_right ?_ hE.le
+  rw [le_div_iff₀ hpt]
+  have h5 : (m : ℝ) ^ 2 * (Real.pi * τ) ^ 2 ≤ 2 * Real.exp (Real.pi * τ * m) := by
+    nlinarith
+  calc (m : ℝ) ^ 2 * Real.exp (-(Real.pi * τ * m)) * (Real.pi * τ) ^ 2
+      = ((m : ℝ) ^ 2 * (Real.pi * τ) ^ 2) * Real.exp (-(Real.pi * τ * m)) := by ring
+    _ ≤ (2 * Real.exp (Real.pi * τ * m)) * Real.exp (-(Real.pi * τ * m)) :=
+        mul_le_mul_of_nonneg_right h5 hE.le
+    _ = 2 := by rw [mul_assoc, h4, mul_one]
+
+lemma leadB_q_lt_one {τ : ℝ} (hτ : 0 < τ) : Real.exp (-(Real.pi * τ)) < 1 := by
+  rw [Real.exp_lt_one_iff]
+  have := Real.pi_pos
+  nlinarith
+
+lemma leadB_summable_B {τ : ℝ} (hτ : 0 < τ) :
+    Summable (fun m : ℕ ↦ (m : ℝ) ^ 2 * Real.exp (-(2 * Real.pi * m * τ))) := by
+  refine Summable.of_nonneg_of_le (fun m ↦ by positivity) (fun m ↦ leadB_B_term_le hτ m) ?_
+  exact (summable_geometric_of_lt_one (Real.exp_pos _).le (leadB_q_lt_one hτ)).mul_left _
+
+lemma leadB_B_nonneg (τ : ℝ) : 0 ≤ leadB_B τ :=
+  tsum_nonneg fun m ↦ by positivity
+
+/-- The majorant is `O(τ⁻³)` at `0` and tends to `0` at infinity. -/
+lemma leadB_B_le {τ : ℝ} (hτ : 0 < τ) : leadB_B τ ≤ 1 / τ ^ 2 + 1 / τ ^ 3 := by
+  have hpi := Real.pi_gt_three
+  have hq0 : 0 < Real.exp (-(Real.pi * τ)) := Real.exp_pos _
+  have hq1 := leadB_q_lt_one hτ
+  have hgeo := (summable_geometric_of_lt_one hq0.le hq1).mul_left (2 / (Real.pi * τ) ^ 2)
+  have h1 : leadB_B τ ≤ ∑' m : ℕ, 2 / (Real.pi * τ) ^ 2 * Real.exp (-(Real.pi * τ)) ^ m :=
+    (leadB_summable_B hτ).tsum_le_tsum (fun m ↦ leadB_B_term_le hτ m) hgeo
+  rw [tsum_mul_left, tsum_geometric_of_lt_one hq0.le hq1] at h1
+  have hpt : 0 < Real.pi * τ := by positivity
+  have h2 : Real.exp (-(Real.pi * τ)) ≤ 1 / (1 + Real.pi * τ) := by
+    rw [Real.exp_neg, ← one_div]
+    apply one_div_le_one_div_of_le (by positivity)
+    have := Real.add_one_le_exp (Real.pi * τ)
+    linarith
+  have h3 : Real.pi * τ / (1 + Real.pi * τ) ≤ 1 - Real.exp (-(Real.pi * τ)) := by
+    have : 1 - 1 / (1 + Real.pi * τ) = Real.pi * τ / (1 + Real.pi * τ) := by
+      field_simp
+      ring
+    linarith
+  have h4 : (1 - Real.exp (-(Real.pi * τ)))⁻¹ ≤ 1 + 1 / (Real.pi * τ) := by
+    rw [inv_le_comm₀ (by linarith) (by positivity)]
+    refine le_trans (le_of_eq ?_) h3
+    field_simp
+    ring
+  have h5 : 2 / (Real.pi * τ) ^ 2 * (1 - Real.exp (-(Real.pi * τ)))⁻¹ ≤
+      2 / (Real.pi * τ) ^ 2 * (1 + 1 / (Real.pi * τ)) :=
+    mul_le_mul_of_nonneg_left h4 (by positivity)
+  have h6 : 2 / (Real.pi * τ) ^ 2 * (1 + 1 / (Real.pi * τ)) =
+      2 / Real.pi ^ 2 * (1 / τ ^ 2) + 2 / Real.pi ^ 3 * (1 / τ ^ 3) := by
+    field_simp
+  have h7 : 2 / Real.pi ^ 2 ≤ 1 := by
+    rw [div_le_one (by positivity)]
+    nlinarith
+  have h8 : 2 / Real.pi ^ 3 ≤ 1 := by
+    rw [div_le_one (by positivity)]
+    have : (3 : ℝ) ^ 3 ≤ Real.pi ^ 3 := pow_le_pow_left₀ (by norm_num) hpi.le 3
+    linarith
+  have h9 : 0 ≤ 1 / τ ^ 2 := by positivity
+  have h10 : 0 ≤ 1 / τ ^ 3 := by positivity
+  nlinarith
+
+/-! ### Bounds for the terms -/
+
+lemma leadB_c_zero {c : ℕ → ℝ} (hc : ∀ m : ℕ, |c m| ≤ 3 * m) : c 0 = 0 := by
+  have h := hc 0
+  rw [Nat.cast_zero, mul_zero] at h
+  exact abs_nonpos_iff.mp h
+
+lemma leadB_norm_fterm_le {c : ℕ → ℝ} (hc : ∀ m : ℕ, |c m| ≤ 3 * m) (m : ℕ) {z : ℂ} {δ : ℝ}
+    (hz : δ ≤ z.im) :
+    ‖(c m : ℂ) * leadB_e m z‖ ≤ 3 * ((m : ℝ) ^ 2 * Real.exp (-(2 * Real.pi * m * δ))) := by
+  have hpi := Real.pi_pos
+  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, leadB_norm_e]
+  have h1 : Real.exp (-(2 * Real.pi * m * z.im)) ≤ Real.exp (-(2 * Real.pi * m * δ)) := by
+    apply Real.exp_le_exp.mpr
+    have : (0 : ℝ) ≤ 2 * Real.pi * m := by positivity
+    nlinarith
+  have h2 : |c m| ≤ 3 * (m : ℝ) ^ 2 := by
+    refine (hc m).trans ?_
+    rcases Nat.eq_zero_or_pos m with rfl | hm
+    · simp
+    · have : (1 : ℝ) ≤ m := by exact_mod_cast hm
+      nlinarith
+  calc |c m| * Real.exp (-(2 * Real.pi * m * z.im))
+      ≤ 3 * (m : ℝ) ^ 2 * Real.exp (-(2 * Real.pi * m * δ)) :=
+        mul_le_mul h2 h1 (Real.exp_pos _).le (by positivity)
+    _ = 3 * ((m : ℝ) ^ 2 * Real.exp (-(2 * Real.pi * m * δ))) := by ring
+
+lemma leadB_norm_Fterm_le {c : ℕ → ℝ} (hc : ∀ m : ℕ, |c m| ≤ 3 * m) (m : ℕ) {z : ℂ} {δ : ℝ}
+    (hz : δ ≤ z.im) :
+    ‖(c m : ℂ) / (m : ℂ) * leadB_e m z‖ ≤
+      3 * ((m : ℝ) ^ 2 * Real.exp (-(2 * Real.pi * m * δ))) := by
+  have hpi := Real.pi_pos
+  rw [norm_mul, norm_div, Complex.norm_real, Real.norm_eq_abs, Complex.norm_natCast, leadB_norm_e]
+  have h1 : Real.exp (-(2 * Real.pi * m * z.im)) ≤ Real.exp (-(2 * Real.pi * m * δ)) := by
+    apply Real.exp_le_exp.mpr
+    have : (0 : ℝ) ≤ 2 * Real.pi * m := by positivity
+    nlinarith
+  have h2 : |c m| / (m : ℝ) ≤ 3 * (m : ℝ) ^ 2 := by
+    rcases Nat.eq_zero_or_pos m with rfl | hm
+    · simp
+    · have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hm
+      rw [div_le_iff₀ (by linarith)]
+      refine (hc m).trans ?_
+      nlinarith [mul_nonneg (sub_nonneg.mpr hm1) (sub_nonneg.mpr hm1)]
+  calc |c m| / (m : ℝ) * Real.exp (-(2 * Real.pi * m * z.im))
+      ≤ 3 * (m : ℝ) ^ 2 * Real.exp (-(2 * Real.pi * m * δ)) :=
+        mul_le_mul h2 h1 (Real.exp_pos _).le (by positivity)
+    _ = 3 * ((m : ℝ) ^ 2 * Real.exp (-(2 * Real.pi * m * δ))) := by ring
+
+lemma leadB_summable_f {c : ℕ → ℝ} (hc : ∀ m : ℕ, |c m| ≤ 3 * m) {z : ℂ} (hz : 0 < z.im) :
+    Summable (fun m : ℕ ↦ (c m : ℂ) * leadB_e m z) :=
+  Summable.of_norm_bounded ((leadB_summable_B hz).mul_left 3)
+    (fun m ↦ leadB_norm_fterm_le hc m le_rfl)
+
+lemma leadB_summable_F {c : ℕ → ℝ} (hc : ∀ m : ℕ, |c m| ≤ 3 * m) {z : ℂ} (hz : 0 < z.im) :
+    Summable (fun m : ℕ ↦ (c m : ℂ) / (m : ℂ) * leadB_e m z) :=
+  Summable.of_norm_bounded ((leadB_summable_B hz).mul_left 3)
+    (fun m ↦ leadB_norm_Fterm_le hc m le_rfl)
+
+lemma leadB_norm_f_le {c : ℕ → ℝ} (hc : ∀ m : ℕ, |c m| ≤ 3 * m) {z : ℂ} (hz : 0 < z.im) :
+    ‖leadB_f c z‖ ≤ 3 * leadB_B z.im := by
+  unfold leadB_f leadB_B
+  rw [← tsum_mul_left]
+  exact tsum_of_norm_bounded ((leadB_summable_B hz).mul_left 3).hasSum
+    (fun m ↦ leadB_norm_fterm_le hc m le_rfl)
+
+lemma leadB_norm_F_le {c : ℕ → ℝ} (hc : ∀ m : ℕ, |c m| ≤ 3 * m) {z : ℂ} (hz : 0 < z.im) :
+    ‖leadB_F c z‖ ≤ 3 * leadB_B z.im := by
+  unfold leadB_F leadB_B
+  rw [← tsum_mul_left]
+  exact tsum_of_norm_bounded ((leadB_summable_B hz).mul_left 3).hasSum
+    (fun m ↦ leadB_norm_Fterm_le hc m le_rfl)
+
+/-! ### Holomorphy -/
+
+lemma leadB_isOpen_half (δ : ℝ) : IsOpen {w : ℂ | δ < w.im} :=
+  isOpen_lt continuous_const Complex.continuous_im
+
+lemma leadB_differentiableAt_f {c : ℕ → ℝ} (hc : ∀ m : ℕ, |c m| ≤ 3 * m) {z : ℂ}
+    (hz : 0 < z.im) : DifferentiableAt ℂ (leadB_f c) z := by
+  have hδ : 0 < z.im / 2 := by positivity
+  have h := Complex.differentiableOn_tsum_of_summable_norm (F := fun (m : ℕ) (w : ℂ) ↦ (c m : ℂ) * leadB_e m w)
+    (U := {w : ℂ | z.im / 2 < w.im}) ((leadB_summable_B hδ).mul_left 3)
+    (fun m ↦ ((leadB_differentiable_e m).const_mul _).differentiableOn)
+    (leadB_isOpen_half _) (fun m w hw ↦ leadB_norm_fterm_le hc m (le_of_lt hw))
+  exact h.differentiableAt ((leadB_isOpen_half _).mem_nhds (by show z.im / 2 < z.im; linarith))
+
+lemma leadB_differentiableAt_F {c : ℕ → ℝ} (hc : ∀ m : ℕ, |c m| ≤ 3 * m) {z : ℂ}
+    (hz : 0 < z.im) : DifferentiableAt ℂ (leadB_F c) z := by
+  have hδ : 0 < z.im / 2 := by positivity
+  have h := Complex.differentiableOn_tsum_of_summable_norm
+    (F := fun (m : ℕ) (w : ℂ) ↦ (c m : ℂ) / (m : ℂ) * leadB_e m w)
+    (U := {w : ℂ | z.im / 2 < w.im}) ((leadB_summable_B hδ).mul_left 3)
+    (fun m ↦ ((leadB_differentiable_e m).const_mul _).differentiableOn)
+    (leadB_isOpen_half _) (fun m w hw ↦ leadB_norm_Fterm_le hc m (le_of_lt hw))
+  exact h.differentiableAt ((leadB_isOpen_half _).mem_nhds (by show z.im / 2 < z.im; linarith))
+
+/-- `F' = 2 π i f` on the upper half plane. -/
+theorem leadB_hasDerivAt_F {c : ℕ → ℝ} (hc : ∀ m : ℕ, |c m| ≤ 3 * m) {z : ℂ} (hz : 0 < z.im) :
+    HasDerivAt (leadB_F c) (2 * (Real.pi : ℂ) * Complex.I * leadB_f c z) z := by
+  have hδ : 0 < z.im / 2 := by positivity
+  have h := Complex.hasSum_deriv_of_summable_norm
+    (F := fun (m : ℕ) (w : ℂ) ↦ (c m : ℂ) / (m : ℂ) * leadB_e m w)
+    (U := {w : ℂ | z.im / 2 < w.im}) (z := z) ((leadB_summable_B hδ).mul_left 3)
+    (fun m ↦ ((leadB_differentiable_e m).const_mul _).differentiableOn)
+    (leadB_isOpen_half _) (fun m w hw ↦ leadB_norm_Fterm_le hc m (le_of_lt hw))
+    (by show z.im / 2 < z.im; linarith)
+  have hterm : ∀ m : ℕ, deriv (fun w : ℂ ↦ (c m : ℂ) / (m : ℂ) * leadB_e m w) z =
+      2 * (Real.pi : ℂ) * Complex.I * ((c m : ℂ) * leadB_e m z) := by
+    intro m
+    rw [((leadB_hasDerivAt_e m z).const_mul ((c m : ℂ) / (m : ℂ))).deriv]
+    rcases Nat.eq_zero_or_pos m with rfl | hm
+    · simp [leadB_c_zero hc]
+    · have hm0 : (m : ℂ) ≠ 0 := by exact_mod_cast hm.ne'
+      field_simp
+  have h2 : deriv (leadB_F c) z = 2 * (Real.pi : ℂ) * Complex.I * leadB_f c z := by
+    have h3 := h.tsum_eq
+    simp only [hterm] at h3
+    rw [tsum_mul_left] at h3
+    exact h3.symm
+  rw [← h2]
+  exact (leadB_differentiableAt_F hc hz).hasDerivAt
+
+/-! ## Stage S1b: the Fricke involution on the upper half plane -/
+
+/-- The Fricke involution `z ↦ -1 / (N z)`. -/
+noncomputable def leadB_S (N : ℝ) (z : ℂ) : ℂ := -1 / ((N : ℂ) * z)
+
+/-- The constant `ω = 2 ∑ c(m) exp (-κ m) / m`. -/
+noncomputable def leadB_omega (c : ℕ → ℝ) (κ : ℝ) : ℝ :=
+  2 * ∑' m : ℕ, c m * Real.exp (-κ * m) / m
+
+lemma leadB_S_eq (N : ℝ) (z : ℂ) : leadB_S N z = ((-(1 / N) : ℝ) : ℂ) * z⁻¹ := by
+  unfold leadB_S
+  push_cast
+  rw [div_eq_mul_inv, mul_inv]
+  ring
+
+lemma leadB_S_im (N : ℝ) (z : ℂ) : (leadB_S N z).im = z.im / (N * Complex.normSq z) := by
+  rw [leadB_S_eq, Complex.im_ofReal_mul, Complex.inv_im]
+  ring
+
+lemma leadB_S_im_pos {N : ℝ} (hN : 0 < N) {z : ℂ} (hz : 0 < z.im) : 0 < (leadB_S N z).im := by
+  rw [leadB_S_im]
+  have hz0 : z ≠ 0 := by
+    rintro rfl
+    simp at hz
+  have : 0 < Complex.normSq z := Complex.normSq_pos.mpr hz0
+  positivity
+
+lemma leadB_ne_zero_of_im_pos {z : ℂ} (hz : 0 < z.im) : z ≠ 0 := by
+  rintro rfl
+  simp at hz
+
+lemma leadB_S_S {N : ℝ} (hN : N ≠ 0) {z : ℂ} (hz : z ≠ 0) : leadB_S N (leadB_S N z) = z := by
+  have hN' : (N : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hN
+  unfold leadB_S
+  field_simp
+
+lemma leadB_hasDerivAt_S (N : ℝ) {z : ℂ} (hz : z ≠ 0) :
+    HasDerivAt (leadB_S N) (1 / ((N : ℂ) * z ^ 2)) z := by
+  have h := (hasDerivAt_inv hz).const_mul ((-(1 / N) : ℝ) : ℂ)
+  have e : leadB_S N = fun w : ℂ ↦ ((-(1 / N) : ℝ) : ℂ) * w⁻¹ := by
+    funext w
+    exact leadB_S_eq N w
+  rw [e]
+  refine h.congr_deriv ?_
+  push_cast
+  ring
+
+lemma leadB_S_mul_I {N s : ℝ} (hN : N ≠ 0) (hs : s ≠ 0) :
+    leadB_S N ((s : ℂ) * Complex.I) = ((1 / (N * s) : ℝ) : ℂ) * Complex.I := by
+  have hN' : (N : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hN
+  have hs' : (s : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hs
+  unfold leadB_S
+  push_cast
+  rw [div_eq_iff (mul_ne_zero hN' (mul_ne_zero hs' Complex.I_ne_zero))]
+  field_simp
+  rw [Complex.I_sq]
+
+/-! ### Values on the imaginary axis -/
+
+lemma leadB_e_mul_I (m : ℕ) (s : ℝ) :
+    leadB_e m ((s : ℂ) * Complex.I) = ((Real.exp (-(2 * Real.pi * m * s)) : ℝ) : ℂ) := by
+  unfold leadB_e
+  rw [Complex.ofReal_exp]
+  congr 1
+  push_cast
+  linear_combination (2 * (Real.pi : ℂ) * (m : ℂ) * (s : ℂ)) * Complex.I_mul_I
+
+lemma leadB_f_mul_I (c : ℕ → ℝ) (s : ℝ) :
+    leadB_f c ((s : ℂ) * Complex.I) =
+      ((∑' m : ℕ, c m * Real.exp (-(2 * Real.pi * m * s)) : ℝ) : ℂ) := by
+  unfold leadB_f
+  rw [Complex.ofReal_tsum]
+  refine tsum_congr fun m ↦ ?_
+  rw [leadB_e_mul_I]
+  push_cast
+  rfl
+
+lemma leadB_F_mul_I (c : ℕ → ℝ) (s : ℝ) :
+    leadB_F c ((s : ℂ) * Complex.I) =
+      ((∑' m : ℕ, c m / m * Real.exp (-(2 * Real.pi * m * s)) : ℝ) : ℂ) := by
+  unfold leadB_F
+  rw [Complex.ofReal_tsum]
+  refine tsum_congr fun m ↦ ?_
+  rw [leadB_e_mul_I]
+  push_cast
+  rfl
+
+lemma leadB_N_pos {κ N : ℝ} (hκ : 0 < κ) (hN : N * κ ^ 2 = 4 * Real.pi ^ 2) : 0 < N := by
+  have hpi := Real.pi_pos
+  have h1 : 0 < N * κ ^ 2 := by rw [hN]; positivity
+  have h2 : 0 < κ ^ 2 := by positivity
+  by_contra h
+  have h3 : N * κ ^ 2 ≤ 0 := mul_nonpos_of_nonpos_of_nonneg (not_lt.mp h) h2.le
+  linarith
+
+lemma leadB_N_eq {κ N : ℝ} (hκ : 0 < κ) (hN : N * κ ^ 2 = 4 * Real.pi ^ 2) :
+    N = 4 * Real.pi ^ 2 / κ ^ 2 := by
+  rw [eq_div_iff (by positivity)]
+  exact hN
+
+lemma leadB_im_mul_I (s : ℝ) : (((s : ℂ)) * Complex.I).im = s := by
+  simp
+
+/-- The Fricke relation for `f` on the imaginary axis is the functional equation of the theta
+series. -/
+lemma leadB_fricke_axis {c : ℕ → ℝ} {κ N : ℝ} (hκ : 0 < κ) (hN : N * κ ^ 2 = 4 * Real.pi ^ 2)
+    (hFE : ∀ t : ℝ, 0 < t → (∑' m : ℕ, c m * Real.exp (-κ * m / t)) =
+      t ^ 2 * ∑' m : ℕ, c m * Real.exp (-κ * m * t)) {t : ℝ} (ht : 0 < t) :
+    leadB_f c (leadB_S N (((κ * t / (2 * Real.pi) : ℝ) : ℂ) * Complex.I)) =
+      -((N : ℂ) * ((((κ * t / (2 * Real.pi) : ℝ) : ℂ) * Complex.I)) ^ 2) *
+        leadB_f c (((κ * t / (2 * Real.pi) : ℝ) : ℂ) * Complex.I) := by
+  have hpi := Real.pi_pos
+  have hNpos := leadB_N_pos hκ hN
+  have hs : κ * t / (2 * Real.pi) ≠ 0 := by positivity
+  rw [leadB_S_mul_I hNpos.ne' hs, leadB_f_mul_I, leadB_f_mul_I]
+  have e1 : (∑' m : ℕ, c m * Real.exp (-(2 * Real.pi * m * (1 / (N * (κ * t / (2 * Real.pi))))))) =
+      ∑' m : ℕ, c m * Real.exp (-κ * m / t) := by
+    refine tsum_congr fun m ↦ ?_
+    congr 2
+    have : 1 / (N * (κ * t / (2 * Real.pi))) = κ / (2 * Real.pi * t) := by
+      rw [leadB_N_eq hκ hN]
+      field_simp
+      norm_num
+    rw [this]
+    field_simp
+  have e2 : (∑' m : ℕ, c m * Real.exp (-(2 * Real.pi * m * (κ * t / (2 * Real.pi))))) =
+      ∑' m : ℕ, c m * Real.exp (-κ * m * t) := by
+    refine tsum_congr fun m ↦ ?_
+    congr 2
+    field_simp
+  rw [e1, e2, hFE t ht]
+  have e3 : -((N : ℂ) * ((((κ * t / (2 * Real.pi) : ℝ) : ℂ) * Complex.I)) ^ 2) =
+      ((t ^ 2 : ℝ) : ℂ) := by
+    rw [mul_pow, Complex.I_sq]
+    have : N * (κ * t / (2 * Real.pi)) ^ 2 = t ^ 2 := by
+      rw [leadB_N_eq hκ hN]
+      field_simp
+      norm_num
+    rw [← this]
+    push_cast
+    ring
+  rw [e3]
+  push_cast
+  ring
+
+/-- **Fricke relation for `f`** on the upper half plane, from the functional equation of the theta
+series by the identity theorem. -/
+theorem leadB_fricke_f {c : ℕ → ℝ} (hc : ∀ m : ℕ, |c m| ≤ 3 * m) {κ N : ℝ} (hκ : 0 < κ)
+    (hN : N * κ ^ 2 = 4 * Real.pi ^ 2)
+    (hFE : ∀ t : ℝ, 0 < t → (∑' m : ℕ, c m * Real.exp (-κ * m / t)) =
+      t ^ 2 * ∑' m : ℕ, c m * Real.exp (-κ * m * t)) {z : ℂ} (hz : 0 < z.im) :
+    leadB_f c (leadB_S N z) = -((N : ℂ) * z ^ 2) * leadB_f c z := by
+  have hpi := Real.pi_pos
+  have hNpos := leadB_N_pos hκ hN
+  have hUo : IsOpen {w : ℂ | 0 < w.im} := leadB_isOpen_half 0
+  have hUc : IsPreconnected {w : ℂ | 0 < w.im} := (convex_halfSpace_im_gt 0).isPreconnected
+  have h1 : AnalyticOnNhd ℂ (fun w : ℂ ↦ leadB_f c (leadB_S N w)) {w : ℂ | 0 < w.im} := by
+    refine DifferentiableOn.analyticOnNhd (fun w hw ↦ ?_) hUo
+    have hw' : 0 < w.im := hw
+    exact ((leadB_differentiableAt_f hc (leadB_S_im_pos hNpos hw')).comp w
+      (leadB_hasDerivAt_S N (leadB_ne_zero_of_im_pos hw')).differentiableAt).differentiableWithinAt
+  have h2 : AnalyticOnNhd ℂ (fun w : ℂ ↦ -((N : ℂ) * w ^ 2) * leadB_f c w) {w : ℂ | 0 < w.im} := by
+    refine DifferentiableOn.analyticOnNhd (fun w hw ↦ ?_) hUo
+    have hw' : 0 < w.im := hw
+    exact (DifferentiableAt.mul (by fun_prop) (leadB_differentiableAt_f hc hw')).differentiableWithinAt
+  have hz₀ : (((κ * 1 / (2 * Real.pi) : ℝ) : ℂ) * Complex.I) ∈ {w : ℂ | 0 < w.im} := by
+    show 0 < ((((κ * 1 / (2 * Real.pi) : ℝ) : ℂ) * Complex.I)).im
+    rw [leadB_im_mul_I]
+    positivity
+  have hφ : Tendsto (fun t : ℝ ↦ (((κ * t / (2 * Real.pi) : ℝ)) : ℂ) * Complex.I) (𝓝[≠] 1)
+      (𝓝[≠] (((κ * 1 / (2 * Real.pi) : ℝ) : ℂ) * Complex.I)) := by
+    apply tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within
+    · have hcont : Continuous (fun t : ℝ ↦ (((κ * t / (2 * Real.pi) : ℝ)) : ℂ) * Complex.I) := by
+        fun_prop
+      exact (hcont.tendsto 1).mono_left nhdsWithin_le_nhds
+    · filter_upwards [self_mem_nhdsWithin] with t ht
+      intro h
+      apply ht
+      have h3 := mul_right_cancel₀ Complex.I_ne_zero h
+      have h4 : κ * t / (2 * Real.pi) = κ * 1 / (2 * Real.pi) := by exact_mod_cast h3
+      field_simp at h4
+      exact h4
+  have hfreq : ∃ᶠ w in 𝓝[≠] (((κ * 1 / (2 * Real.pi) : ℝ) : ℂ) * Complex.I),
+      leadB_f c (leadB_S N w) = -((N : ℂ) * w ^ 2) * leadB_f c w := by
+    refine hφ.frequently ?_
+    apply Eventually.frequently
+    filter_upwards [mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds zero_lt_one)] with t ht
+    exact leadB_fricke_axis hκ hN hFE ht
+  exact h1.eqOn_of_preconnected_of_frequently_eq h2 hUc hz₀ hfreq hz
+
+/-- **Fricke relation for `F`**: `F(-1/(N z)) + F(z)` is the constant `ω`. -/
+theorem leadB_fricke_F {c : ℕ → ℝ} (hc : ∀ m : ℕ, |c m| ≤ 3 * m) {κ N : ℝ} (hκ : 0 < κ)
+    (hN : N * κ ^ 2 = 4 * Real.pi ^ 2)
+    (hFE : ∀ t : ℝ, 0 < t → (∑' m : ℕ, c m * Real.exp (-κ * m / t)) =
+      t ^ 2 * ∑' m : ℕ, c m * Real.exp (-κ * m * t)) {z : ℂ} (hz : 0 < z.im) :
+    leadB_F c (leadB_S N z) + leadB_F c z = ((leadB_omega c κ : ℝ) : ℂ) := by
+  have hpi := Real.pi_pos
+  have hNpos := leadB_N_pos hκ hN
+  have hN' : (N : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hNpos.ne'
+  have hUo : IsOpen {w : ℂ | 0 < w.im} := leadB_isOpen_half 0
+  have hUc : IsPreconnected {w : ℂ | 0 < w.im} := (convex_halfSpace_im_gt 0).isPreconnected
+  have hderiv : ∀ w ∈ {w : ℂ | 0 < w.im},
+      HasDerivAt (fun w : ℂ ↦ leadB_F c (leadB_S N w) + leadB_F c w) 0 w := by
+    intro w hw
+    have hw' : 0 < w.im := hw
+    have hw0 : w ≠ 0 := leadB_ne_zero_of_im_pos hw'
+    have h : HasDerivAt (fun w : ℂ ↦ leadB_F c (leadB_S N w) + leadB_F c w)
+        (2 * (Real.pi : ℂ) * Complex.I * leadB_f c (leadB_S N w) * (1 / ((N : ℂ) * w ^ 2)) +
+          2 * (Real.pi : ℂ) * Complex.I * leadB_f c w) w :=
+      ((leadB_hasDerivAt_F hc (leadB_S_im_pos hNpos hw')).comp w
+        (leadB_hasDerivAt_S N hw0)).add (leadB_hasDerivAt_F hc hw')
+    refine h.congr_deriv ?_
+    rw [leadB_fricke_f hc hκ hN hFE hw']
+    field_simp
+    ring
+  have hz₀ : (((κ / (2 * Real.pi) : ℝ) : ℂ) * Complex.I) ∈ {w : ℂ | 0 < w.im} := by
+    show 0 < ((((κ / (2 * Real.pi) : ℝ) : ℂ) * Complex.I)).im
+    rw [leadB_im_mul_I]
+    positivity
+  have hconst := hUo.is_const_of_deriv_eq_zero hUc
+    (fun w hw ↦ (hderiv w hw).differentiableAt.differentiableWithinAt)
+    (fun w hw ↦ (hderiv w hw).deriv) hz hz₀
+  have hs : κ / (2 * Real.pi) ≠ 0 := by positivity
+  have hfix : leadB_S N (((κ / (2 * Real.pi) : ℝ) : ℂ) * Complex.I) =
+      ((κ / (2 * Real.pi) : ℝ) : ℂ) * Complex.I := by
+    rw [leadB_S_mul_I hNpos.ne' hs]
+    congr 2
+    rw [leadB_N_eq hκ hN]
+    field_simp
+    norm_num
+  have hval : leadB_F c (((κ / (2 * Real.pi) : ℝ) : ℂ) * Complex.I) =
+      ((∑' m : ℕ, c m * Real.exp (-κ * m) / m : ℝ) : ℂ) := by
+    rw [leadB_F_mul_I]
+    congr 1
+    refine tsum_congr fun m ↦ ?_
+    have : -(2 * Real.pi * m * (κ / (2 * Real.pi))) = -κ * m := by
+      field_simp
+    rw [this]
+    ring
+  rw [hconst, hfix, hval]
+  unfold leadB_omega
+  push_cast
+  ring
+
+/-! ### Limits along the imaginary axis -/
+
+lemma leadB_tendsto_poly (N : ℝ) (K : ℝ) :
+    Tendsto (fun t : ℝ ↦ K * ((N * t) ^ 2 + (N * t) ^ 3)) (𝓝[>] 0) (𝓝 0) := by
+  have hcont : Continuous (fun t : ℝ ↦ K * ((N * t) ^ 2 + (N * t) ^ 3)) := by fun_prop
+  have h := hcont.tendsto 0
+  simp only [mul_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero] at h
+  exact h.mono_left nhdsWithin_le_nhds
+
+lemma leadB_B_inv_le {N t : ℝ} (hN : 0 < N) (ht : 0 < t) :
+    leadB_B (1 / (N * t)) ≤ (N * t) ^ 2 + (N * t) ^ 3 := by
+  have h := leadB_B_le (τ := 1 / (N * t)) (by positivity)
+  have e : 1 / (1 / (N * t)) ^ 2 + 1 / (1 / (N * t)) ^ 3 = (N * t) ^ 2 + (N * t) ^ 3 := by
+    field_simp
+  rw [e] at h
+  exact h
+
+/-- `F(i t) → ω` as `t → 0+`. -/
+theorem leadB_tendsto_F_axis {c : ℕ → ℝ} (hc : ∀ m : ℕ, |c m| ≤ 3 * m) {κ N : ℝ} (hκ : 0 < κ)
+    (hN : N * κ ^ 2 = 4 * Real.pi ^ 2)
+    (hFE : ∀ t : ℝ, 0 < t → (∑' m : ℕ, c m * Real.exp (-κ * m / t)) =
+      t ^ 2 * ∑' m : ℕ, c m * Real.exp (-κ * m * t)) :
+    Tendsto (fun t : ℝ ↦ leadB_F c ((t : ℂ) * Complex.I)) (𝓝[>] 0)
+      (𝓝 ((leadB_omega c κ : ℝ) : ℂ)) := by
+  have hNpos := leadB_N_pos hκ hN
+  rw [← tendsto_sub_nhds_zero_iff]
+  refine squeeze_zero_norm' ?_ (leadB_tendsto_poly N 3)
+  filter_upwards [self_mem_nhdsWithin] with t ht
+  have ht' : 0 < t := ht
+  have him : 0 < (((t : ℂ)) * Complex.I).im := by rw [leadB_im_mul_I]; exact ht'
+  have h1 := leadB_fricke_F hc hκ hN hFE him
+  have h2 : leadB_F c ((t : ℂ) * Complex.I) - ((leadB_omega c κ : ℝ) : ℂ) =
+      -leadB_F c (leadB_S N ((t : ℂ) * Complex.I)) := by
+    rw [← h1]
+    ring
+  rw [h2, norm_neg, leadB_S_mul_I hNpos.ne' ht'.ne']
+  have him2 : 0 < ((((1 / (N * t) : ℝ) : ℂ)) * Complex.I).im := by
+    rw [leadB_im_mul_I]; positivity
+  have h3 := leadB_norm_F_le hc him2
+  rw [leadB_im_mul_I] at h3
+  have h4 := leadB_B_inv_le hNpos ht'
+  linarith
+
+/-- `t² f(i t) → 0` as `t → 0+`. -/
+theorem leadB_tendsto_f_axis {c : ℕ → ℝ} (hc : ∀ m : ℕ, |c m| ≤ 3 * m) {κ N : ℝ} (hκ : 0 < κ)
+    (hN : N * κ ^ 2 = 4 * Real.pi ^ 2)
+    (hFE : ∀ t : ℝ, 0 < t → (∑' m : ℕ, c m * Real.exp (-κ * m / t)) =
+      t ^ 2 * ∑' m : ℕ, c m * Real.exp (-κ * m * t)) :
+    Tendsto (fun t : ℝ ↦ (t : ℂ) ^ 2 * leadB_f c ((t : ℂ) * Complex.I)) (𝓝[>] 0) (𝓝 0) := by
+  have hNpos := leadB_N_pos hκ hN
+  have hN' : (N : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hNpos.ne'
+  refine squeeze_zero_norm' ?_ (leadB_tendsto_poly N (3 / N))
+  filter_upwards [self_mem_nhdsWithin] with t ht
+  have ht' : 0 < t := ht
+  have ht0 : (t : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ht'.ne'
+  have hNt : 1 / (N * t) ≠ 0 := by positivity
+  have him2 : 0 < ((((1 / (N * t) : ℝ) : ℂ)) * Complex.I).im := by
+    rw [leadB_im_mul_I]; positivity
+  have h1 := leadB_fricke_f hc hκ hN hFE him2
+  have h2 : leadB_S N (((1 / (N * t) : ℝ) : ℂ) * Complex.I) = (t : ℂ) * Complex.I := by
+    rw [leadB_S_mul_I hNpos.ne' hNt]
+    congr 2
+    field_simp
+  rw [h2] at h1
+  have h3 : (t : ℂ) ^ 2 * leadB_f c ((t : ℂ) * Complex.I) =
+      ((1 / N : ℝ) : ℂ) * leadB_f c (((1 / (N * t) : ℝ) : ℂ) * Complex.I) := by
+    rw [h1, mul_pow, Complex.I_sq]
+    push_cast
+    field_simp
+  rw [h3, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by positivity)]
+  have h4 := leadB_norm_f_le hc him2
+  rw [leadB_im_mul_I] at h4
+  have h5 := leadB_B_inv_le hNpos ht'
+  have h6 : 1 / N * ‖leadB_f c (((1 / (N * t) : ℝ) : ℂ) * Complex.I)‖ ≤
+      1 / N * (3 * ((N * t) ^ 2 + (N * t) ^ 3)) :=
+    mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+  calc 1 / N * ‖leadB_f c (((1 / (N * t) : ℝ) : ℂ) * Complex.I)‖
+      ≤ 1 / N * (3 * ((N * t) ^ 2 + (N * t) ^ 3)) := h6
+    _ = 3 / N * ((N * t) ^ 2 + (N * t) ^ 3) := by ring
+
+/-! ## Stage S1c: translation by `1/4` -/
+
+lemma leadB_e_quarter {m : ℕ} (hm : m % 4 = 1) : leadB_e m (1 / 4) = Complex.I := by
+  obtain ⟨k, rfl⟩ : ∃ k : ℕ, m = 4 * k + 1 := ⟨m / 4, by omega⟩
+  unfold leadB_e
+  have h : 2 * (Real.pi : ℂ) * Complex.I * ((4 * k + 1 : ℕ) : ℂ) * (1 / 4) =
+      (k : ℂ) * (2 * (Real.pi : ℂ) * Complex.I) + ((Real.pi / 2 : ℝ) : ℂ) * Complex.I := by
+    push_cast
+    ring
+  rw [h, Complex.exp_add, Complex.exp_nat_mul_two_pi_mul_I, one_mul, Complex.exp_mul_I,
+    ← Complex.ofReal_cos, ← Complex.ofReal_sin, Real.cos_pi_div_two, Real.sin_pi_div_two]
+  simp
+
+lemma leadB_e_add_quarter {m : ℕ} (hm : m % 4 = 1) (z : ℂ) :
+    leadB_e m (z + 1 / 4) = Complex.I * leadB_e m z := by
+  rw [leadB_e_add, leadB_e_quarter hm, mul_comm]
+
+theorem leadB_f_add_quarter {c : ℕ → ℝ} (hsupp : ∀ m : ℕ, m % 4 ≠ 1 → c m = 0) (z : ℂ) :
+    leadB_f c (z + 1 / 4) = Complex.I * leadB_f c z := by
+  unfold leadB_f
+  rw [← tsum_mul_left]
+  refine tsum_congr fun m ↦ ?_
+  by_cases hm : m % 4 = 1
+  · rw [leadB_e_add_quarter hm]
+    ring
+  · rw [hsupp m hm]
+    simp
+
+theorem leadB_F_add_quarter {c : ℕ → ℝ} (hsupp : ∀ m : ℕ, m % 4 ≠ 1 → c m = 0) (z : ℂ) :
+    leadB_F c (z + 1 / 4) = Complex.I * leadB_F c z := by
+  unfold leadB_F
+  rw [← tsum_mul_left]
+  refine tsum_congr fun m ↦ ?_
+  by_cases hm : m % 4 = 1
+  · rw [leadB_e_add_quarter hm]
+    ring
+  · rw [hsupp m hm]
+    simp
+
+theorem leadB_f_sub_quarter {c : ℕ → ℝ} (hsupp : ∀ m : ℕ, m % 4 ≠ 1 → c m = 0) (z : ℂ) :
+    leadB_f c (z - 1 / 4) = -Complex.I * leadB_f c z := by
+  have h := leadB_f_add_quarter hsupp (z - 1 / 4)
+  rw [sub_add_cancel] at h
+  rw [h, ← mul_assoc, neg_mul, Complex.I_mul_I]
+  ring
+
+theorem leadB_F_sub_quarter {c : ℕ → ℝ} (hsupp : ∀ m : ℕ, m % 4 ≠ 1 → c m = 0) (z : ℂ) :
+    leadB_F c (z - 1 / 4) = -Complex.I * leadB_F c z := by
+  have h := leadB_F_add_quarter hsupp (z - 1 / 4)
+  rw [sub_add_cancel] at h
+  rw [h, ← mul_assoc, neg_mul, Complex.I_mul_I]
+  ring
+
+/-! ## Stage S1d: horizontal estimates -/
+
+lemma leadB_norm_e_real_sub_one_le (m : ℕ) (ξ : ℝ) :
+    ‖leadB_e m (ξ : ℂ) - 1‖ ≤ 2 * Real.pi * m * |ξ| := by
+  have hpi := Real.pi_pos
+  unfold leadB_e
+  have h : 2 * (Real.pi : ℂ) * Complex.I * (m : ℂ) * (ξ : ℂ) =
+      Complex.I * ((2 * Real.pi * m * ξ : ℝ) : ℂ) := by
+    push_cast
+    ring
+  rw [h]
+  refine Real.norm_exp_I_mul_ofReal_sub_one_le.trans (le_of_eq ?_)
+  rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (by positivity)]
+
+lemma leadB_im_add_real (z : ℂ) (ξ : ℝ) : (z + (ξ : ℂ)).im = z.im := by
+  simp
+
+/-- `|f(z + ξ) - f(z)| ≤ 6 π |ξ| B(Im z)` for real `ξ`. -/
+theorem leadB_f_horizontal {c : ℕ → ℝ} (hc : ∀ m : ℕ, |c m| ≤ 3 * m) {z : ℂ} (hz : 0 < z.im)
+    (ξ : ℝ) :
+    ‖leadB_f c (z + (ξ : ℂ)) - leadB_f c z‖ ≤ 6 * Real.pi * |ξ| * leadB_B z.im := by
+  have hpi := Real.pi_pos
+  have hz' : 0 < (z + (ξ : ℂ)).im := by rw [leadB_im_add_real]; exact hz
+  unfold leadB_f
+  rw [← (leadB_summable_f hc hz').tsum_sub (leadB_summable_f hc hz)]
+  unfold leadB_B
+  rw [← tsum_mul_left]
+  refine tsum_of_norm_bounded ((leadB_summable_B hz).mul_left (6 * Real.pi * |ξ|)).hasSum
+    (fun m ↦ ?_)
+  have e : (c m : ℂ) * leadB_e m (z + (ξ : ℂ)) - (c m : ℂ) * leadB_e m z =
+      (c m : ℂ) * leadB_e m z * (leadB_e m (ξ : ℂ) - 1) := by
+    rw [leadB_e_add]
+    ring
+  rw [e, norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, leadB_norm_e]
+  have h1 := leadB_norm_e_real_sub_one_le m ξ
+  have h2 := hc m
+  have h3 : 0 < Real.exp (-(2 * Real.pi * m * z.im)) := Real.exp_pos _
+  calc |c m| * Real.exp (-(2 * Real.pi * m * z.im)) * ‖leadB_e m (ξ : ℂ) - 1‖
+      ≤ (3 * m) * Real.exp (-(2 * Real.pi * m * z.im)) * (2 * Real.pi * m * |ξ|) := by
+        refine mul_le_mul (mul_le_mul_of_nonneg_right h2 h3.le) h1 (norm_nonneg _) ?_
+        positivity
+    _ = 6 * Real.pi * |ξ| * ((m : ℝ) ^ 2 * Real.exp (-(2 * Real.pi * m * z.im))) := by ring
+
+/-- `|F(z + ξ) - F(z)| ≤ 2 π |ξ| (|f(z)| + 6 π |ξ| B(Im z))` for real `ξ`: the mean value
+inequality along the horizontal segment. -/
+theorem leadB_F_horizontal {c : ℕ → ℝ} (hc : ∀ m : ℕ, |c m| ≤ 3 * m) {z : ℂ} (hz : 0 < z.im)
+    (ξ : ℝ) :
+    ‖leadB_F c (z + (ξ : ℂ)) - leadB_F c z‖ ≤
+      2 * Real.pi * |ξ| * (‖leadB_f c z‖ + 6 * Real.pi * |ξ| * leadB_B z.im) := by
+  have hpi := Real.pi_pos
+  have hB := leadB_B_nonneg z.im
+  have hseg : ∀ w ∈ segment ℝ z (z + (ξ : ℂ)), ∃ θ : ℝ, 0 ≤ θ ∧ θ ≤ 1 ∧ w = z + ((θ * ξ : ℝ) : ℂ) := by
+    rintro w ⟨a, b, ha, hb, hab, rfl⟩
+    refine ⟨b, hb, by linarith, ?_⟩
+    have ha' : a = 1 - b := by linarith
+    rw [ha', Complex.real_smul, Complex.real_smul]
+    push_cast
+    ring
+  have hderiv : ∀ w ∈ segment ℝ z (z + (ξ : ℂ)),
+      HasDerivWithinAt (leadB_F c) (2 * (Real.pi : ℂ) * Complex.I * leadB_f c w)
+        (segment ℝ z (z + (ξ : ℂ))) w := by
+    intro w hw
+    obtain ⟨θ, -, -, rfl⟩ := hseg w hw
+    have him : 0 < (z + ((θ * ξ : ℝ) : ℂ)).im := by rw [leadB_im_add_real]; exact hz
+    exact (leadB_hasDerivAt_F hc him).hasDerivWithinAt
+  have hbound : ∀ w ∈ segment ℝ z (z + (ξ : ℂ)),
+      ‖2 * (Real.pi : ℂ) * Complex.I * leadB_f c w‖ ≤
+        2 * Real.pi * (‖leadB_f c z‖ + 6 * Real.pi * |ξ| * leadB_B z.im) := by
+    intro w hw
+    obtain ⟨θ, hθ0, hθ1, rfl⟩ := hseg w hw
+    have h1 := leadB_f_horizontal hc hz (θ * ξ)
+    have h2 : ‖leadB_f c (z + ((θ * ξ : ℝ) : ℂ))‖ ≤
+        ‖leadB_f c z‖ + ‖leadB_f c (z + ((θ * ξ : ℝ) : ℂ)) - leadB_f c z‖ := by
+      have := norm_add_le (leadB_f c z) (leadB_f c (z + ((θ * ξ : ℝ) : ℂ)) - leadB_f c z)
+      rwa [add_sub_cancel] at this
+    have h3 : |θ * ξ| ≤ |ξ| := by
+      rw [abs_mul, abs_of_nonneg hθ0]
+      exact mul_le_of_le_one_left (abs_nonneg _) hθ1
+    have h4 : 6 * Real.pi * |θ * ξ| * leadB_B z.im ≤ 6 * Real.pi * |ξ| * leadB_B z.im := by
+      apply mul_le_mul_of_nonneg_right _ hB
+      apply mul_le_mul_of_nonneg_left h3
+      positivity
+    rw [norm_mul, norm_mul, norm_mul, Complex.norm_I, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_pos hpi, Complex.norm_ofNat, mul_one]
+    apply mul_le_mul_of_nonneg_left _ (by positivity)
+    linarith
+  have h := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le hderiv hbound
+    (convex_segment z (z + (ξ : ℂ))) (left_mem_segment ℝ z (z + (ξ : ℂ)))
+    (right_mem_segment ℝ z (z + (ξ : ℂ)))
+  rw [add_sub_cancel_left, Complex.norm_real, Real.norm_eq_abs] at h
+  calc ‖leadB_F c (z + (ξ : ℂ)) - leadB_F c z‖
+      ≤ 2 * Real.pi * (‖leadB_f c z‖ + 6 * Real.pi * |ξ| * leadB_B z.im) * |ξ| := h
+    _ = 2 * Real.pi * |ξ| * (‖leadB_f c z‖ + 6 * Real.pi * |ξ| * leadB_B z.im) := by ring
+
+/-! ## Stage S2 (analysis): good cusps, the translation step and the inversion step -/
+
+/-- The real number `r` is *good with value `β`*: along the vertical line through `r`,
+`F(r + i t) → ω β` and `t² f(r + i t) → 0` as `t → 0+`. -/
+def leadB_Good (c : ℕ → ℝ) (ω : ℝ) (r : ℝ) (β : ℂ) : Prop :=
+  Tendsto (fun t : ℝ ↦ leadB_F c ((r : ℂ) + (t : ℂ) * Complex.I)) (𝓝[>] 0) (𝓝 ((ω : ℂ) * β)) ∧
+    Tendsto (fun t : ℝ ↦ (t : ℂ) ^ 2 * leadB_f c ((r : ℂ) + (t : ℂ) * Complex.I)) (𝓝[>] 0) (𝓝 0)
+
+/-- The cusp `0` is good with value `1`. -/
+theorem leadB_good_zero {c : ℕ → ℝ} (hc : ∀ m : ℕ, |c m| ≤ 3 * m) {κ N : ℝ} (hκ : 0 < κ)
+    (hN : N * κ ^ 2 = 4 * Real.pi ^ 2)
+    (hFE : ∀ t : ℝ, 0 < t → (∑' m : ℕ, c m * Real.exp (-κ * m / t)) =
+      t ^ 2 * ∑' m : ℕ, c m * Real.exp (-κ * m * t)) :
+    leadB_Good c (leadB_omega c κ) 0 1 := by
+  constructor
+  · have h := leadB_tendsto_F_axis hc hκ hN hFE
+    simpa using h
+  · have h := leadB_tendsto_f_axis hc hκ hN hFE
+    simpa using h
+
+/-- Translation step: `r ↦ r + 1/4` multiplies the value by `i`. -/
+theorem leadB_good_add_quarter {c : ℕ → ℝ} (hsupp : ∀ m : ℕ, m % 4 ≠ 1 → c m = 0) {ω r : ℝ}
+    {β : ℂ} (h : leadB_Good c ω r β) : leadB_Good c ω (r + 1 / 4) (Complex.I * β) := by
+  have e : ∀ t : ℝ, (((r + 1 / 4 : ℝ) : ℂ) + (t : ℂ) * Complex.I) =
+      ((r : ℂ) + (t : ℂ) * Complex.I) + 1 / 4 := by
+    intro t
+    push_cast
+    ring
+  constructor
+  · have h1 := h.1.const_mul Complex.I
+    have e2 : (ω : ℂ) * (Complex.I * β) = Complex.I * ((ω : ℂ) * β) := by ring
+    rw [e2]
+    refine h1.congr fun t ↦ ?_
+    rw [e t, leadB_F_add_quarter hsupp]
+  · have h1 := h.2.const_mul Complex.I
+    rw [mul_zero] at h1
+    refine h1.congr fun t ↦ ?_
+    rw [e t, leadB_f_add_quarter hsupp]
+    ring
+
+/-- Translation step: `r ↦ r - 1/4` multiplies the value by `-i`. -/
+theorem leadB_good_sub_quarter {c : ℕ → ℝ} (hsupp : ∀ m : ℕ, m % 4 ≠ 1 → c m = 0) {ω r : ℝ}
+    {β : ℂ} (h : leadB_Good c ω r β) : leadB_Good c ω (r - 1 / 4) (-Complex.I * β) := by
+  have e : ∀ t : ℝ, (((r - 1 / 4 : ℝ) : ℂ) + (t : ℂ) * Complex.I) =
+      ((r : ℂ) + (t : ℂ) * Complex.I) - 1 / 4 := by
+    intro t
+    push_cast
+    ring
+  constructor
+  · have h1 := h.1.const_mul (-Complex.I)
+    have e2 : (ω : ℂ) * (-Complex.I * β) = -Complex.I * ((ω : ℂ) * β) := by ring
+    rw [e2]
+    refine h1.congr fun t ↦ ?_
+    rw [e t, leadB_F_sub_quarter hsupp]
+  · have h1 := h.2.const_mul (-Complex.I)
+    rw [mul_zero] at h1
+    refine h1.congr fun t ↦ ?_
+    rw [e t, leadB_f_sub_quarter hsupp]
+    ring
+
+/-! ### Parabolic approach regions -/
+
+lemma leadB_B_le_cube {τ : ℝ} (hτ : 0 < τ) (hτ1 : τ ≤ 1) : leadB_B τ ≤ 2 / τ ^ 3 := by
+  have h := leadB_B_le hτ
+  have h1 : 1 / τ ^ 2 ≤ 1 / τ ^ 3 := by
+    apply one_div_le_one_div_of_le (by positivity)
+    have : τ ^ 3 = τ ^ 2 * τ := by ring
+    rw [this]
+    exact mul_le_of_le_one_right (by positivity) hτ1
+  have h2 : 2 / τ ^ 3 = 1 / τ ^ 3 + 1 / τ ^ 3 := by ring
+  linarith
+
+lemma leadB_re_vert (r t : ℝ) : ((r : ℂ) + (t : ℂ) * Complex.I).re = r := by simp
+
+lemma leadB_im_vert (r t : ℝ) : ((r : ℂ) + (t : ℂ) * Complex.I).im = t := by simp
+
+lemma leadB_normSq_vert (r t : ℝ) :
+    Complex.normSq ((r : ℂ) + (t : ℂ) * Complex.I) = r ^ 2 + t ^ 2 := by
+  rw [Complex.normSq_apply, leadB_re_vert, leadB_im_vert]
+  ring
+
+/-- The limits defining a good cusp persist along any approach to the cusp inside a parabolic
+region `|ξ| ≤ C τ²`. -/
+theorem leadB_good_parabolic {c : ℕ → ℝ} (hc : ∀ m : ℕ, |c m| ≤ 3 * m) {ω r : ℝ} {β : ℂ}
+    (h : leadB_Good c ω r β) {α : Type*} {l : Filter α} {ξ τ : α → ℝ}
+    (hτpos : ∀ᶠ a in l, 0 < τ a) (hτ : Tendsto τ l (𝓝 0)) {C : ℝ} (hC : 0 ≤ C)
+    (hξ : ∀ᶠ a in l, |ξ a| ≤ C * τ a ^ 2) :
+    Tendsto (fun a ↦ leadB_F c (((r + ξ a : ℝ) : ℂ) + (τ a : ℂ) * Complex.I)) l
+        (𝓝 ((ω : ℂ) * β)) ∧
+      Tendsto (fun a ↦ (τ a : ℂ) ^ 2 * leadB_f c (((r + ξ a : ℝ) : ℂ) + (τ a : ℂ) * Complex.I)) l
+        (𝓝 0) := by
+  have hpi := Real.pi_pos
+  have hτ' : Tendsto τ l (𝓝[>] 0) := tendsto_nhdsWithin_iff.mpr ⟨hτ, hτpos⟩
+  have h1 : Tendsto (fun a ↦ leadB_F c ((r : ℂ) + (τ a : ℂ) * Complex.I)) l (𝓝 ((ω : ℂ) * β)) :=
+    h.1.comp hτ'
+  have h2 : Tendsto (fun a ↦ (τ a : ℂ) ^ 2 * leadB_f c ((r : ℂ) + (τ a : ℂ) * Complex.I)) l
+      (𝓝 0) := h.2.comp hτ'
+  have h2n : Tendsto (fun a ↦ ‖(τ a : ℂ) ^ 2 * leadB_f c ((r : ℂ) + (τ a : ℂ) * Complex.I)‖) l
+      (𝓝 0) := by
+    have := h2.norm
+    rwa [norm_zero] at this
+  have hτ1 : ∀ᶠ a in l, τ a ≤ 1 := hτ.eventually (eventually_le_nhds zero_lt_one)
+  have e : ∀ a, (((r + ξ a : ℝ) : ℂ) + (τ a : ℂ) * Complex.I) =
+      ((r : ℂ) + (τ a : ℂ) * Complex.I) + ((ξ a : ℝ) : ℂ) := by
+    intro a
+    push_cast
+    ring
+  constructor
+  · -- the limit of `F`
+    have hD : Tendsto (fun a ↦ leadB_F c (((r + ξ a : ℝ) : ℂ) + (τ a : ℂ) * Complex.I) -
+        leadB_F c ((r : ℂ) + (τ a : ℂ) * Complex.I)) l (𝓝 0) := by
+      have hg : Tendsto (fun a ↦ 2 * Real.pi * C *
+          ‖(τ a : ℂ) ^ 2 * leadB_f c ((r : ℂ) + (τ a : ℂ) * Complex.I)‖ +
+            24 * Real.pi ^ 2 * C ^ 2 * τ a) l (𝓝 0) := by
+        have := (h2n.const_mul (2 * Real.pi * C)).add (hτ.const_mul (24 * Real.pi ^ 2 * C ^ 2))
+        simpa using this
+      refine squeeze_zero_norm' ?_ hg
+      filter_upwards [hτpos, hτ1, hξ] with a ha0 ha1 haξ
+      have him : 0 < ((r : ℂ) + (τ a : ℂ) * Complex.I).im := by rw [leadB_im_vert]; exact ha0
+      have hh := leadB_F_horizontal hc him (ξ a)
+      rw [leadB_im_vert] at hh
+      rw [e a]
+      have hB := leadB_B_le_cube ha0 ha1
+      have hB0 := leadB_B_nonneg (τ a)
+      have hf0 := norm_nonneg (leadB_f c ((r : ℂ) + (τ a : ℂ) * Complex.I))
+      have hnorm : ‖(τ a : ℂ) ^ 2 * leadB_f c ((r : ℂ) + (τ a : ℂ) * Complex.I)‖ =
+          τ a ^ 2 * ‖leadB_f c ((r : ℂ) + (τ a : ℂ) * Complex.I)‖ := by
+        rw [norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs]
+      rw [hnorm]
+      have hξ0 := abs_nonneg (ξ a)
+      have hτ2 : 0 ≤ τ a ^ 2 := by positivity
+      -- `|ξ| * B ≤ C τ² * 2 / τ³ = 2 C / τ`
+      have k1 : |ξ a| * leadB_B (τ a) ≤ C * τ a ^ 2 * (2 / τ a ^ 3) :=
+        mul_le_mul haξ hB hB0 (by positivity)
+      have k2 : C * τ a ^ 2 * (2 / τ a ^ 3) = 2 * C / τ a := by
+        field_simp
+      have k3 : |ξ a| * (|ξ a| * leadB_B (τ a)) ≤ C * τ a ^ 2 * (2 * C / τ a) := by
+        rw [← k2]
+        exact mul_le_mul haξ k1 (by positivity) (by positivity)
+      have k4 : C * τ a ^ 2 * (2 * C / τ a) = 2 * C ^ 2 * τ a := by
+        field_simp
+      have k5 : |ξ a| * ‖leadB_f c ((r : ℂ) + (τ a : ℂ) * Complex.I)‖ ≤
+          C * τ a ^ 2 * ‖leadB_f c ((r : ℂ) + (τ a : ℂ) * Complex.I)‖ :=
+        mul_le_mul_of_nonneg_right haξ hf0
+      calc ‖leadB_F c ((r : ℂ) + (τ a : ℂ) * Complex.I + ((ξ a : ℝ) : ℂ)) -
+            leadB_F c ((r : ℂ) + (τ a : ℂ) * Complex.I)‖
+          ≤ 2 * Real.pi * |ξ a| * (‖leadB_f c ((r : ℂ) + (τ a : ℂ) * Complex.I)‖ +
+              6 * Real.pi * |ξ a| * leadB_B (τ a)) := hh
+        _ = 2 * Real.pi * (|ξ a| * ‖leadB_f c ((r : ℂ) + (τ a : ℂ) * Complex.I)‖) +
+              12 * Real.pi ^ 2 * (|ξ a| * (|ξ a| * leadB_B (τ a))) := by ring
+        _ ≤ 2 * Real.pi * (C * τ a ^ 2 * ‖leadB_f c ((r : ℂ) + (τ a : ℂ) * Complex.I)‖) +
+              12 * Real.pi ^ 2 * (C * τ a ^ 2 * (2 * C / τ a)) := by
+            have := mul_le_mul_of_nonneg_left k5 (by positivity : (0 : ℝ) ≤ 2 * Real.pi)
+            have := mul_le_mul_of_nonneg_left k3 (by positivity : (0 : ℝ) ≤ 12 * Real.pi ^ 2)
+            linarith
+        _ = 2 * Real.pi * C * (τ a ^ 2 * ‖leadB_f c ((r : ℂ) + (τ a : ℂ) * Complex.I)‖) +
+              24 * Real.pi ^ 2 * C ^ 2 * τ a := by
+            rw [k4]
+            ring
+    have := hD.add h1
+    rw [zero_add] at this
+    refine this.congr fun a ↦ ?_
+    ring
+  · -- the limit of `τ² f`
+    have hD : Tendsto (fun a ↦ (τ a : ℂ) ^ 2 *
+        (leadB_f c (((r + ξ a : ℝ) : ℂ) + (τ a : ℂ) * Complex.I) -
+          leadB_f c ((r : ℂ) + (τ a : ℂ) * Complex.I))) l (𝓝 0) := by
+      have hg : Tendsto (fun a ↦ 12 * Real.pi * C * τ a) l (𝓝 0) := by
+        have := hτ.const_mul (12 * Real.pi * C)
+        simpa using this
+      refine squeeze_zero_norm' ?_ hg
+      filter_upwards [hτpos, hτ1, hξ] with a ha0 ha1 haξ
+      have him : 0 < ((r : ℂ) + (τ a : ℂ) * Complex.I).im := by rw [leadB_im_vert]; exact ha0
+      have hh := leadB_f_horizontal hc him (ξ a)
+      rw [leadB_im_vert] at hh
+      rw [e a, norm_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs, sq_abs]
+      have hB := leadB_B_le_cube ha0 ha1
+      have hB0 := leadB_B_nonneg (τ a)
+      have hτ2 : 0 ≤ τ a ^ 2 := by positivity
+      have k1 : |ξ a| * leadB_B (τ a) ≤ C * τ a ^ 2 * (2 / τ a ^ 3) :=
+        mul_le_mul haξ hB hB0 (by positivity)
+      have k2 : C * τ a ^ 2 * (2 / τ a ^ 3) = 2 * C / τ a := by
+        field_simp
+      have k6 : τ a ^ 2 * (2 * C / τ a) = 2 * C * τ a := by
+        field_simp
+      calc τ a ^ 2 * ‖leadB_f c ((r : ℂ) + (τ a : ℂ) * Complex.I + ((ξ a : ℝ) : ℂ)) -
+            leadB_f c ((r : ℂ) + (τ a : ℂ) * Complex.I)‖
+          ≤ τ a ^ 2 * (6 * Real.pi * |ξ a| * leadB_B (τ a)) :=
+            mul_le_mul_of_nonneg_left hh hτ2
+        _ = 6 * Real.pi * (τ a ^ 2 * (|ξ a| * leadB_B (τ a))) := by ring
+        _ ≤ 6 * Real.pi * (τ a ^ 2 * (2 * C / τ a)) := by
+            rw [← k2]
+            exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left k1 hτ2) (by positivity)
+        _ = 12 * Real.pi * C * τ a := by
+            rw [k6]
+            ring
+    have := hD.add h2
+    rw [zero_add] at this
+    refine this.congr fun a ↦ ?_
+    ring
+
+/-! ### The inversion step -/
+
+/-- The imaginary part of `-1 / (N (r + i t))`. -/
+noncomputable def leadB_tau (N r t : ℝ) : ℝ := t / (N * (r ^ 2 + t ^ 2))
+
+/-- The horizontal deviation of `-1 / (N (r + i t))` from `-1 / (N r)`. -/
+noncomputable def leadB_xi (N r t : ℝ) : ℝ := t ^ 2 / (N * r * (r ^ 2 + t ^ 2))
+
+lemma leadB_S_re (N : ℝ) (z : ℂ) : (leadB_S N z).re = -z.re / (N * Complex.normSq z) := by
+  rw [leadB_S_eq, Complex.re_ofReal_mul, Complex.inv_re]
+  ring
+
+lemma leadB_sq_add_sq_pos {r : ℝ} (hr : r ≠ 0) (t : ℝ) : 0 < r ^ 2 + t ^ 2 := by
+  have h1 : 0 < r ^ 2 := lt_of_le_of_ne (sq_nonneg r) (pow_ne_zero 2 hr).symm
+  have h2 := sq_nonneg t
+  linarith
+
+lemma leadB_S_vertical {N r : ℝ} (hN : N ≠ 0) (hr : r ≠ 0) (t : ℝ) :
+    leadB_S N ((r : ℂ) + (t : ℂ) * Complex.I) =
+      ((-1 / (N * r) + leadB_xi N r t : ℝ) : ℂ) + (leadB_tau N r t : ℂ) * Complex.I := by
+  have hD := leadB_sq_add_sq_pos hr t
+  apply Complex.ext
+  · rw [leadB_S_re, leadB_re_vert, leadB_normSq_vert, leadB_re_vert]
+    unfold leadB_xi
+    field_simp
+    ring
+  · rw [leadB_S_im, leadB_im_vert, leadB_normSq_vert, leadB_im_vert]
+    rfl
+
+lemma leadB_tau_pos {N r : ℝ} (hN : 0 < N) (hr : r ≠ 0) {t : ℝ} (ht : 0 < t) :
+    0 < leadB_tau N r t := by
+  have hD := leadB_sq_add_sq_pos hr t
+  unfold leadB_tau
+  positivity
+
+lemma leadB_tendsto_tau {N r : ℝ} (hN : N ≠ 0) (hr : r ≠ 0) :
+    Tendsto (leadB_tau N r) (𝓝[>] 0) (𝓝 0) := by
+  have hc : ContinuousAt (leadB_tau N r) 0 := by
+    unfold leadB_tau
+    refine ContinuousAt.div continuousAt_id (by fun_prop) ?_
+    have := leadB_sq_add_sq_pos hr 0
+    exact mul_ne_zero hN this.ne'
+  have h := hc.tendsto
+  have e : leadB_tau N r 0 = 0 := by
+    unfold leadB_tau
+    rw [zero_div]
+  rw [e] at h
+  exact h.mono_left nhdsWithin_le_nhds
+
+lemma leadB_xi_le {N r : ℝ} (hN : 0 < N) (hr : r ≠ 0) {t : ℝ} (ht : 0 < t) (ht1 : t ≤ 1) :
+    |leadB_xi N r t| ≤ N * (r ^ 2 + 1) / |r| * leadB_tau N r t ^ 2 := by
+  have hD := leadB_sq_add_sq_pos hr t
+  have hr' : 0 < |r| := abs_pos.mpr hr
+  have e : |leadB_xi N r t| = N * (r ^ 2 + t ^ 2) / |r| * leadB_tau N r t ^ 2 := by
+    unfold leadB_xi leadB_tau
+    rw [abs_div, abs_mul, abs_mul, abs_of_pos hN, abs_of_pos hD, abs_of_nonneg (sq_nonneg t)]
+    field_simp
+  rw [e]
+  apply mul_le_mul_of_nonneg_right _ (sq_nonneg _)
+  apply div_le_div_of_nonneg_right _ hr'.le
+  apply mul_le_mul_of_nonneg_left _ hN.le
+  nlinarith
+
+/-- Inversion step: if `-1 / (N r)` is good with value `β'`, then `r` is good with value
+`1 - β'`. -/
+theorem leadB_good_inv {c : ℕ → ℝ} (hc : ∀ m : ℕ, |c m| ≤ 3 * m) {κ N : ℝ} (hκ : 0 < κ)
+    (hN : N * κ ^ 2 = 4 * Real.pi ^ 2)
+    (hFE : ∀ t : ℝ, 0 < t → (∑' m : ℕ, c m * Real.exp (-κ * m / t)) =
+      t ^ 2 * ∑' m : ℕ, c m * Real.exp (-κ * m * t)) {r : ℝ} (hr : r ≠ 0) {β' : ℂ}
+    (h : leadB_Good c (leadB_omega c κ) (-1 / (N * r)) β') :
+    leadB_Good c (leadB_omega c κ) r (1 - β') := by
+  have hNpos := leadB_N_pos hκ hN
+  have hN0 : N ≠ 0 := hNpos.ne'
+  have hr' : 0 < |r| := abs_pos.mpr hr
+  have hpar := leadB_good_parabolic hc h (l := 𝓝[>] 0) (ξ := leadB_xi N r) (τ := leadB_tau N r)
+    (C := N * (r ^ 2 + 1) / |r|)
+    (by
+      filter_upwards [self_mem_nhdsWithin] with t ht
+      exact leadB_tau_pos hNpos hr ht)
+    (leadB_tendsto_tau hN0 hr) (by positivity)
+    (by
+      filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds (Iic_mem_nhds zero_lt_one)]
+        with t ht ht1
+      exact leadB_xi_le hNpos hr ht ht1)
+  constructor
+  · -- `F(r + i t) = ω - F(S (r + i t))`
+    have h1 := (tendsto_const_nhds (x := ((leadB_omega c κ : ℝ) : ℂ))).sub hpar.1
+    have e2 : ((leadB_omega c κ : ℝ) : ℂ) - ((leadB_omega c κ : ℝ) : ℂ) * β' =
+        ((leadB_omega c κ : ℝ) : ℂ) * (1 - β') := by ring
+    rw [e2] at h1
+    refine h1.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with t ht
+    have ht' : 0 < t := ht
+    have him : 0 < ((r : ℂ) + (t : ℂ) * Complex.I).im := by rw [leadB_im_vert]; exact ht'
+    have hF := leadB_fricke_F hc hκ hN hFE him
+    rw [leadB_S_vertical hN0 hr t] at hF
+    rw [← hF]
+    ring
+  · -- `t² f(r + i t) = K(t) τ² f(S (r + i t))` with `K` bounded
+    have hK : Tendsto (fun t : ℝ ↦ -(N : ℂ) * ((N * (r ^ 2 + t ^ 2) : ℝ) : ℂ) ^ 2 *
+        leadB_S N ((r : ℂ) + (t : ℂ) * Complex.I) ^ 2) (𝓝[>] 0)
+        (𝓝 (-(N : ℂ) * ((N * (r ^ 2 + (0 : ℝ) ^ 2) : ℝ) : ℂ) ^ 2 *
+          leadB_S N ((r : ℂ) + ((0 : ℝ) : ℂ) * Complex.I) ^ 2)) := by
+      have hne : (r : ℂ) + ((0 : ℝ) : ℂ) * Complex.I ≠ 0 := by
+        simpa using hr
+      have hS : ContinuousAt (fun t : ℝ ↦ leadB_S N ((r : ℂ) + (t : ℂ) * Complex.I)) 0 :=
+        ContinuousAt.comp (f := fun t : ℝ ↦ (r : ℂ) + (t : ℂ) * Complex.I) (g := leadB_S N)
+          (leadB_hasDerivAt_S N hne).continuousAt (by fun_prop)
+      have hcont : ContinuousAt (fun t : ℝ ↦ -(N : ℂ) * ((N * (r ^ 2 + t ^ 2) : ℝ) : ℂ) ^ 2 *
+          leadB_S N ((r : ℂ) + (t : ℂ) * Complex.I) ^ 2) 0 :=
+        ContinuousAt.mul (by fun_prop) (hS.pow 2)
+      exact hcont.tendsto.mono_left nhdsWithin_le_nhds
+    have h1 := hK.mul hpar.2
+    rw [mul_zero] at h1
+    refine h1.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with t ht
+    have ht' : 0 < t := ht
+    have hD := leadB_sq_add_sq_pos hr t
+    have him : 0 < ((r : ℂ) + (t : ℂ) * Complex.I).im := by rw [leadB_im_vert]; exact ht'
+    have hz0 : (r : ℂ) + (t : ℂ) * Complex.I ≠ 0 := leadB_ne_zero_of_im_pos him
+    have him2 := leadB_S_im_pos hNpos him
+    have hf := leadB_fricke_f hc hκ hN hFE him2
+    rw [leadB_S_S hN0 hz0] at hf
+    rw [← leadB_S_vertical hN0 hr t, hf]
+    have hτ : (t : ℂ) ^ 2 = ((N * (r ^ 2 + t ^ 2) : ℝ) : ℂ) ^ 2 * (leadB_tau N r t : ℂ) ^ 2 := by
+      rw [← mul_pow, ← Complex.ofReal_mul]
+      congr 2
+      unfold leadB_tau
+      field_simp
+    rw [hτ]
+    ring
+
+/-! ## Stage S2 (combinatorics): every rational cusp is good, with a value in `ℤ[i]` whose class
+modulo `(2 + 2i)` is given by a table -/
+
+/-- The table of classes modulo `(2 + 2i)` of the values `β = u + v i` at the cusp `r` with
+`4 r = x / y` in lowest terms, as the pair `(u + v, u - v)` modulo `4`, in terms of the residues
+modulo `8` of `x` and `y`. -/
+def leadB_cls (a b : ZMod 8) : ZMod 4 × ZMod 4 :=
+  if b.val % 2 = 1 then
+    (if a.val % 4 = 0 then (1, 1)
+     else if a.val % 4 = 2 then (3, 3)
+     else if a.val % 4 = b.val % 4 then (1, 3) else (3, 1))
+  else if b.val % 4 = 2 then
+    (if a.val % 4 = (b.val / 2) % 4 then (2, 0) else (0, 2))
+  else if b.val = 4 then (2, 2) else (0, 0)
+
+lemma leadB_cls_add : ∀ a b : ZMod 8, (b.val % 2 = 0 → a.val % 2 = 1) →
+    leadB_cls (a + b) b = ((leadB_cls a b).2, -(leadB_cls a b).1) := by
+  decide
+
+lemma leadB_cls_sub : ∀ a b : ZMod 8, (b.val % 2 = 0 → a.val % 2 = 1) →
+    leadB_cls (a - b) b = (-(leadB_cls a b).2, (leadB_cls a b).1) := by
+  decide
+
+lemma leadB_cls_inv_odd_pos : ∀ a b : ZMod 8, b.val % 2 = 1 →
+    leadB_cls a b = (1 - (leadB_cls (-b) (2 * a)).1, 1 - (leadB_cls (-b) (2 * a)).2) := by
+  decide
+
+lemma leadB_cls_inv_odd_neg : ∀ a b : ZMod 8, b.val % 2 = 1 →
+    leadB_cls a b = (1 - (leadB_cls b (-2 * a)).1, 1 - (leadB_cls b (-2 * a)).2) := by
+  decide
+
+lemma leadB_cls_inv_even_pos : ∀ a h : ZMod 8, a.val % 2 = 1 →
+    leadB_cls a (2 * h) = (1 - (leadB_cls (-h) a).1, 1 - (leadB_cls (-h) a).2) := by
+  decide
+
+lemma leadB_cls_inv_even_neg : ∀ a h : ZMod 8, a.val % 2 = 1 →
+    leadB_cls a (2 * h) = (1 - (leadB_cls h (-a)).1, 1 - (leadB_cls h (-a)).2) := by
+  decide
+
+lemma leadB_cls_zero : leadB_cls 0 1 = (1, 1) := by decide
+
+lemma leadB_cls_star : ∀ a b : ZMod 8, b.val % 2 = 1 → leadB_cls (4 * a) b = (1, 1) := by
+  decide
+
+/-- The Gaussian integer `u + v i` has the class prescribed by the table at `x / y`. -/
+def leadB_T (x y u v : ℤ) : Prop :=
+  leadB_cls (x : ZMod 8) (y : ZMod 8) = (((u + v : ℤ) : ZMod 4), ((u - v : ℤ) : ZMod 4))
+
+lemma leadB_val_mod_two (x : ℤ) : ((x : ZMod 8)).val % 2 = 1 ↔ x % 2 = 1 := by
+  have h := ZMod.val_intCast (n := 8) x
+  push_cast at h
+  omega
+
+lemma leadB_val_mod_two' (x : ℤ) : ((x : ZMod 8)).val % 2 = 0 ↔ x % 2 = 0 := by
+  have h := ZMod.val_intCast (n := 8) x
+  push_cast at h
+  omega
+
+lemma leadB_T_zero : leadB_T 0 1 1 0 := by
+  unfold leadB_T
+  rw [Int.cast_zero, Int.cast_one, leadB_cls_zero]
+  rfl
+
+lemma leadB_T_add {x y u v : ℤ} (hp : y % 2 = 0 → x % 2 = 1) (h : leadB_T x y u v) :
+    leadB_T (x + y) y (-v) u := by
+  unfold leadB_T at *
+  have hpar : ((y : ZMod 8)).val % 2 = 0 → ((x : ZMod 8)).val % 2 = 1 :=
+    fun h0 ↦ (leadB_val_mod_two x).mpr (hp ((leadB_val_mod_two' y).mp h0))
+  rw [Int.cast_add, leadB_cls_add _ _ hpar, h]
+  refine Prod.ext ?_ ?_
+  · show ((u - v : ℤ) : ZMod 4) = ((-v + u : ℤ) : ZMod 4)
+    congr 1
+    ring
+  · show -((u + v : ℤ) : ZMod 4) = ((-v - u : ℤ) : ZMod 4)
+    push_cast
+    ring
+
+lemma leadB_T_sub {x y u v : ℤ} (hp : y % 2 = 0 → x % 2 = 1) (h : leadB_T x y u v) :
+    leadB_T (x - y) y v (-u) := by
+  unfold leadB_T at *
+  have hpar : ((y : ZMod 8)).val % 2 = 0 → ((x : ZMod 8)).val % 2 = 1 :=
+    fun h0 ↦ (leadB_val_mod_two x).mpr (hp ((leadB_val_mod_two' y).mp h0))
+  rw [Int.cast_sub, leadB_cls_sub _ _ hpar, h]
+  refine Prod.ext ?_ ?_
+  · show -((u - v : ℤ) : ZMod 4) = ((v + -u : ℤ) : ZMod 4)
+    push_cast
+    ring
+  · show ((u + v : ℤ) : ZMod 4) = ((v - -u : ℤ) : ZMod 4)
+    congr 1
+    ring
+
+lemma leadB_T_inv_odd_pos {x y u v : ℤ} (hy : y % 2 = 1) (h : leadB_T (-y) (2 * x) u v) :
+    leadB_T x y (1 - u) (-v) := by
+  unfold leadB_T at *
+  rw [Int.cast_neg, Int.cast_mul] at h
+  rw [leadB_cls_inv_odd_pos _ _ ((leadB_val_mod_two y).mpr hy)]
+  have e : ((2 : ℤ) : ZMod 8) = 2 := rfl
+  rw [e] at h
+  rw [h]
+  refine Prod.ext ?_ ?_
+  · show 1 - ((u + v : ℤ) : ZMod 4) = ((1 - u + -v : ℤ) : ZMod 4)
+    push_cast
+    ring
+  · show 1 - ((u - v : ℤ) : ZMod 4) = ((1 - u - -v : ℤ) : ZMod 4)
+    push_cast
+    ring
+
+lemma leadB_T_inv_odd_neg {x y u v : ℤ} (hy : y % 2 = 1) (h : leadB_T y (-2 * x) u v) :
+    leadB_T x y (1 - u) (-v) := by
+  unfold leadB_T at *
+  rw [Int.cast_mul] at h
+  rw [leadB_cls_inv_odd_neg _ _ ((leadB_val_mod_two y).mpr hy)]
+  have e : ((-2 : ℤ) : ZMod 8) = -2 := rfl
+  rw [e] at h
+  rw [h]
+  refine Prod.ext ?_ ?_
+  · show 1 - ((u + v : ℤ) : ZMod 4) = ((1 - u + -v : ℤ) : ZMod 4)
+    push_cast
+    ring
+  · show 1 - ((u - v : ℤ) : ZMod 4) = ((1 - u - -v : ℤ) : ZMod 4)
+    push_cast
+    ring
+
+lemma leadB_cast_even {y : ℤ} (hy : y % 2 = 0) : (y : ZMod 8) = 2 * ((y / 2 : ℤ) : ZMod 8) := by
+  have e : y = 2 * (y / 2) := by omega
+  conv_lhs => rw [e]
+  rw [Int.cast_mul]
+  rfl
+
+lemma leadB_T_inv_even_pos {x y u v : ℤ} (hy : y % 2 = 0) (hx : x % 2 = 1)
+    (h : leadB_T (-(y / 2)) x u v) : leadB_T x y (1 - u) (-v) := by
+  unfold leadB_T at *
+  rw [Int.cast_neg] at h
+  rw [leadB_cast_even hy, leadB_cls_inv_even_pos _ _ ((leadB_val_mod_two x).mpr hx), h]
+  refine Prod.ext ?_ ?_
+  · show 1 - ((u + v : ℤ) : ZMod 4) = ((1 - u + -v : ℤ) : ZMod 4)
+    push_cast
+    ring
+  · show 1 - ((u - v : ℤ) : ZMod 4) = ((1 - u - -v : ℤ) : ZMod 4)
+    push_cast
+    ring
+
+lemma leadB_T_inv_even_neg {x y u v : ℤ} (hy : y % 2 = 0) (hx : x % 2 = 1)
+    (h : leadB_T (y / 2) (-x) u v) : leadB_T x y (1 - u) (-v) := by
+  unfold leadB_T at *
+  rw [Int.cast_neg] at h
+  rw [leadB_cast_even hy, leadB_cls_inv_even_neg _ _ ((leadB_val_mod_two x).mpr hx), h]
+  refine Prod.ext ?_ ?_
+  · show 1 - ((u + v : ℤ) : ZMod 4) = ((1 - u + -v : ℤ) : ZMod 4)
+    push_cast
+    ring
+  · show 1 - ((u - v : ℤ) : ZMod 4) = ((1 - u - -v : ℤ) : ZMod 4)
+    push_cast
+    ring
+
+lemma leadB_T_star {a p u v : ℤ} (hp : p % 2 = 1) (h : leadB_T (4 * a) p u v) :
+    (u + v) % 4 = 1 ∧ (u - v) % 4 = 1 := by
+  unfold leadB_T at h
+  have e : ((4 : ℤ) : ZMod 8) = 4 := rfl
+  rw [Int.cast_mul, e, leadB_cls_star _ _ ((leadB_val_mod_two p).mpr hp)] at h
+  have h1 : ((u + v : ℤ) : ZMod 4) = ((1 : ℤ) : ZMod 4) := by
+    rw [Int.cast_one]
+    exact (congrArg Prod.fst h).symm
+  have h2 : ((u - v : ℤ) : ZMod 4) = ((1 : ℤ) : ZMod 4) := by
+    rw [Int.cast_one]
+    exact (congrArg Prod.snd h).symm
+  have k1 := (ZMod.intCast_eq_intCast_iff' (u + v) 1 4).mp h1
+  have k2 := (ZMod.intCast_eq_intCast_iff' (u - v) 1 4).mp h2
+  push_cast at k1 k2
+  omega
+
+/-! ### Coprime pairs -/
+
+lemma leadB_odd_of_coprime_even {x y : ℤ} (h : IsCoprime x y) (hy : y % 2 = 0) : x % 2 = 1 := by
+  by_contra hx
+  have hx0 : x % 2 = 0 := by omega
+  have hu : IsUnit (2 : ℤ) :=
+    h.isUnit_of_dvd' (Int.dvd_of_emod_eq_zero hx0) (Int.dvd_of_emod_eq_zero hy)
+  rcases Int.isUnit_iff.mp hu with h2 | h2 <;> omega
+
+lemma leadB_coprime_two_of_odd {y : ℤ} (hy : y % 2 = 1) : IsCoprime y 2 :=
+  ⟨1, -(y / 2), by omega⟩
+
+/-- Induction over the coprime pairs `(x, y)`, `y > 0`: the fractions `x / y` are generated from
+`0` by the translations `ρ ↦ ρ ± 1` and the inversion `ρ ↦ -1 / (2 ρ)`, the denominator
+decreasing. -/
+theorem leadB_pair_induction (Q : ℤ → ℤ → Prop) (h0 : Q 0 1)
+    (hadd : ∀ x y : ℤ, 0 < y → IsCoprime x y → Q x y → Q (x + y) y)
+    (hsub : ∀ x y : ℤ, 0 < y → IsCoprime x y → Q x y → Q (x - y) y)
+    (h1 : ∀ x y : ℤ, 0 < x → 0 < y → IsCoprime x y → y % 2 = 1 → Q (-y) (2 * x) → Q x y)
+    (h2 : ∀ x y : ℤ, x < 0 → 0 < y → IsCoprime x y → y % 2 = 1 → Q y (-2 * x) → Q x y)
+    (h3 : ∀ x y : ℤ, 0 < x → 0 < y → IsCoprime x y → y % 2 = 0 → Q (-(y / 2)) x → Q x y)
+    (h4 : ∀ x y : ℤ, x < 0 → 0 < y → IsCoprime x y → y % 2 = 0 → Q (y / 2) (-x) → Q x y) :
+    ∀ y : ℤ, 0 < y → ∀ x : ℤ, IsCoprime x y → Q x y := by
+  have htrans : ∀ y : ℤ, 0 < y → ∀ k : ℤ, ∀ x : ℤ, IsCoprime x y → Q x y → Q (x + k * y) y := by
+    intro y hy k
+    induction k using Int.induction_on with
+    | zero =>
+      intro x _ h
+      simpa using h
+    | succ k ih =>
+      intro x hx h
+      have h' := hadd _ y hy (hx.add_mul_right_left k) (ih x hx h)
+      have e : x + ((k : ℤ) + 1) * y = x + k * y + y := by ring
+      rw [e]
+      exact h'
+    | pred k ih =>
+      intro x hx h
+      have h' := hsub _ y hy (hx.add_mul_right_left (-(k : ℤ))) (ih x hx h)
+      have e : x + (-(k : ℤ) - 1) * y = x + -(k : ℤ) * y - y := by ring
+      rw [e]
+      exact h'
+  have main : ∀ n : ℕ, ∀ y : ℤ, 0 < y → y ≤ n → ∀ x : ℤ, IsCoprime x y → Q x y := by
+    intro n
+    induction n with
+    | zero =>
+      intro y hy hyn
+      rw [Nat.cast_zero] at hyn
+      omega
+    | succ n ih =>
+      intro y hy hyn x hx
+      rw [Nat.cast_succ] at hyn
+      by_cases hy1 : y = 1
+      · subst hy1
+        have h := htrans 1 one_pos x 0 isCoprime_one_right h0
+        simpa using h
+      · have hy2 : 2 ≤ y := by omega
+        obtain ⟨k, x0, hx0, hlo, hhi⟩ :
+            ∃ k x0 : ℤ, x = x0 + k * y ∧ -y ≤ 2 * x0 ∧ 2 * x0 < y := by
+          refine ⟨(2 * x + y) / (2 * y), x - (2 * x + y) / (2 * y) * y, by ring, ?_, ?_⟩
+          · have h := Int.ediv_mul_le (2 * x + y) (b := 2 * y) (by omega)
+            linarith
+          · have h := Int.lt_ediv_add_one_mul_self (2 * x + y) (b := 2 * y) (by omega)
+            linarith
+        have hx0c : IsCoprime x0 y := by
+          rw [hx0] at hx
+          exact IsCoprime.add_mul_right_left_iff.mp hx
+        suffices h : Q x0 y by
+          rw [hx0]
+          exact htrans y hy k x0 hx0c h
+        have hx0ne : x0 ≠ 0 := by
+          rintro rfl
+          have hu : IsUnit y := isCoprime_zero_left.mp hx0c
+          rcases Int.isUnit_iff.mp hu with h | h <;> omega
+        rcases Int.emod_two_eq_zero_or_one y with hpar | hpar
+        · -- `y` even, hence `x0` odd
+          have hy' : y = 2 * (y / 2) := by omega
+          have hc2 : IsCoprime (y / 2) x0 := by
+            rw [hy'] at hx0c
+            exact hx0c.of_mul_right_right.symm
+          rcases lt_or_gt_of_ne hx0ne with hneg | hpos
+          · exact h4 x0 y hneg hy hx0c hpar
+              (ih (-x0) (by omega) (by omega) (y / 2) hc2.neg_right)
+          · exact h3 x0 y hpos hy hx0c hpar
+              (ih x0 hpos (by omega) (-(y / 2)) hc2.neg_left)
+        · -- `y` odd
+          have hc2 : IsCoprime y (2 * x0) :=
+            (leadB_coprime_two_of_odd hpar).mul_right hx0c.symm
+          rcases lt_or_gt_of_ne hx0ne with hneg | hpos
+          · have e : -2 * x0 = -(2 * x0) := by ring
+            exact h2 x0 y hneg hy hx0c hpar
+              (ih (-2 * x0) (by omega) (by omega) y (by rw [e]; exact hc2.neg_right))
+          · exact h1 x0 y hpos hy hx0c hpar
+              (ih (2 * x0) (by omega) (by omega) (-y) hc2.neg_left)
+  intro y hy x hx
+  exact main y.toNat y hy (by omega) x hx
+
+/-! ### The cusps -/
+
+/-- The inversion step for fractions: `X / Y = -y / (2 x)`. -/
+lemma leadB_good_inv_pair {c : ℕ → ℝ} (hc : ∀ m : ℕ, |c m| ≤ 3 * m) {κ : ℝ} (hκ : 0 < κ)
+    (hN : (32 : ℝ) * κ ^ 2 = 4 * Real.pi ^ 2)
+    (hFE : ∀ t : ℝ, 0 < t → (∑' m : ℕ, c m * Real.exp (-κ * m / t)) =
+      t ^ 2 * ∑' m : ℕ, c m * Real.exp (-κ * m * t))
+    {x y X Y : ℤ} (hx : x ≠ 0) (hy : y ≠ 0) (hY : Y ≠ 0) (hrel : 2 * x * X = -(y * Y)) {u v : ℤ}
+    (hG : leadB_Good c (leadB_omega c κ) ((X : ℝ) / Y / 4) ((u : ℂ) + (v : ℂ) * Complex.I)) :
+    leadB_Good c (leadB_omega c κ) ((x : ℝ) / y / 4)
+      (((1 - u : ℤ) : ℂ) + ((-v : ℤ) : ℂ) * Complex.I) := by
+  have hx' : (x : ℝ) ≠ 0 := by exact_mod_cast hx
+  have hy' : (y : ℝ) ≠ 0 := by exact_mod_cast hy
+  have hY' : (Y : ℝ) ≠ 0 := by exact_mod_cast hY
+  have hrel' : 2 * (x : ℝ) * X = -(y * Y) := by exact_mod_cast hrel
+  have hr : (x : ℝ) / y / 4 ≠ 0 := by positivity
+  have hr' : (X : ℝ) / Y / 4 = -1 / (32 * ((x : ℝ) / y / 4)) := by
+    field_simp
+    linear_combination 16 * hrel'
+  rw [hr'] at hG
+  have h := leadB_good_inv hc hκ hN hFE hr hG
+  have e : (((1 - u : ℤ) : ℂ) + ((-v : ℤ) : ℂ) * Complex.I) =
+      1 - ((u : ℂ) + (v : ℂ) * Complex.I) := by
+    push_cast
+    ring
+  rw [e]
+  exact h
+
+/-- **Every rational cusp is good**, with a value in `ℤ[i]` whose class modulo `(2 + 2i)` is given
+by the table: for coprime `x`, `y` with `y > 0`, the cusp `r = x / (4 y)`. -/
+theorem leadB_cusps {c : ℕ → ℝ} (hc : ∀ m : ℕ, |c m| ≤ 3 * m)
+    (hsupp : ∀ m : ℕ, m % 4 ≠ 1 → c m = 0) {κ : ℝ} (hκ : 0 < κ)
+    (hN : (32 : ℝ) * κ ^ 2 = 4 * Real.pi ^ 2)
+    (hFE : ∀ t : ℝ, 0 < t → (∑' m : ℕ, c m * Real.exp (-κ * m / t)) =
+      t ^ 2 * ∑' m : ℕ, c m * Real.exp (-κ * m * t)) :
+    ∀ y : ℤ, 0 < y → ∀ x : ℤ, IsCoprime x y → ∃ u v : ℤ,
+      leadB_Good c (leadB_omega c κ) ((x : ℝ) / y / 4) ((u : ℂ) + (v : ℂ) * Complex.I) ∧
+        leadB_T x y u v := by
+  apply leadB_pair_induction
+  · -- the cusp `0`
+    refine ⟨1, 0, ?_, leadB_T_zero⟩
+    have e1 : (((0 : ℤ) : ℝ) / ((1 : ℤ) : ℝ) / 4) = 0 := by simp
+    have e2 : (((1 : ℤ) : ℂ) + ((0 : ℤ) : ℂ) * Complex.I) = 1 := by simp
+    rw [e1, e2]
+    exact leadB_good_zero hc hκ hN hFE
+  · -- `ρ ↦ ρ + 1`
+    rintro x y hy hxy ⟨u, v, hG, hT⟩
+    refine ⟨-v, u, ?_, leadB_T_add (leadB_odd_of_coprime_even hxy) hT⟩
+    have hy' : (y : ℝ) ≠ 0 := by exact_mod_cast hy.ne'
+    have e1 : (((x + y : ℤ) : ℝ) / (y : ℝ) / 4) = (x : ℝ) / (y : ℝ) / 4 + 1 / 4 := by
+      push_cast
+      field_simp
+    have e2 : (((-v : ℤ) : ℂ) + (u : ℂ) * Complex.I) =
+        Complex.I * ((u : ℂ) + (v : ℂ) * Complex.I) := by
+      push_cast
+      linear_combination (-(v : ℂ)) * Complex.I_mul_I
+    rw [e1, e2]
+    exact leadB_good_add_quarter hsupp hG
+  · -- `ρ ↦ ρ - 1`
+    rintro x y hy hxy ⟨u, v, hG, hT⟩
+    refine ⟨v, -u, ?_, leadB_T_sub (leadB_odd_of_coprime_even hxy) hT⟩
+    have hy' : (y : ℝ) ≠ 0 := by exact_mod_cast hy.ne'
+    have e1 : (((x - y : ℤ) : ℝ) / (y : ℝ) / 4) = (x : ℝ) / (y : ℝ) / 4 - 1 / 4 := by
+      push_cast
+      field_simp
+    have e2 : (((v : ℤ) : ℂ) + ((-u : ℤ) : ℂ) * Complex.I) =
+        -Complex.I * ((u : ℂ) + (v : ℂ) * Complex.I) := by
+      push_cast
+      linear_combination (v : ℂ) * Complex.I_mul_I
+    rw [e1, e2]
+    exact leadB_good_sub_quarter hsupp hG
+  · -- inversion, `y` odd, `x > 0`
+    rintro x y hx hy hxy hpar ⟨u, v, hG, hT⟩
+    exact ⟨1 - u, -v, leadB_good_inv_pair hc hκ hN hFE hx.ne' hy.ne' (by omega) (by ring) hG,
+      leadB_T_inv_odd_pos hpar hT⟩
+  · -- inversion, `y` odd, `x < 0`
+    rintro x y hx hy hxy hpar ⟨u, v, hG, hT⟩
+    exact ⟨1 - u, -v, leadB_good_inv_pair hc hκ hN hFE hx.ne hy.ne' (by omega) (by ring) hG,
+      leadB_T_inv_odd_neg hpar hT⟩
+  · -- inversion, `y` even, `x > 0`
+    rintro x y hx hy hxy hpar ⟨u, v, hG, hT⟩
+    have hy2 : y = 2 * (y / 2) := by omega
+    refine ⟨1 - u, -v, leadB_good_inv_pair hc hκ hN hFE hx.ne' hy.ne' hx.ne' ?_ hG,
+      leadB_T_inv_even_pos hpar (leadB_odd_of_coprime_even hxy hpar) hT⟩
+    conv_rhs => rw [hy2]
+    ring
+  · -- inversion, `y` even, `x < 0`
+    rintro x y hx hy hxy hpar ⟨u, v, hG, hT⟩
+    have hy2 : y = 2 * (y / 2) := by omega
+    refine ⟨1 - u, -v, leadB_good_inv_pair hc hκ hN hFE hx.ne hy.ne' (by omega) ?_ hG,
+      leadB_T_inv_even_neg hpar (leadB_odd_of_coprime_even hxy hpar) hT⟩
+    conv_rhs => rw [hy2]
+    ring
+
+/-- **(★)** For an odd prime `p` and `0 < a < p`, the cusp `a / p` is good with a value
+`u + v i ≡ 1` modulo `(2 + 2i)`. -/
+theorem leadB_star {c : ℕ → ℝ} (hc : ∀ m : ℕ, |c m| ≤ 3 * m)
+    (hsupp : ∀ m : ℕ, m % 4 ≠ 1 → c m = 0) {κ : ℝ} (hκ : 0 < κ)
+    (hN : (32 : ℝ) * κ ^ 2 = 4 * Real.pi ^ 2)
+    (hFE : ∀ t : ℝ, 0 < t → (∑' m : ℕ, c m * Real.exp (-κ * m / t)) =
+      t ^ 2 * ∑' m : ℕ, c m * Real.exp (-κ * m * t))
+    {p a : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (ha0 : 0 < a) (ha : a < p) :
+    ∃ u v : ℤ, leadB_Good c (leadB_omega c κ) ((a : ℝ) / p) ((u : ℂ) + (v : ℂ) * Complex.I) ∧
+      (u + v) % 4 = 1 ∧ (u - v) % 4 = 1 := by
+  have hpodd : p % 2 = 1 := by
+    rcases hp.eq_two_or_odd with h | h
+    · exact absurd h hp2
+    · exact h
+  have hcop : IsCoprime (4 * (a : ℤ)) (p : ℤ) := by
+    have h1 : Nat.Coprime (4 * a) p := by
+      apply Nat.Coprime.mul_left
+      · have : Nat.Coprime 2 p := (Nat.coprime_primes Nat.prime_two hp).mpr (Ne.symm hp2)
+        exact Nat.Coprime.pow_left 2 this
+      · exact (Nat.coprime_of_lt_prime ha0.ne' ha hp).symm
+    exact_mod_cast Nat.isCoprime_iff_coprime.mpr h1
+  obtain ⟨u, v, hG, hT⟩ := leadB_cusps hc hsupp hκ hN hFE (p : ℤ) (by exact_mod_cast hp.pos)
+    (4 * (a : ℤ)) hcop
+  refine ⟨u, v, ?_, leadB_T_star (by omega) hT⟩
+  have hp' : (p : ℝ) ≠ 0 := by exact_mod_cast hp.ne_zero
+  have e : (((4 * (a : ℤ) : ℤ) : ℝ) / ((p : ℤ) : ℝ) / 4) = (a : ℝ) / p := by
+    push_cast
+    field_simp
+  rw [e] at hG
+  exact hG
+
+/-! ## Stage S3: the Hecke relation at a prime `p ≡ 3 (mod 4)` -/
+
+/-- The coefficients of the L-function of `y² = x³ - x`, as real numbers. -/
+noncomputable def leadB_c (m : ℕ) : ℝ := (OMACM8.cmTw m : ℝ)
+
+lemma leadB_c_bound (m : ℕ) : |leadB_c m| ≤ 3 * m := OMACM8.cm8NumB_abs_coeff_le m
+
+lemma leadB_c_supp (m : ℕ) (hm : m % 4 ≠ 1) : leadB_c m = 0 := by
+  unfold leadB_c
+  rw [OMACM8.cm8NumB_cmTw_eq_zero hm, Int.cast_zero]
+
+lemma leadB_kappa_pos : 0 < Real.pi / Real.sqrt 8 := by
+  have h := Real.pi_pos
+  have h8 : 0 < Real.sqrt 8 := Real.sqrt_pos.mpr (by norm_num)
+  positivity
+
+lemma leadB_kappa_sq : (32 : ℝ) * (Real.pi / Real.sqrt 8) ^ 2 = 4 * Real.pi ^ 2 := by
+  rw [div_pow, Real.sq_sqrt (by norm_num)]
+  ring
+
+lemma leadB_c_FE : ∀ t : ℝ, 0 < t →
+    (∑' m : ℕ, leadB_c m * Real.exp (-(Real.pi / Real.sqrt 8) * m / t)) =
+      t ^ 2 * ∑' m : ℕ, leadB_c m * Real.exp (-(Real.pi / Real.sqrt 8) * m * t) :=
+  fun _ ht ↦ OMACM8.thetaTw_functional_equation ht
+
+/-- The constant `ω₀ = 2 ∑ c(m) exp (-κ m) / m` (the value `L(E₁, 1)`). -/
+noncomputable def leadB_omega0 : ℝ := leadB_omega leadB_c (Real.pi / Real.sqrt 8)
+
+lemma leadB_omega0_pos : 0 < leadB_omega0 := by
+  have h := OMACM8.tsum_cmTw_pos
+  show 0 < 2 * ∑' m : ℕ, (OMACM8.cmTw m : ℝ) * Real.exp (-(Real.pi / Real.sqrt 8) * m) / m
+  linarith
+
+lemma leadB_good_zero0 : leadB_Good leadB_c leadB_omega0 0 1 :=
+  leadB_good_zero leadB_c_bound leadB_kappa_pos leadB_kappa_sq leadB_c_FE
+
+/-! ### The coefficients at the multiples of `p` -/
+
+lemma leadB_cmTw_prime {p : ℕ} (hp : p.Prime) (h3 : p % 4 = 3) : OMACM8.cmTw p = 0 := by
+  unfold OMACM8.cmTw
+  rw [OMACM.cmCoeff_prime_three hp h3, mul_zero]
+
+lemma leadB_cmTw_pp {p : ℕ} (hp : p.Prime) (h3 : p % 4 = 3) (j : ℕ) :
+    OMACM8.cmTw (p ^ (j + 2)) = -(p : ℤ) * OMACM8.cmTw (p ^ j) := by
+  have hp2 : p ≠ 2 := by
+    rintro rfl
+    omega
+  rw [OMACM8.cmTw_prime_pow hp hp2 j, leadB_cmTw_prime hp h3]
+  ring
+
+lemma leadB_cmTw_sq_mul {p : ℕ} (hp : p.Prime) (h3 : p % 4 = 3) (k : ℕ) :
+    OMACM8.cmTw (p ^ 2 * k) = -(p : ℤ) * OMACM8.cmTw k := by
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · simp [OMACM8.cmTw_zero]
+  · obtain ⟨e, n, hn, rfl⟩ := Nat.exists_eq_pow_mul_and_not_dvd hk.ne' p hp.ne_one
+    have hcop : ∀ i : ℕ, Nat.Coprime (p ^ i) n :=
+      fun i ↦ Nat.Coprime.pow_left i ((Nat.Prime.coprime_iff_not_dvd hp).mpr hn)
+    have e1 : p ^ 2 * (p ^ e * n) = p ^ (e + 2) * n := by ring
+    rw [e1, OMACM8.cmTw_mul (hcop _), OMACM8.cmTw_mul (hcop _), leadB_cmTw_pp hp h3]
+    ring
+
+lemma leadB_cmTw_of_dvd {p : ℕ} (hp : p.Prime) (h3 : p % 4 = 3) {m : ℕ} (h1 : p ∣ m)
+    (h2 : ¬ p ^ 2 ∣ m) : OMACM8.cmTw m = 0 := by
+  obtain ⟨n, rfl⟩ := h1
+  have hn : ¬ p ∣ n := by
+    rintro ⟨k, rfl⟩
+    exact h2 ⟨k, by ring⟩
+  rw [OMACM8.cmTw_mul ((Nat.Prime.coprime_iff_not_dvd hp).mpr hn), leadB_cmTw_prime hp h3,
+    zero_mul]
+
+/-! ### Sums of roots of unity -/
+
+lemma leadB_two_pi_I_ne_zero : (2 * (Real.pi : ℂ) * Complex.I) ≠ 0 :=
+  mul_ne_zero (mul_ne_zero two_ne_zero (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero))
+    Complex.I_ne_zero
+
+lemma leadB_sum_e {p : ℕ} (hp : 0 < p) (m : ℕ) :
+    ∑ a ∈ Finset.range p, leadB_e m ((a : ℂ) / p) = if p ∣ m then (p : ℂ) else 0 := by
+  have hp' : (p : ℂ) ≠ 0 := by exact_mod_cast hp.ne'
+  have h1 : ∀ a : ℕ, leadB_e m ((a : ℂ) / p) =
+      Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (m : ℂ) / (p : ℂ)) ^ a := by
+    intro a
+    rw [← Complex.exp_nat_mul]
+    unfold leadB_e
+    congr 1
+    field_simp
+  simp only [h1]
+  have hpow : Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (m : ℂ) / (p : ℂ)) ^ p = 1 := by
+    rw [← Complex.exp_nat_mul, Complex.exp_eq_one_iff]
+    refine ⟨m, ?_⟩
+    push_cast
+    field_simp
+  split_ifs with hdvd
+  · obtain ⟨k, rfl⟩ := hdvd
+    have h2 : Complex.exp (2 * (Real.pi : ℂ) * Complex.I * ((p * k : ℕ) : ℂ) / (p : ℂ)) = 1 := by
+      rw [Complex.exp_eq_one_iff]
+      refine ⟨k, ?_⟩
+      push_cast
+      field_simp
+    rw [h2]
+    simp
+  · have hne : Complex.exp (2 * (Real.pi : ℂ) * Complex.I * (m : ℂ) / (p : ℂ)) ≠ 1 := by
+      intro h
+      rw [Complex.exp_eq_one_iff] at h
+      obtain ⟨n, hn⟩ := h
+      rw [div_eq_iff hp'] at hn
+      have h3 : (2 * (Real.pi : ℂ) * Complex.I) * (m : ℂ) =
+          (2 * (Real.pi : ℂ) * Complex.I) * ((n : ℂ) * (p : ℂ)) := by
+        linear_combination hn
+      have h4 : (m : ℂ) = (n : ℂ) * (p : ℂ) := mul_left_cancel₀ leadB_two_pi_I_ne_zero h3
+      have h5 : (m : ℤ) = n * (p : ℤ) := by exact_mod_cast h4
+      exact hdvd (Int.natCast_dvd_natCast.mp ⟨n, by rw [h5]; ring⟩)
+    rw [geom_sum_eq hne, hpow, sub_self, zero_div]
+
+/-! ### The Hecke relation -/
+
+lemma leadB_im_div_nat {p : ℕ} (hp : 0 < p) {z : ℂ} (hz : 0 < z.im) (a : ℕ) :
+    0 < ((z + (a : ℂ)) / (p : ℂ)).im := by
+  have hp' : (0 : ℝ) < p := by exact_mod_cast hp
+  rw [Complex.div_natCast_im]
+  have : (z + (a : ℂ)).im = z.im := by simp
+  rw [this]
+  positivity
+
+/-- **The Hecke relation** `∑_{a mod p} F((z + a) / p) = -F(p z)` for a prime `p ≡ 3 (mod 4)`. -/
+theorem leadB_hecke {p : ℕ} (hp : p.Prime) (h3 : p % 4 = 3) {z : ℂ} (hz : 0 < z.im) :
+    ∑ a ∈ Finset.range p, leadB_F leadB_c ((z + (a : ℂ)) / (p : ℂ)) =
+      -leadB_F leadB_c ((p : ℂ) * z) := by
+  have hp0 : (p : ℂ) ≠ 0 := by exact_mod_cast hp.ne_zero
+  unfold leadB_F
+  rw [← Summable.tsum_finsetSum
+    (fun a _ ↦ leadB_summable_F leadB_c_bound (leadB_im_div_nat hp.pos hz a))]
+  have hterm : ∀ m : ℕ, ∑ a ∈ Finset.range p,
+      (leadB_c m : ℂ) / (m : ℂ) * leadB_e m ((z + (a : ℂ)) / (p : ℂ)) =
+        (leadB_c m : ℂ) / (m : ℂ) * leadB_e m (z / (p : ℂ)) * (if p ∣ m then (p : ℂ) else 0) := by
+    intro m
+    rw [← leadB_sum_e hp.pos m, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun a _ ↦ ?_
+    rw [add_div, leadB_e_add]
+    ring
+  simp only [hterm]
+  rw [← tsum_neg]
+  have hinj : Function.Injective (fun j : ℕ ↦ p ^ 2 * j) :=
+    fun a b h ↦ Nat.eq_of_mul_eq_mul_left (pow_pos hp.pos 2) h
+  rw [← hinj.tsum_eq]
+  · refine tsum_congr fun j ↦ ?_
+    show (leadB_c (p ^ 2 * j) : ℂ) / ((p ^ 2 * j : ℕ) : ℂ) * leadB_e (p ^ 2 * j) (z / (p : ℂ)) *
+        (if p ∣ p ^ 2 * j then (p : ℂ) else 0) =
+      -((leadB_c j : ℂ) / (j : ℂ) * leadB_e j ((p : ℂ) * z))
+    rw [if_pos (Dvd.dvd.mul_right (dvd_pow_self p two_ne_zero) j)]
+    have hc : leadB_c (p ^ 2 * j) = -(p : ℝ) * leadB_c j := by
+      unfold leadB_c
+      rw [leadB_cmTw_sq_mul hp h3]
+      push_cast
+      ring
+    have he : leadB_e (p ^ 2 * j) (z / (p : ℂ)) = leadB_e j ((p : ℂ) * z) := by
+      unfold leadB_e
+      congr 1
+      push_cast
+      field_simp
+    rw [hc, he]
+    rcases Nat.eq_zero_or_pos j with rfl | hj
+    · simp
+    · have hj0 : (j : ℂ) ≠ 0 := by exact_mod_cast hj.ne'
+      push_cast
+      field_simp
+  · intro m hm
+    rw [Function.mem_support] at hm
+    by_contra hnot
+    apply hm
+    by_cases hd : p ∣ m
+    · have hd2 : ¬ p ^ 2 ∣ m := fun ⟨j, hj⟩ ↦ hnot ⟨j, hj.symm⟩
+      have h0 : leadB_c m = 0 := by
+        unfold leadB_c
+        rw [leadB_cmTw_of_dvd hp h3 hd hd2, Int.cast_zero]
+      rw [h0]
+      simp
+    · rw [if_neg hd, mul_zero]
+
+/-! ### The sum of the values at the cusps `a / p` -/
+
+lemma leadB_tendsto_mul_pos {a : ℝ} (ha : 0 < a) :
+    Tendsto (fun t : ℝ ↦ a * t) (𝓝[>] 0) (𝓝[>] 0) := by
+  rw [tendsto_nhdsWithin_iff]
+  constructor
+  · have h : Tendsto (fun t : ℝ ↦ a * t) (𝓝 0) (𝓝 (a * 0)) :=
+      (continuous_const.mul continuous_id).tendsto 0
+    rw [mul_zero] at h
+    exact h.mono_left nhdsWithin_le_nhds
+  · filter_upwards [self_mem_nhdsWithin] with t ht
+    exact mul_pos ha ht
+
+/-- If the cusps `a / p`, `0 ≤ a < p`, are good with values `β a`, then `∑ β a = -1`. -/
+theorem leadB_sum_beta {p : ℕ} (hp : p.Prime) (h3 : p % 4 = 3) (β : ℕ → ℂ)
+    (hβ : ∀ a ∈ Finset.range p, leadB_Good leadB_c leadB_omega0 ((a : ℝ) / p) (β a)) :
+    ∑ a ∈ Finset.range p, β a = -1 := by
+  have hω : (leadB_omega0 : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr leadB_omega0_pos.ne'
+  have hp' : (0 : ℝ) < p := by exact_mod_cast hp.pos
+  have hp0 : (p : ℂ) ≠ 0 := by exact_mod_cast hp.ne_zero
+  have h1 : Tendsto (fun t : ℝ ↦ ∑ a ∈ Finset.range p,
+      leadB_F leadB_c ((((a : ℝ) / p : ℝ) : ℂ) + (((1 / p) * t : ℝ) : ℂ) * Complex.I)) (𝓝[>] 0)
+      (𝓝 (∑ a ∈ Finset.range p, (leadB_omega0 : ℂ) * β a)) :=
+    tendsto_finsetSum _ fun a ha ↦
+      (hβ a ha).1.comp (leadB_tendsto_mul_pos (by positivity : (0 : ℝ) < 1 / p))
+  have h2 : Tendsto (fun t : ℝ ↦ -leadB_F leadB_c ((((0 : ℝ)) : ℂ) + ((p * t : ℝ) : ℂ) * Complex.I))
+      (𝓝[>] 0) (𝓝 (-((leadB_omega0 : ℂ) * 1))) :=
+    (leadB_good_zero0.1.comp (leadB_tendsto_mul_pos hp')).neg
+  have h4 : ∀ᶠ t in 𝓝[>] (0 : ℝ), (∑ a ∈ Finset.range p,
+      leadB_F leadB_c ((((a : ℝ) / p : ℝ) : ℂ) + (((1 / p) * t : ℝ) : ℂ) * Complex.I)) =
+        -leadB_F leadB_c ((((0 : ℝ)) : ℂ) + ((p * t : ℝ) : ℂ) * Complex.I) := by
+    filter_upwards [self_mem_nhdsWithin] with t ht
+    have ht' : 0 < t := ht
+    have hz : 0 < ((t : ℂ) * Complex.I).im := by rw [leadB_im_mul_I]; exact ht'
+    have hh := leadB_hecke hp h3 hz
+    have e1 : ∀ a : ℕ, (((t : ℂ) * Complex.I + (a : ℂ)) / (p : ℂ)) =
+        (((a : ℝ) / p : ℝ) : ℂ) + (((1 / p) * t : ℝ) : ℂ) * Complex.I := by
+      intro a
+      push_cast
+      field_simp
+      ring
+    have e2 : (p : ℂ) * ((t : ℂ) * Complex.I) =
+        (((0 : ℝ)) : ℂ) + ((p * t : ℝ) : ℂ) * Complex.I := by
+      push_cast
+      ring
+    simp only [e1, e2] at hh
+    exact hh
+  have h5 := tendsto_nhds_unique (h1.congr' h4) h2
+  rw [← Finset.mul_sum] at h5
+  have h6 : (leadB_omega0 : ℂ) * (∑ a ∈ Finset.range p, β a + 1) = 0 := by
+    linear_combination h5
+  rcases mul_eq_zero.mp h6 with h | h
+  · exact absurd h hω
+  · linear_combination h
+
+/-! ## Stage S4: Birch's formula -/
+
+/-- A sum over `range p` of a function of the residue class is a sum over `ZMod p`. -/
+lemma leadB_sum_range_zmod {M : Type*} [AddCommMonoid M] (p : ℕ) [NeZero p] (f : ZMod p → M) :
+    ∑ a ∈ Finset.range p, f (a : ZMod p) = ∑ x : ZMod p, f x := by
+  refine Finset.sum_bij (fun a _ ↦ (a : ZMod p)) (fun _ _ ↦ Finset.mem_univ _) ?_ ?_
+    (fun _ _ ↦ rfl)
+  · intro a ha b hb h
+    rw [Finset.mem_range] at ha hb
+    have h1 := congrArg ZMod.val h
+    rwa [ZMod.val_natCast, ZMod.val_natCast, Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb] at h1
+  · intro x _
+    exact ⟨x.val, Finset.mem_range.mpr (ZMod.val_lt x), ZMod.natCast_zmod_val x⟩
+
+/-- The substitution `x ↦ u x` in a sum against the quadratic character. -/
+lemma leadB_qsum (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) (g : ZMod p → ℂ) (u : ZMod p) :
+    ∑ x : ZMod p, ((quadraticChar (ZMod p) x : ℤ) : ℂ) * g (u * x) =
+      ((quadraticChar (ZMod p) u : ℤ) : ℂ) *
+        ∑ x : ZMod p, ((quadraticChar (ZMod p) x : ℤ) : ℂ) * g x := by
+  by_cases hu : u = 0
+  · subst hu
+    simp only [zero_mul, quadraticChar_zero, Int.cast_zero]
+    rw [← Finset.sum_mul, ← Int.cast_sum,
+      quadraticChar_sum_zero (by rw [ZMod.ringChar_zmod_n]; exact hp2)]
+    simp
+  · have hsq : ((quadraticChar (ZMod p) u : ℤ) : ℂ) ^ 2 = 1 := by
+      have h := quadraticChar_sq_one hu
+      exact_mod_cast h
+    rw [← Equiv.sum_comp (Equiv.mulLeft₀ u hu)
+      (fun x ↦ ((quadraticChar (ZMod p) x : ℤ) : ℂ) * g x), Finset.mul_sum]
+    refine Finset.sum_congr rfl fun x _ ↦ ?_
+    show _ = ((quadraticChar (ZMod p) u : ℤ) : ℂ) *
+      (((quadraticChar (ZMod p) (u * x) : ℤ) : ℂ) * g (u * x))
+    rw [map_mul]
+    push_cast
+    linear_combination (-(((quadraticChar (ZMod p) x : ℤ) : ℂ)) * g (u * x)) * hsq
+
+lemma leadB_e_one_nat (n : ℕ) : leadB_e 1 (n : ℂ) = 1 := by
+  unfold leadB_e
+  have h : 2 * (Real.pi : ℂ) * Complex.I * ((1 : ℕ) : ℂ) * (n : ℂ) =
+      (n : ℂ) * (2 * (Real.pi : ℂ) * Complex.I) := by
+    push_cast
+    ring
+  rw [h, Complex.exp_nat_mul_two_pi_mul_I]
+
+lemma leadB_e_mod {p : ℕ} (hp : 0 < p) (k : ℕ) :
+    leadB_e 1 (((k % p : ℕ) : ℂ) / p) = leadB_e 1 ((k : ℂ) / p) := by
+  have hp' : (p : ℂ) ≠ 0 := by exact_mod_cast hp.ne'
+  have h2 : (k : ℂ) = ((k % p : ℕ) : ℂ) + (p : ℂ) * ((k / p : ℕ) : ℂ) := by
+    exact_mod_cast (Nat.mod_add_div k p).symm
+  have h : (k : ℂ) / p = ((k % p : ℕ) : ℂ) / p + ((k / p : ℕ) : ℂ) := by
+    rw [div_add' _ _ _ hp']
+    congr 1
+    linear_combination h2
+  rw [h, leadB_e_add, leadB_e_one_nat, mul_one]
+
+/-- The Gauss sum of the Legendre symbol modulo `p`. -/
+noncomputable def leadB_G (p : ℕ) [Fact p.Prime] : ℂ :=
+  ∑ a ∈ Finset.range p, ((legendreSym p a : ℤ) : ℂ) * leadB_e 1 ((a : ℂ) / p)
+
+/-- The twisted Gauss sums: `∑ χ(a) e(a m / p) = χ(m) G`. -/
+theorem leadB_gauss {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (m : ℕ) :
+    ∑ a ∈ Finset.range p, ((legendreSym p a : ℤ) : ℂ) * leadB_e m ((a : ℂ) / p) =
+      ((legendreSym p m : ℤ) : ℂ) * leadB_G p := by
+  have hp : 0 < p := (Fact.out : p.Prime).pos
+  have hg : ∀ k a : ℕ, leadB_e k ((a : ℂ) / p) =
+      leadB_e 1 (((((k : ZMod p) * (a : ZMod p)).val : ℕ) : ℂ) / p) := by
+    intro k a
+    rw [← Nat.cast_mul, ZMod.val_natCast, leadB_e_mod hp]
+    unfold leadB_e
+    congr 1
+    push_cast
+    ring
+  have hL : ∀ a : ℕ, legendreSym p (a : ℤ) = quadraticChar (ZMod p) (a : ZMod p) := by
+    intro a
+    unfold legendreSym
+    rw [Int.cast_natCast]
+  have h1 : ∑ a ∈ Finset.range p, ((legendreSym p a : ℤ) : ℂ) * leadB_e m ((a : ℂ) / p) =
+      ∑ a ∈ Finset.range p, ((quadraticChar (ZMod p) (a : ZMod p) : ℤ) : ℂ) *
+        leadB_e 1 (((((m : ZMod p) * (a : ZMod p)).val : ℕ) : ℂ) / p) := by
+    refine Finset.sum_congr rfl fun a _ ↦ ?_
+    rw [hL, hg]
+  have h2 : leadB_G p = ∑ a ∈ Finset.range p, ((quadraticChar (ZMod p) (a : ZMod p) : ℤ) : ℂ) *
+      leadB_e 1 ((((a : ZMod p).val : ℕ) : ℂ) / p) := by
+    unfold leadB_G
+    refine Finset.sum_congr rfl fun a _ ↦ ?_
+    rw [hL, hg 1 a, Nat.cast_one, one_mul]
+  have h3 := leadB_sum_range_zmod p (fun x : ZMod p ↦ ((quadraticChar (ZMod p) x : ℤ) : ℂ) *
+    leadB_e 1 (((((m : ZMod p) * x).val : ℕ) : ℂ) / p))
+  have h4 := leadB_sum_range_zmod p (fun x : ZMod p ↦ ((quadraticChar (ZMod p) x : ℤ) : ℂ) *
+    leadB_e 1 (((x.val : ℕ) : ℂ) / p))
+  have h5 := leadB_qsum p hp2 (fun y : ZMod p ↦ leadB_e 1 (((y.val : ℕ) : ℂ) / p)) (m : ZMod p)
+  rw [h1, h2, hL]
+  exact (h3.trans h5).trans (congrArg (fun w : ℂ ↦ ((quadraticChar (ZMod p) (m : ZMod p) : ℤ) : ℂ) * w)
+    h4.symm)
+
+/-! ### The twisted coefficients -/
+
+/-- The coefficients of the L-function of `y² = x³ - p² x`, as real numbers. -/
+noncomputable def leadB_tw (p : ℕ) (m : ℕ) : ℝ := ((OMATW.twCoeff 1 (p : ℤ) m : ℤ) : ℝ)
+
+lemma leadB_tw_bound (p : ℕ) (m : ℕ) : |leadB_tw p m| ≤ 3 * m :=
+  OMARN.leadN_twCoeff_bound 1 p
+    (fun m ↦ by rw [OMATW.tw4A2_baseCoeff_one]; exact OMACM8.abs_cmTw_le m) m
+
+/-- For an odd prime `p` the twisted coefficient is `legendreSym p m * c m`: quadratic reciprocity,
+the coefficient `c m` vanishing unless `m ≡ 1 (mod 4)`. -/
+lemma leadB_tw_eq {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (m : ℕ) :
+    leadB_tw p m = ((legendreSym p m : ℤ) : ℝ) * leadB_c m := by
+  unfold leadB_tw leadB_c OMATW.twCoeff
+  rw [OMATW.tw4A2_baseCoeff_one]
+  by_cases hm : m % 4 = 1
+  · have hodd : Odd p := (Fact.out : p.Prime).odd_of_ne_two hp2
+    rw [jacobiSym.legendreSym.to_jacobiSym p m, jacobiSym.quadratic_reciprocity_one_mod_four hm hodd]
+    push_cast
+    ring
+  · rw [OMACM8.cm8NumB_cmTw_eq_zero hm]
+    simp
+
+/-- **Birch's formula**: `∑ χ(a) F(z + a / p) = G F_p(z)`. -/
+theorem leadB_birch {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {z : ℂ} (hz : 0 < z.im) :
+    ∑ a ∈ Finset.range p, ((legendreSym p a : ℤ) : ℂ) * leadB_F leadB_c (z + (a : ℂ) / p) =
+      leadB_G p * leadB_F (leadB_tw p) z := by
+  have him : ∀ a : ℕ, 0 < (z + (a : ℂ) / p).im := by
+    intro a
+    have h : ((a : ℂ) / (p : ℂ)).im = 0 := by
+      rw [Complex.div_natCast_im]
+      simp
+    rw [Complex.add_im, h, add_zero]
+    exact hz
+  unfold leadB_F
+  have h1 : ∀ a ∈ Finset.range p, ((legendreSym p a : ℤ) : ℂ) *
+      ∑' m : ℕ, (leadB_c m : ℂ) / (m : ℂ) * leadB_e m (z + (a : ℂ) / p) =
+        ∑' m : ℕ, ((legendreSym p a : ℤ) : ℂ) *
+          ((leadB_c m : ℂ) / (m : ℂ) * leadB_e m (z + (a : ℂ) / p)) :=
+    fun a _ ↦ tsum_mul_left.symm
+  rw [Finset.sum_congr rfl h1, ← Summable.tsum_finsetSum
+    (fun a _ ↦ (leadB_summable_F leadB_c_bound (him a)).mul_left _), ← tsum_mul_left]
+  refine tsum_congr fun m ↦ ?_
+  have h2 : ∑ a ∈ Finset.range p, ((legendreSym p a : ℤ) : ℂ) *
+      ((leadB_c m : ℂ) / (m : ℂ) * leadB_e m (z + (a : ℂ) / p)) =
+        (leadB_c m : ℂ) / (m : ℂ) * leadB_e m z *
+          ∑ a ∈ Finset.range p, ((legendreSym p a : ℤ) : ℂ) * leadB_e m ((a : ℂ) / p) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun a _ ↦ ?_
+    rw [leadB_e_add]
+    ring
+  rw [h2, leadB_gauss hp2, leadB_tw_eq hp2]
+  push_cast
+  ring
+
+/-! ### The limit at the cusps -/
+
+lemma leadB_kappa_p_pos {p : ℕ} (hp : 0 < p) : 0 < Real.pi / (p * Real.sqrt 8) := by
+  have h := Real.pi_pos
+  have h8 : 0 < Real.sqrt 8 := Real.sqrt_pos.mpr (by norm_num)
+  have hp' : (0 : ℝ) < p := by exact_mod_cast hp
+  positivity
+
+lemma leadB_kappa_p_sq {p : ℕ} (hp : 0 < p) :
+    (32 * (p : ℝ) ^ 2) * (Real.pi / (p * Real.sqrt 8)) ^ 2 = 4 * Real.pi ^ 2 := by
+  have hp' : (p : ℝ) ≠ 0 := by exact_mod_cast hp.ne'
+  rw [div_pow, mul_pow, Real.sq_sqrt (by norm_num)]
+  field_simp
+  norm_num
+
+lemma leadB_tw_FE {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 3) : ∀ t : ℝ, 0 < t →
+    (∑' m : ℕ, leadB_tw p m * Real.exp (-(Real.pi / (p * Real.sqrt 8)) * m / t)) =
+      t ^ 2 * ∑' m : ℕ, leadB_tw p m * Real.exp (-(Real.pi / (p * Real.sqrt 8)) * m * t) := by
+  intro t ht
+  have hodd : Odd p := Nat.odd_iff.mpr (by omega)
+  have h := OMARN.theta_fe_odd p (Nat.prime_iff.mp hp).squarefree hodd ht
+  rw [if_pos (Or.inr h8), one_mul] at h
+  exact h
+
+/-- The limit of Birch's formula at the cusp `0`: `ω₀ ∑ χ(a) β_a = G ω_p`. -/
+theorem leadB_birch_limit {p : ℕ} [Fact p.Prime] (h8 : p % 8 = 3) (β : ℕ → ℂ)
+    (hβ : ∀ a ∈ Finset.range p, leadB_Good leadB_c leadB_omega0 ((a : ℝ) / p) (β a)) :
+    (leadB_omega0 : ℂ) * ∑ a ∈ Finset.range p, ((legendreSym p a : ℤ) : ℂ) * β a =
+      leadB_G p * ((leadB_omega (leadB_tw p) (Real.pi / (p * Real.sqrt 8)) : ℝ) : ℂ) := by
+  have hp : p.Prime := Fact.out
+  have hp2 : p ≠ 2 := by
+    rintro rfl
+    omega
+  have h1 : Tendsto (fun t : ℝ ↦ ∑ a ∈ Finset.range p, ((legendreSym p a : ℤ) : ℂ) *
+      leadB_F leadB_c ((((a : ℝ) / p : ℝ) : ℂ) + (t : ℂ) * Complex.I)) (𝓝[>] 0)
+      (𝓝 (∑ a ∈ Finset.range p, ((legendreSym p a : ℤ) : ℂ) * ((leadB_omega0 : ℂ) * β a))) :=
+    tendsto_finsetSum _ fun a ha ↦ (hβ a ha).1.const_mul _
+  have h2 : Tendsto (fun t : ℝ ↦ leadB_G p * leadB_F (leadB_tw p) ((t : ℂ) * Complex.I)) (𝓝[>] 0)
+      (𝓝 (leadB_G p * ((leadB_omega (leadB_tw p) (Real.pi / (p * Real.sqrt 8)) : ℝ) : ℂ))) :=
+    (leadB_tendsto_F_axis (leadB_tw_bound p) (leadB_kappa_p_pos hp.pos) (leadB_kappa_p_sq hp.pos)
+      (leadB_tw_FE hp h8)).const_mul _
+  have h4 : ∀ᶠ t : ℝ in 𝓝[>] (0 : ℝ), (∑ a ∈ Finset.range p, ((legendreSym p a : ℤ) : ℂ) *
+      leadB_F leadB_c ((((a : ℝ) / p : ℝ) : ℂ) + (t : ℂ) * Complex.I)) =
+        leadB_G p * leadB_F (leadB_tw p) ((t : ℂ) * Complex.I) := by
+    filter_upwards [self_mem_nhdsWithin] with t ht
+    have ht' : 0 < t := ht
+    have hz : 0 < ((t : ℂ) * Complex.I).im := by rw [leadB_im_mul_I]; exact ht'
+    have hh := leadB_birch hp2 hz
+    have e1 : ∀ a : ℕ, ((t : ℂ) * Complex.I + (a : ℂ) / (p : ℂ)) =
+        (((a : ℝ) / p : ℝ) : ℂ) + (t : ℂ) * Complex.I := by
+      intro a
+      push_cast
+      ring
+    simp only [e1] at hh
+    exact hh
+  have h5 := tendsto_nhds_unique (h1.congr' h4) h2
+  rw [← h5, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun a _ ↦ ?_
+  ring
+
+/-! ## Stage S5: parity -/
+
+lemma leadB_gauss_int_ext {U V U' V' : ℤ}
+    (h : (U : ℂ) + (V : ℂ) * Complex.I = (U' : ℂ) + (V' : ℂ) * Complex.I) : U = U' ∧ V = V' := by
+  constructor
+  · have h1 := congrArg Complex.re h
+    simp at h1
+    exact_mod_cast h1
+  · have h1 := congrArg Complex.im h
+    simp at h1
+    exact_mod_cast h1
+
+lemma leadB_sum_legendre (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) :
+    ∑ a ∈ Finset.range p, legendreSym p (a : ℤ) = 0 := by
+  have h1 : ∑ a ∈ Finset.range p, legendreSym p (a : ℤ) =
+      ∑ a ∈ Finset.range p, quadraticChar (ZMod p) (a : ZMod p) := by
+    refine Finset.sum_congr rfl fun a _ ↦ ?_
+    unfold legendreSym
+    rw [Int.cast_natCast]
+  rw [h1, leadB_sum_range_zmod p (fun x : ZMod p ↦ quadraticChar (ZMod p) x)]
+  exact quadraticChar_sum_zero (by rw [ZMod.ringChar_zmod_n]; exact hp2)
+
+lemma leadB_legendre_odd (p : ℕ) [Fact p.Prime] {a : ℕ} (ha0 : a ≠ 0) (ha : a < p) :
+    legendreSym p (a : ℤ) = 1 ∨ legendreSym p (a : ℤ) = -1 := by
+  apply legendreSym.eq_one_or_neg_one
+  rw [Int.cast_natCast, Ne, ZMod.natCast_eq_zero_iff]
+  exact Nat.not_dvd_of_pos_of_lt (Nat.pos_of_ne_zero ha0) ha
+
+/-- **Parity.** If the values `β_a = u_a + v_a i` at the cusps `a / p` satisfy `u_a + v_a ≡ 1`
+modulo `4`, `β_0 = 1` and `∑ β_a = -1`, and `p ≡ 3 (mod 8)`, then `∑ χ(a) β_a ≠ 0`. -/
+theorem leadB_twisted_sum_ne_zero {p : ℕ} [Fact p.Prime] (h8 : p % 8 = 3) (u v : ℕ → ℤ)
+    (h0 : u 0 = 1 ∧ v 0 = 0) (hcong : ∀ a ∈ Finset.range p, (u a + v a) % 4 = 1)
+    (hsum : ∑ a ∈ Finset.range p, ((u a : ℂ) + (v a : ℂ) * Complex.I) = -1) :
+    ∑ a ∈ Finset.range p, ((legendreSym p a : ℤ) : ℂ) * ((u a : ℂ) + (v a : ℂ) * Complex.I) ≠ 0 := by
+  have hp2 : p ≠ 2 := by
+    rintro rfl
+    omega
+  -- the sums of the `u` and of the `v`
+  have hs1 : ((∑ a ∈ Finset.range p, u a : ℤ) : ℂ) + ((∑ a ∈ Finset.range p, v a : ℤ) : ℂ) *
+      Complex.I = ((-1 : ℤ) : ℂ) + ((0 : ℤ) : ℂ) * Complex.I := by
+    rw [Finset.sum_add_distrib, ← Finset.sum_mul] at hsum
+    push_cast
+    rw [hsum]
+    ring
+  obtain ⟨hU, hV⟩ := leadB_gauss_int_ext hs1
+  intro htw
+  have hs2 : ((∑ a ∈ Finset.range p, legendreSym p a * u a : ℤ) : ℂ) +
+      ((∑ a ∈ Finset.range p, legendreSym p a * v a : ℤ) : ℂ) * Complex.I =
+        ((0 : ℤ) : ℂ) + ((0 : ℤ) : ℂ) * Complex.I := by
+    have e : ∑ a ∈ Finset.range p, ((legendreSym p a : ℤ) : ℂ) *
+        ((u a : ℂ) + (v a : ℂ) * Complex.I) =
+          ∑ a ∈ Finset.range p, (((legendreSym p a : ℤ) : ℂ) * (u a : ℂ)) +
+            (∑ a ∈ Finset.range p, ((legendreSym p a : ℤ) : ℂ) * (v a : ℂ)) * Complex.I := by
+      rw [Finset.sum_mul, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun a _ ↦ ?_
+      ring
+    rw [e] at htw
+    push_cast
+    rw [htw]
+    ring
+  obtain ⟨hU', hV'⟩ := leadB_gauss_int_ext hs2
+  -- `u a + v a = 4 g a + 1`
+  have hg : ∀ a ∈ Finset.range p, u a + v a = 4 * ((u a + v a) / 4) + 1 := by
+    intro a ha
+    have := hcong a ha
+    omega
+  have hg0 : (u 0 + v 0) / 4 = 0 := by
+    rw [h0.1, h0.2]
+    norm_num
+  -- the sum of the `g`
+  have hG : 4 * ∑ a ∈ Finset.range p, (u a + v a) / 4 + (p : ℤ) = -1 := by
+    have h1 : ∑ a ∈ Finset.range p, (u a + v a) =
+        ∑ a ∈ Finset.range p, (4 * ((u a + v a) / 4) + 1) := Finset.sum_congr rfl hg
+    rw [Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const,
+      Finset.card_range, hU, hV] at h1
+    simp only [nsmul_eq_mul, mul_one] at h1
+    linarith
+  -- the twisted sum of the `g`
+  have hGt : ∑ a ∈ Finset.range p, legendreSym p a * ((u a + v a) / 4) = 0 := by
+    have h1 : ∑ a ∈ Finset.range p, legendreSym p a * (u a + v a) =
+        ∑ a ∈ Finset.range p, (4 * (legendreSym p a * ((u a + v a) / 4)) + legendreSym p a) := by
+      refine Finset.sum_congr rfl fun a ha ↦ ?_
+      have h2 := hg a ha
+      calc legendreSym p a * (u a + v a)
+          = legendreSym p a * (4 * ((u a + v a) / 4) + 1) := by rw [← h2]
+        _ = 4 * (legendreSym p a * ((u a + v a) / 4)) + legendreSym p a := by ring
+    have h3 : ∑ a ∈ Finset.range p, legendreSym p a * (u a + v a) = 0 := by
+      have : ∑ a ∈ Finset.range p, legendreSym p a * (u a + v a) =
+          ∑ a ∈ Finset.range p, legendreSym p a * u a +
+            ∑ a ∈ Finset.range p, legendreSym p a * v a := by
+        rw [← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun a _ ↦ ?_
+        ring
+      rw [this, hU', hV', add_zero]
+    rw [h3, Finset.sum_add_distrib, ← Finset.mul_sum, leadB_sum_legendre p hp2, add_zero] at h1
+    omega
+  -- parity
+  have hpar : (2 : ℤ) ∣ ∑ a ∈ Finset.range p, (legendreSym p a * ((u a + v a) / 4) -
+      (u a + v a) / 4) := by
+    apply Finset.dvd_sum
+    intro a ha
+    by_cases ha0 : a = 0
+    · subst ha0
+      rw [hg0]
+      simp
+    · rcases leadB_legendre_odd p ha0 (Finset.mem_range.mp ha) with h | h
+      · rw [h]
+        simp
+      · rw [h]
+        exact ⟨-((u a + v a) / 4), by ring⟩
+  rw [Finset.sum_sub_distrib, hGt] at hpar
+  obtain ⟨k, hk⟩ := hpar
+  omega
+
+/-! ## Stage S6: the conclusion -/
+
+/-- **The twisted sum `S` does not vanish** for a prime `p ≡ 3 (mod 8)`. -/
+theorem leadB_S_ne_zero {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 3) :
+    (∑' m : ℕ, leadB_tw p m * Real.exp (-(Real.pi / (p * Real.sqrt 8)) * m) / m) ≠ 0 := by
+  haveI : Fact p.Prime := ⟨hp⟩
+  have hp2 : p ≠ 2 := by
+    rintro rfl
+    omega
+  have hstar : ∀ a : ℕ, ∃ u v : ℤ,
+      (a ∈ Finset.range p → leadB_Good leadB_c leadB_omega0 ((a : ℝ) / p)
+        ((u : ℂ) + (v : ℂ) * Complex.I)) ∧
+      (a ∈ Finset.range p → (u + v) % 4 = 1) ∧ (a = 0 → u = 1 ∧ v = 0) := by
+    intro a
+    rcases Nat.eq_zero_or_pos a with rfl | ha
+    · refine ⟨1, 0, fun _ ↦ ?_, fun _ ↦ by norm_num, fun _ ↦ ⟨rfl, rfl⟩⟩
+      have e1 : (((0 : ℕ) : ℝ) / (p : ℝ)) = 0 := by simp
+      have e2 : (((1 : ℤ) : ℂ) + ((0 : ℤ) : ℂ) * Complex.I) = 1 := by simp
+      rw [e1, e2]
+      exact leadB_good_zero0
+    · by_cases hlt : a < p
+      · obtain ⟨u, v, hG, h1, -⟩ := leadB_star leadB_c_bound leadB_c_supp leadB_kappa_pos
+          leadB_kappa_sq leadB_c_FE hp hp2 ha hlt
+        exact ⟨u, v, fun _ ↦ hG, fun _ ↦ h1, fun h ↦ absurd h ha.ne'⟩
+      · exact ⟨0, 0, fun h ↦ absurd (Finset.mem_range.mp h) hlt,
+          fun h ↦ absurd (Finset.mem_range.mp h) hlt, fun h ↦ absurd h ha.ne'⟩
+  choose u v hG hcong h0 using hstar
+  have hsum := leadB_sum_beta hp (by omega : p % 4 = 3)
+    (fun a ↦ (u a : ℂ) + (v a : ℂ) * Complex.I) hG
+  have hne := leadB_twisted_sum_ne_zero h8 u v (h0 0 rfl) hcong hsum
+  have hbirch := leadB_birch_limit h8 (fun a ↦ (u a : ℂ) + (v a : ℂ) * Complex.I) hG
+  intro hS
+  have hω : leadB_omega (leadB_tw p) (Real.pi / (p * Real.sqrt 8)) = 0 := by
+    unfold leadB_omega
+    rw [hS, mul_zero]
+  rw [hω, Complex.ofReal_zero, mul_zero] at hbirch
+  rcases mul_eq_zero.mp hbirch with h | h
+  · exact leadB_omega0_pos.ne' (Complex.ofReal_eq_zero.mp h)
+  · exact hne h
+
+/-- Hecke's argument with a non-vanishing (instead of positive) numerical criterion. -/
+lemma leadB_entire_of_ne_zero (c : ℕ → ℝ) (κ : ℝ) (hκ : 0 < κ)
+    (hbound : ∀ n : ℕ, |c n| ≤ 3 * n)
+    (hFE : ∀ t : ℝ, 0 < t → (∑' n : ℕ, c n * Real.exp (-κ * n / t)) =
+      t ^ 2 * ∑' n : ℕ, c n * Real.exp (-κ * n * t))
+    (hnum : (∑' n : ℕ, c n * Real.exp (-κ * n) / n) ≠ 0)
+    (hsum : ∀ s : ℂ, 3 / 2 < s.re → LSeriesSummable (fun n : ℕ ↦ (c n : ℂ)) s) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      (∀ s : ℂ, 3 / 2 < s.re → L s = LSeries (fun n : ℕ ↦ (c n : ℂ)) s) ∧ L 1 ≠ 0 := by
+  rcases lt_or_gt_of_ne hnum with hneg | hpos
+  · have hfun : (fun n : ℕ ↦ ((-c n : ℝ) : ℂ)) = -(fun n : ℕ ↦ (c n : ℂ)) := by
+      funext n
+      simp
+    obtain ⟨L, hLd, hLe, hL1⟩ := OMACM8.exists_entire_of_theta_fe_even (fun n ↦ -c n) κ hκ
+      (fun n ↦ by rw [abs_neg]; exact hbound n)
+      (fun t ht ↦ by
+        have h := hFE t ht
+        have e1 : (∑' n : ℕ, -c n * Real.exp (-κ * n / t)) =
+            -∑' n : ℕ, c n * Real.exp (-κ * n / t) := by
+          rw [← tsum_neg]
+          refine tsum_congr fun n ↦ ?_
+          ring
+        have e2 : (∑' n : ℕ, -c n * Real.exp (-κ * n * t)) =
+            -∑' n : ℕ, c n * Real.exp (-κ * n * t) := by
+          rw [← tsum_neg]
+          refine tsum_congr fun n ↦ ?_
+          ring
+        show (∑' n : ℕ, -c n * Real.exp (-κ * n / t)) =
+          t ^ 2 * ∑' n : ℕ, -c n * Real.exp (-κ * n * t)
+        rw [e1, e2, h]
+        ring)
+      (by
+        have e : (∑' n : ℕ, -c n * Real.exp (-κ * n) / n) =
+            -∑' n : ℕ, c n * Real.exp (-κ * n) / n := by
+          rw [← tsum_neg]
+          refine tsum_congr fun n ↦ ?_
+          ring
+        rw [e]
+        linarith)
+      (fun s hs ↦ by
+        rw [hfun]
+        exact (hsum s hs).neg)
+    refine ⟨fun s ↦ -L s, hLd.neg, fun s hs ↦ ?_, neg_ne_zero.mpr hL1⟩
+    show -L s = _
+    rw [hLe s hs, hfun, LSeries_neg, neg_neg]
+  · exact OMACM8.exists_entire_of_theta_fe_even c κ hκ hbound hFE hpos hsum
+
+/-- **`L(C_p, 1) ≠ 0` for every prime `p ≡ 3 (mod 8)`**, where `C_p : y² = x³ - p² x` is the
+congruent number curve of `p`: its L-function has an entire continuation `L` with `L 1 ≠ 0`, of
+order `0` at `s = 1`. -/
+theorem congruentNumber_order_zero {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 3) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, ((-((p : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have hsqn : Squarefree p := (Nat.prime_iff.mp hp).squarefree
+  have hsq : Squarefree ((p : ℤ)) := Int.squarefree_natCast.mpr hsqn
+  have hodd : Odd p := Nat.odd_iff.mpr (by omega)
+  obtain ⟨hsum, -⟩ := OMATW.exists_entire_twCoeff 1 (by decide) (p : ℤ) hsq.ne_zero
+  obtain ⟨L, hLd, hLe, hL1⟩ := leadB_entire_of_ne_zero (leadB_tw p)
+    (Real.pi / (p * Real.sqrt 8)) (leadB_kappa_p_pos hp.pos) (leadB_tw_bound p)
+    (leadB_tw_FE hp h8) (leadB_S_ne_zero hp h8)
+    (fun s hs ↦ by
+      show LSeriesSummable (fun m : ℕ ↦ (((OMATW.twCoeff 1 (p : ℤ) m : ℤ) : ℝ) : ℂ)) s
+      rw [OMATW.cast_fun_eq]
+      exact hsum s hs)
+  have e : (OMATW.ETw 1 p) = (⟨0, 0, 0, ((-((p : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ :
+      WeierstrassCurve.Affine ℚ) := by
+    simp only [OMATW.ETw, one_mul]
+  rw [← e]
+  refine ⟨L, hLd, ⟨fun x ↦ (hLd.analyticAt x).meromorphicAt, fun s hs ↦ ?_⟩, hL1, ?_⟩
+  · rw [hLe s hs]
+    show LSeries (fun m : ℕ ↦ (((OMATW.twCoeff 1 (p : ℤ) m : ℤ) : ℝ) : ℂ)) s =
+      LSeries ((↑) ∘ (OMATW.ETw 1 p).LFunction) s
+    congr 1
+    funext m
+    simp [OMATW.LFunction_ETw 1 (by decide) (p : ℤ) hsq (by exact_mod_cast hodd) m]
+  · rw [(hLd.analyticAt 1).meromorphicOrderAt_eq,
+      (hLd.analyticAt 1).analyticOrderAt_eq_zero.mpr hL1]
+    rfl
+
+/-- **The weak Birch and Swinnerton-Dyer conjecture for the congruent number curve of every prime
+`p ≡ 3 (mod 8)`**: the order of vanishing at `s = 1` and the rank are both `0`. -/
+theorem weakBSD_congruent_prime {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 3) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, ((-((p : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hL, -, hord⟩ := congruentNumber_order_zero hp h8
+  refine ⟨L, hL, ?_⟩
+  have hc : (⟨0, 0, 0, ((-((p : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -(p : ℚ) ^ 2, 0⟩ := by
+    congr 1
+  rw [hord, hc, OMARK.leadR_finrank_prime_three_mod_eight hp h8]
+  rfl
+
+/-- **The weak Birch and Swinnerton-Dyer conjecture holds for infinitely many congruent number
+curves** `y² = x³ - p² x`, `p` prime. -/
+theorem infinite_weakBSD_congruent :
+    {p : ℕ | p.Prime ∧ WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, ((-((p : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ)}.Infinite := by
+  have hunit : IsUnit (3 : ZMod 8) := IsUnit.of_mul_eq_one (3 : ZMod 8) (by decide)
+  refine (Nat.infinite_setOfPred_prime_and_eq_mod hunit).mono ?_
+  rintro p ⟨hp, hp3⟩
+  have h8 : p % 8 = 3 := by
+    have h := (ZMod.natCast_eq_natCast_iff' p 3 8).mp (by rw [hp3]; rfl)
+    omega
+  exact ⟨hp, weakBSD_congruent_prime hp h8⟩
+
+/-! ## Supplement 1: the statements for the twists `OMATW.ETw` of the library, and the 2-isogenous
+curves `y² = x³ + 4 p² x`
+
+The curve `OMATW.ETw (-4) p : y² = x³ + 4 p² x` is 2-isogenous to `C_p = OMATW.ETw 1 p`; in the
+library both have the L-function with the coefficients `OMATW.twCoeff 1 p`, and both have rank `0`
+for a prime `p ≡ 3 (mod 8)` (`OMARK.leadR_finrank_ETw_one_prime`,
+`OMARK.leadR_finrank_ETw_neg_four_prime`). -/
+
+/-- The Dirichlet series of the coefficients `OMATW.twCoeff 1 p`, `p ≡ 3 (mod 8)` prime, has an
+entire continuation `L` with `L 1 ≠ 0`. -/
+theorem leadB_exists_entire {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 3) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      (∀ s : ℂ, 3 / 2 < s.re →
+        L s = LSeries (fun m : ℕ ↦ ((OMATW.twCoeff 1 (p : ℤ) m : ℤ) : ℂ)) s) ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have hsq : Squarefree ((p : ℤ)) := Int.squarefree_natCast.mpr (Nat.prime_iff.mp hp).squarefree
+  obtain ⟨hsum, -⟩ := OMATW.exists_entire_twCoeff 1 (by decide) (p : ℤ) hsq.ne_zero
+  obtain ⟨L, hLd, hLe, hL1⟩ := leadB_entire_of_ne_zero (leadB_tw p)
+    (Real.pi / (p * Real.sqrt 8)) (leadB_kappa_p_pos hp.pos) (leadB_tw_bound p)
+    (leadB_tw_FE hp h8) (leadB_S_ne_zero hp h8)
+    (fun s hs ↦ by
+      show LSeriesSummable (fun m : ℕ ↦ (((OMATW.twCoeff 1 (p : ℤ) m : ℤ) : ℝ) : ℂ)) s
+      rw [OMATW.cast_fun_eq]
+      exact hsum s hs)
+  refine ⟨L, hLd, fun s hs ↦ ?_, hL1, ?_⟩
+  · rw [hLe s hs]
+    show LSeries (fun m : ℕ ↦ (((OMATW.twCoeff 1 (p : ℤ) m : ℤ) : ℝ) : ℂ)) s = _
+    rw [OMATW.cast_fun_eq]
+  · rw [(hLd.analyticAt 1).meromorphicOrderAt_eq,
+      (hLd.analyticAt 1).analyticOrderAt_eq_zero.mpr hL1]
+    rfl
+
+/-- The coefficients of the twists of `y² = x³ + 4 x` are those of the twists of `y² = x³ - x`. -/
+lemma leadB_twCoeff_neg_four (n : ℤ) (m : ℕ) : OMATW.twCoeff (-4) n m = OMATW.twCoeff 1 n m := by
+  unfold OMATW.twCoeff
+  rw [OMATW.tw4A2_baseCoeff_neg_four, OMATW.tw4A2_baseCoeff_one]
+
+/-- `L(C_p, 1) ≠ 0`, for the curve `C_p` in the form `OMATW.ETw 1 p`. -/
+theorem leadB_order_zero_ETw_one {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 3) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation (OMATW.ETw 1 (p : ℤ)) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have hsq : Squarefree ((p : ℤ)) := Int.squarefree_natCast.mpr (Nat.prime_iff.mp hp).squarefree
+  have hodd : Odd p := Nat.odd_iff.mpr (by omega)
+  obtain ⟨L, hLd, hLe, hL1, hord⟩ := leadB_exists_entire hp h8
+  refine ⟨L, hLd, ⟨fun x ↦ (hLd.analyticAt x).meromorphicAt, fun s hs ↦ ?_⟩, hL1, hord⟩
+  rw [hLe s hs]
+  show LSeries (fun m : ℕ ↦ ((OMATW.twCoeff 1 (p : ℤ) m : ℤ) : ℂ)) s =
+    LSeries ((↑) ∘ (OMATW.ETw 1 (p : ℤ)).LFunction) s
+  congr 1
+  funext m
+  simp [OMATW.LFunction_ETw 1 (by decide) (p : ℤ) hsq (by exact_mod_cast hodd) m]
+
+/-- The L-function of `y² = x³ + 4 p² x` does not vanish at `s = 1`, for a prime
+`p ≡ 3 (mod 8)`. -/
+theorem leadB_order_zero_ETw_neg_four {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 3) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation (OMATW.ETw (-4) (p : ℤ)) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have hsq : Squarefree ((p : ℤ)) := Int.squarefree_natCast.mpr (Nat.prime_iff.mp hp).squarefree
+  have hodd : Odd p := Nat.odd_iff.mpr (by omega)
+  obtain ⟨L, hLd, hLe, hL1, hord⟩ := leadB_exists_entire hp h8
+  refine ⟨L, hLd, ⟨fun x ↦ (hLd.analyticAt x).meromorphicAt, fun s hs ↦ ?_⟩, hL1, hord⟩
+  rw [hLe s hs]
+  show LSeries (fun m : ℕ ↦ ((OMATW.twCoeff 1 (p : ℤ) m : ℤ) : ℂ)) s =
+    LSeries ((↑) ∘ (OMATW.ETw (-4) (p : ℤ)).LFunction) s
+  congr 1
+  funext m
+  simp [OMATW.LFunction_ETw (-4) (by decide) (p : ℤ) hsq (by exact_mod_cast hodd) m,
+    leadB_twCoeff_neg_four]
+
+/-- Weak BSD for `C_p` in the form `OMATW.ETw 1 p`. -/
+theorem leadB_weakBSD_ETw_one {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 3) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 1 (p : ℤ)) := by
+  obtain ⟨L, -, hL, -, hord⟩ := leadB_order_zero_ETw_one hp h8
+  refine ⟨L, hL, ?_⟩
+  rw [hord, OMARK.leadR_finrank_ETw_one_prime hp h8]
+  rfl
+
+/-- **Weak BSD for the curve `y² = x³ + 4 p² x`**, `p ≡ 3 (mod 8)` prime, in the form
+`OMATW.ETw (-4) p`. -/
+theorem leadB_weakBSD_ETw_neg_four {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 3) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw (-4) (p : ℤ)) := by
+  obtain ⟨L, -, hL, -, hord⟩ := leadB_order_zero_ETw_neg_four hp h8
+  refine ⟨L, hL, ?_⟩
+  rw [hord, OMARK.leadR_finrank_ETw_neg_four_prime hp h8]
+  rfl
+
+/-- **Weak BSD for the curve `y² = x³ + 4 p² x`**, `p ≡ 3 (mod 8)` prime. -/
+theorem leadB_weakBSD_companion_prime {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 3) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, ((4 * (p : ℤ) ^ 2 : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  have e : (OMATW.ETw (-4) (p : ℤ)) = (⟨0, 0, 0, ((4 * (p : ℤ) ^ 2 : ℤ) : ℚ), 0⟩ :
+      WeierstrassCurve.Affine ℚ) := by
+    have h : (-(-4 * (p : ℤ) ^ 2)) = 4 * (p : ℤ) ^ 2 := by ring
+    simp only [OMATW.ETw, h]
+  rw [← e]
+  exact leadB_weakBSD_ETw_neg_four hp h8
+
+/-- Weak BSD holds for infinitely many of the curves `y² = x³ + 4 p² x`, `p` prime. -/
+theorem leadB_infinite_weakBSD_companion :
+    {p : ℕ | p.Prime ∧ WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, ((4 * (p : ℤ) ^ 2 : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ)}.Infinite := by
+  have hunit : IsUnit (3 : ZMod 8) := IsUnit.of_mul_eq_one (3 : ZMod 8) (by decide)
+  refine (Nat.infinite_setOfPred_prime_and_eq_mod hunit).mono ?_
+  rintro p ⟨hp, hp3⟩
+  have h8 : p % 8 = 3 := by
+    have h := (ZMod.natCast_eq_natCast_iff' p 3 8).mp (by rw [hp3]; rfl)
+    omega
+  exact ⟨hp, leadB_weakBSD_companion_prime hp h8⟩
+
+/-! ## Supplement 2, part 1: the Hecke relation, Birch's formula and the parity argument for a
+general multiplicative sequence
+
+The stages S3, S4, S5 above are written for the coefficients of `y² = x³ - x`, for which
+`c(p) = 0` at the primes `p ≡ 3 (mod 4)`. Here are the versions for an integer sequence with the
+usual Hecke recursion at `p`, a general twisted sequence and a general class modulo `4`. -/
+
+/-- The Hecke recursion at a prime `p`, for a multiplicative sequence with the three term relation
+at the powers of `p`. -/
+lemma leadB_hecke_coeff {a : ℕ → ℤ} {p : ℕ} (hp : p.Prime) (h0 : a 0 = 0)
+    (hmul : ∀ m n : ℕ, m.Coprime n → a (m * n) = a m * a n)
+    (hpp : ∀ j : ℕ, a (p ^ (j + 2)) = a p * a (p ^ (j + 1)) - (p : ℤ) * a (p ^ j)) (k : ℕ) :
+    a (p * k) = a p * a k - (p : ℤ) * (if p ∣ k then a (k / p) else 0) := by
+  rcases Nat.eq_zero_or_pos k with rfl | hk
+  · simp [h0]
+  · obtain ⟨e, n, hn, rfl⟩ := Nat.exists_eq_pow_mul_and_not_dvd hk.ne' p hp.ne_one
+    have hcop : ∀ i : ℕ, Nat.Coprime (p ^ i) n :=
+      fun i ↦ Nat.Coprime.pow_left i ((Nat.Prime.coprime_iff_not_dvd hp).mpr hn)
+    rcases Nat.eq_zero_or_pos e with rfl | he
+    · rw [pow_zero, one_mul, if_neg hn, mul_zero, sub_zero]
+      exact hmul p n ((Nat.Prime.coprime_iff_not_dvd hp).mpr hn)
+    · obtain ⟨j, rfl⟩ : ∃ j, e = j + 1 := ⟨e - 1, by omega⟩
+      have hd : p ∣ p ^ (j + 1) * n := Dvd.dvd.mul_right (dvd_pow_self p (by omega)) n
+      have hdiv : p ^ (j + 1) * n / p = p ^ j * n := by
+        have h : p ^ (j + 1) * n = p * (p ^ j * n) := by ring
+        rw [h, Nat.mul_div_cancel_left _ hp.pos]
+      have e1 : p * (p ^ (j + 1) * n) = p ^ (j + 2) * n := by ring
+      rw [if_pos hd, hdiv, e1, hmul _ _ (hcop _), hmul _ _ (hcop _), hmul _ _ (hcop _), hpp j]
+      ring
+
+/-- **The Hecke relation** `∑_{j mod p} F((z + j) / p) = c(p) F(z) - F(p z)`. -/
+theorem leadB_hecke_gen {a : ℕ → ℤ} {p : ℕ} (hp : p.Prime)
+    (hbound : ∀ m : ℕ, |((a m : ℤ) : ℝ)| ≤ 3 * m)
+    (hcoeff : ∀ k : ℕ, a (p * k) = a p * a k - (p : ℤ) * (if p ∣ k then a (k / p) else 0))
+    {z : ℂ} (hz : 0 < z.im) :
+    ∑ j ∈ Finset.range p, leadB_F (fun m ↦ ((a m : ℤ) : ℝ)) ((z + (j : ℂ)) / (p : ℂ)) =
+      ((a p : ℤ) : ℂ) * leadB_F (fun m ↦ ((a m : ℤ) : ℝ)) z -
+        leadB_F (fun m ↦ ((a m : ℤ) : ℝ)) ((p : ℂ) * z) := by
+  have hp0 : (p : ℂ) ≠ 0 := by exact_mod_cast hp.ne_zero
+  have hp' : (0 : ℝ) < p := by exact_mod_cast hp.pos
+  have hpz : 0 < ((p : ℂ) * z).im := by
+    have h : ((p : ℂ) * z).im = p * z.im := by simp
+    rw [h]
+    positivity
+  unfold leadB_F
+  rw [← Summable.tsum_finsetSum
+    (fun j _ ↦ leadB_summable_F hbound (leadB_im_div_nat hp.pos hz j))]
+  have hterm : ∀ m : ℕ, ∑ j ∈ Finset.range p,
+      (((a m : ℤ) : ℝ) : ℂ) / (m : ℂ) * leadB_e m ((z + (j : ℂ)) / (p : ℂ)) =
+        (((a m : ℤ) : ℝ) : ℂ) / (m : ℂ) * leadB_e m (z / (p : ℂ)) *
+          (if p ∣ m then (p : ℂ) else 0) := by
+    intro m
+    rw [← leadB_sum_e hp.pos m, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [add_div, leadB_e_add]
+    ring
+  simp only [hterm]
+  have hinj : Function.Injective (fun k : ℕ ↦ p * k) :=
+    fun x y h ↦ Nat.eq_of_mul_eq_mul_left hp.pos h
+  have hA : Summable (fun k : ℕ ↦ ((a p : ℤ) : ℂ) *
+      ((((a k : ℤ) : ℝ) : ℂ) / (k : ℂ) * leadB_e k z)) :=
+    (leadB_summable_F hbound hz).mul_left _
+  have hBsupp : ∀ k : ℕ, k ∉ Set.range (fun k : ℕ ↦ p * k) →
+      (if p ∣ k then (((a (k / p) : ℤ) : ℝ) : ℂ) / ((k / p : ℕ) : ℂ) *
+        leadB_e (k / p) ((p : ℂ) * z) else 0) = 0 := by
+    intro k hk
+    rw [if_neg]
+    rintro ⟨j, rfl⟩
+    exact hk ⟨j, rfl⟩
+  have hBval : ∀ j : ℕ, (if p ∣ p * j then (((a (p * j / p) : ℤ) : ℝ) : ℂ) /
+      ((p * j / p : ℕ) : ℂ) * leadB_e (p * j / p) ((p : ℂ) * z) else 0) =
+        (((a j : ℤ) : ℝ) : ℂ) / (j : ℂ) * leadB_e j ((p : ℂ) * z) := by
+    intro j
+    rw [if_pos (dvd_mul_right p j), Nat.mul_div_cancel_left j hp.pos]
+  have hB : Summable (fun k : ℕ ↦ if p ∣ k then (((a (k / p) : ℤ) : ℝ) : ℂ) / ((k / p : ℕ) : ℂ) *
+      leadB_e (k / p) ((p : ℂ) * z) else 0) := by
+    refine (hinj.summable_iff hBsupp).mp ?_
+    refine (leadB_summable_F hbound hpz).congr fun j ↦ ?_
+    exact (hBval j).symm
+  have hk : ∀ k : ℕ, (((a (p * k) : ℤ) : ℝ) : ℂ) / ((p * k : ℕ) : ℂ) *
+      leadB_e (p * k) (z / (p : ℂ)) * (if p ∣ p * k then (p : ℂ) else 0) =
+        ((a p : ℤ) : ℂ) * ((((a k : ℤ) : ℝ) : ℂ) / (k : ℂ) * leadB_e k z) -
+          (if p ∣ k then (((a (k / p) : ℤ) : ℝ) : ℂ) / ((k / p : ℕ) : ℂ) *
+            leadB_e (k / p) ((p : ℂ) * z) else 0) := by
+    intro k
+    rw [if_pos (dvd_mul_right p k)]
+    have he : leadB_e (p * k) (z / (p : ℂ)) = leadB_e k z := by
+      unfold leadB_e
+      congr 1
+      push_cast
+      field_simp
+    rw [he, hcoeff k]
+    rcases Nat.eq_zero_or_pos k with rfl | hkpos
+    · simp
+    · have hk0 : (k : ℂ) ≠ 0 := by exact_mod_cast hkpos.ne'
+      by_cases hd : p ∣ k
+      · obtain ⟨j, rfl⟩ := hd
+        have hj0 : (j : ℂ) ≠ 0 := by
+          have : j ≠ 0 := by
+            rintro rfl
+            simp at hkpos
+          exact_mod_cast this
+        rw [if_pos (dvd_mul_right p j), if_pos (dvd_mul_right p j),
+          Nat.mul_div_cancel_left j hp.pos]
+        have he2 : leadB_e (p * j) z = leadB_e j ((p : ℂ) * z) := by
+          unfold leadB_e
+          congr 1
+          push_cast
+          ring
+        rw [he2]
+        push_cast
+        field_simp
+      · rw [if_neg hd, if_neg hd]
+        push_cast
+        field_simp
+        ring
+  rw [← hinj.tsum_eq]
+  · rw [tsum_congr hk, hA.tsum_sub hB, tsum_mul_left]
+    congr 1
+    rw [← hinj.tsum_eq]
+    · exact tsum_congr hBval
+    · intro k hk'
+      by_contra hnot
+      exact hk' (hBsupp k hnot)
+  · intro m hm
+    by_contra hnot
+    apply hm
+    show (((a m : ℤ) : ℝ) : ℂ) / (m : ℂ) * leadB_e m (z / (p : ℂ)) *
+      (if p ∣ m then (p : ℂ) else 0) = 0
+    rw [if_neg, mul_zero]
+    rintro ⟨j, rfl⟩
+    exact hnot ⟨j, rfl⟩
+
+/-- If the cusps `j / p`, `0 ≤ j < p`, are good with values `β j`, then `∑ β j = c(p) - 1`. -/
+theorem leadB_sum_beta_gen {a : ℕ → ℤ} {p : ℕ} (hp : p.Prime)
+    (hbound : ∀ m : ℕ, |((a m : ℤ) : ℝ)| ≤ 3 * m)
+    (hcoeff : ∀ k : ℕ, a (p * k) = a p * a k - (p : ℤ) * (if p ∣ k then a (k / p) else 0))
+    {ω : ℝ} (hω : ω ≠ 0) (h0 : leadB_Good (fun m ↦ ((a m : ℤ) : ℝ)) ω 0 1) (β : ℕ → ℂ)
+    (hβ : ∀ j ∈ Finset.range p,
+      leadB_Good (fun m ↦ ((a m : ℤ) : ℝ)) ω ((j : ℝ) / p) (β j)) :
+    ∑ j ∈ Finset.range p, β j = ((a p : ℤ) : ℂ) - 1 := by
+  have hω' : (ω : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hω
+  have hp' : (0 : ℝ) < p := by exact_mod_cast hp.pos
+  have hp0 : (p : ℂ) ≠ 0 := by exact_mod_cast hp.ne_zero
+  have h1 : Tendsto (fun t : ℝ ↦ ∑ j ∈ Finset.range p,
+      leadB_F (fun m ↦ ((a m : ℤ) : ℝ))
+        ((((j : ℝ) / p : ℝ) : ℂ) + (((1 / p) * t : ℝ) : ℂ) * Complex.I)) (𝓝[>] 0)
+      (𝓝 (∑ j ∈ Finset.range p, (ω : ℂ) * β j)) :=
+    tendsto_finsetSum _ fun j hj ↦
+      (hβ j hj).1.comp (leadB_tendsto_mul_pos (by positivity : (0 : ℝ) < 1 / p))
+  have h2 : Tendsto (fun t : ℝ ↦ ((a p : ℤ) : ℂ) *
+      leadB_F (fun m ↦ ((a m : ℤ) : ℝ)) ((((0 : ℝ)) : ℂ) + (t : ℂ) * Complex.I) -
+        leadB_F (fun m ↦ ((a m : ℤ) : ℝ)) ((((0 : ℝ)) : ℂ) + ((p * t : ℝ) : ℂ) * Complex.I))
+      (𝓝[>] 0) (𝓝 (((a p : ℤ) : ℂ) * ((ω : ℂ) * 1) - (ω : ℂ) * 1)) :=
+    (h0.1.const_mul _).sub (h0.1.comp (leadB_tendsto_mul_pos hp'))
+  have h4 : ∀ᶠ t : ℝ in 𝓝[>] (0 : ℝ), (∑ j ∈ Finset.range p,
+      leadB_F (fun m ↦ ((a m : ℤ) : ℝ))
+        ((((j : ℝ) / p : ℝ) : ℂ) + (((1 / p) * t : ℝ) : ℂ) * Complex.I)) =
+      ((a p : ℤ) : ℂ) *
+        leadB_F (fun m ↦ ((a m : ℤ) : ℝ)) ((((0 : ℝ)) : ℂ) + (t : ℂ) * Complex.I) -
+          leadB_F (fun m ↦ ((a m : ℤ) : ℝ))
+            ((((0 : ℝ)) : ℂ) + ((p * t : ℝ) : ℂ) * Complex.I) := by
+    filter_upwards [self_mem_nhdsWithin] with t ht
+    have ht' : 0 < t := ht
+    have hz : 0 < ((t : ℂ) * Complex.I).im := by rw [leadB_im_mul_I]; exact ht'
+    have hh := leadB_hecke_gen hp hbound hcoeff hz
+    have e1 : ∀ j : ℕ, (((t : ℂ) * Complex.I + (j : ℂ)) / (p : ℂ)) =
+        (((j : ℝ) / p : ℝ) : ℂ) + (((1 / p) * t : ℝ) : ℂ) * Complex.I := by
+      intro j
+      push_cast
+      field_simp
+      ring
+    have e2 : (p : ℂ) * ((t : ℂ) * Complex.I) =
+        (((0 : ℝ)) : ℂ) + ((p * t : ℝ) : ℂ) * Complex.I := by
+      push_cast
+      ring
+    have e3 : (t : ℂ) * Complex.I = (((0 : ℝ)) : ℂ) + (t : ℂ) * Complex.I := by
+      push_cast
+      ring
+    simp only [e1, e2] at hh
+    rw [hh]
+    congr 3
+  have h5 := tendsto_nhds_unique (h1.congr' h4) h2
+  rw [← Finset.mul_sum] at h5
+  have h6 : (ω : ℂ) * (∑ j ∈ Finset.range p, β j - (((a p : ℤ) : ℂ) - 1)) = 0 := by
+    linear_combination h5
+  rcases mul_eq_zero.mp h6 with h | h
+  · exact absurd h hω'
+  · linear_combination h
+
+/-- **Birch's formula** for a sequence `c` and its twist `tw m = χ(m) c(m)` by the Legendre
+symbol. -/
+theorem leadB_birch_gen {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {c tw : ℕ → ℝ}
+    (hc : ∀ m : ℕ, |c m| ≤ 3 * m)
+    (htw : ∀ m : ℕ, tw m = ((legendreSym p m : ℤ) : ℝ) * c m) {z : ℂ} (hz : 0 < z.im) :
+    ∑ a ∈ Finset.range p, ((legendreSym p a : ℤ) : ℂ) * leadB_F c (z + (a : ℂ) / p) =
+      leadB_G p * leadB_F tw z := by
+  have him : ∀ a : ℕ, 0 < (z + (a : ℂ) / p).im := by
+    intro a
+    have h : ((a : ℂ) / (p : ℂ)).im = 0 := by
+      rw [Complex.div_natCast_im]
+      simp
+    rw [Complex.add_im, h, add_zero]
+    exact hz
+  unfold leadB_F
+  have h1 : ∀ a ∈ Finset.range p, ((legendreSym p a : ℤ) : ℂ) *
+      ∑' m : ℕ, (c m : ℂ) / (m : ℂ) * leadB_e m (z + (a : ℂ) / p) =
+        ∑' m : ℕ, ((legendreSym p a : ℤ) : ℂ) *
+          ((c m : ℂ) / (m : ℂ) * leadB_e m (z + (a : ℂ) / p)) :=
+    fun a _ ↦ tsum_mul_left.symm
+  rw [Finset.sum_congr rfl h1, ← Summable.tsum_finsetSum
+    (fun a _ ↦ (leadB_summable_F hc (him a)).mul_left _), ← tsum_mul_left]
+  refine tsum_congr fun m ↦ ?_
+  have h2 : ∑ a ∈ Finset.range p, ((legendreSym p a : ℤ) : ℂ) *
+      ((c m : ℂ) / (m : ℂ) * leadB_e m (z + (a : ℂ) / p)) =
+        (c m : ℂ) / (m : ℂ) * leadB_e m z *
+          ∑ a ∈ Finset.range p, ((legendreSym p a : ℤ) : ℂ) * leadB_e m ((a : ℂ) / p) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun a _ ↦ ?_
+    rw [leadB_e_add]
+    ring
+  rw [h2, leadB_gauss hp2, htw]
+  push_cast
+  ring
+
+/-- The limit of Birch's formula at the cusp `0`: `ω ∑ χ(a) β_a = G ω'`, where `ω'` is the
+constant of the twisted sequence. -/
+theorem leadB_birch_limit_gen {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {c tw : ℕ → ℝ}
+    (hc : ∀ m : ℕ, |c m| ≤ 3 * m)
+    (htw : ∀ m : ℕ, tw m = ((legendreSym p m : ℤ) : ℝ) * c m)
+    (htwb : ∀ m : ℕ, |tw m| ≤ 3 * m) {κ' N' : ℝ} (hκ' : 0 < κ')
+    (hN' : N' * κ' ^ 2 = 4 * Real.pi ^ 2)
+    (hFE' : ∀ t : ℝ, 0 < t → (∑' m : ℕ, tw m * Real.exp (-κ' * m / t)) =
+      t ^ 2 * ∑' m : ℕ, tw m * Real.exp (-κ' * m * t))
+    {ω : ℝ} (β : ℕ → ℂ)
+    (hβ : ∀ a ∈ Finset.range p, leadB_Good c ω ((a : ℝ) / p) (β a)) :
+    (ω : ℂ) * ∑ a ∈ Finset.range p, ((legendreSym p a : ℤ) : ℂ) * β a =
+      leadB_G p * ((leadB_omega tw κ' : ℝ) : ℂ) := by
+  have h1 : Tendsto (fun t : ℝ ↦ ∑ a ∈ Finset.range p, ((legendreSym p a : ℤ) : ℂ) *
+      leadB_F c ((((a : ℝ) / p : ℝ) : ℂ) + (t : ℂ) * Complex.I)) (𝓝[>] 0)
+      (𝓝 (∑ a ∈ Finset.range p, ((legendreSym p a : ℤ) : ℂ) * ((ω : ℂ) * β a))) :=
+    tendsto_finsetSum _ fun a ha ↦ (hβ a ha).1.const_mul _
+  have h2 : Tendsto (fun t : ℝ ↦ leadB_G p * leadB_F tw ((t : ℂ) * Complex.I)) (𝓝[>] 0)
+      (𝓝 (leadB_G p * ((leadB_omega tw κ' : ℝ) : ℂ))) :=
+    (leadB_tendsto_F_axis htwb hκ' hN' hFE').const_mul _
+  have h4 : ∀ᶠ t : ℝ in 𝓝[>] (0 : ℝ), (∑ a ∈ Finset.range p, ((legendreSym p a : ℤ) : ℂ) *
+      leadB_F c ((((a : ℝ) / p : ℝ) : ℂ) + (t : ℂ) * Complex.I)) =
+        leadB_G p * leadB_F tw ((t : ℂ) * Complex.I) := by
+    filter_upwards [self_mem_nhdsWithin] with t ht
+    have ht' : 0 < t := ht
+    have hz : 0 < ((t : ℂ) * Complex.I).im := by rw [leadB_im_mul_I]; exact ht'
+    have hh := leadB_birch_gen hp2 hc htw hz
+    have e1 : ∀ a : ℕ, ((t : ℂ) * Complex.I + (a : ℂ) / (p : ℂ)) =
+        (((a : ℝ) / p : ℝ) : ℂ) + (t : ℂ) * Complex.I := by
+      intro a
+      push_cast
+      ring
+    simp only [e1] at hh
+    exact hh
+  have h5 := tendsto_nhds_unique (h1.congr' h4) h2
+  rw [← h5, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun a _ ↦ ?_
+  ring
+
+/-- **Parity.** Let `w a`, `0 ≤ a < p`, be integers that are congruent to `r` modulo `4` for
+`a ≠ 0`, of sum `S`. If `S - w 0 - r (p - 1) ≡ 4 (mod 8)`, the twisted sum `∑ χ(a) w a` is not
+zero. -/
+lemma leadB_parity_gen {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (w : ℕ → ℤ) (r S : ℤ)
+    (hw : ∀ a ∈ Finset.range p, a ≠ 0 → w a % 4 = r % 4)
+    (hS : ∑ a ∈ Finset.range p, w a = S)
+    (hpar : (S - w 0 - r * ((p : ℤ) - 1)) % 8 = 4) :
+    ∑ a ∈ Finset.range p, legendreSym p a * w a ≠ 0 := by
+  have hp : p.Prime := Fact.out
+  have h0mem : 0 ∈ Finset.range p := Finset.mem_range.mpr hp.pos
+  -- `w a = 4 g a + (w 0 or r)`
+  have hg : ∀ a ∈ Finset.range p,
+      w a = 4 * (if a = 0 then 0 else (w a - r) / 4) + (r + if a = 0 then w 0 - r else 0) := by
+    intro a ha
+    by_cases ha0 : a = 0
+    · subst ha0
+      simp
+    · rw [if_neg ha0, if_neg ha0]
+      have := hw a ha ha0
+      omega
+  have hG : 4 * ∑ a ∈ Finset.range p, (if a = 0 then 0 else (w a - r) / 4) =
+      S - w 0 - r * ((p : ℤ) - 1) := by
+    have h1 : ∑ a ∈ Finset.range p, w a = ∑ a ∈ Finset.range p,
+        (4 * (if a = 0 then 0 else (w a - r) / 4) + (r + if a = 0 then w 0 - r else 0)) :=
+      Finset.sum_congr rfl hg
+    rw [Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const,
+      Finset.card_range, Finset.sum_ite_eq', if_pos h0mem, hS] at h1
+    simp only [nsmul_eq_mul] at h1
+    linarith
+  have hGt : ∑ a ∈ Finset.range p, legendreSym p a * w a =
+      4 * ∑ a ∈ Finset.range p, legendreSym p a * (if a = 0 then 0 else (w a - r) / 4) := by
+    have h1 : ∑ a ∈ Finset.range p, legendreSym p a * w a = ∑ a ∈ Finset.range p,
+        (4 * (legendreSym p a * (if a = 0 then 0 else (w a - r) / 4)) + r * legendreSym p a) := by
+      refine Finset.sum_congr rfl fun a ha ↦ ?_
+      by_cases ha0 : a = 0
+      · subst ha0
+        simp
+      · have h2 := hg a ha
+        rw [if_neg ha0, if_neg ha0, add_zero] at h2
+        rw [if_neg ha0]
+        calc legendreSym p a * w a = legendreSym p a * (4 * ((w a - r) / 4) + r) := by rw [← h2]
+          _ = 4 * (legendreSym p a * ((w a - r) / 4)) + r * legendreSym p a := by ring
+    rw [h1, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, leadB_sum_legendre p hp2,
+      mul_zero, add_zero]
+  have hpar2 : (2 : ℤ) ∣ ∑ a ∈ Finset.range p,
+      (legendreSym p a * (if a = 0 then 0 else (w a - r) / 4) -
+        (if a = 0 then 0 else (w a - r) / 4)) := by
+    apply Finset.dvd_sum
+    intro a ha
+    by_cases ha0 : a = 0
+    · subst ha0
+      simp
+    · rw [if_neg ha0]
+      rcases leadB_legendre_odd p ha0 (Finset.mem_range.mp ha) with h | h
+      · rw [h]
+        simp
+      · rw [h]
+        exact ⟨-((w a - r) / 4), by ring⟩
+  rw [Finset.sum_sub_distrib] at hpar2
+  obtain ⟨k, hk⟩ := hpar2
+  rw [hGt]
+  intro h
+  omega
+
+/-! ## Supplement 2, part 2: the cusps at level 64
+
+For a sequence with the functional equation of level `64` (`κ = π / 4`) and supported on
+`m ≡ 1 (mod 4)`, the cusps `r` in the orbit of `0` under `r ↦ r + 1/4` and `r ↦ -1/(64 r)` are
+those with `8 r = x / y`, `x + y` odd. They are good, with values in `ℤ[i]` whose classes modulo
+`(2 + 2i)` are given by a table in terms of `x`, `y` modulo `8`. At the cusps `a / p`, `p` an odd
+prime, the class is `1` if `p ≡ ±1 (mod 8)` and `-1` if `p ≡ ±3 (mod 8)`. -/
+
+/-- The table of classes modulo `(2 + 2i)` at level `64`: the class of the value `β = u + v i` at
+the cusp `r` with `8 r = x / y` in lowest terms, `x + y` odd (the orbit of the cusp `0` under
+`r ↦ r + 1/4` and `r ↦ -1/(64 r)`), as the pair `(u + v, u - v)` modulo `4`, in terms of the
+residues modulo `8` of `x` and `y`. -/
+def leadB_cls64 (a b : ZMod 8) : ZMod 4 × ZMod 4 :=
+  match a.val, b.val with
+  | 0, 1 => (1, 1)
+  | 0, 3 => (3, 3)
+  | 0, 5 => (3, 3)
+  | 0, 7 => (1, 1)
+  | 1, 0 => (0, 0)
+  | 1, 2 => (2, 0)
+  | 1, 4 => (2, 2)
+  | 1, 6 => (0, 2)
+  | 2, 1 => (1, 3)
+  | 2, 3 => (1, 3)
+  | 2, 5 => (3, 1)
+  | 2, 7 => (3, 1)
+  | 3, 0 => (2, 2)
+  | 3, 2 => (2, 0)
+  | 3, 4 => (0, 0)
+  | 3, 6 => (0, 2)
+  | 4, 1 => (3, 3)
+  | 4, 3 => (1, 1)
+  | 4, 5 => (1, 1)
+  | 4, 7 => (3, 3)
+  | 5, 0 => (2, 2)
+  | 5, 2 => (0, 2)
+  | 5, 4 => (0, 0)
+  | 5, 6 => (2, 0)
+  | 6, 1 => (3, 1)
+  | 6, 3 => (3, 1)
+  | 6, 5 => (1, 3)
+  | 6, 7 => (1, 3)
+  | 7, 0 => (0, 0)
+  | 7, 2 => (0, 2)
+  | 7, 4 => (2, 2)
+  | 7, 6 => (2, 0)
+  | _, _ => (0, 0)
+
+lemma leadB_cls64_add : ∀ a b : ZMod 8, (a.val + b.val) % 2 = 1 →
+    leadB_cls64 (a + 2 * b) b = ((leadB_cls64 a b).2, -(leadB_cls64 a b).1) := by
+  decide
+
+lemma leadB_cls64_sub : ∀ a b : ZMod 8, (a.val + b.val) % 2 = 1 →
+    leadB_cls64 (a - 2 * b) b = (-(leadB_cls64 a b).2, (leadB_cls64 a b).1) := by
+  decide
+
+lemma leadB_cls64_inv_pos : ∀ a b : ZMod 8, (a.val + b.val) % 2 = 1 →
+    leadB_cls64 a b = (1 - (leadB_cls64 (-b) a).1, 1 - (leadB_cls64 (-b) a).2) := by
+  decide
+
+lemma leadB_cls64_inv_neg : ∀ a b : ZMod 8, (a.val + b.val) % 2 = 1 →
+    leadB_cls64 a b = (1 - (leadB_cls64 b (-a)).1, 1 - (leadB_cls64 b (-a)).2) := by
+  decide
+
+lemma leadB_cls64_zero : leadB_cls64 0 1 = (1, 1) := by decide
+
+lemma leadB_cls64_star : ∀ b : ZMod 8, b.val % 2 = 1 →
+    leadB_cls64 0 b = if b.val = 1 ∨ b.val = 7 then (1, 1) else (3, 3) := by
+  decide
+
+/-- The Gaussian integer `u + v i` has the class prescribed by the table of level `64` at
+`x / y`. -/
+def leadB_T64 (x y u v : ℤ) : Prop :=
+  leadB_cls64 (x : ZMod 8) (y : ZMod 8) = (((u + v : ℤ) : ZMod 4), ((u - v : ℤ) : ZMod 4))
+
+lemma leadB_val_add_mod_two {x y : ℤ} (h : (x + y) % 2 = 1) :
+    ((x : ZMod 8).val + (y : ZMod 8).val) % 2 = 1 := by
+  have h1 := ZMod.val_intCast (n := 8) x
+  have h2 := ZMod.val_intCast (n := 8) y
+  push_cast at h1 h2
+  omega
+
+lemma leadB_T64_zero : leadB_T64 0 1 1 0 := by
+  unfold leadB_T64
+  rw [Int.cast_zero, Int.cast_one, leadB_cls64_zero]
+  rfl
+
+lemma leadB_T64_add {x y u v : ℤ} (hp : (x + y) % 2 = 1) (h : leadB_T64 x y u v) :
+    leadB_T64 (x + 2 * y) y (-v) u := by
+  unfold leadB_T64 at *
+  have e : ((2 : ℤ) : ZMod 8) = 2 := rfl
+  rw [Int.cast_add, Int.cast_mul, e, leadB_cls64_add _ _ (leadB_val_add_mod_two hp), h]
+  refine Prod.ext ?_ ?_
+  · show ((u - v : ℤ) : ZMod 4) = ((-v + u : ℤ) : ZMod 4)
+    congr 1
+    ring
+  · show -((u + v : ℤ) : ZMod 4) = ((-v - u : ℤ) : ZMod 4)
+    push_cast
+    ring
+
+lemma leadB_T64_sub {x y u v : ℤ} (hp : (x + y) % 2 = 1) (h : leadB_T64 x y u v) :
+    leadB_T64 (x - 2 * y) y v (-u) := by
+  unfold leadB_T64 at *
+  have e : ((2 : ℤ) : ZMod 8) = 2 := rfl
+  rw [Int.cast_sub, Int.cast_mul, e, leadB_cls64_sub _ _ (leadB_val_add_mod_two hp), h]
+  refine Prod.ext ?_ ?_
+  · show -((u - v : ℤ) : ZMod 4) = ((v + -u : ℤ) : ZMod 4)
+    push_cast
+    ring
+  · show ((u + v : ℤ) : ZMod 4) = ((v - -u : ℤ) : ZMod 4)
+    congr 1
+    ring
+
+lemma leadB_T64_inv_pos {x y u v : ℤ} (hp : (x + y) % 2 = 1) (h : leadB_T64 (-y) x u v) :
+    leadB_T64 x y (1 - u) (-v) := by
+  unfold leadB_T64 at *
+  rw [Int.cast_neg] at h
+  rw [leadB_cls64_inv_pos _ _ (leadB_val_add_mod_two hp), h]
+  refine Prod.ext ?_ ?_
+  · show 1 - ((u + v : ℤ) : ZMod 4) = ((1 - u + -v : ℤ) : ZMod 4)
+    push_cast
+    ring
+  · show 1 - ((u - v : ℤ) : ZMod 4) = ((1 - u - -v : ℤ) : ZMod 4)
+    push_cast
+    ring
+
+lemma leadB_T64_inv_neg {x y u v : ℤ} (hp : (x + y) % 2 = 1) (h : leadB_T64 y (-x) u v) :
+    leadB_T64 x y (1 - u) (-v) := by
+  unfold leadB_T64 at *
+  rw [Int.cast_neg] at h
+  rw [leadB_cls64_inv_neg _ _ (leadB_val_add_mod_two hp), h]
+  refine Prod.ext ?_ ?_
+  · show 1 - ((u + v : ℤ) : ZMod 4) = ((1 - u + -v : ℤ) : ZMod 4)
+    push_cast
+    ring
+  · show 1 - ((u - v : ℤ) : ZMod 4) = ((1 - u - -v : ℤ) : ZMod 4)
+    push_cast
+    ring
+
+lemma leadB_T64_star {a p u v : ℤ} (hp : p % 2 = 1) (h : leadB_T64 (8 * a) p u v) :
+    (u + v) % 4 = (if p % 8 = 1 ∨ p % 8 = 7 then 1 else 3) ∧
+      (u - v) % 4 = (if p % 8 = 1 ∨ p % 8 = 7 then 1 else 3) := by
+  unfold leadB_T64 at h
+  have e : ((8 : ℤ) : ZMod 8) = 0 := rfl
+  have hval := ZMod.val_intCast (n := 8) p
+  push_cast at hval
+  rw [Int.cast_mul, e, zero_mul, leadB_cls64_star _ ((leadB_val_mod_two p).mpr hp)] at h
+  by_cases hc : p % 8 = 1 ∨ p % 8 = 7
+  · rw [if_pos hc]
+    rw [if_pos (by omega)] at h
+    have h1 : ((u + v : ℤ) : ZMod 4) = ((1 : ℤ) : ZMod 4) := by
+      rw [Int.cast_one]
+      exact (congrArg Prod.fst h).symm
+    have h2 : ((u - v : ℤ) : ZMod 4) = ((1 : ℤ) : ZMod 4) := by
+      rw [Int.cast_one]
+      exact (congrArg Prod.snd h).symm
+    have k1 := (ZMod.intCast_eq_intCast_iff' (u + v) 1 4).mp h1
+    have k2 := (ZMod.intCast_eq_intCast_iff' (u - v) 1 4).mp h2
+    push_cast at k1 k2
+    omega
+  · rw [if_neg hc]
+    rw [if_neg (by omega)] at h
+    have e3 : ((3 : ℤ) : ZMod 4) = 3 := rfl
+    have h1 : ((u + v : ℤ) : ZMod 4) = ((3 : ℤ) : ZMod 4) := by
+      rw [e3]
+      exact (congrArg Prod.fst h).symm
+    have h2 : ((u - v : ℤ) : ZMod 4) = ((3 : ℤ) : ZMod 4) := by
+      rw [e3]
+      exact (congrArg Prod.snd h).symm
+    have k1 := (ZMod.intCast_eq_intCast_iff' (u + v) 3 4).mp h1
+    have k2 := (ZMod.intCast_eq_intCast_iff' (u - v) 3 4).mp h2
+    push_cast at k1 k2
+    omega
+
+/-- Induction over the coprime pairs `(x, y)`, `y > 0`, `x + y` odd: the fractions `x / y` of
+this kind are generated from `0` by the translations `σ ↦ σ ± 2` and the inversion `σ ↦ -1 / σ`,
+the denominator decreasing. -/
+theorem leadB_pair_induction64 (Q : ℤ → ℤ → Prop) (h0 : Q 0 1)
+    (hadd : ∀ x y : ℤ, 0 < y → IsCoprime x y → (x + y) % 2 = 1 → Q x y → Q (x + 2 * y) y)
+    (hsub : ∀ x y : ℤ, 0 < y → IsCoprime x y → (x + y) % 2 = 1 → Q x y → Q (x - 2 * y) y)
+    (h1 : ∀ x y : ℤ, 0 < x → 0 < y → IsCoprime x y → (x + y) % 2 = 1 → Q (-y) x → Q x y)
+    (h2 : ∀ x y : ℤ, x < 0 → 0 < y → IsCoprime x y → (x + y) % 2 = 1 → Q y (-x) → Q x y) :
+    ∀ y : ℤ, 0 < y → ∀ x : ℤ, IsCoprime x y → (x + y) % 2 = 1 → Q x y := by
+  have htrans : ∀ y : ℤ, 0 < y → ∀ k : ℤ, ∀ x : ℤ, IsCoprime x y → (x + y) % 2 = 1 → Q x y →
+      Q (x + k * (2 * y)) y := by
+    intro y hy k
+    induction k using Int.induction_on with
+    | zero =>
+      intro x _ _ h
+      simpa using h
+    | succ k ih =>
+      intro x hx hpar h
+      have hc : IsCoprime (x + (k : ℤ) * (2 * y)) y := by
+        have e : x + (k : ℤ) * (2 * y) = x + ((k : ℤ) * 2) * y := by ring
+        rw [e]
+        exact hx.add_mul_right_left _
+      have hpar' : (x + (k : ℤ) * (2 * y) + y) % 2 = 1 := by
+        have e : x + (k : ℤ) * (2 * y) + y = (x + y) + 2 * ((k : ℤ) * y) := by ring
+        rw [e]
+        omega
+      have h' := hadd _ y hy hc hpar' (ih x hx hpar h)
+      have e : x + ((k : ℤ) + 1) * (2 * y) = x + k * (2 * y) + 2 * y := by ring
+      rw [e]
+      exact h'
+    | pred k ih =>
+      intro x hx hpar h
+      have hc : IsCoprime (x + -(k : ℤ) * (2 * y)) y := by
+        have e : x + -(k : ℤ) * (2 * y) = x + (-(k : ℤ) * 2) * y := by ring
+        rw [e]
+        exact hx.add_mul_right_left _
+      have hpar' : (x + -(k : ℤ) * (2 * y) + y) % 2 = 1 := by
+        have e : x + -(k : ℤ) * (2 * y) + y = (x + y) + 2 * (-(k : ℤ) * y) := by ring
+        rw [e]
+        omega
+      have h' := hsub _ y hy hc hpar' (ih x hx hpar h)
+      have e : x + (-(k : ℤ) - 1) * (2 * y) = x + -(k : ℤ) * (2 * y) - 2 * y := by ring
+      rw [e]
+      exact h'
+  have main : ∀ n : ℕ, ∀ y : ℤ, 0 < y → y ≤ n → ∀ x : ℤ, IsCoprime x y → (x + y) % 2 = 1 →
+      Q x y := by
+    intro n
+    induction n with
+    | zero =>
+      intro y hy hyn
+      rw [Nat.cast_zero] at hyn
+      omega
+    | succ n ih =>
+      intro y hy hyn x hx hpar
+      rw [Nat.cast_succ] at hyn
+      by_cases hy1 : y = 1
+      · subst hy1
+        have h := htrans 1 one_pos (x / 2) 0 isCoprime_one_right (by norm_num) h0
+        have e : (0 : ℤ) + x / 2 * (2 * 1) = x := by omega
+        rw [e] at h
+        exact h
+      · have hy2 : 2 ≤ y := by omega
+        obtain ⟨k, x0, hx0, hlo, hhi⟩ :
+            ∃ k x0 : ℤ, x = x0 + k * (2 * y) ∧ -y ≤ x0 ∧ x0 < y := by
+          refine ⟨(x + y) / (2 * y), x - (x + y) / (2 * y) * (2 * y), by ring, ?_, ?_⟩
+          · have h := Int.ediv_mul_le (x + y) (b := 2 * y) (by omega)
+            linarith
+          · have h := Int.lt_ediv_add_one_mul_self (x + y) (b := 2 * y) (by omega)
+            linarith
+        have hx0c : IsCoprime x0 y := by
+          rw [hx0] at hx
+          have e : x0 + k * (2 * y) = x0 + (k * 2) * y := by ring
+          rw [e] at hx
+          exact IsCoprime.add_mul_right_left_iff.mp hx
+        have hpar0 : (x0 + y) % 2 = 1 := by
+          have e : x = x0 + 2 * (k * y) := by rw [hx0]; ring
+          omega
+        suffices h : Q x0 y by
+          rw [hx0]
+          exact htrans y hy k x0 hx0c hpar0 h
+        have hx0ne : x0 ≠ 0 := by
+          rintro rfl
+          have hu : IsUnit y := isCoprime_zero_left.mp hx0c
+          rcases Int.isUnit_iff.mp hu with h | h <;> omega
+        have hx0ne' : x0 ≠ -y := by
+          rintro rfl
+          have hu : IsUnit y := isCoprime_self.mp (by simpa using hx0c.neg_left)
+          rcases Int.isUnit_iff.mp hu with h | h <;> omega
+        rcases lt_or_gt_of_ne hx0ne with hneg | hpos
+        · exact h2 x0 y hneg hy hx0c hpar0
+            (ih (-x0) (by omega) (by omega) y hx0c.symm.neg_right (by omega))
+        · exact h1 x0 y hpos hy hx0c hpar0
+            (ih x0 hpos (by omega) (-y) hx0c.symm.neg_left (by omega))
+  intro y hy x hx hpar
+  exact main y.toNat y hy (by omega) x hx hpar
+
+/-- The inversion step at level `64` for fractions: `X / Y = -y / x`. -/
+lemma leadB_good_inv_pair64 {c : ℕ → ℝ} (hc : ∀ m : ℕ, |c m| ≤ 3 * m) {κ : ℝ} (hκ : 0 < κ)
+    (hN : (64 : ℝ) * κ ^ 2 = 4 * Real.pi ^ 2)
+    (hFE : ∀ t : ℝ, 0 < t → (∑' m : ℕ, c m * Real.exp (-κ * m / t)) =
+      t ^ 2 * ∑' m : ℕ, c m * Real.exp (-κ * m * t))
+    {x y X Y : ℤ} (hx : x ≠ 0) (hy : y ≠ 0) (hY : Y ≠ 0) (hrel : x * X = -(y * Y)) {u v : ℤ}
+    (hG : leadB_Good c (leadB_omega c κ) ((X : ℝ) / Y / 8) ((u : ℂ) + (v : ℂ) * Complex.I)) :
+    leadB_Good c (leadB_omega c κ) ((x : ℝ) / y / 8)
+      (((1 - u : ℤ) : ℂ) + ((-v : ℤ) : ℂ) * Complex.I) := by
+  have hx' : (x : ℝ) ≠ 0 := by exact_mod_cast hx
+  have hy' : (y : ℝ) ≠ 0 := by exact_mod_cast hy
+  have hY' : (Y : ℝ) ≠ 0 := by exact_mod_cast hY
+  have hrel' : (x : ℝ) * X = -(y * Y) := by exact_mod_cast hrel
+  have hr : (x : ℝ) / y / 8 ≠ 0 := by positivity
+  have hr' : (X : ℝ) / Y / 8 = -1 / (64 * ((x : ℝ) / y / 8)) := by
+    field_simp
+    linear_combination 64 * hrel'
+  rw [hr'] at hG
+  have h := leadB_good_inv hc hκ hN hFE hr hG
+  have e : (((1 - u : ℤ) : ℂ) + ((-v : ℤ) : ℂ) * Complex.I) =
+      1 - ((u : ℂ) + (v : ℂ) * Complex.I) := by
+    push_cast
+    ring
+  rw [e]
+  exact h
+
+/-- **The cusps of level `64` in the orbit of `0` are good**, with a value in `ℤ[i]` whose class
+modulo `(2 + 2i)` is given by the table: for coprime `x`, `y` with `y > 0` and `x + y` odd, the
+cusp `r = x / (8 y)`. -/
+theorem leadB_cusps64 {c : ℕ → ℝ} (hc : ∀ m : ℕ, |c m| ≤ 3 * m)
+    (hsupp : ∀ m : ℕ, m % 4 ≠ 1 → c m = 0) {κ : ℝ} (hκ : 0 < κ)
+    (hN : (64 : ℝ) * κ ^ 2 = 4 * Real.pi ^ 2)
+    (hFE : ∀ t : ℝ, 0 < t → (∑' m : ℕ, c m * Real.exp (-κ * m / t)) =
+      t ^ 2 * ∑' m : ℕ, c m * Real.exp (-κ * m * t)) :
+    ∀ y : ℤ, 0 < y → ∀ x : ℤ, IsCoprime x y → (x + y) % 2 = 1 → ∃ u v : ℤ,
+      leadB_Good c (leadB_omega c κ) ((x : ℝ) / y / 8) ((u : ℂ) + (v : ℂ) * Complex.I) ∧
+        leadB_T64 x y u v := by
+  apply leadB_pair_induction64
+  · refine ⟨1, 0, ?_, leadB_T64_zero⟩
+    have e1 : (((0 : ℤ) : ℝ) / ((1 : ℤ) : ℝ) / 8) = 0 := by simp
+    have e2 : (((1 : ℤ) : ℂ) + ((0 : ℤ) : ℂ) * Complex.I) = 1 := by simp
+    rw [e1, e2]
+    exact leadB_good_zero hc hκ hN hFE
+  · rintro x y hy hxy hpar ⟨u, v, hG, hT⟩
+    refine ⟨-v, u, ?_, leadB_T64_add hpar hT⟩
+    have hy' : (y : ℝ) ≠ 0 := by exact_mod_cast hy.ne'
+    have e1 : (((x + 2 * y : ℤ) : ℝ) / (y : ℝ) / 8) = (x : ℝ) / (y : ℝ) / 8 + 1 / 4 := by
+      push_cast
+      field_simp
+      ring
+    have e2 : (((-v : ℤ) : ℂ) + (u : ℂ) * Complex.I) =
+        Complex.I * ((u : ℂ) + (v : ℂ) * Complex.I) := by
+      push_cast
+      linear_combination (-(v : ℂ)) * Complex.I_mul_I
+    rw [e1, e2]
+    exact leadB_good_add_quarter hsupp hG
+  · rintro x y hy hxy hpar ⟨u, v, hG, hT⟩
+    refine ⟨v, -u, ?_, leadB_T64_sub hpar hT⟩
+    have hy' : (y : ℝ) ≠ 0 := by exact_mod_cast hy.ne'
+    have e1 : (((x - 2 * y : ℤ) : ℝ) / (y : ℝ) / 8) = (x : ℝ) / (y : ℝ) / 8 - 1 / 4 := by
+      push_cast
+      field_simp
+      ring
+    have e2 : (((v : ℤ) : ℂ) + ((-u : ℤ) : ℂ) * Complex.I) =
+        -Complex.I * ((u : ℂ) + (v : ℂ) * Complex.I) := by
+      push_cast
+      linear_combination (v : ℂ) * Complex.I_mul_I
+    rw [e1, e2]
+    exact leadB_good_sub_quarter hsupp hG
+  · rintro x y hx hy hxy hpar ⟨u, v, hG, hT⟩
+    exact ⟨1 - u, -v, leadB_good_inv_pair64 hc hκ hN hFE hx.ne' hy.ne' hx.ne' (by ring) hG,
+      leadB_T64_inv_pos hpar hT⟩
+  · rintro x y hx hy hxy hpar ⟨u, v, hG, hT⟩
+    exact ⟨1 - u, -v, leadB_good_inv_pair64 hc hκ hN hFE hx.ne hy.ne' (by omega) (by ring) hG,
+      leadB_T64_inv_neg hpar hT⟩
+
+/-- At level `64`, for an odd prime `p` and `0 < a < p`, the cusp `a / p` is good with a value
+`u + v i ≡ ±1` modulo `(2 + 2i)`, the sign being `+` if and only if `p ≡ ±1 (mod 8)`. -/
+theorem leadB_star64 {c : ℕ → ℝ} (hc : ∀ m : ℕ, |c m| ≤ 3 * m)
+    (hsupp : ∀ m : ℕ, m % 4 ≠ 1 → c m = 0) {κ : ℝ} (hκ : 0 < κ)
+    (hN : (64 : ℝ) * κ ^ 2 = 4 * Real.pi ^ 2)
+    (hFE : ∀ t : ℝ, 0 < t → (∑' m : ℕ, c m * Real.exp (-κ * m / t)) =
+      t ^ 2 * ∑' m : ℕ, c m * Real.exp (-κ * m * t))
+    {p a : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (ha0 : 0 < a) (ha : a < p) :
+    ∃ u v : ℤ, leadB_Good c (leadB_omega c κ) ((a : ℝ) / p) ((u : ℂ) + (v : ℂ) * Complex.I) ∧
+      (u + v) % 4 = (if p % 8 = 1 ∨ p % 8 = 7 then 1 else 3) ∧
+      (u - v) % 4 = (if p % 8 = 1 ∨ p % 8 = 7 then 1 else 3) := by
+  have hpodd : p % 2 = 1 := by
+    rcases hp.eq_two_or_odd with h | h
+    · exact absurd h hp2
+    · exact h
+  have hcop : IsCoprime (8 * (a : ℤ)) (p : ℤ) := by
+    have h1 : Nat.Coprime (8 * a) p := by
+      apply Nat.Coprime.mul_left
+      · have : Nat.Coprime 2 p := (Nat.coprime_primes Nat.prime_two hp).mpr (Ne.symm hp2)
+        exact Nat.Coprime.pow_left 3 this
+      · exact (Nat.coprime_of_lt_prime ha0.ne' ha hp).symm
+    exact_mod_cast Nat.isCoprime_iff_coprime.mpr h1
+  obtain ⟨u, v, hG, hT⟩ := leadB_cusps64 hc hsupp hκ hN hFE (p : ℤ) (by exact_mod_cast hp.pos)
+    (8 * (a : ℤ)) hcop (by omega)
+  have hstar := leadB_T64_star (by omega) hT
+  have hp' : (p : ℝ) ≠ 0 := by exact_mod_cast hp.ne_zero
+  have e : (((8 * (a : ℤ) : ℤ) : ℝ) / ((p : ℤ) : ℝ) / 8) = (a : ℝ) / p := by
+    push_cast
+    field_simp
+  rw [e] at hG
+  refine ⟨u, v, hG, ?_, ?_⟩
+  · have h1 := hstar.1
+    by_cases hc8 : p % 8 = 1 ∨ p % 8 = 7
+    · rw [if_pos hc8]
+      rw [if_pos (by omega)] at h1
+      exact h1
+    · rw [if_neg hc8]
+      rw [if_neg (by omega)] at h1
+      exact h1
+  · have h1 := hstar.2
+    by_cases hc8 : p % 8 = 1 ∨ p % 8 = 7
+    · rw [if_pos hc8]
+      rw [if_pos (by omega)] at h1
+      exact h1
+    · rw [if_neg hc8]
+      rw [if_neg (by omega)] at h1
+      exact h1
+
+/-! ## Supplement 2, part 3: `L(C_{2p}, 1) ≠ 0` for every prime `p ≡ 5 (mod 8)`
+
+`C_{2p} : y² = x³ - 4 p² x` is the twist by `p` of `E₄ : y² = x³ - 4 x`, of conductor `64`, whose
+L-function has the coefficients `OMACM.cmCoeff`. The argument is the same as for `C_p`, at
+level `64`: the values `β_a` at the cusps `a / p` are `≡ -1` modulo `(2 + 2i)` when
+`p ≡ ±3 (mod 8)` (`leadB_star64`), the Hecke relation gives `∑ β_a = c(p) - 1`, and
+`c(p) ≡ 2 (mod 8)` for `p ≡ 1 (mod 4)`. -/
+
+/-- The coefficients of the L-function of `y² = x³ - 4 x`, as real numbers. -/
+noncomputable def leadB_c4 (m : ℕ) : ℝ := ((OMACM.cmCoeff m : ℤ) : ℝ)
+
+lemma leadB_c4_bound (m : ℕ) : |leadB_c4 m| ≤ 3 * m := by
+  have h : ((|OMACM.cmCoeff m| : ℤ) : ℝ) ≤ ((3 * (m : ℤ) : ℤ) : ℝ) :=
+    Int.cast_le.mpr (OMACM.abs_cmCoeff_le m)
+  rw [Int.cast_abs, Int.cast_mul, Int.cast_ofNat, Int.cast_natCast] at h
+  exact h
+
+lemma leadB_c4_supp (m : ℕ) (hm : m % 4 ≠ 1) : leadB_c4 m = 0 := by
+  unfold leadB_c4
+  rw [OMACM.cmD_coeff_eq_zero hm, Int.cast_zero]
+
+lemma leadB_kappa4_pos : 0 < Real.pi / 4 := by
+  have h := Real.pi_pos
+  positivity
+
+lemma leadB_kappa4_sq : (64 : ℝ) * (Real.pi / 4) ^ 2 = 4 * Real.pi ^ 2 := by
+  ring
+
+lemma leadB_c4_FE : ∀ t : ℝ, 0 < t →
+    (∑' m : ℕ, leadB_c4 m * Real.exp (-(Real.pi / 4) * m / t)) =
+      t ^ 2 * ∑' m : ℕ, leadB_c4 m * Real.exp (-(Real.pi / 4) * m * t) := by
+  intro t ht
+  have h := OMACM.theta_functional_equation ht
+  have e1 : (∑' m : ℕ, leadB_c4 m * Real.exp (-(Real.pi / 4) * m / t)) =
+      ∑' n : ℕ, (OMACM.cmCoeff n : ℝ) * Real.exp (-Real.pi * n / (4 * t)) := by
+    refine tsum_congr fun n ↦ ?_
+    unfold leadB_c4
+    congr 2
+    field_simp
+  have e2 : (∑' m : ℕ, leadB_c4 m * Real.exp (-(Real.pi / 4) * m * t)) =
+      ∑' n : ℕ, (OMACM.cmCoeff n : ℝ) * Real.exp (-Real.pi * n * t / 4) := by
+    refine tsum_congr fun n ↦ ?_
+    unfold leadB_c4
+    congr 2
+    ring
+  rw [e1, e2, h]
+
+/-- A crude numerical criterion: if `c` is supported on `n ≡ 1 (mod 4)`, `c 1 = 1`,
+`|c n| ≤ 3 n` and `exp (-κ) ≤ 1/2`, then `∑ c n exp (-κ n) / n > 0`. -/
+lemma leadB_tsum_div_pos {c : ℕ → ℝ} {κ : ℝ} (hbound : ∀ n : ℕ, |c n| ≤ 3 * n)
+    (hsupp : ∀ n : ℕ, n % 4 ≠ 1 → c n = 0) (h1 : c 1 = 1) (hx : Real.exp (-κ) ≤ 1 / 2) :
+    0 < ∑' n : ℕ, c n * Real.exp (-κ * n) / n := by
+  have hx0 : 0 < Real.exp (-κ) := Real.exp_pos _
+  have hx1 : Real.exp (-κ) < 1 := by linarith
+  have hpow : ∀ n : ℕ, Real.exp (-κ * n) = Real.exp (-κ) ^ n := by
+    intro n
+    rw [← Real.exp_nat_mul]
+    congr 1
+    ring
+  have hterm : ∀ n : ℕ, |c n * Real.exp (-κ * n) / n| ≤ 3 * Real.exp (-κ) ^ n := by
+    intro n
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · rw [leadB_c_zero hbound, zero_mul, zero_div, abs_zero]
+      positivity
+    · have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+      rw [hpow, abs_div, abs_mul, abs_of_pos hn0, abs_of_pos (pow_pos hx0 n), div_le_iff₀ hn0]
+      calc |c n| * Real.exp (-κ) ^ n ≤ (3 * n) * Real.exp (-κ) ^ n :=
+            mul_le_mul_of_nonneg_right (hbound n) (pow_pos hx0 n).le
+        _ = 3 * Real.exp (-κ) ^ n * n := by ring
+  have hs : Summable fun n : ℕ ↦ c n * Real.exp (-κ * n) / n :=
+    Summable.of_norm_bounded ((summable_geometric_of_lt_one hx0.le hx1).mul_left 3)
+      fun n ↦ by rw [Real.norm_eq_abs]; exact hterm n
+  have hhead : ∑ i ∈ Finset.range 5, c i * Real.exp (-κ * i) / i = Real.exp (-κ) := by
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, hpow]
+    rw [hsupp 0 (by norm_num), hsupp 2 (by norm_num), hsupp 3 (by norm_num),
+      hsupp 4 (by norm_num), h1]
+    simp
+  have htail : -(3 * Real.exp (-κ) ^ 5 * (1 - Real.exp (-κ))⁻¹) ≤
+      ∑' n : ℕ, c (n + 5) * Real.exp (-κ * ((n + 5 : ℕ) : ℝ)) / ((n + 5 : ℕ) : ℝ) := by
+    have hg := ((hasSum_geometric_of_lt_one hx0.le hx1).mul_left
+      (3 * Real.exp (-κ) ^ 5)).neg
+    refine hasSum_le (fun n ↦ ?_) hg ((summable_nat_add_iff 5).mpr hs).hasSum
+    have h := hterm (n + 5)
+    have h2 : 3 * Real.exp (-κ) ^ (n + 5) = 3 * Real.exp (-κ) ^ 5 * Real.exp (-κ) ^ n := by
+      rw [pow_add]
+      ring
+    have h3 := neg_abs_le (c (n + 5) * Real.exp (-κ * ((n + 5 : ℕ) : ℝ)) / ((n + 5 : ℕ) : ℝ))
+    linarith
+  rw [← hs.sum_add_tsum_nat_add 5, hhead]
+  have h4 : Real.exp (-κ) ^ 4 ≤ (1 / 2 : ℝ) ^ 4 := pow_le_pow_left₀ hx0.le hx 4
+  have h5 : 3 * Real.exp (-κ) ^ 5 * (1 - Real.exp (-κ))⁻¹ < Real.exp (-κ) := by
+    rw [← div_eq_mul_inv, div_lt_iff₀ (by linarith)]
+    nlinarith [mul_nonneg hx0.le (sub_nonneg.mpr h4), mul_nonneg hx0.le (sub_nonneg.mpr hx)]
+  linarith
+
+lemma leadB_exp_quarter_le : Real.exp (-(Real.pi / 4)) ≤ 1 / 2 := by
+  have hpi := Real.pi_gt_three
+  have h1 := Real.quadratic_le_exp_of_nonneg (x := Real.pi / 4) (by positivity)
+  have h2 : (2 : ℝ) ≤ Real.exp (Real.pi / 4) := by nlinarith
+  have h3 : Real.exp (Real.pi / 4) * Real.exp (-(Real.pi / 4)) = 1 := by
+    rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+  nlinarith [mul_nonneg (sub_nonneg.mpr h2) (Real.exp_pos (-(Real.pi / 4))).le]
+
+/-- The constant `ω₄ = 2 ∑ c₄(m) exp (-π m / 4) / m` (the value `L(E₄, 1)`). -/
+noncomputable def leadB_omega4 : ℝ := leadB_omega leadB_c4 (Real.pi / 4)
+
+lemma leadB_omega4_pos : 0 < leadB_omega4 := by
+  have h1 : leadB_c4 1 = 1 := by
+    unfold leadB_c4
+    rw [OMACM.cmCoeff_one, Int.cast_one]
+  have h := leadB_tsum_div_pos leadB_c4_bound leadB_c4_supp h1 leadB_exp_quarter_le
+  unfold leadB_omega4 leadB_omega
+  linarith
+
+lemma leadB_good_zero4 : leadB_Good leadB_c4 leadB_omega4 0 1 :=
+  leadB_good_zero leadB_c4_bound leadB_kappa4_pos leadB_kappa4_sq leadB_c4_FE
+
+/-- `c₄(p) ≡ 2 (mod 8)` for a prime `p ≡ 1 (mod 4)`: `c₄(p) = 2 A` with `p = A² + B²`,
+`A ≡ 1 (mod 4)`. -/
+lemma leadB_cmCoeff_prime_mod {p : ℕ} (hp : p.Prime) (h1 : p % 4 = 1) :
+    OMACM.cmCoeff p % 8 = 2 := by
+  obtain ⟨w, hw⟩ := OMACM.cmD_exists_mem_prime hp h1
+  rw [OMACM.cmD_mem_set] at hw
+  obtain ⟨hn, hre, him⟩ := hw
+  have h : w.re ^ 2 + w.im ^ 2 = (p : ℤ) := by
+    rw [← hn, Zsqrtd.norm_def]
+    ring
+  rw [OMACM.cmCoeff_prime_one hp h1 w.re w.im hre him h]
+  omega
+
+/-! ### The twisted coefficients -/
+
+/-- The coefficients of the L-function of `y² = x³ - 4 p² x`, as real numbers. -/
+noncomputable def leadB_tw4 (p : ℕ) (m : ℕ) : ℝ := ((OMATW.twCoeff 4 (p : ℤ) m : ℤ) : ℝ)
+
+lemma leadB_tw4_bound (p : ℕ) (m : ℕ) : |leadB_tw4 p m| ≤ 3 * m :=
+  OMARN.leadN_twCoeff_bound 4 p
+    (fun m ↦ by rw [OMATW.tw4A2_baseCoeff_four]; exact OMACM.abs_cmCoeff_le m) m
+
+lemma leadB_tw4_eq {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (m : ℕ) :
+    leadB_tw4 p m = ((legendreSym p m : ℤ) : ℝ) * leadB_c4 m := by
+  unfold leadB_tw4 leadB_c4 OMATW.twCoeff
+  rw [OMATW.tw4A2_baseCoeff_four]
+  by_cases hm : m % 4 = 1
+  · have hodd : Odd p := (Fact.out : p.Prime).odd_of_ne_two hp2
+    rw [jacobiSym.legendreSym.to_jacobiSym p m, jacobiSym.quadratic_reciprocity_one_mod_four hm hodd]
+    push_cast
+    ring
+  · rw [OMACM.cmD_coeff_eq_zero hm]
+    simp
+
+lemma leadB_kappa4_p_pos {p : ℕ} (hp : 0 < p) : 0 < Real.pi / (4 * p) := by
+  have h := Real.pi_pos
+  have hp' : (0 : ℝ) < p := by exact_mod_cast hp
+  positivity
+
+lemma leadB_kappa4_p_sq {p : ℕ} (hp : 0 < p) :
+    (64 * (p : ℝ) ^ 2) * (Real.pi / (4 * p)) ^ 2 = 4 * Real.pi ^ 2 := by
+  have hp' : (p : ℝ) ≠ 0 := by exact_mod_cast hp.ne'
+  field_simp
+  ring
+
+lemma leadB_tw4_FE {p : ℕ} (hp : p.Prime) (h4 : p % 4 = 1) : ∀ t : ℝ, 0 < t →
+    (∑' m : ℕ, leadB_tw4 p m * Real.exp (-(Real.pi / (4 * p)) * m / t)) =
+      t ^ 2 * ∑' m : ℕ, leadB_tw4 p m * Real.exp (-(Real.pi / (4 * p)) * m * t) := by
+  intro t ht
+  have hodd : Odd p := Nat.odd_iff.mpr (by omega)
+  have h := OMARN.theta_fe_even p (Nat.prime_iff.mp hp).squarefree hodd ht
+  rw [if_pos h4, one_mul] at h
+  exact h
+
+/-- **The twisted sum does not vanish** for a prime `p ≡ 5 (mod 8)`, at level `64`. -/
+theorem leadB_S4_ne_zero {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) :
+    (∑' m : ℕ, leadB_tw4 p m * Real.exp (-(Real.pi / (4 * p)) * m) / m) ≠ 0 := by
+  haveI : Fact p.Prime := ⟨hp⟩
+  have hp2 : p ≠ 2 := by
+    rintro rfl
+    omega
+  have hstar : ∀ a : ℕ, ∃ u v : ℤ,
+      (a ∈ Finset.range p → leadB_Good leadB_c4 leadB_omega4 ((a : ℝ) / p)
+        ((u : ℂ) + (v : ℂ) * Complex.I)) ∧
+      (a ∈ Finset.range p → a ≠ 0 → (u + v) % 4 = 3) ∧ (a = 0 → u = 1 ∧ v = 0) := by
+    intro a
+    rcases Nat.eq_zero_or_pos a with rfl | ha
+    · refine ⟨1, 0, fun _ ↦ ?_, fun _ h ↦ absurd rfl h, fun _ ↦ ⟨rfl, rfl⟩⟩
+      have e1 : (((0 : ℕ) : ℝ) / (p : ℝ)) = 0 := by simp
+      have e2 : (((1 : ℤ) : ℂ) + ((0 : ℤ) : ℂ) * Complex.I) = 1 := by simp
+      rw [e1, e2]
+      exact leadB_good_zero4
+    · by_cases hlt : a < p
+      · obtain ⟨u, v, hG, h1, -⟩ := leadB_star64 leadB_c4_bound leadB_c4_supp leadB_kappa4_pos
+          leadB_kappa4_sq leadB_c4_FE hp hp2 ha hlt
+        rw [if_neg (by omega)] at h1
+        exact ⟨u, v, fun _ ↦ hG, fun _ _ ↦ h1, fun h ↦ absurd h ha.ne'⟩
+      · exact ⟨0, 0, fun h ↦ absurd (Finset.mem_range.mp h) hlt,
+          fun h ↦ absurd (Finset.mem_range.mp h) hlt, fun h ↦ absurd h ha.ne'⟩
+  choose u v hG hcong h0 using hstar
+  have hcoeff := leadB_hecke_coeff hp OMACM.cmCoeff_zero (fun m n h ↦ OMACM.cmCoeff_mul h)
+    (fun j ↦ OMACM.cmCoeff_prime_pow hp hp2 j)
+  have hsum := leadB_sum_beta_gen hp leadB_c4_bound hcoeff leadB_omega4_pos.ne' leadB_good_zero4
+    (fun a ↦ (u a : ℂ) + (v a : ℂ) * Complex.I) hG
+  -- the sums of the `u` and of the `v`
+  have hs1 : ((∑ a ∈ Finset.range p, u a : ℤ) : ℂ) + ((∑ a ∈ Finset.range p, v a : ℤ) : ℂ) *
+      Complex.I = ((OMACM.cmCoeff p - 1 : ℤ) : ℂ) + ((0 : ℤ) : ℂ) * Complex.I := by
+    rw [Finset.sum_add_distrib, ← Finset.sum_mul] at hsum
+    push_cast
+    rw [hsum]
+    ring
+  obtain ⟨hU, hV⟩ := leadB_gauss_int_ext hs1
+  have hmod := leadB_cmCoeff_prime_mod hp (by omega : p % 4 = 1)
+  have hp8 : (p : ℤ) % 8 = 5 := by omega
+  have hpar := leadB_parity_gen hp2 (fun a ↦ u a + v a) 3 (OMACM.cmCoeff p - 1)
+    (fun a ha ha0 ↦ by
+      have := hcong a ha ha0
+      show (u a + v a) % 4 = 3 % 4
+      omega)
+    (by
+      show ∑ a ∈ Finset.range p, (u a + v a) = OMACM.cmCoeff p - 1
+      rw [Finset.sum_add_distrib, hU, hV, add_zero])
+    (by
+      show (OMACM.cmCoeff p - 1 - (u 0 + v 0) - 3 * ((p : ℤ) - 1)) % 8 = 4
+      rw [(h0 0 rfl).1, (h0 0 rfl).2]
+      omega)
+  have hbirch := leadB_birch_limit_gen hp2 leadB_c4_bound (leadB_tw4_eq hp2) (leadB_tw4_bound p)
+    (leadB_kappa4_p_pos hp.pos) (leadB_kappa4_p_sq hp.pos) (leadB_tw4_FE hp (by omega))
+    (fun a ↦ (u a : ℂ) + (v a : ℂ) * Complex.I) hG
+  intro hS
+  have hω : leadB_omega (leadB_tw4 p) (Real.pi / (4 * p)) = 0 := by
+    unfold leadB_omega
+    rw [hS, mul_zero]
+  rw [hω, Complex.ofReal_zero, mul_zero] at hbirch
+  rcases mul_eq_zero.mp hbirch with h | h
+  · exact leadB_omega4_pos.ne' (Complex.ofReal_eq_zero.mp h)
+  · have hs2 : ((∑ a ∈ Finset.range p, legendreSym p a * u a : ℤ) : ℂ) +
+        ((∑ a ∈ Finset.range p, legendreSym p a * v a : ℤ) : ℂ) * Complex.I =
+          ((0 : ℤ) : ℂ) + ((0 : ℤ) : ℂ) * Complex.I := by
+      have e : ∑ a ∈ Finset.range p, ((legendreSym p a : ℤ) : ℂ) *
+          ((u a : ℂ) + (v a : ℂ) * Complex.I) =
+            ∑ a ∈ Finset.range p, (((legendreSym p a : ℤ) : ℂ) * (u a : ℂ)) +
+              (∑ a ∈ Finset.range p, ((legendreSym p a : ℤ) : ℂ) * (v a : ℂ)) * Complex.I := by
+        rw [Finset.sum_mul, ← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun a _ ↦ ?_
+        ring
+      rw [e] at h
+      push_cast
+      rw [h]
+      ring
+    obtain ⟨hU', hV'⟩ := leadB_gauss_int_ext hs2
+    apply hpar
+    show ∑ a ∈ Finset.range p, legendreSym p a * (u a + v a) = 0
+    have e : ∑ a ∈ Finset.range p, legendreSym p a * (u a + v a) =
+        ∑ a ∈ Finset.range p, legendreSym p a * u a +
+          ∑ a ∈ Finset.range p, legendreSym p a * v a := by
+      rw [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun a _ ↦ ?_
+      ring
+    rw [e, hU', hV', add_zero]
+
+/-- The Dirichlet series of the coefficients `OMATW.twCoeff 4 p`, `p ≡ 5 (mod 8)` prime, has an
+entire continuation `L` with `L 1 ≠ 0`. -/
+theorem leadB_exists_entire4 {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      (∀ s : ℂ, 3 / 2 < s.re →
+        L s = LSeries (fun m : ℕ ↦ ((OMATW.twCoeff 4 (p : ℤ) m : ℤ) : ℂ)) s) ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have hsq : Squarefree ((p : ℤ)) := Int.squarefree_natCast.mpr (Nat.prime_iff.mp hp).squarefree
+  obtain ⟨hsum, -⟩ := OMATW.exists_entire_twCoeff 4 (by decide) (p : ℤ) hsq.ne_zero
+  obtain ⟨L, hLd, hLe, hL1⟩ := leadB_entire_of_ne_zero (leadB_tw4 p)
+    (Real.pi / (4 * p)) (leadB_kappa4_p_pos hp.pos) (leadB_tw4_bound p)
+    (leadB_tw4_FE hp (by omega)) (leadB_S4_ne_zero hp h8)
+    (fun s hs ↦ by
+      show LSeriesSummable (fun m : ℕ ↦ (((OMATW.twCoeff 4 (p : ℤ) m : ℤ) : ℝ) : ℂ)) s
+      rw [OMATW.cast_fun_eq]
+      exact hsum s hs)
+  refine ⟨L, hLd, fun s hs ↦ ?_, hL1, ?_⟩
+  · rw [hLe s hs]
+    show LSeries (fun m : ℕ ↦ (((OMATW.twCoeff 4 (p : ℤ) m : ℤ) : ℝ) : ℂ)) s = _
+    rw [OMATW.cast_fun_eq]
+  · rw [(hLd.analyticAt 1).meromorphicOrderAt_eq,
+      (hLd.analyticAt 1).analyticOrderAt_eq_zero.mpr hL1]
+    rfl
+
+/-- `L(C_{2p}, 1) ≠ 0` for a prime `p ≡ 5 (mod 8)`, for the curve `C_{2p} : y² = x³ - 4 p² x` in
+the form `OMATW.ETw 4 p`. -/
+theorem leadB_order_zero_ETw_four {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation (OMATW.ETw 4 (p : ℤ)) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have hsq : Squarefree ((p : ℤ)) := Int.squarefree_natCast.mpr (Nat.prime_iff.mp hp).squarefree
+  have hodd : Odd p := Nat.odd_iff.mpr (by omega)
+  obtain ⟨L, hLd, hLe, hL1, hord⟩ := leadB_exists_entire4 hp h8
+  refine ⟨L, hLd, ⟨fun x ↦ (hLd.analyticAt x).meromorphicAt, fun s hs ↦ ?_⟩, hL1, hord⟩
+  rw [hLe s hs]
+  show LSeries (fun m : ℕ ↦ ((OMATW.twCoeff 4 (p : ℤ) m : ℤ) : ℂ)) s =
+    LSeries ((↑) ∘ (OMATW.ETw 4 (p : ℤ)).LFunction) s
+  congr 1
+  funext m
+  simp [OMATW.LFunction_ETw 4 (by decide) (p : ℤ) hsq (by exact_mod_cast hodd) m]
+
+/-- The coefficients of the twists of `y² = x³ + x` are those of the twists of `y² = x³ - 4 x`. -/
+lemma leadB_twCoeff_neg_one (n : ℤ) (m : ℕ) : OMATW.twCoeff (-1) n m = OMATW.twCoeff 4 n m := by
+  unfold OMATW.twCoeff
+  rw [OMATW.tw4A2_baseCoeff_neg_one, OMATW.tw4A2_baseCoeff_four]
+
+/-- The L-function of `y² = x³ + p² x` (2-isogenous to `C_{2p}`) does not vanish at `s = 1`, for a
+prime `p ≡ 5 (mod 8)`. -/
+theorem leadB_order_zero_ETw_neg_one {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation (OMATW.ETw (-1) (p : ℤ)) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have hsq : Squarefree ((p : ℤ)) := Int.squarefree_natCast.mpr (Nat.prime_iff.mp hp).squarefree
+  have hodd : Odd p := Nat.odd_iff.mpr (by omega)
+  obtain ⟨L, hLd, hLe, hL1, hord⟩ := leadB_exists_entire4 hp h8
+  refine ⟨L, hLd, ⟨fun x ↦ (hLd.analyticAt x).meromorphicAt, fun s hs ↦ ?_⟩, hL1, hord⟩
+  rw [hLe s hs]
+  show LSeries (fun m : ℕ ↦ ((OMATW.twCoeff 4 (p : ℤ) m : ℤ) : ℂ)) s =
+    LSeries ((↑) ∘ (OMATW.ETw (-1) (p : ℤ)).LFunction) s
+  congr 1
+  funext m
+  simp [OMATW.LFunction_ETw (-1) (by decide) (p : ℤ) hsq (by exact_mod_cast hodd) m,
+    leadB_twCoeff_neg_one]
+
+/-- **`L(C_{2p}, 1) ≠ 0` for every prime `p ≡ 5 (mod 8)`**, where `C_{2p} : y² = x³ - (2p)² x` is
+the congruent number curve of `2 p`: its L-function has an entire continuation `L` with
+`L 1 ≠ 0`, of order `0` at `s = 1`. -/
+theorem leadB_congruent_two_mul_order_zero {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, ((-(((2 * p : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have e : (OMATW.ETw 4 (p : ℤ)) = (⟨0, 0, 0, ((-(((2 * p : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ :
+      WeierstrassCurve.Affine ℚ) := by
+    have h : (4 * (p : ℤ) ^ 2) = ((2 * p : ℕ) : ℤ) ^ 2 := by
+      push_cast
+      ring
+    simp only [OMATW.ETw, h]
+  rw [← e]
+  exact leadB_order_zero_ETw_four hp h8
+
+/-- Weak BSD for a curve `C_{2p}`, `p ≡ 5 (mod 8)` prime, of rank `0`. -/
+theorem leadB_weakBSD_ETw_four_of_finrank {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5)
+    (hrank : Module.finrank ℤ (OMATW.ETw 4 (p : ℤ)).Point = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 4 (p : ℤ)) := by
+  obtain ⟨L, -, hL, -, hord⟩ := leadB_order_zero_ETw_four hp h8
+  refine ⟨L, hL, ?_⟩
+  rw [hord, hrank]
+  rfl
+
+/-- Weak BSD for a curve `y² = x³ + p² x`, `p ≡ 5 (mod 8)` prime, of rank `0`. -/
+theorem leadB_weakBSD_ETw_neg_one_of_finrank {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5)
+    (hrank : Module.finrank ℤ (OMATW.ETw (-1) (p : ℤ)).Point = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw (-1) (p : ℤ)) := by
+  obtain ⟨L, -, hL, -, hord⟩ := leadB_order_zero_ETw_neg_one hp h8
+  refine ⟨L, hL, ?_⟩
+  rw [hord, hrank]
+  rfl
+
+/-! ## Supplement 3: the rank of `C_{2p}`, `p ≡ 5 (mod 8)` prime, and weak BSD for a second family
+of congruent number curves
+
+The rank of `C_{2p} : y² = x³ - 4 p² x` and of the 2-isogenous curve `y² = x³ + p² x` is `0` for a
+prime `p ≡ 5 (mod 8)`, by the 2-descent of the library (`OMARK.leadR_finrank_zero`,
+`OMARK.leadR_pos_finrank_zero`): the classes modulo squares that have to be excluded lead to
+rational points on the quartics
+
+  `w² = 2 u⁴ - 2 p²`,  `w² = -2 u⁴ + 2 p²`,  `w² = p u⁴ - 4 p`,  `w² = -p u⁴ + 4 p`,
+  `w² = 2 u⁴ + 8 p²`,  `w² = p u⁴ + 16 p`,  `w² = 2 p u⁴ + 8 p`,  `w² = p u⁴ + p`,
+
+which have none: `2` and `-2` are not squares modulo `p`, `-1` is not a fourth power modulo `p`,
+and the seventh one has no point modulo `16`. -/
+
+section leadB_zmod
+
+variable {p : ℕ} [Fact p.Prime]
+
+/-- If `D` is not a square modulo `p`, then `c² = D a⁴` has only the trivial solution modulo
+`p`. -/
+lemma leadB_zmod_sq_eq {D : ℤ} (hD : ¬ IsSquare ((D : ℤ) : ZMod p)) (a c : ZMod p)
+    (h : c ^ 2 = ((D : ℤ) : ZMod p) * a ^ 4) : a = 0 := by
+  by_contra ha
+  have ha2 : a ^ 2 ≠ 0 := pow_ne_zero 2 ha
+  refine hD ⟨c / a ^ 2, ?_⟩
+  rw [div_mul_div_comm, eq_div_iff (mul_ne_zero ha2 ha2)]
+  linear_combination -h
+
+lemma leadB_ne_two_of_mod (h8 : p % 8 = 5) : p ≠ 2 := by
+  rintro rfl
+  omega
+
+lemma leadB_not_sq_two (h8 : p % 8 = 5) : ¬ IsSquare (((2 : ℤ)) : ZMod p) := by
+  push_cast
+  rw [ZMod.exists_sq_eq_two_iff (leadB_ne_two_of_mod h8)]
+  omega
+
+lemma leadB_not_sq_neg_two (h8 : p % 8 = 5) : ¬ IsSquare (((-2 : ℤ)) : ZMod p) := by
+  push_cast
+  rw [ZMod.exists_sq_eq_neg_two_iff (leadB_ne_two_of_mod h8)]
+  omega
+
+lemma leadB_not_sq_eight (h8 : p % 8 = 5) : ¬ IsSquare (((8 : ℤ)) : ZMod p) := by
+  have h2 := OMARK.leadR_zmod_two_ne_zero (leadB_ne_two_of_mod h8)
+  rintro ⟨r, hr⟩
+  apply leadB_not_sq_two h8
+  refine ⟨r / 2, ?_⟩
+  push_cast at hr ⊢
+  rw [div_mul_div_comm, eq_div_iff (mul_ne_zero h2 h2)]
+  linear_combination hr
+
+/-- `a⁴ - 4 b⁴ = 0` has only the trivial solution modulo a prime `p ≡ 5 (mod 8)`. -/
+lemma leadB_zmod_one_neg_four (h8 : p % 8 = 5) (a b : ZMod p)
+    (h : ((1 : ℤ) : ZMod p) * a ^ 4 + ((-4 : ℤ) : ZMod p) * b ^ 4 = 0) : a = 0 ∧ b = 0 := by
+  push_cast at h
+  have hb : b = 0 := by
+    by_contra hb
+    have hprod : (a ^ 2 - 2 * b ^ 2) * (a ^ 2 + 2 * b ^ 2) = 0 := by linear_combination h
+    rcases mul_eq_zero.mp hprod with h1 | h1
+    · apply leadB_not_sq_two h8
+      push_cast
+      refine ⟨a / b, ?_⟩
+      rw [div_mul_div_comm, eq_div_iff (mul_ne_zero hb hb)]
+      linear_combination -h1
+    · apply leadB_not_sq_neg_two h8
+      push_cast
+      refine ⟨a / b, ?_⟩
+      rw [div_mul_div_comm, eq_div_iff (mul_ne_zero hb hb)]
+      linear_combination -h1
+  subst hb
+  have ha : a ^ 4 = 0 := by linear_combination h
+  exact ⟨pow_eq_zero_iff (by norm_num) |>.mp ha, rfl⟩
+
+/-- `-a⁴ + 4 b⁴ = 0` has only the trivial solution modulo a prime `p ≡ 5 (mod 8)`. -/
+lemma leadB_zmod_neg_one_four (h8 : p % 8 = 5) (a b : ZMod p)
+    (h : ((-1 : ℤ) : ZMod p) * a ^ 4 + ((4 : ℤ) : ZMod p) * b ^ 4 = 0) : a = 0 ∧ b = 0 := by
+  refine leadB_zmod_one_neg_four h8 a b ?_
+  push_cast at h ⊢
+  linear_combination -h
+
+/-- `a⁴ + 16 b⁴ = 0` has only the trivial solution modulo a prime `p ≡ 5 (mod 8)`. -/
+lemma leadB_zmod_one_sixteen (h8 : p % 8 = 5) (a b : ZMod p)
+    (h : ((1 : ℤ) : ZMod p) * a ^ 4 + ((16 : ℤ) : ZMod p) * b ^ 4 = 0) : a = 0 ∧ b = 0 := by
+  have h2 := OMARK.leadR_zmod_two_ne_zero (leadB_ne_two_of_mod h8)
+  push_cast at h
+  have hb : b = 0 := by
+    by_contra hb
+    have hd : 2 * b ≠ 0 := mul_ne_zero h2 hb
+    refine OMARK.leadR_zmod_fourth_of_five_mod_eight h8 (a / (2 * b)) ?_
+    rw [div_pow, div_eq_iff (pow_ne_zero 4 hd)]
+    linear_combination h
+  subst hb
+  have ha : a ^ 4 = 0 := by linear_combination h
+  exact ⟨pow_eq_zero_iff (by norm_num) |>.mp ha, rfl⟩
+
+/-- `a⁴ + b⁴ = 0` has only the trivial solution modulo a prime `p ≡ 5 (mod 8)`. -/
+lemma leadB_zmod_one_one (h8 : p % 8 = 5) (a b : ZMod p)
+    (h : ((1 : ℤ) : ZMod p) * a ^ 4 + ((1 : ℤ) : ZMod p) * b ^ 4 = 0) : a = 0 ∧ b = 0 := by
+  push_cast at h
+  have hb : b = 0 := by
+    by_contra hb
+    refine OMARK.leadR_zmod_fourth_of_five_mod_eight h8 (a / b) ?_
+    rw [div_pow, div_eq_iff (pow_ne_zero 4 hb)]
+    linear_combination h
+  subst hb
+  have ha : a ^ 4 = 0 := by linear_combination h
+  exact ⟨pow_eq_zero_iff (by norm_num) |>.mp ha, rfl⟩
+
+end leadB_zmod
+
+/-! ### The quartics -/
+
+lemma leadB_quartic_x2 {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) (u w : ℚ) :
+    w ^ 2 ≠ 2 * u ^ 4 + -(2 * (p : ℚ) ^ 2) := by
+  haveI := Fact.mk hp
+  have h := OMARK.leadR_quartic_two hp (A := 2) (B' := -2)
+    (leadB_zmod_sq_eq (leadB_not_sq_two h8)) (leadB_zmod_sq_eq (leadB_not_sq_neg_two h8)) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+lemma leadB_quartic_xn2 {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) (u w : ℚ) :
+    w ^ 2 ≠ (-2) * u ^ 4 + 2 * (p : ℚ) ^ 2 := by
+  haveI := Fact.mk hp
+  have h := OMARK.leadR_quartic_two hp (A := -2) (B' := 2)
+    (leadB_zmod_sq_eq (leadB_not_sq_neg_two h8)) (leadB_zmod_sq_eq (leadB_not_sq_two h8)) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+lemma leadB_quartic_xp {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) (u w : ℚ) :
+    w ^ 2 ≠ (p : ℚ) * u ^ 4 + -(4 * (p : ℚ)) := by
+  haveI := Fact.mk hp
+  have h := OMARK.leadR_quartic_one hp (A' := 1) (B' := -4) (leadB_zmod_one_neg_four h8) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+lemma leadB_quartic_xnp {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) (u w : ℚ) :
+    w ^ 2 ≠ (-(p : ℚ)) * u ^ 4 + 4 * (p : ℚ) := by
+  haveI := Fact.mk hp
+  have h := OMARK.leadR_quartic_one hp (A' := -1) (B' := 4) (leadB_zmod_neg_one_four h8) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+lemma leadB_quartic_s2 {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) (u w : ℚ) :
+    w ^ 2 ≠ 2 * u ^ 4 + 8 * (p : ℚ) ^ 2 := by
+  haveI := Fact.mk hp
+  have h := OMARK.leadR_quartic_two hp (A := 2) (B' := 8)
+    (leadB_zmod_sq_eq (leadB_not_sq_two h8)) (leadB_zmod_sq_eq (leadB_not_sq_eight h8)) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+lemma leadB_quartic_sp {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) (u w : ℚ) :
+    w ^ 2 ≠ (p : ℚ) * u ^ 4 + 16 * (p : ℚ) := by
+  haveI := Fact.mk hp
+  have h := OMARK.leadR_quartic_one hp (A' := 1) (B' := 16) (leadB_zmod_one_sixteen h8) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+lemma leadB_quartic_s2p {p : ℕ} (h8 : p % 8 = 5) (u w : ℚ) :
+    w ^ 2 ≠ 2 * (p : ℚ) * u ^ 4 + 8 * (p : ℚ) := by
+  have e1 : ((2 * (p : ℤ) : ℤ) : ZMod 16) = ((10 : ℤ) : ZMod 16) :=
+    (ZMod.intCast_eq_intCast_iff' _ _ 16).mpr (by omega)
+  have e2 : ((8 * (p : ℤ) : ℤ) : ZMod 16) = ((8 : ℤ) : ZMod 16) :=
+    (ZMod.intCast_eq_intCast_iff' _ _ 16).mpr (by omega)
+  have h16 : ∀ a b c : ZMod 16, c ^ 2 = ((2 * (p : ℤ) : ℤ) : ZMod 16) * a ^ 4 +
+      ((8 * (p : ℤ) : ℤ) : ZMod 16) * b ^ 4 → 8 * a = 0 ∧ 8 * b = 0 := by
+    rw [e1, e2]
+    decide
+  have h := OMACM8.cm8R8_quartic_no_rat_point (p := 2 * (p : ℤ)) (q := 8 * (p : ℤ))
+    (OMACM8.cm8R8_even_of_zmod16 h16) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+lemma leadB_quartic_pp {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) (u w : ℚ) :
+    w ^ 2 ≠ (p : ℚ) * u ^ 4 + (p : ℚ) := by
+  haveI := Fact.mk hp
+  have h := OMARK.leadR_quartic_one hp (A' := 1) (B' := 1) (leadB_zmod_one_one h8) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-! ### Classes of rational numbers -/
+
+/-- The integer divisors of twice a prime number. -/
+lemma leadB_int_dvd_two_mul_prime {p : ℕ} (hp : p.Prime) {a : ℤ} (ha0 : a ≠ 0)
+    (h : a ∣ 2 * (p : ℤ)) :
+    a = 1 ∨ a = -1 ∨ a = 2 * p ∨ a = -(2 * p) ∨ a = 2 ∨ a = -2 ∨ a = p ∨ a = -p := by
+  rcases lt_or_gt_of_ne ha0 with hneg | hpos
+  · rcases OMARK.leadR_pos_dvd_two_mul_prime hp (a := -a) (by omega) ((neg_dvd).mpr h) with
+      h1 | h1 | h1 | h1 <;> omega
+  · rcases OMARK.leadR_pos_dvd_two_mul_prime hp hpos h with h1 | h1 | h1 | h1 <;> omega
+
+/-- The `x`-coordinate of a rational point of `y² = x³ - (2p)² x` with `x ≠ 0` is, up to squares,
+one of `1`, `-1`, `2p`, `-2p`, for a prime `p ≡ 5 (mod 8)`. -/
+lemma leadB_xclass_two_prime {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) (x y : ℚ)
+    (h : y ^ 2 = x ^ 3 - (2 * (p : ℚ)) ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (2 * (p : ℚ) * x) ∨ IsSquare (-(2 * (p : ℚ) * x)) := by
+  have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have h' : y ^ 2 = x * (x ^ 2 + -(2 * (p : ℚ)) ^ 2) := by rw [h]; ring
+  obtain ⟨a, ha, hdvd, hsq⟩ := OMARK.leadR_rat_class (α := 1) (β := -(2 * (p : ℤ)) ^ 2) (x := x)
+    (z := y) (by rw [h]; push_cast; ring) hx
+  have h2p : a ∣ 2 * (p : ℤ) :=
+    (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans ⟨-1, by ring⟩)
+  rcases leadB_int_dvd_two_mul_prime hp ha.ne_zero h2p with
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact Or.inl (by simpa using hsq)
+  · exact Or.inr (Or.inl (by simpa using hsq))
+  · exact Or.inr (Or.inr (Or.inl (by simpa using hsq)))
+  · exact Or.inr (Or.inr (Or.inr (by simpa using hsq)))
+  · exfalso
+    obtain ⟨v, hv⟩ := OMARK.leadR_eq_mul_sq_of_isSquare (a := 2) two_ne_zero (by simpa using hsq)
+    exact leadB_quartic_x2 hp h8 v _
+      (OMARK.leadR_quartic_point (a := 2) (B' := -(2 * (p : ℚ) ^ 2)) two_ne_zero (by ring) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := OMARK.leadR_eq_mul_sq_of_isSquare (a := -2) (by norm_num)
+      (by simpa using hsq)
+    exact leadB_quartic_xn2 hp h8 v _
+      (OMARK.leadR_quartic_point (a := -2) (B' := 2 * (p : ℚ) ^ 2) (by norm_num) (by ring) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := OMARK.leadR_eq_mul_sq_of_isSquare (a := (p : ℚ)) hp0 (by simpa using hsq)
+    exact leadB_quartic_xp hp h8 v _
+      (OMARK.leadR_quartic_point (a := (p : ℚ)) (B' := -(4 * (p : ℚ))) hp0 (by ring) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := OMARK.leadR_eq_mul_sq_of_isSquare (a := -(p : ℚ)) (neg_ne_zero.mpr hp0)
+      (by simpa using hsq)
+    exact leadB_quartic_xnp hp h8 v _
+      (OMARK.leadR_quartic_point (a := -(p : ℚ)) (B' := 4 * (p : ℚ)) (neg_ne_zero.mpr hp0)
+        (by ring) h' hx hv)
+
+/-- A rational number `s ≠ 0` such that `s (s² + 4 (2p)²)` is a square is a square, for a prime
+`p ≡ 5 (mod 8)`. -/
+lemma leadB_sclass_two_prime {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) (s z : ℚ)
+    (h : z ^ 2 = s * (s ^ 2 + 4 * (2 * (p : ℚ)) ^ 2)) (hs : s ≠ 0) : IsSquare s := by
+  have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have h' : z ^ 2 = s * (s ^ 2 + 16 * (p : ℚ) ^ 2) := by rw [h]; ring
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := OMARK.leadR_rat_class_pos (B := 16 * (p : ℤ) ^ 2)
+    (by have := hp.pos; positivity) (s := s) (z := z) (by rw [h]; push_cast; ring) hs
+  have h2p : a ∣ 2 * (p : ℤ) :=
+    (ha.dvd_pow_iff_dvd (n := 4) (by norm_num)).mp (hdvd.trans ⟨(p : ℤ) ^ 2, by ring⟩)
+  rcases OMARK.leadR_pos_dvd_two_mul_prime hp hpos h2p with rfl | rfl | rfl | rfl
+  · simpa using hsq
+  · exfalso
+    obtain ⟨v, hv⟩ := OMARK.leadR_eq_mul_sq_of_isSquare (a := 2) two_ne_zero (by simpa using hsq)
+    exact leadB_quartic_s2 hp h8 v _
+      (OMARK.leadR_quartic_point (a := 2) (B' := 8 * (p : ℚ) ^ 2) two_ne_zero (by ring) h' hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := OMARK.leadR_eq_mul_sq_of_isSquare (a := (p : ℚ)) hp0 (by simpa using hsq)
+    exact leadB_quartic_sp hp h8 v _
+      (OMARK.leadR_quartic_point (a := (p : ℚ)) (B' := 16 * (p : ℚ)) hp0 (by ring) h' hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := OMARK.leadR_eq_mul_sq_of_isSquare (a := 2 * (p : ℚ))
+      (mul_ne_zero two_ne_zero hp0) (by simpa using hsq)
+    exact leadB_quartic_s2p h8 v _
+      (OMARK.leadR_quartic_point (a := 2 * (p : ℚ)) (B' := 8 * (p : ℚ))
+        (mul_ne_zero two_ne_zero hp0) (by ring) h' hs hv)
+
+/-- A rational number `x ≠ 0` such that `x (x² + p²)` is a square is a square, for a prime
+`p ≡ 5 (mod 8)`. -/
+lemma leadB_pclass_prime {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) (x z : ℚ)
+    (h : z ^ 2 = x * (x ^ 2 + (p : ℚ) ^ 2)) (hx : x ≠ 0) : IsSquare x := by
+  have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := OMARK.leadR_rat_class_pos (B := (p : ℤ) ^ 2)
+    (by have := hp.pos; positivity) (s := x) (z := z) (by rw [h]; push_cast; ring) hx
+  have hp' : a ∣ (p : ℤ) := (ha.dvd_pow_iff_dvd two_ne_zero).mp hdvd
+  have hppos : (0 : ℤ) < p := by exact_mod_cast hp.pos
+  rcases OMARK.leadR_int_dvd_prime hp hp' with rfl | rfl | rfl | rfl
+  · simpa using hsq
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := OMARK.leadR_eq_mul_sq_of_isSquare (a := (p : ℚ)) hp0 (by simpa using hsq)
+    exact leadB_quartic_pp hp h8 v _
+      (OMARK.leadR_quartic_point (a := (p : ℚ)) (B' := (p : ℚ)) hp0 (by ring) h hx hv)
+  · omega
+
+/-! ### The ranks -/
+
+/-- Twice an odd prime is not a rational square. -/
+lemma leadB_not_isSquare_two_mul_prime {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
+    ¬ IsSquare (2 * (p : ℚ)) := by
+  have e : (2 * (p : ℚ)) = ((2 * p : ℕ) : ℚ) := by push_cast; ring
+  rw [e, Rat.isSquare_natCast_iff]
+  rintro ⟨r, hr⟩
+  have h1 : p ∣ r * r := ⟨2, by rw [← hr]; ring⟩
+  have h2 : p ∣ r := (Nat.Prime.dvd_mul hp).mp h1 |>.elim id id
+  obtain ⟨k, rfl⟩ := h2
+  have h3 : 2 = p * (k * k) := by
+    have : p * 2 = p * (p * (k * k)) := by rw [mul_comm p 2, hr]; ring
+    exact Nat.eq_of_mul_eq_mul_left hp.pos this
+  have h4 : p ∣ 2 := ⟨k * k, h3⟩
+  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h4)
+
+lemma leadB_not_isSquare_neg_two_mul_prime {p : ℕ} (hp : p.Prime) :
+    ¬ IsSquare (-(2 * (p : ℚ))) := by
+  rintro ⟨r, hr⟩
+  have h1 : (0 : ℚ) < p := by exact_mod_cast hp.pos
+  nlinarith [mul_self_nonneg r]
+
+/-- **The rank of `C_{2p} : y² = x³ - (2p)² x` is `0`** for a prime `p ≡ 5 (mod 8)`. -/
+theorem leadB_finrank_two_prime {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -(2 * (p : ℚ)) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have hp2 : p ≠ 2 := by
+    rintro rfl
+    omega
+  have hW : OMARK.leadR_IsCong (⟨0, 0, 0, -(2 * (p : ℚ)) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)
+      (2 * (p : ℚ)) :=
+    ⟨rfl, rfl, rfl, mul_ne_zero two_ne_zero (Nat.cast_ne_zero.mpr hp.ne_zero)⟩
+  haveI := OMARK.leadR_isElliptic rfl rfl hW
+  haveI : ((⟨0, 0, 0, -(2 * (p : ℚ)) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ) :
+      WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact OMARK.leadR_finrank_zero hW (leadB_not_isSquare_two_mul_prime hp hp2)
+    (leadB_not_isSquare_neg_two_mul_prime hp) (leadB_xclass_two_prime hp h8)
+    (leadB_sclass_two_prime hp h8)
+
+/-- **The rank of `y² = x³ + p² x` is `0`** for a prime `p ≡ 5 (mod 8)`. -/
+theorem leadB_finrank_pos_prime {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, (p : ℚ) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have hW : OMARK.leadR_IsPos (⟨0, 0, 0, (p : ℚ) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ) (p : ℚ) :=
+    ⟨rfl, rfl, rfl, Nat.cast_ne_zero.mpr hp.ne_zero⟩
+  haveI := OMARK.leadR_pos_isElliptic rfl rfl hW
+  haveI : ((⟨0, 0, 0, (p : ℚ) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ) :
+      WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  refine OMARK.leadR_pos_finrank_zero hW (leadB_pclass_prime hp h8) (fun s z h hs ↦ ?_)
+  exact leadB_xclass_two_prime hp h8 s z (by rw [h]; ring) hs
+
+/-- The rank of `OMATW.ETw 4 p` (the curve `C_{2p}`) is `0` for a prime `p ≡ 5 (mod 8)`. -/
+theorem leadB_finrank_ETw_four_prime {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) :
+    Module.finrank ℤ (OMATW.ETw 4 (p : ℤ)).Point = 0 := by
+  rw [OMARK.leadR_ETw_eq (b := -(2 * (p : ℚ)) ^ 2) (by push_cast; ring)]
+  exact leadB_finrank_two_prime hp h8
+
+/-- The rank of `OMATW.ETw (-1) p` (the curve `y² = x³ + p² x`) is `0` for a prime
+`p ≡ 5 (mod 8)`. -/
+theorem leadB_finrank_ETw_neg_one_prime {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) :
+    Module.finrank ℤ (OMATW.ETw (-1) (p : ℤ)).Point = 0 := by
+  rw [OMARK.leadR_ETw_eq (b := (p : ℚ) ^ 2) (by push_cast; ring)]
+  exact leadB_finrank_pos_prime hp h8
+
+/-! ### Weak BSD -/
+
+/-- Weak BSD for `C_{2p}` in the form `OMATW.ETw 4 p`, `p ≡ 5 (mod 8)` prime. -/
+theorem leadB_weakBSD_ETw_four {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 4 (p : ℤ)) :=
+  leadB_weakBSD_ETw_four_of_finrank hp h8 (leadB_finrank_ETw_four_prime hp h8)
+
+/-- Weak BSD for `y² = x³ + p² x` in the form `OMATW.ETw (-1) p`, `p ≡ 5 (mod 8)` prime. -/
+theorem leadB_weakBSD_ETw_neg_one {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw (-1) (p : ℤ)) :=
+  leadB_weakBSD_ETw_neg_one_of_finrank hp h8 (leadB_finrank_ETw_neg_one_prime hp h8)
+
+/-- **The weak Birch and Swinnerton-Dyer conjecture for the congruent number curve of `2 p`**,
+`C_{2p} : y² = x³ - (2p)² x`, for every prime `p ≡ 5 (mod 8)`: the order of vanishing at `s = 1`
+and the rank are both `0`. -/
+theorem leadB_weakBSD_congruent_two_prime {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, ((-(((2 * p : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  have e : (OMATW.ETw 4 (p : ℤ)) = (⟨0, 0, 0, ((-(((2 * p : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ :
+      WeierstrassCurve.Affine ℚ) := by
+    have h : (4 * (p : ℤ) ^ 2) = ((2 * p : ℕ) : ℤ) ^ 2 := by
+      push_cast
+      ring
+    simp only [OMATW.ETw, h]
+  rw [← e]
+  exact leadB_weakBSD_ETw_four hp h8
+
+/-- **Weak BSD for the curve `y² = x³ + p² x`** for every prime `p ≡ 5 (mod 8)`. -/
+theorem leadB_weakBSD_pos_prime {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, (((p : ℤ) ^ 2 : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  have e : (OMATW.ETw (-1) (p : ℤ)) = (⟨0, 0, 0, (((p : ℤ) ^ 2 : ℤ) : ℚ), 0⟩ :
+      WeierstrassCurve.Affine ℚ) := by
+    have h : (-(-1 * (p : ℤ) ^ 2)) = (p : ℤ) ^ 2 := by ring
+    simp only [OMATW.ETw, h]
+  rw [← e]
+  exact leadB_weakBSD_ETw_neg_one hp h8
+
+lemma leadB_infinite_primes_five_mod_eight {P : ℕ → Prop}
+    (h : ∀ p : ℕ, p.Prime → p % 8 = 5 → P p) : {p : ℕ | p.Prime ∧ P p}.Infinite := by
+  have hunit : IsUnit (5 : ZMod 8) := IsUnit.of_mul_eq_one (5 : ZMod 8) (by decide)
+  refine (Nat.infinite_setOfPred_prime_and_eq_mod hunit).mono ?_
+  rintro p ⟨hp, hp5⟩
+  have h8 : p % 8 = 5 := by
+    have h := (ZMod.natCast_eq_natCast_iff' p 5 8).mp (by rw [hp5]; rfl)
+    omega
+  exact ⟨hp, h p hp h8⟩
+
+/-- **The weak Birch and Swinnerton-Dyer conjecture holds for infinitely many congruent number
+curves** `y² = x³ - (2p)² x`, `p` prime. -/
+theorem leadB_infinite_weakBSD_congruent_two_prime :
+    {p : ℕ | p.Prime ∧ WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, ((-(((2 * p : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ)}.Infinite :=
+  leadB_infinite_primes_five_mod_eight fun _ hp h8 ↦ leadB_weakBSD_congruent_two_prime hp h8
+
+/-- **Weak BSD for the congruent number curve `C_N : y² = x³ - N² x`** for `N = p` with
+`p ≡ 3 (mod 8)` prime and for `N = 2 p` with `p ≡ 5 (mod 8)` prime. -/
+theorem leadB_weakBSD_congruent_number_curve {N : ℕ}
+    (h : (N.Prime ∧ N % 8 = 3) ∨ ∃ p : ℕ, p.Prime ∧ p % 8 = 5 ∧ N = 2 * p) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, ((-((N : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  rcases h with ⟨hp, h8⟩ | ⟨p, hp, h8, rfl⟩
+  · exact weakBSD_congruent_prime hp h8
+  · exact leadB_weakBSD_congruent_two_prime hp h8
+
+/-- Weak BSD holds for infinitely many of the curves `y² = x³ + p² x`, `p` prime. -/
+theorem leadB_infinite_weakBSD_pos_prime :
+    {p : ℕ | p.Prime ∧ WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, (((p : ℤ) ^ 2 : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ)}.Infinite :=
+  leadB_infinite_primes_five_mod_eight fun _ hp h8 ↦ leadB_weakBSD_pos_prime hp h8
+
+end OMABL
+
 namespace OMACN
 
 /-! ## Weak BSD for the congruent number curves of 3, 5, 6, 7, and statements for prime N -/
@@ -45181,6 +49012,19 @@ theorem weakBSD_congruent_iff_rank (N : ℕ) (hN : Squarefree N) (hlt : N < 100)
 
 end OMACN
 
+namespace OMAR2
+
+/-- The sum that governs `L(C_n, 1)` for an odd `n` (the twist by `n` of `y² = x³ - x`):
+`L(1) = 2 * Sodd n` up to a positive factor. -/
+noncomputable def Sodd (n : ℕ) : ℝ :=
+  ∑' m : ℕ, ((OMATW.twCoeff 1 (n : ℤ) m : ℤ) : ℝ) * Real.exp (-(Real.pi / (n * Real.sqrt 8)) * m) / m
+
+/-- The sum that governs `L(C_{2n}, 1)` for an odd `n` (the twist by `n` of `y² = x³ - 4x`). -/
+noncomputable def Seven (n : ℕ) : ℝ :=
+  ∑' m : ℕ, ((OMATW.twCoeff 4 (n : ℤ) m : ℤ) : ℝ) * Real.exp (-(Real.pi / (4 * n)) * m) / m
+
+end OMAR2
+
 namespace OMACN3
 
 /-! ## Ten more congruent number curves: N = 26, 33, 35, 42, 51, 57, 58, 66, 74, 91 (rank 0), and companions
@@ -45594,3 +49438,2772 @@ theorem finrank_congruent_34_41_65 :
   ⟨OMART.leadT_finrank_C34, OMART.leadT_finrank_C41, OMART.leadT_finrank_C65⟩
 
 end OMACN4
+
+/-!
+Exact vanishing of `L(C_N, 1)` from exact cusp values: `Sodd 41 = 0`, `Seven 17 = 0`,
+`Sodd 65 = 0` (the congruent number curves `C_41`, `C_34`, `C_65` of rank `2`).
+
+Goal theorems (namespace `OMAR2`): `Sodd_41`, `Seven_17`, `Sodd_65`.
+
+The method. The file `OMABL` (in `OMAFIN4`) shows that the cusps of the level `32` form of
+`y² = x³ - x` and of the level `64` form of `y² = x³ - 4 x` are good (`OMABL.leadB_Good`), with
+values `β` that are transformed by two moves: the translation by `1/4` (`β ↦ i β`) and the Fricke
+involution (`β ↦ 1 - β`). Here these moves are followed by an evaluator, so that the values are
+computed in `ℤ[i]` by the kernel, and Birch's formula turns the vanishing of an explicit integer
+sum into the exact vanishing of the L-value.
+
+* Part 1 (`leadB2_beta32`, `leadB2_beta64`, `leadB2_beta32_sound`, `leadB2_beta64_sound`): the
+  evaluators (structural recursion on a fuel parameter, values in `ℤ × ℤ`) and their soundness.
+* Part 2 (`leadB2_G_ne_zero`, `leadB2_chi`, `leadB2_legendreSym_eq`, `leadB2_birch32`,
+  `leadB2_birch64`): the Gauss sum does not vanish; a computable Legendre symbol; Birch's formula
+  in exact form for a prime twist, `ω₀ (A + B i) = G · 2 · Sodd p` (level `32`) and
+  `ω₄ (A + B i) = G · 2 · Seven p` (level `64`), where the pair of integers `(A, B)` is
+  `leadB2_T32 n p`, resp. `leadB2_T64 n p`. Hence `Sodd_41` and `Seven_17`.
+* Part 3 (`leadB2_limit`, `leadB2_birch_two`, `leadB2_birch32_two`): Birch's formula for a product
+  of two primes. Hence `Sodd_65`.
+
+Bonus (after the three goals; not needed for them).
+
+* Part 4: the evaluation always succeeds with fuel greater than the denominator
+  (`leadB2_beta32_isSome`, `leadB2_beta64_isSome`), so that the formulas hold for every prime
+  without side condition (`leadB2_birch32_prime`, `leadB2_Sodd_eq_zero_iff` for `p ≡ 1, 3 (mod 8)`;
+  `leadB2_birch64_prime`, `leadB2_Seven_eq_zero_iff` for `p ≡ 1 (mod 4)`), in closed form
+  `Sodd p = ω₀ / (2 G) · (A + B i)` (`leadB2_Sodd_formula`, `leadB2_Seven_formula`); the entire
+  continuation with the exact value `L(C_n, 1) = 2 Sodd n`, resp. `L(C_{2n}, 1) = 2 Seven n`
+  (`leadB2_congruent_odd_L_one`, `leadB2_congruent_even_L_one`, and their corollaries
+  `..._L_one_eq_zero`, `..._order_zero`); Birch's formula for the central value,
+  `L(C_p, 1) · G = ω₀ ∑ χ(a) β(a / p)` (`leadB2_congruent_prime_L_one`,
+  `leadB2_congruent_two_prime_L_one`).
+* Part 5: instances, each one evaluation of an integer sum by the kernel. `L(C_p, 1) ≠ 0` for
+  `p = 17, 73, 89, 97, 113, 193` and `= 0` for `p = 137, 257, 313, 353`; `L(C_{2p}, 1) ≠ 0` for
+  `p = 41, 73, 89, 137` and `= 0` for `p = 97, 113, 193`; `L(C_33, 1) ≠ 0`, `L(C_57, 1) ≠ 0`,
+  `L(C_145, 1) = 0`, `L(C_161, 1) = 0` (in the form `Sodd N ≠ 0`, `Sodd N = 0`, `Seven p ≠ 0`,
+  `Seven p = 0`), and the statements on the L-functions of `C_41`, `C_34`, `C_65`, `C_137`
+  (`L 1 = 0`) and of `C_17`, `C_113` (`L 1 ≠ 0`, order `0`).
+-/
+
+namespace OMABL
+
+open Filter Topology
+
+/-! ## Part 1: exact values at the cusps
+
+The value `β` of a good cusp (`leadB_Good`) is determined by the two moves of the file `OMABL`:
+the translation by `1/4` (`β ↦ i β`) and the Fricke involution (`β ↦ 1 - β`). The functions
+`leadB2_beta32` (level `32`, cusp `r` with `4 r = x / y`) and `leadB2_beta64` (level `64`, cusp `r`
+with `8 r = x / y`) follow these moves and return the value as a pair of integers `(u, v)`,
+standing for `u + v i`; they are defined by structural recursion on a fuel parameter and are
+evaluated by the kernel. The soundness theorems `leadB2_beta32_sound`, `leadB2_beta64_sound` say
+that the cusp is good with the value returned. No coprimality is needed: the moves are identities
+between real numbers. -/
+
+/-- The value of a good cusp is unique. -/
+lemma leadB2_good_unique {c : ℕ → ℝ} {ω r : ℝ} (hω : ω ≠ 0) {β β' : ℂ}
+    (h : leadB_Good c ω r β) (h' : leadB_Good c ω r β') : β = β' :=
+  mul_left_cancel₀ (Complex.ofReal_ne_zero.mpr hω) (tendsto_nhds_unique h.1 h'.1)
+
+/-- The Gaussian integer `u + v i` of a pair of integers. -/
+noncomputable def leadB2_toC (b : ℤ × ℤ) : ℂ := (b.1 : ℂ) + (b.2 : ℂ) * Complex.I
+
+/-- Multiplication by `i ^ k` on pairs of integers. -/
+def leadB2_ipow (k : ℤ) (b : ℤ × ℤ) : ℤ × ℤ :=
+  if k % 4 = 0 then b else if k % 4 = 1 then (-b.2, b.1) else if k % 4 = 2 then (-b.1, -b.2)
+  else (b.2, -b.1)
+
+lemma leadB2_ipow_zero (b : ℤ × ℤ) : leadB2_ipow 0 b = b := by
+  unfold leadB2_ipow
+  rw [if_pos (by norm_num)]
+
+lemma leadB2_toC_ipow_add_one (k : ℤ) (b : ℤ × ℤ) :
+    leadB2_toC (leadB2_ipow (k + 1) b) = Complex.I * leadB2_toC (leadB2_ipow k b) := by
+  unfold leadB2_ipow
+  split_ifs <;> first | omega | (apply Complex.ext <;> simp [leadB2_toC])
+
+lemma leadB2_toC_ipow_sub_one (k : ℤ) (b : ℤ × ℤ) :
+    leadB2_toC (leadB2_ipow (k - 1) b) = -Complex.I * leadB2_toC (leadB2_ipow k b) := by
+  have h := leadB2_toC_ipow_add_one (k - 1) b
+  rw [sub_add_cancel] at h
+  rw [h, ← mul_assoc, neg_mul, Complex.I_mul_I]
+  ring
+
+/-- Translation by `k / 4`: the value is multiplied by `i ^ k`. -/
+lemma leadB2_good_translate {c : ℕ → ℝ} (hsupp : ∀ m : ℕ, m % 4 ≠ 1 → c m = 0) {ω : ℝ} (k : ℤ) :
+    ∀ (r : ℝ) (b : ℤ × ℤ), leadB_Good c ω r (leadB2_toC b) →
+      leadB_Good c ω (r + (k : ℝ) / 4) (leadB2_toC (leadB2_ipow k b)) := by
+  induction k using Int.induction_on with
+  | zero =>
+    intro r b h
+    rw [leadB2_ipow_zero]
+    simpa using h
+  | succ k ih =>
+    intro r b h
+    have h1 := leadB_good_add_quarter hsupp (ih r b h)
+    rw [leadB2_toC_ipow_add_one]
+    have e : r + (((k : ℤ) + 1 : ℤ) : ℝ) / 4 = r + ((k : ℤ) : ℝ) / 4 + 1 / 4 := by
+      push_cast
+      ring
+    rw [e]
+    exact h1
+  | pred k ih =>
+    intro r b h
+    have h1 := leadB_good_sub_quarter hsupp (ih r b h)
+    rw [leadB2_toC_ipow_sub_one]
+    have e : r + ((-(k : ℤ) - 1 : ℤ) : ℝ) / 4 = r + ((-(k : ℤ) : ℤ) : ℝ) / 4 - 1 / 4 := by
+      push_cast
+      ring
+    rw [e]
+    exact h1
+
+/-! ### Level 32 -/
+
+/-- The value at the cusp `r` with `4 r = x / y`, `y > 0`, at level `32`: with `k` the nearest
+integer to `x / y` and `x₁ = x - k y`, the value is `i ^ k` if `x₁ = 0` and
+`i ^ k (1 - β(-y / (2 x₁)))` otherwise. The first argument is the fuel of the recursion. -/
+def leadB2_beta32 : ℕ → ℤ → ℤ → Option (ℤ × ℤ)
+  | 0, _, _ => none
+  | n + 1, x, y =>
+    if y ≤ 0 then none
+    else
+      let k := (2 * x + y) / (2 * y)
+      let x1 := x - k * y
+      if x1 = 0 then some (leadB2_ipow k (1, 0))
+      else if 0 < x1 then
+        (leadB2_beta32 n (-y) (2 * x1)).map (fun b ↦ leadB2_ipow k (1 - b.1, -b.2))
+      else (leadB2_beta32 n y (-2 * x1)).map (fun b ↦ leadB2_ipow k (1 - b.1, -b.2))
+
+/-- The value returned by `leadB2_beta32`, or `(0, 0)` if the fuel was not sufficient. -/
+def leadB2_val32 (n : ℕ) (x y : ℤ) : ℤ × ℤ := (leadB2_beta32 n x y).getD (0, 0)
+
+/-- **Soundness of the evaluation at level `32`.** -/
+theorem leadB2_beta32_sound {c : ℕ → ℝ} (hc : ∀ m : ℕ, |c m| ≤ 3 * m)
+    (hsupp : ∀ m : ℕ, m % 4 ≠ 1 → c m = 0) {κ : ℝ} (hκ : 0 < κ)
+    (hN : (32 : ℝ) * κ ^ 2 = 4 * Real.pi ^ 2)
+    (hFE : ∀ t : ℝ, 0 < t → (∑' m : ℕ, c m * Real.exp (-κ * m / t)) =
+      t ^ 2 * ∑' m : ℕ, c m * Real.exp (-κ * m * t)) :
+    ∀ (n : ℕ) (x y : ℤ) (b : ℤ × ℤ), leadB2_beta32 n x y = some b →
+      leadB_Good c (leadB_omega c κ) ((x : ℝ) / y / 4) (leadB2_toC b) := by
+  have h01 : leadB_Good c (leadB_omega c κ) 0 (leadB2_toC (1, 0)) := by
+    have e : leadB2_toC (1, 0) = 1 := by simp [leadB2_toC]
+    rw [e]
+    exact leadB_good_zero hc hκ hN hFE
+  intro n
+  induction n with
+  | zero =>
+    intro x y b h
+    simp [leadB2_beta32] at h
+  | succ n ih =>
+    intro x y b h
+    rw [leadB2_beta32] at h
+    by_cases hy : y ≤ 0
+    · rw [if_pos hy] at h
+      exact absurd h (by simp)
+    rw [if_neg hy] at h
+    have hy0 : (y : ℝ) ≠ 0 := by
+      have : y ≠ 0 := by omega
+      exact_mod_cast this
+    simp only [] at h
+    have hsplit : (x : ℝ) / y / 4 =
+        ((x - (2 * x + y) / (2 * y) * y : ℤ) : ℝ) / y / 4 + (((2 * x + y) / (2 * y) : ℤ) : ℝ) / 4 := by
+      push_cast
+      field_simp
+      ring
+    by_cases hx1 : x - (2 * x + y) / (2 * y) * y = 0
+    · rw [if_pos hx1] at h
+      have hb : leadB2_ipow ((2 * x + y) / (2 * y)) (1, 0) = b := by simpa using h
+      rw [hsplit, hx1, ← hb]
+      have h2 := leadB2_good_translate hsupp ((2 * x + y) / (2 * y)) 0 (1, 0) h01
+      simpa using h2
+    rw [if_neg hx1] at h
+    by_cases hpos : 0 < x - (2 * x + y) / (2 * y) * y
+    · rw [if_pos hpos, Option.map_eq_some_iff] at h
+      obtain ⟨b', hb', rfl⟩ := h
+      have h1 := ih _ _ _ hb'
+      have h2 := leadB_good_inv_pair hc hκ hN hFE (x := x - (2 * x + y) / (2 * y) * y) (y := y)
+        hx1 (by omega) (by omega) (by ring) (u := b'.1) (v := b'.2) h1
+      rw [hsplit]
+      exact leadB2_good_translate hsupp _ _ (1 - b'.1, -b'.2) h2
+    · rw [if_neg hpos, Option.map_eq_some_iff] at h
+      obtain ⟨b', hb', rfl⟩ := h
+      have h1 := ih _ _ _ hb'
+      have h2 := leadB_good_inv_pair hc hκ hN hFE (x := x - (2 * x + y) / (2 * y) * y) (y := y)
+        hx1 (by omega) (by omega) (by ring) (u := b'.1) (v := b'.2) h1
+      rw [hsplit]
+      exact leadB2_good_translate hsupp _ _ (1 - b'.1, -b'.2) h2
+
+/-- Soundness for `leadB2_val32`, when the evaluation succeeds. -/
+theorem leadB2_val32_sound {c : ℕ → ℝ} (hc : ∀ m : ℕ, |c m| ≤ 3 * m)
+    (hsupp : ∀ m : ℕ, m % 4 ≠ 1 → c m = 0) {κ : ℝ} (hκ : 0 < κ)
+    (hN : (32 : ℝ) * κ ^ 2 = 4 * Real.pi ^ 2)
+    (hFE : ∀ t : ℝ, 0 < t → (∑' m : ℕ, c m * Real.exp (-κ * m / t)) =
+      t ^ 2 * ∑' m : ℕ, c m * Real.exp (-κ * m * t))
+    {n : ℕ} {x y : ℤ} (h : (leadB2_beta32 n x y).isSome = true) :
+    leadB_Good c (leadB_omega c κ) ((x : ℝ) / y / 4) (leadB2_toC (leadB2_val32 n x y)) := by
+  obtain ⟨b, hb⟩ := Option.isSome_iff_exists.mp h
+  have e : leadB2_val32 n x y = b := by
+    unfold leadB2_val32
+    rw [hb]
+    rfl
+  rw [e]
+  exact leadB2_beta32_sound hc hsupp hκ hN hFE n x y b hb
+
+/-! ### Level 64 -/
+
+/-- The value at the cusp `r` with `8 r = x / y`, `y > 0`, at level `64`: with `2 k` the nearest
+even integer to `x / y` and `x₁ = x - 2 k y`, the value is `i ^ k` if `x₁ = 0` and
+`i ^ k (1 - β(-y / x₁))` otherwise. -/
+def leadB2_beta64 : ℕ → ℤ → ℤ → Option (ℤ × ℤ)
+  | 0, _, _ => none
+  | n + 1, x, y =>
+    if y ≤ 0 then none
+    else
+      let k := (x + y) / (2 * y)
+      let x1 := x - 2 * k * y
+      if x1 = 0 then some (leadB2_ipow k (1, 0))
+      else if 0 < x1 then
+        (leadB2_beta64 n (-y) x1).map (fun b ↦ leadB2_ipow k (1 - b.1, -b.2))
+      else (leadB2_beta64 n y (-x1)).map (fun b ↦ leadB2_ipow k (1 - b.1, -b.2))
+
+/-- The value returned by `leadB2_beta64`, or `(0, 0)` if the fuel was not sufficient. -/
+def leadB2_val64 (n : ℕ) (x y : ℤ) : ℤ × ℤ := (leadB2_beta64 n x y).getD (0, 0)
+
+/-- **Soundness of the evaluation at level `64`.** -/
+theorem leadB2_beta64_sound {c : ℕ → ℝ} (hc : ∀ m : ℕ, |c m| ≤ 3 * m)
+    (hsupp : ∀ m : ℕ, m % 4 ≠ 1 → c m = 0) {κ : ℝ} (hκ : 0 < κ)
+    (hN : (64 : ℝ) * κ ^ 2 = 4 * Real.pi ^ 2)
+    (hFE : ∀ t : ℝ, 0 < t → (∑' m : ℕ, c m * Real.exp (-κ * m / t)) =
+      t ^ 2 * ∑' m : ℕ, c m * Real.exp (-κ * m * t)) :
+    ∀ (n : ℕ) (x y : ℤ) (b : ℤ × ℤ), leadB2_beta64 n x y = some b →
+      leadB_Good c (leadB_omega c κ) ((x : ℝ) / y / 8) (leadB2_toC b) := by
+  have h01 : leadB_Good c (leadB_omega c κ) 0 (leadB2_toC (1, 0)) := by
+    have e : leadB2_toC (1, 0) = 1 := by simp [leadB2_toC]
+    rw [e]
+    exact leadB_good_zero hc hκ hN hFE
+  intro n
+  induction n with
+  | zero =>
+    intro x y b h
+    simp [leadB2_beta64] at h
+  | succ n ih =>
+    intro x y b h
+    rw [leadB2_beta64] at h
+    by_cases hy : y ≤ 0
+    · rw [if_pos hy] at h
+      exact absurd h (by simp)
+    rw [if_neg hy] at h
+    have hy0 : (y : ℝ) ≠ 0 := by
+      have : y ≠ 0 := by omega
+      exact_mod_cast this
+    simp only [] at h
+    have hsplit : (x : ℝ) / y / 8 =
+        ((x - 2 * ((x + y) / (2 * y)) * y : ℤ) : ℝ) / y / 8 + (((x + y) / (2 * y) : ℤ) : ℝ) / 4 := by
+      push_cast
+      field_simp
+      ring
+    by_cases hx1 : x - 2 * ((x + y) / (2 * y)) * y = 0
+    · rw [if_pos hx1] at h
+      have hb : leadB2_ipow ((x + y) / (2 * y)) (1, 0) = b := by simpa using h
+      rw [hsplit, hx1, ← hb]
+      have h2 := leadB2_good_translate hsupp ((x + y) / (2 * y)) 0 (1, 0) h01
+      simpa using h2
+    rw [if_neg hx1] at h
+    by_cases hpos : 0 < x - 2 * ((x + y) / (2 * y)) * y
+    · rw [if_pos hpos, Option.map_eq_some_iff] at h
+      obtain ⟨b', hb', rfl⟩ := h
+      have h1 := ih _ _ _ hb'
+      have h2 := leadB_good_inv_pair64 hc hκ hN hFE (x := x - 2 * ((x + y) / (2 * y)) * y) (y := y)
+        hx1 (by omega) (by omega) (by ring) (u := b'.1) (v := b'.2) h1
+      rw [hsplit]
+      exact leadB2_good_translate hsupp _ _ (1 - b'.1, -b'.2) h2
+    · rw [if_neg hpos, Option.map_eq_some_iff] at h
+      obtain ⟨b', hb', rfl⟩ := h
+      have h1 := ih _ _ _ hb'
+      have h2 := leadB_good_inv_pair64 hc hκ hN hFE (x := x - 2 * ((x + y) / (2 * y)) * y) (y := y)
+        hx1 (by omega) (by omega) (by ring) (u := b'.1) (v := b'.2) h1
+      rw [hsplit]
+      exact leadB2_good_translate hsupp _ _ (1 - b'.1, -b'.2) h2
+
+/-- Soundness for `leadB2_val64`, when the evaluation succeeds. -/
+theorem leadB2_val64_sound {c : ℕ → ℝ} (hc : ∀ m : ℕ, |c m| ≤ 3 * m)
+    (hsupp : ∀ m : ℕ, m % 4 ≠ 1 → c m = 0) {κ : ℝ} (hκ : 0 < κ)
+    (hN : (64 : ℝ) * κ ^ 2 = 4 * Real.pi ^ 2)
+    (hFE : ∀ t : ℝ, 0 < t → (∑' m : ℕ, c m * Real.exp (-κ * m / t)) =
+      t ^ 2 * ∑' m : ℕ, c m * Real.exp (-κ * m * t))
+    {n : ℕ} {x y : ℤ} (h : (leadB2_beta64 n x y).isSome = true) :
+    leadB_Good c (leadB_omega c κ) ((x : ℝ) / y / 8) (leadB2_toC (leadB2_val64 n x y)) := by
+  obtain ⟨b, hb⟩ := Option.isSome_iff_exists.mp h
+  have e : leadB2_val64 n x y = b := by
+    unfold leadB2_val64
+    rw [hb]
+    rfl
+  rw [e]
+  exact leadB2_beta64_sound hc hsupp hκ hN hFE n x y b hb
+
+end OMABL
+
+namespace OMABL
+
+open Filter Topology
+
+/-! ## Part 2: the Gauss sum, a computable Legendre symbol, and the exact form of Birch's formula
+for a prime twist
+
+For an odd prime `p ≡ 1, 3 (mod 8)` and the twist `C_p` of `y² = x³ - x` (level `32`):
+
+  `ω₀ (A + B i) = G · 2 · Sodd p`,   `A + B i = ∑_{a mod p} χ(a) β(a / p)`,
+
+where the pair of integers `(A, B) = leadB2_T32 n p` is computed by the evaluator
+(`leadB2_birch32`); since `ω₀ ≠ 0` and `G ≠ 0` (`leadB2_G_ne_zero`), `Sodd p = 0` if and only if
+`(A, B) = (0, 0)` (`leadB2_Sodd_eq_zero`, `leadB2_Sodd_ne_zero`). The same at level `64` for a
+prime `p ≡ 1 (mod 4)` and the twist `C_{2p}` of `y² = x³ - 4 x` (`leadB2_birch64`,
+`leadB2_Seven_eq_zero`, `leadB2_Seven_ne_zero`). -/
+
+/-- **The Gauss sum of the Legendre symbol does not vanish**: Fourier inversion of the relations
+`∑ χ(a) e(m a / p) = χ(m) G`. -/
+theorem leadB2_G_ne_zero {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) : leadB_G p ≠ 0 := by
+  have hp : p.Prime := Fact.out
+  have hp1 : 1 < p := hp.one_lt
+  have hpc : (p : ℂ) ≠ 0 := by exact_mod_cast hp.ne_zero
+  intro hG
+  have h1 : ∑ m ∈ Finset.range p, leadB_e (p - 1) ((m : ℂ) / p) *
+      ∑ a ∈ Finset.range p, ((legendreSym p a : ℤ) : ℂ) * leadB_e m ((a : ℂ) / p) = 0 := by
+    refine Finset.sum_eq_zero fun m _ ↦ ?_
+    rw [leadB_gauss hp2, hG, mul_zero, mul_zero]
+  have h2 : ∑ m ∈ Finset.range p, leadB_e (p - 1) ((m : ℂ) / p) *
+      ∑ a ∈ Finset.range p, ((legendreSym p a : ℤ) : ℂ) * leadB_e m ((a : ℂ) / p) = (p : ℂ) := by
+    simp_rw [Finset.mul_sum]
+    rw [Finset.sum_comm]
+    have h3 : ∀ a ∈ Finset.range p, ∑ m ∈ Finset.range p, leadB_e (p - 1) ((m : ℂ) / p) *
+        (((legendreSym p a : ℤ) : ℂ) * leadB_e m ((a : ℂ) / p)) =
+          if a = 1 then (p : ℂ) else 0 := by
+      intro a ha
+      rw [Finset.mem_range] at ha
+      have h4 : ∀ m : ℕ, leadB_e (p - 1) ((m : ℂ) / p) *
+          (((legendreSym p a : ℤ) : ℂ) * leadB_e m ((a : ℂ) / p)) =
+            ((legendreSym p a : ℤ) : ℂ) * leadB_e (a + (p - 1)) ((m : ℂ) / p) := by
+        intro m
+        unfold leadB_e
+        rw [mul_left_comm, ← Complex.exp_add]
+        congr 2
+        rw [Nat.cast_add]
+        ring
+      simp_rw [h4]
+      rw [← Finset.mul_sum, leadB_sum_e hp.pos]
+      by_cases ha1 : a = 1
+      · subst ha1
+        rw [if_pos rfl, if_pos ⟨1, by omega⟩, Nat.cast_one, legendreSym.at_one, Int.cast_one,
+          one_mul]
+      · rw [if_neg ha1, if_neg, mul_zero]
+        rintro ⟨k, hk⟩
+        have hk3 : k = 0 ∨ k = 1 ∨ 2 ≤ k := by omega
+        rcases hk3 with rfl | rfl | h2k
+        · omega
+        · omega
+        · have : p * 2 ≤ p * k := Nat.mul_le_mul_left p h2k
+          omega
+    rw [Finset.sum_congr rfl h3, Finset.sum_ite_eq' (Finset.range p) 1 (fun _ ↦ (p : ℂ)),
+      if_pos (Finset.mem_range.mpr hp1)]
+  rw [h1] at h2
+  exact hpc h2.symm
+
+/-- A computable Legendre symbol, by Euler's criterion. -/
+def leadB2_chi (p a : ℕ) : ℤ :=
+  if a % p = 0 then 0 else if a ^ (p / 2) % p = 1 then 1 else -1
+
+lemma leadB2_legendreSym_eq {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (a : ℕ) :
+    legendreSym p (a : ℤ) = leadB2_chi p a := by
+  have hp : p.Prime := Fact.out
+  have h2 : (2 : ZMod p) ≠ 0 := OMARK.leadR_zmod_two_ne_zero hp2
+  unfold leadB2_chi
+  have hcast : (((a : ℕ) : ℤ) : ZMod p) = (a : ZMod p) := Int.cast_natCast a
+  by_cases h0 : a % p = 0
+  · rw [if_pos h0, legendreSym.eq_zero_iff, hcast, ZMod.natCast_eq_zero_iff]
+    exact Nat.dvd_of_mod_eq_zero h0
+  · rw [if_neg h0]
+    have hne : (((a : ℕ) : ℤ) : ZMod p) ≠ 0 := by
+      rw [hcast, Ne, ZMod.natCast_eq_zero_iff]
+      exact fun h ↦ h0 (Nat.mod_eq_zero_of_dvd h)
+    have hpow : ((legendreSym p (a : ℤ) : ℤ) : ZMod p) = ((a ^ (p / 2) : ℕ) : ZMod p) := by
+      rw [legendreSym.eq_pow, hcast, Nat.cast_pow]
+    by_cases h1 : a ^ (p / 2) % p = 1
+    · rw [if_pos h1]
+      rcases legendreSym.eq_one_or_neg_one p hne with h | h
+      · exact h
+      · exfalso
+        have e : ((a ^ (p / 2) : ℕ) : ZMod p) = 1 := by
+          rw [← ZMod.natCast_mod, h1, Nat.cast_one]
+        rw [h, e] at hpow
+        push_cast at hpow
+        apply h2
+        linear_combination -hpow
+    · rw [if_neg h1]
+      rcases legendreSym.eq_one_or_neg_one p hne with h | h
+      · exfalso
+        rw [h] at hpow
+        apply h1
+        have e : ((a ^ (p / 2) : ℕ) : ZMod p) = ((1 : ℕ) : ZMod p) := by
+          rw [← hpow]
+          push_cast
+          rfl
+        have e2 := (ZMod.natCast_eq_natCast_iff' (a ^ (p / 2)) 1 p).mp e
+        rw [e2, Nat.mod_eq_of_lt hp.one_lt]
+      · exact h
+
+lemma leadB2_toC_eq_zero {b : ℤ × ℤ} (h : leadB2_toC b = 0) : b = (0, 0) := by
+  have h1 : ((b.1 : ℤ) : ℂ) + ((b.2 : ℤ) : ℂ) * Complex.I =
+      ((0 : ℤ) : ℂ) + ((0 : ℤ) : ℂ) * Complex.I := by
+    rw [Int.cast_zero, zero_mul, add_zero]
+    exact h
+  obtain ⟨hu, hv⟩ := leadB_gauss_int_ext h1
+  exact Prod.ext hu hv
+
+/-- The functional equation of the theta series of the twist `C_p`, `p ≡ 1, 3 (mod 8)`
+(sign `+1`). -/
+lemma leadB2_tw_FE {n : ℕ} (hsq : Squarefree n) (hodd : Odd n) (h8 : n % 8 = 1 ∨ n % 8 = 3) :
+    ∀ t : ℝ, 0 < t →
+      (∑' m : ℕ, leadB_tw n m * Real.exp (-(Real.pi / (n * Real.sqrt 8)) * m / t)) =
+        t ^ 2 * ∑' m : ℕ, leadB_tw n m * Real.exp (-(Real.pi / (n * Real.sqrt 8)) * m * t) := by
+  intro t ht
+  have h := OMARN.theta_fe_odd n hsq hodd ht
+  rw [if_pos h8, one_mul] at h
+  exact h
+
+/-! ### Level 32 -/
+
+/-- The twisted sum `∑_{a mod p} χ(a) β(a / p)` at level `32`, as a pair of integers. -/
+def leadB2_T32 (n p : ℕ) : ℤ × ℤ :=
+  (∑ a ∈ Finset.range p, leadB2_chi p a * (leadB2_val32 n (4 * (a : ℤ)) (p : ℤ)).1,
+    ∑ a ∈ Finset.range p, leadB2_chi p a * (leadB2_val32 n (4 * (a : ℤ)) (p : ℤ)).2)
+
+/-- **Birch's formula in exact form, level `32`**: `ω₀ (A + B i) = G · 2 · Sodd p`. -/
+theorem leadB2_birch32 {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (h8 : p % 8 = 1 ∨ p % 8 = 3)
+    (n : ℕ)
+    (hsome : ∀ a ∈ Finset.range p, (leadB2_beta32 n (4 * (a : ℤ)) (p : ℤ)).isSome = true) :
+    (leadB_omega0 : ℂ) * leadB2_toC (leadB2_T32 n p) =
+      leadB_G p * ((2 * OMAR2.Sodd p : ℝ) : ℂ) := by
+  have hp : p.Prime := Fact.out
+  have hp' : (p : ℝ) ≠ 0 := by exact_mod_cast hp.ne_zero
+  have hG : ∀ a ∈ Finset.range p, leadB_Good leadB_c leadB_omega0 ((a : ℝ) / p)
+      (leadB2_toC (leadB2_val32 n (4 * (a : ℤ)) (p : ℤ))) := by
+    intro a ha
+    have h := leadB2_val32_sound leadB_c_bound leadB_c_supp leadB_kappa_pos leadB_kappa_sq
+      leadB_c_FE (hsome a ha)
+    have e : (((4 * (a : ℤ) : ℤ) : ℝ) / ((p : ℤ) : ℝ) / 4) = (a : ℝ) / p := by
+      push_cast
+      field_simp
+    rw [e] at h
+    exact h
+  have hodd : Odd p := hp.odd_of_ne_two hp2
+  have hb := leadB_birch_limit_gen hp2 leadB_c_bound (leadB_tw_eq hp2) (leadB_tw_bound p)
+    (leadB_kappa_p_pos hp.pos) (leadB_kappa_p_sq hp.pos)
+    (leadB2_tw_FE (Nat.prime_iff.mp hp).squarefree hodd h8)
+    (fun a ↦ leadB2_toC (leadB2_val32 n (4 * (a : ℤ)) (p : ℤ))) hG
+  have e1 : leadB_omega (leadB_tw p) (Real.pi / (p * Real.sqrt 8)) = 2 * OMAR2.Sodd p := rfl
+  have e2 : ∑ a ∈ Finset.range p, ((legendreSym p a : ℤ) : ℂ) *
+      leadB2_toC (leadB2_val32 n (4 * (a : ℤ)) (p : ℤ)) = leadB2_toC (leadB2_T32 n p) := by
+    unfold leadB2_T32 leadB2_toC
+    push_cast
+    rw [Finset.sum_mul, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun a _ ↦ ?_
+    rw [leadB2_legendreSym_eq hp2]
+    ring
+  rw [e2, e1] at hb
+  exact hb
+
+/-- If the twisted sum of the cusp values vanishes, then `Sodd p = 0`. -/
+theorem leadB2_Sodd_eq_zero {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h8 : p % 8 = 1 ∨ p % 8 = 3)
+    (n : ℕ)
+    (hsome : ∀ a ∈ Finset.range p, (leadB2_beta32 n (4 * (a : ℤ)) (p : ℤ)).isSome = true)
+    (hT : leadB2_T32 n p = (0, 0)) : OMAR2.Sodd p = 0 := by
+  haveI : Fact p.Prime := ⟨hp⟩
+  have h := leadB2_birch32 hp2 h8 n hsome
+  have e : leadB2_toC ((0, 0) : ℤ × ℤ) = 0 := by simp [leadB2_toC]
+  rw [hT, e, mul_zero] at h
+  rcases mul_eq_zero.mp h.symm with h1 | h1
+  · exact absurd h1 (leadB2_G_ne_zero hp2)
+  · have h2 : 2 * OMAR2.Sodd p = 0 := Complex.ofReal_eq_zero.mp h1
+    linarith
+
+/-- If the twisted sum of the cusp values does not vanish, then `Sodd p ≠ 0`. -/
+theorem leadB2_Sodd_ne_zero {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h8 : p % 8 = 1 ∨ p % 8 = 3)
+    (n : ℕ)
+    (hsome : ∀ a ∈ Finset.range p, (leadB2_beta32 n (4 * (a : ℤ)) (p : ℤ)).isSome = true)
+    (hT : leadB2_T32 n p ≠ (0, 0)) : OMAR2.Sodd p ≠ 0 := by
+  haveI : Fact p.Prime := ⟨hp⟩
+  have h := leadB2_birch32 hp2 h8 n hsome
+  intro hS
+  rw [hS, mul_zero, Complex.ofReal_zero, mul_zero] at h
+  rcases mul_eq_zero.mp h with h1 | h1
+  · exact leadB_omega0_pos.ne' (Complex.ofReal_eq_zero.mp h1)
+  · exact hT (leadB2_toC_eq_zero h1)
+
+/-! ### Level 64 -/
+
+/-- The twisted sum `∑_{a mod p} χ(a) β(a / p)` at level `64`, as a pair of integers. -/
+def leadB2_T64 (n p : ℕ) : ℤ × ℤ :=
+  (∑ a ∈ Finset.range p, leadB2_chi p a * (leadB2_val64 n (8 * (a : ℤ)) (p : ℤ)).1,
+    ∑ a ∈ Finset.range p, leadB2_chi p a * (leadB2_val64 n (8 * (a : ℤ)) (p : ℤ)).2)
+
+/-- **Birch's formula in exact form, level `64`**: `ω₄ (A + B i) = G · 2 · Seven p`. -/
+theorem leadB2_birch64 {p : ℕ} [Fact p.Prime] (h4 : p % 4 = 1) (n : ℕ)
+    (hsome : ∀ a ∈ Finset.range p, (leadB2_beta64 n (8 * (a : ℤ)) (p : ℤ)).isSome = true) :
+    (leadB_omega4 : ℂ) * leadB2_toC (leadB2_T64 n p) =
+      leadB_G p * ((2 * OMAR2.Seven p : ℝ) : ℂ) := by
+  have hp : p.Prime := Fact.out
+  have hp2 : p ≠ 2 := by
+    rintro rfl
+    omega
+  have hp' : (p : ℝ) ≠ 0 := by exact_mod_cast hp.ne_zero
+  have hG : ∀ a ∈ Finset.range p, leadB_Good leadB_c4 leadB_omega4 ((a : ℝ) / p)
+      (leadB2_toC (leadB2_val64 n (8 * (a : ℤ)) (p : ℤ))) := by
+    intro a ha
+    have h := leadB2_val64_sound leadB_c4_bound leadB_c4_supp leadB_kappa4_pos leadB_kappa4_sq
+      leadB_c4_FE (hsome a ha)
+    have e : (((8 * (a : ℤ) : ℤ) : ℝ) / ((p : ℤ) : ℝ) / 8) = (a : ℝ) / p := by
+      push_cast
+      field_simp
+    rw [e] at h
+    exact h
+  have hb := leadB_birch_limit_gen hp2 leadB_c4_bound (leadB_tw4_eq hp2) (leadB_tw4_bound p)
+    (leadB_kappa4_p_pos hp.pos) (leadB_kappa4_p_sq hp.pos) (leadB_tw4_FE hp h4)
+    (fun a ↦ leadB2_toC (leadB2_val64 n (8 * (a : ℤ)) (p : ℤ))) hG
+  have e1 : leadB_omega (leadB_tw4 p) (Real.pi / (4 * p)) = 2 * OMAR2.Seven p := rfl
+  have e2 : ∑ a ∈ Finset.range p, ((legendreSym p a : ℤ) : ℂ) *
+      leadB2_toC (leadB2_val64 n (8 * (a : ℤ)) (p : ℤ)) = leadB2_toC (leadB2_T64 n p) := by
+    unfold leadB2_T64 leadB2_toC
+    push_cast
+    rw [Finset.sum_mul, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun a _ ↦ ?_
+    rw [leadB2_legendreSym_eq hp2]
+    ring
+  rw [e2, e1] at hb
+  exact hb
+
+/-- If the twisted sum of the cusp values at level `64` vanishes, then `Seven p = 0`. -/
+theorem leadB2_Seven_eq_zero {p : ℕ} (hp : p.Prime) (h4 : p % 4 = 1) (n : ℕ)
+    (hsome : ∀ a ∈ Finset.range p, (leadB2_beta64 n (8 * (a : ℤ)) (p : ℤ)).isSome = true)
+    (hT : leadB2_T64 n p = (0, 0)) : OMAR2.Seven p = 0 := by
+  haveI : Fact p.Prime := ⟨hp⟩
+  have hp2 : p ≠ 2 := by
+    rintro rfl
+    omega
+  have h := leadB2_birch64 h4 n hsome
+  have e : leadB2_toC ((0, 0) : ℤ × ℤ) = 0 := by simp [leadB2_toC]
+  rw [hT, e, mul_zero] at h
+  rcases mul_eq_zero.mp h.symm with h1 | h1
+  · exact absurd h1 (leadB2_G_ne_zero hp2)
+  · have h2 : 2 * OMAR2.Seven p = 0 := Complex.ofReal_eq_zero.mp h1
+    linarith
+
+/-- If the twisted sum of the cusp values at level `64` does not vanish, then `Seven p ≠ 0`. -/
+theorem leadB2_Seven_ne_zero {p : ℕ} (hp : p.Prime) (h4 : p % 4 = 1) (n : ℕ)
+    (hsome : ∀ a ∈ Finset.range p, (leadB2_beta64 n (8 * (a : ℤ)) (p : ℤ)).isSome = true)
+    (hT : leadB2_T64 n p ≠ (0, 0)) : OMAR2.Seven p ≠ 0 := by
+  haveI : Fact p.Prime := ⟨hp⟩
+  have h := leadB2_birch64 h4 n hsome
+  intro hS
+  rw [hS, mul_zero, Complex.ofReal_zero, mul_zero] at h
+  rcases mul_eq_zero.mp h with h1 | h1
+  · exact leadB_omega4_pos.ne' (Complex.ofReal_eq_zero.mp h1)
+  · exact hT (leadB2_toC_eq_zero h1)
+
+end OMABL
+
+namespace OMAR2
+
+open OMABL
+
+/-- **`Sodd 41 = 0`**: the L-function of the congruent number curve `C_41` vanishes at `s = 1`
+(with the functional equation of sign `+1`, to order at least `2`). The twisted sum of the `41`
+cusp values `β(a / 41)` at level `32`, computed exactly in `ℤ[i]`, is `0`. -/
+theorem Sodd_41 : Sodd 41 = 0 :=
+  leadB2_Sodd_eq_zero (p := 41) (by norm_num) (by decide) (by decide) 30 (by decide +kernel)
+    (by decide +kernel)
+
+/-- **`Seven 17 = 0`**: the L-function of the congruent number curve `C_34` vanishes at `s = 1`.
+The twisted sum of the `17` cusp values `β(a / 17)` at level `64` is `0`. -/
+theorem Seven_17 : Seven 17 = 0 :=
+  leadB2_Seven_eq_zero (p := 17) (by norm_num) (by decide) 30 (by decide +kernel)
+    (by decide +kernel)
+
+end OMAR2
+
+namespace OMABL
+
+open Filter Topology
+
+/-! ## Part 3: twists by a product of two primes
+
+For two distinct odd primes `p`, `q` with `p q ≡ 1, 3 (mod 8)`, Birch's formula for the character
+`χ_p χ_q` modulo `p q`:
+
+  `∑_{j₁ mod p} ∑_{j₂ mod q} χ_p(j₁) χ_q(j₂) F(z + j₁/p + j₂/q) = G_p G_q F_{pq}(z)`
+
+(`leadB2_birch_two`: the prime formula applied twice), and its limit at the cusp `0`
+
+  `ω₀ (A + B i) = G_p G_q · 2 · Sodd (p q)`,
+  `A + B i = ∑ χ_p(j₁) χ_q(j₂) β((q j₁ + p j₂) / (p q))`
+
+(`leadB2_birch32_two`), with `(A, B) = leadB2_T32two n p q` computed by the evaluator. -/
+
+/-- The limit at the cusp `0` of a formula of Birch type
+`∑ w_i F(z + s_i) = Γ F_tw(z)`: `ω ∑ w_i β_i = Γ ω_tw`. -/
+theorem leadB2_limit {ι : Type*} (S : Finset ι) (w : ι → ℂ) (s : ι → ℝ) {c tw : ℕ → ℝ} (Γ : ℂ)
+    (hid : ∀ z : ℂ, 0 < z.im → ∑ i ∈ S, w i * leadB_F c (z + (s i : ℂ)) = Γ * leadB_F tw z)
+    (htwb : ∀ m : ℕ, |tw m| ≤ 3 * m) {κ' N' : ℝ} (hκ' : 0 < κ')
+    (hN' : N' * κ' ^ 2 = 4 * Real.pi ^ 2)
+    (hFE' : ∀ t : ℝ, 0 < t → (∑' m : ℕ, tw m * Real.exp (-κ' * m / t)) =
+      t ^ 2 * ∑' m : ℕ, tw m * Real.exp (-κ' * m * t))
+    {ω : ℝ} (β : ι → ℂ) (hβ : ∀ i ∈ S, leadB_Good c ω (s i) (β i)) :
+    (ω : ℂ) * ∑ i ∈ S, w i * β i = Γ * ((leadB_omega tw κ' : ℝ) : ℂ) := by
+  have h1 : Tendsto (fun t : ℝ ↦ ∑ i ∈ S, w i *
+      leadB_F c ((s i : ℂ) + (t : ℂ) * Complex.I)) (𝓝[>] 0)
+      (𝓝 (∑ i ∈ S, w i * ((ω : ℂ) * β i))) :=
+    tendsto_finsetSum _ fun i hi ↦ (hβ i hi).1.const_mul _
+  have h2 : Tendsto (fun t : ℝ ↦ Γ * leadB_F tw ((t : ℂ) * Complex.I)) (𝓝[>] 0)
+      (𝓝 (Γ * ((leadB_omega tw κ' : ℝ) : ℂ))) :=
+    (leadB_tendsto_F_axis htwb hκ' hN' hFE').const_mul _
+  have h4 : ∀ᶠ t : ℝ in 𝓝[>] (0 : ℝ), (∑ i ∈ S, w i *
+      leadB_F c ((s i : ℂ) + (t : ℂ) * Complex.I)) = Γ * leadB_F tw ((t : ℂ) * Complex.I) := by
+    filter_upwards [self_mem_nhdsWithin] with t ht
+    have ht' : 0 < t := ht
+    have hz : 0 < ((t : ℂ) * Complex.I).im := by rw [leadB_im_mul_I]; exact ht'
+    have hh := hid _ hz
+    have e1 : ∀ i : ι, ((t : ℂ) * Complex.I + (s i : ℂ)) = (s i : ℂ) + (t : ℂ) * Complex.I :=
+      fun i ↦ add_comm _ _
+    simp only [e1] at hh
+    exact hh
+  have h5 := tendsto_nhds_unique (h1.congr' h4) h2
+  rw [← h5, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  ring
+
+lemma leadB2_abs_legendreSym_le (p : ℕ) [Fact p.Prime] (a : ℤ) : |legendreSym p a| ≤ 1 := by
+  rw [jacobiSym.legendreSym.to_jacobiSym]
+  exact OMARN.leadN_abs_jacobiSym_le a p
+
+/-- **Birch's formula for a product of two primes.** -/
+theorem leadB2_birch_two {p q : ℕ} [Fact p.Prime] [Fact q.Prime] (hp2 : p ≠ 2) (hq2 : q ≠ 2)
+    {c tw : ℕ → ℝ} (hc : ∀ m : ℕ, |c m| ≤ 3 * m)
+    (htw : ∀ m : ℕ, tw m = ((legendreSym p m : ℤ) : ℝ) * (((legendreSym q m : ℤ) : ℝ) * c m))
+    {z : ℂ} (hz : 0 < z.im) :
+    ∑ i ∈ Finset.range p ×ˢ Finset.range q,
+        ((legendreSym p i.1 : ℤ) : ℂ) * ((legendreSym q i.2 : ℤ) : ℂ) *
+          leadB_F c (z + ((((i.1 : ℝ) / p + (i.2 : ℝ) / q : ℝ)) : ℂ)) =
+      leadB_G p * leadB_G q * leadB_F tw z := by
+  have hc' : ∀ m : ℕ, |((legendreSym q m : ℤ) : ℝ) * c m| ≤ 3 * m := by
+    intro m
+    rw [abs_mul]
+    have h1 : |((legendreSym q m : ℤ) : ℝ)| ≤ 1 := by
+      have h := leadB2_abs_legendreSym_le q (m : ℤ)
+      exact_mod_cast h
+    calc |((legendreSym q m : ℤ) : ℝ)| * |c m| ≤ 1 * |c m| :=
+          mul_le_mul_of_nonneg_right h1 (abs_nonneg _)
+      _ = |c m| := one_mul _
+      _ ≤ 3 * m := hc m
+  have hpp := leadB_birch_gen (p := p) hp2 hc' htw hz
+  rw [Finset.sum_product]
+  have h1 : ∀ j1 ∈ Finset.range p, ∑ j2 ∈ Finset.range q,
+      ((legendreSym p j1 : ℤ) : ℂ) * ((legendreSym q j2 : ℤ) : ℂ) *
+        leadB_F c (z + ((((j1 : ℝ) / p + (j2 : ℝ) / q : ℝ)) : ℂ)) =
+      ((legendreSym p j1 : ℤ) : ℂ) *
+        (leadB_G q * leadB_F (fun m ↦ ((legendreSym q m : ℤ) : ℝ) * c m) (z + (j1 : ℂ) / p)) := by
+    intro j1 _
+    have him : 0 < (z + (j1 : ℂ) / p).im := by
+      have h : ((j1 : ℂ) / (p : ℂ)).im = 0 := by
+        rw [Complex.div_natCast_im]
+        simp
+      rw [Complex.add_im, h, add_zero]
+      exact hz
+    rw [← leadB_birch_gen (p := q) hq2 hc (tw := fun m ↦ ((legendreSym q m : ℤ) : ℝ) * c m)
+      (fun m ↦ rfl) him, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j2 _ ↦ ?_
+    have e : (z + ((((j1 : ℝ) / p + (j2 : ℝ) / q : ℝ)) : ℂ)) =
+        z + (j1 : ℂ) / p + (j2 : ℂ) / q := by
+      push_cast
+      ring
+    rw [e]
+    ring
+  rw [Finset.sum_congr rfl h1]
+  have h2 : ∑ j1 ∈ Finset.range p, ((legendreSym p j1 : ℤ) : ℂ) *
+      (leadB_G q * leadB_F (fun m ↦ ((legendreSym q m : ℤ) : ℝ) * c m) (z + (j1 : ℂ) / p)) =
+      leadB_G q * ∑ j1 ∈ Finset.range p, ((legendreSym p j1 : ℤ) : ℂ) *
+        leadB_F (fun m ↦ ((legendreSym q m : ℤ) : ℝ) * c m) (z + (j1 : ℂ) / p) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j1 _ ↦ ?_
+    ring
+  rw [h2, hpp]
+  ring
+
+/-- The coefficients of the twist by `p q`: `χ_p(m) χ_q(m) c(m)` (quadratic reciprocity, the
+coefficient `c m` vanishing unless `m ≡ 1 (mod 4)`). -/
+lemma leadB2_tw_mul_eq {p q : ℕ} [Fact p.Prime] [Fact q.Prime] (hp2 : p ≠ 2) (hq2 : q ≠ 2)
+    (m : ℕ) :
+    leadB_tw (p * q) m =
+      ((legendreSym p m : ℤ) : ℝ) * (((legendreSym q m : ℤ) : ℝ) * leadB_c m) := by
+  have hp : p.Prime := Fact.out
+  have hq : q.Prime := Fact.out
+  haveI : NeZero p := ⟨hp.ne_zero⟩
+  haveI : NeZero q := ⟨hq.ne_zero⟩
+  unfold leadB_tw leadB_c OMATW.twCoeff
+  rw [OMATW.tw4A2_baseCoeff_one]
+  by_cases hm : m % 4 = 1
+  · have hodd : Odd (p * q) := (hp.odd_of_ne_two hp2).mul (hq.odd_of_ne_two hq2)
+    have h1 : jacobiSym ((p * q : ℕ) : ℤ) m = jacobiSym (m : ℤ) p * jacobiSym (m : ℤ) q := by
+      rw [← jacobiSym.mul_right, jacobiSym.quadratic_reciprocity_one_mod_four hm hodd]
+    rw [h1, jacobiSym.legendreSym.to_jacobiSym p m, jacobiSym.legendreSym.to_jacobiSym q m]
+    push_cast
+    ring
+  · rw [OMACM8.cm8NumB_cmTw_eq_zero hm]
+    simp
+
+/-- The twisted sum `∑ χ_p(j₁) χ_q(j₂) β((q j₁ + p j₂) / (p q))` at level `32`, as a pair of
+integers. -/
+def leadB2_T32two (n p q : ℕ) : ℤ × ℤ :=
+  (∑ i ∈ Finset.range p ×ˢ Finset.range q, leadB2_chi p i.1 * leadB2_chi q i.2 *
+      (leadB2_val32 n (4 * ((q : ℤ) * (i.1 : ℤ) + (p : ℤ) * (i.2 : ℤ))) ((p * q : ℕ) : ℤ)).1,
+    ∑ i ∈ Finset.range p ×ˢ Finset.range q, leadB2_chi p i.1 * leadB2_chi q i.2 *
+      (leadB2_val32 n (4 * ((q : ℤ) * (i.1 : ℤ) + (p : ℤ) * (i.2 : ℤ))) ((p * q : ℕ) : ℤ)).2)
+
+/-- **Birch's formula in exact form for a product of two primes, level `32`**:
+`ω₀ (A + B i) = G_p G_q · 2 · Sodd (p q)`. -/
+theorem leadB2_birch32_two {p q : ℕ} [Fact p.Prime] [Fact q.Prime] (hp2 : p ≠ 2) (hq2 : q ≠ 2)
+    (hpq : p ≠ q) (h8 : (p * q) % 8 = 1 ∨ (p * q) % 8 = 3) (n : ℕ)
+    (hsome : ∀ i ∈ Finset.range p ×ˢ Finset.range q,
+      (leadB2_beta32 n (4 * ((q : ℤ) * (i.1 : ℤ) + (p : ℤ) * (i.2 : ℤ)))
+        ((p * q : ℕ) : ℤ)).isSome = true) :
+    (leadB_omega0 : ℂ) * leadB2_toC (leadB2_T32two n p q) =
+      leadB_G p * leadB_G q * ((2 * OMAR2.Sodd (p * q) : ℝ) : ℂ) := by
+  have hp : p.Prime := Fact.out
+  have hq : q.Prime := Fact.out
+  have hp' : (p : ℝ) ≠ 0 := by exact_mod_cast hp.ne_zero
+  have hq' : (q : ℝ) ≠ 0 := by exact_mod_cast hq.ne_zero
+  have hpos : 0 < p * q := Nat.mul_pos hp.pos hq.pos
+  have hsq : Squarefree (p * q) := by
+    rw [Nat.squarefree_mul_iff]
+    exact ⟨(Nat.coprime_primes hp hq).mpr hpq, (Nat.prime_iff.mp hp).squarefree,
+      (Nat.prime_iff.mp hq).squarefree⟩
+  have hodd : Odd (p * q) := (hp.odd_of_ne_two hp2).mul (hq.odd_of_ne_two hq2)
+  have hG : ∀ i ∈ Finset.range p ×ˢ Finset.range q,
+      leadB_Good leadB_c leadB_omega0 ((i.1 : ℝ) / p + (i.2 : ℝ) / q)
+        (leadB2_toC (leadB2_val32 n (4 * ((q : ℤ) * (i.1 : ℤ) + (p : ℤ) * (i.2 : ℤ)))
+          ((p * q : ℕ) : ℤ))) := by
+    intro i hi
+    have h := leadB2_val32_sound leadB_c_bound leadB_c_supp leadB_kappa_pos leadB_kappa_sq
+      leadB_c_FE (hsome i hi)
+    have e : (((4 * ((q : ℤ) * (i.1 : ℤ) + (p : ℤ) * (i.2 : ℤ)) : ℤ) : ℝ) /
+        (((p * q : ℕ) : ℤ) : ℝ) / 4) = (i.1 : ℝ) / p + (i.2 : ℝ) / q := by
+      push_cast
+      field_simp
+    rw [e] at h
+    exact h
+  have hb := leadB2_limit (Finset.range p ×ˢ Finset.range q)
+    (fun i ↦ ((legendreSym p i.1 : ℤ) : ℂ) * ((legendreSym q i.2 : ℤ) : ℂ))
+    (fun i ↦ (i.1 : ℝ) / p + (i.2 : ℝ) / q) (leadB_G p * leadB_G q)
+    (fun z hz ↦ leadB2_birch_two hp2 hq2 leadB_c_bound (leadB2_tw_mul_eq hp2 hq2) hz)
+    (leadB_tw_bound (p * q)) (leadB_kappa_p_pos hpos) (leadB_kappa_p_sq hpos)
+    (leadB2_tw_FE hsq hodd h8)
+    (fun i ↦ leadB2_toC (leadB2_val32 n (4 * ((q : ℤ) * (i.1 : ℤ) + (p : ℤ) * (i.2 : ℤ)))
+      ((p * q : ℕ) : ℤ))) hG
+  have e1 : leadB_omega (leadB_tw (p * q)) (Real.pi / ((p * q : ℕ) * Real.sqrt 8)) =
+      2 * OMAR2.Sodd (p * q) := rfl
+  have e2 : ∑ i ∈ Finset.range p ×ˢ Finset.range q,
+      ((legendreSym p i.1 : ℤ) : ℂ) * ((legendreSym q i.2 : ℤ) : ℂ) *
+        leadB2_toC (leadB2_val32 n (4 * ((q : ℤ) * (i.1 : ℤ) + (p : ℤ) * (i.2 : ℤ)))
+          ((p * q : ℕ) : ℤ)) = leadB2_toC (leadB2_T32two n p q) := by
+    unfold leadB2_T32two leadB2_toC
+    push_cast
+    rw [Finset.sum_mul, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [leadB2_legendreSym_eq hp2, leadB2_legendreSym_eq hq2]
+    ring
+  rw [e2, e1] at hb
+  exact hb
+
+/-- If the twisted sum of the cusp values vanishes, then `Sodd (p q) = 0`. -/
+theorem leadB2_Sodd_two_eq_zero {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2)
+    (hq2 : q ≠ 2) (hpq : p ≠ q) (h8 : (p * q) % 8 = 1 ∨ (p * q) % 8 = 3) (n : ℕ)
+    (hsome : ∀ i ∈ Finset.range p ×ˢ Finset.range q,
+      (leadB2_beta32 n (4 * ((q : ℤ) * (i.1 : ℤ) + (p : ℤ) * (i.2 : ℤ)))
+        ((p * q : ℕ) : ℤ)).isSome = true)
+    (hT : leadB2_T32two n p q = (0, 0)) : OMAR2.Sodd (p * q) = 0 := by
+  haveI : Fact p.Prime := ⟨hp⟩
+  haveI : Fact q.Prime := ⟨hq⟩
+  have h := leadB2_birch32_two hp2 hq2 hpq h8 n hsome
+  have e : leadB2_toC ((0, 0) : ℤ × ℤ) = 0 := by simp [leadB2_toC]
+  rw [hT, e, mul_zero] at h
+  rcases mul_eq_zero.mp h.symm with h1 | h1
+  · rcases mul_eq_zero.mp h1 with h2 | h2
+    · exact absurd h2 (leadB2_G_ne_zero hp2)
+    · exact absurd h2 (leadB2_G_ne_zero hq2)
+  · have h2 : 2 * OMAR2.Sodd (p * q) = 0 := Complex.ofReal_eq_zero.mp h1
+    linarith
+
+/-- If the twisted sum of the cusp values does not vanish, then `Sodd (p q) ≠ 0`. -/
+theorem leadB2_Sodd_two_ne_zero {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2)
+    (hq2 : q ≠ 2) (hpq : p ≠ q) (h8 : (p * q) % 8 = 1 ∨ (p * q) % 8 = 3) (n : ℕ)
+    (hsome : ∀ i ∈ Finset.range p ×ˢ Finset.range q,
+      (leadB2_beta32 n (4 * ((q : ℤ) * (i.1 : ℤ) + (p : ℤ) * (i.2 : ℤ)))
+        ((p * q : ℕ) : ℤ)).isSome = true)
+    (hT : leadB2_T32two n p q ≠ (0, 0)) : OMAR2.Sodd (p * q) ≠ 0 := by
+  haveI : Fact p.Prime := ⟨hp⟩
+  haveI : Fact q.Prime := ⟨hq⟩
+  have h := leadB2_birch32_two hp2 hq2 hpq h8 n hsome
+  intro hS
+  rw [hS, mul_zero, Complex.ofReal_zero, mul_zero] at h
+  rcases mul_eq_zero.mp h with h1 | h1
+  · exact leadB_omega0_pos.ne' (Complex.ofReal_eq_zero.mp h1)
+  · exact hT (leadB2_toC_eq_zero h1)
+
+end OMABL
+
+namespace OMAR2
+
+open OMABL
+
+/-- **`Sodd 65 = 0`**: the L-function of the congruent number curve `C_65` vanishes at `s = 1`.
+The sum of `χ_5 χ_13` against the cusp values `β(a / 65)` at level `32`, computed exactly in
+`ℤ[i]`, is `0`. -/
+theorem Sodd_65 : Sodd 65 = 0 :=
+  leadB2_Sodd_two_eq_zero (p := 5) (q := 13) (by norm_num) (by norm_num) (by decide) (by decide)
+    (by decide) (by decide) 30 (by decide +kernel) (by decide +kernel)
+
+end OMAR2
+
+namespace OMABL
+
+open Filter Topology
+
+/-! ## Part 4 (bonus): the evaluation always succeeds, and the general statements
+
+* `leadB2_beta32_isSome`, `leadB2_beta64_isSome`: with fuel greater than the denominator the
+  evaluators return a value (at level `64`: for `x + y` odd).
+* `leadB2_birch32_prime`, `leadB2_Sodd_eq_zero_iff`: for every odd prime `p ≡ 1, 3 (mod 8)`,
+  `ω₀ (A + B i) = G · 2 · Sodd p` with `(A, B) = leadB2_T32 (p + 1) p`, and `Sodd p = 0` if and
+  only if `(A, B) = (0, 0)`.
+* `leadB2_birch64_prime`, `leadB2_Seven_eq_zero_iff`: the same at level `64` for every prime
+  `p ≡ 1 (mod 4)`.
+* `leadB2_congruent_odd_L_one`, `leadB2_congruent_even_L_one`: the entire continuation `L` of the
+  L-function of `C_n` (`n` odd squarefree, `n ≡ 1, 3 (mod 8)`), resp. of `C_{2n}` (`n` odd
+  squarefree, `n ≡ 1 (mod 4)`), with the exact value `L 1 = 2 Sodd n`, resp. `L 1 = 2 Seven n`. -/
+
+/-! ### The evaluation succeeds -/
+
+lemma leadB2_beta32_self (n : ℕ) (y : ℤ) (hy : 0 < y) : (leadB2_beta32 (n + 1) y y).isSome = true := by
+  rw [leadB2_beta32, if_neg (by omega)]
+  simp only []
+  have hk : (2 * y + y) / (2 * y) = 1 := by
+    have e : 2 * y + y = y + 2 * y * 1 := by ring
+    rw [e, Int.add_mul_ediv_left _ _ (by omega), Int.ediv_eq_zero_of_lt (by omega) (by omega)]
+    norm_num
+  rw [hk, if_pos (by ring)]
+  rfl
+
+/-- With fuel greater than the denominator, the evaluation at level `32` succeeds. -/
+theorem leadB2_beta32_isSome : ∀ (n : ℕ) (x y : ℤ), 0 < y → y < n →
+    (leadB2_beta32 n x y).isSome = true := by
+  intro n
+  induction n with
+  | zero =>
+    intro x y hy hn
+    rw [Nat.cast_zero] at hn
+    omega
+  | succ n ih =>
+    intro x y hy hn
+    rw [Nat.cast_succ] at hn
+    rw [leadB2_beta32, if_neg (by omega)]
+    simp only []
+    have hlo : -y ≤ 2 * (x - (2 * x + y) / (2 * y) * y) := by
+      have h := Int.ediv_mul_le (2 * x + y) (b := 2 * y) (by omega)
+      linarith
+    have hhi : 2 * (x - (2 * x + y) / (2 * y) * y) < y := by
+      have h := Int.lt_ediv_add_one_mul_self (2 * x + y) (b := 2 * y) (by omega)
+      linarith
+    generalize x - (2 * x + y) / (2 * y) * y = x1 at hlo hhi ⊢
+    by_cases hx1 : x1 = 0
+    · rw [if_pos hx1]
+      rfl
+    rw [if_neg hx1]
+    by_cases hpos : 0 < x1
+    · rw [if_pos hpos, Option.isSome_map]
+      exact ih _ _ (by omega) (by omega)
+    · rw [if_neg hpos, Option.isSome_map]
+      by_cases heq : -2 * x1 = y
+      · rw [heq]
+        obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+        exact leadB2_beta32_self m y hy
+      · exact ih _ _ (by omega) (by omega)
+
+/-- With fuel greater than the denominator, the evaluation at level `64` succeeds on the orbit of
+the cusp `0` (`x + y` odd). -/
+theorem leadB2_beta64_isSome : ∀ (n : ℕ) (x y : ℤ), 0 < y → (x + y) % 2 = 1 → y < n →
+    (leadB2_beta64 n x y).isSome = true := by
+  intro n
+  induction n with
+  | zero =>
+    intro x y hy _ hn
+    rw [Nat.cast_zero] at hn
+    omega
+  | succ n ih =>
+    intro x y hy hpar hn
+    rw [Nat.cast_succ] at hn
+    rw [leadB2_beta64, if_neg (by omega)]
+    simp only []
+    have hlo : -y ≤ x - 2 * ((x + y) / (2 * y)) * y := by
+      have h := Int.ediv_mul_le (x + y) (b := 2 * y) (by omega)
+      linarith
+    have hhi : x - 2 * ((x + y) / (2 * y)) * y < y := by
+      have h := Int.lt_ediv_add_one_mul_self (x + y) (b := 2 * y) (by omega)
+      linarith
+    have hpar1 : (x - 2 * ((x + y) / (2 * y)) * y + y) % 2 = 1 := by
+      have e : x - 2 * ((x + y) / (2 * y)) * y + y = (x + y) - 2 * ((x + y) / (2 * y) * y) := by
+        ring
+      rw [e]
+      omega
+    generalize x - 2 * ((x + y) / (2 * y)) * y = x1 at hlo hhi hpar1 ⊢
+    by_cases hx1 : x1 = 0
+    · rw [if_pos hx1]
+      rfl
+    rw [if_neg hx1]
+    by_cases hpos : 0 < x1
+    · rw [if_pos hpos, Option.isSome_map]
+      exact ih _ _ (by omega) (by omega) (by omega)
+    · rw [if_neg hpos, Option.isSome_map]
+      exact ih _ _ (by omega) (by omega) (by omega)
+
+/-! ### Every odd prime -/
+
+/-- **Birch's formula in exact form for every odd prime `p ≡ 1, 3 (mod 8)`** (level `32`):
+`ω₀ (A + B i) = G · 2 · Sodd p`, where `(A, B) = leadB2_T32 (p + 1) p` is the pair of integers
+`∑_{a mod p} χ(a) β(a / p)` computed by the evaluator. -/
+theorem leadB2_birch32_prime {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
+    (h8 : p % 8 = 1 ∨ p % 8 = 3) :
+    (leadB_omega0 : ℂ) * leadB2_toC (leadB2_T32 (p + 1) p) =
+      leadB_G p * ((2 * OMAR2.Sodd p : ℝ) : ℂ) := by
+  have hp : p.Prime := Fact.out
+  refine leadB2_birch32 hp2 h8 (p + 1) fun a _ ↦ leadB2_beta32_isSome _ _ _ ?_ ?_
+  · exact_mod_cast hp.pos
+  · push_cast
+    omega
+
+/-- For an odd prime `p ≡ 1, 3 (mod 8)`: `Sodd p = 0` if and only if the twisted sum of the cusp
+values vanishes. -/
+theorem leadB2_Sodd_eq_zero_iff {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
+    (h8 : p % 8 = 1 ∨ p % 8 = 3) : OMAR2.Sodd p = 0 ↔ leadB2_T32 (p + 1) p = (0, 0) := by
+  have hsome : ∀ a ∈ Finset.range p,
+      (leadB2_beta32 (p + 1) (4 * (a : ℤ)) (p : ℤ)).isSome = true := by
+    intro a _
+    refine leadB2_beta32_isSome _ _ _ ?_ ?_
+    · exact_mod_cast hp.pos
+    · push_cast
+      omega
+  constructor
+  · intro h
+    by_contra hT
+    exact leadB2_Sodd_ne_zero hp hp2 h8 (p + 1) hsome hT h
+  · exact leadB2_Sodd_eq_zero hp hp2 h8 (p + 1) hsome
+
+/-- **Birch's formula in exact form for every prime `p ≡ 1 (mod 4)`** (level `64`):
+`ω₄ (A + B i) = G · 2 · Seven p`, where `(A, B) = leadB2_T64 (p + 1) p`. -/
+theorem leadB2_birch64_prime {p : ℕ} [Fact p.Prime] (h4 : p % 4 = 1) :
+    (leadB_omega4 : ℂ) * leadB2_toC (leadB2_T64 (p + 1) p) =
+      leadB_G p * ((2 * OMAR2.Seven p : ℝ) : ℂ) := by
+  have hp : p.Prime := Fact.out
+  refine leadB2_birch64 h4 (p + 1) fun a _ ↦ leadB2_beta64_isSome _ _ _ ?_ ?_ ?_
+  · exact_mod_cast hp.pos
+  · omega
+  · push_cast
+    omega
+
+/-- For a prime `p ≡ 1 (mod 4)`: `Seven p = 0` if and only if the twisted sum of the cusp values
+at level `64` vanishes. -/
+theorem leadB2_Seven_eq_zero_iff {p : ℕ} (hp : p.Prime) (h4 : p % 4 = 1) :
+    OMAR2.Seven p = 0 ↔ leadB2_T64 (p + 1) p = (0, 0) := by
+  have hsome : ∀ a ∈ Finset.range p,
+      (leadB2_beta64 (p + 1) (8 * (a : ℤ)) (p : ℤ)).isSome = true := by
+    intro a _
+    refine leadB2_beta64_isSome _ _ _ ?_ ?_ ?_
+    · exact_mod_cast hp.pos
+    · omega
+    · push_cast
+      omega
+  constructor
+  · intro h
+    by_contra hT
+    exact leadB2_Seven_ne_zero hp h4 (p + 1) hsome hT h
+  · exact leadB2_Seven_eq_zero hp h4 (p + 1) hsome
+
+/-- **`Sodd p` in closed form** for an odd prime `p ≡ 1, 3 (mod 8)`:
+`Sodd p = ω₀ / (2 G) · (A + B i)`, with the Gaussian integer `A + B i = ∑ χ(a) β(a / p)`
+computed by the evaluator. -/
+theorem leadB2_Sodd_formula {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (h8 : p % 8 = 1 ∨ p % 8 = 3) :
+    ((OMAR2.Sodd p : ℝ) : ℂ) =
+      (leadB_omega0 : ℂ) / (2 * leadB_G p) * leadB2_toC (leadB2_T32 (p + 1) p) := by
+  have h := leadB2_birch32_prime hp2 h8
+  have hG := leadB2_G_ne_zero hp2
+  rw [div_mul_eq_mul_div, eq_div_iff (mul_ne_zero two_ne_zero hG), h]
+  push_cast
+  ring
+
+/-- **`Seven p` in closed form** for a prime `p ≡ 1 (mod 4)`:
+`Seven p = ω₄ / (2 G) · (A + B i)`, with `A + B i = ∑ χ(a) β(a / p)` at level `64`. -/
+theorem leadB2_Seven_formula {p : ℕ} [Fact p.Prime] (h4 : p % 4 = 1) :
+    ((OMAR2.Seven p : ℝ) : ℂ) =
+      (leadB_omega4 : ℂ) / (2 * leadB_G p) * leadB2_toC (leadB2_T64 (p + 1) p) := by
+  have hp2 : p ≠ 2 := by
+    rintro rfl
+    omega
+  have h := leadB2_birch64_prime h4
+  have hG := leadB2_G_ne_zero hp2
+  rw [div_mul_eq_mul_div, eq_div_iff (mul_ne_zero two_ne_zero hG), h]
+  push_cast
+  ring
+
+/-! ### The value at `s = 1` of the entire continuation -/
+
+/-- Hecke's argument with the exact value at `1`: if the theta-type series
+`g t = ∑ c n * exp (-κ n t)` satisfies `g (1 / t) = t ^ 2 * g t`, then the Dirichlet series
+`∑ c n / n ^ s` extends to an entire function `L` with `L 1 = 2 ∑ c n * exp (-κ n) / n`. -/
+theorem leadB2_exists_entire_value (c : ℕ → ℝ) (κ : ℝ) (hκ : 0 < κ)
+    (hbound : ∀ n : ℕ, |c n| ≤ 3 * n)
+    (hFE : ∀ t : ℝ, 0 < t → (∑' n : ℕ, c n * Real.exp (-κ * n / t)) =
+      t ^ 2 * ∑' n : ℕ, c n * Real.exp (-κ * n * t))
+    (hsum : ∀ s : ℂ, 3 / 2 < s.re → LSeriesSummable (fun n : ℕ ↦ (c n : ℂ)) s) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      (∀ s : ℂ, 3 / 2 < s.re → L s = LSeries (fun n : ℕ ↦ (c n : ℂ)) s) ∧
+      L 1 = ((2 * ∑' n : ℕ, c n * Real.exp (-κ * n) / n : ℝ) : ℂ) := by
+  have hκc : (κ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hκ.ne'
+  have hc0 : c 0 = 0 := OMACM8.cm8HE_c_zero hbound
+  refine ⟨fun s ↦
+    mellin (fun t : ℝ ↦ ((∑' n : ℕ, c n * Real.exp (-κ * n * t) : ℝ) : ℂ)) s *
+      (κ : ℂ) ^ s * (Complex.Gamma s)⁻¹, ?_, ?_, ?_⟩
+  · exact ((OMACM8.cm8HE_mellin_theta_entire hκ hbound hFE).1.mul
+      (differentiable_id.const_cpow (Or.inl hκc))).mul Complex.differentiable_one_div_Gamma
+  · intro s hs
+    have hs0 : 0 < s.re := by linarith
+    have hG : Complex.Gamma s ≠ 0 := Complex.Gamma_ne_zero_of_re_pos hs0
+    have hpow : (κ : ℂ) ^ s ≠ 0 := by
+      rw [Ne, Complex.cpow_eq_zero_iff]
+      exact fun h ↦ hκc h.1
+    show mellin (fun t : ℝ ↦ ((∑' n : ℕ, c n * Real.exp (-κ * n * t) : ℝ) : ℂ)) s *
+      (κ : ℂ) ^ s * (Complex.Gamma s)⁻¹ = _
+    rw [OMACM8.cm8HE_mellin_theta_eq hκ hc0 hbound hs0 (hsum s hs), Complex.cpow_neg]
+    field_simp
+  · show mellin (fun t : ℝ ↦ ((∑' n : ℕ, c n * Real.exp (-κ * n * t) : ℝ) : ℂ)) 1 *
+      (κ : ℂ) ^ (1 : ℂ) * (Complex.Gamma 1)⁻¹ = _
+    rw [Complex.cpow_one, Complex.Gamma_one, inv_one, mul_one,
+      OMACM8.cm8HE_mellin_theta_one hκ hbound hFE]
+    push_cast
+    field_simp
+
+/-- **The exact value `L(C_n, 1) = 2 Sodd n`** for `n` odd and squarefree, `n ≡ 1, 3 (mod 8)`:
+the L-function of the congruent number curve `C_n : y² = x³ - n² x` has an entire continuation
+`L` with `L 1 = 2 Sodd n`. -/
+theorem leadB2_congruent_odd_L_one {n : ℕ} (hsq : Squarefree n) (hodd : Odd n)
+    (h8 : n % 8 = 1 ∨ n % 8 = 3) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, ((-((n : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 = ((2 * OMAR2.Sodd n : ℝ) : ℂ) := by
+  have hsqZ : Squarefree ((n : ℤ)) := Int.squarefree_natCast.mpr hsq
+  obtain ⟨hsum, -⟩ := OMATW.exists_entire_twCoeff 1 (by decide) (n : ℤ) hsqZ.ne_zero
+  obtain ⟨L, hLd, hLe, hL1⟩ := leadB2_exists_entire_value (leadB_tw n)
+    (Real.pi / (n * Real.sqrt 8)) (leadB_kappa_p_pos hodd.pos) (leadB_tw_bound n)
+    (leadB2_tw_FE hsq hodd h8)
+    (fun s hs ↦ by
+      show LSeriesSummable (fun m : ℕ ↦ (((OMATW.twCoeff 1 (n : ℤ) m : ℤ) : ℝ) : ℂ)) s
+      rw [OMATW.cast_fun_eq]
+      exact hsum s hs)
+  have e : (OMATW.ETw 1 n) = (⟨0, 0, 0, ((-((n : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ :
+      WeierstrassCurve.Affine ℚ) := by
+    simp only [OMATW.ETw, one_mul]
+  rw [← e]
+  refine ⟨L, hLd, ⟨fun x ↦ (hLd.analyticAt x).meromorphicAt, fun s hs ↦ ?_⟩, hL1⟩
+  rw [hLe s hs]
+  show LSeries (fun m : ℕ ↦ (((OMATW.twCoeff 1 (n : ℤ) m : ℤ) : ℝ) : ℂ)) s =
+    LSeries ((↑) ∘ (OMATW.ETw 1 n).LFunction) s
+  congr 1
+  funext m
+  simp [OMATW.LFunction_ETw 1 (by decide) (n : ℤ) hsqZ (by exact_mod_cast hodd) m]
+
+/-- **The exact value `L(C_{2n}, 1) = 2 Seven n`** for `n` odd and squarefree, `n ≡ 1 (mod 4)`:
+the L-function of the congruent number curve `C_{2n} : y² = x³ - (2n)² x` has an entire
+continuation `L` with `L 1 = 2 Seven n`. -/
+theorem leadB2_congruent_even_L_one {n : ℕ} (hsq : Squarefree n) (hodd : Odd n)
+    (h4 : n % 4 = 1) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, ((-(((2 * n : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 = ((2 * OMAR2.Seven n : ℝ) : ℂ) := by
+  have hsqZ : Squarefree ((n : ℤ)) := Int.squarefree_natCast.mpr hsq
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hodd.pos
+  obtain ⟨hsum, -⟩ := OMATW.exists_entire_twCoeff 4 (by decide) (n : ℤ) hsqZ.ne_zero
+  have hFE : ∀ t : ℝ, 0 < t →
+      (∑' m : ℕ, leadB_tw4 n m * Real.exp (-(Real.pi / (4 * n)) * m / t)) =
+        t ^ 2 * ∑' m : ℕ, leadB_tw4 n m * Real.exp (-(Real.pi / (4 * n)) * m * t) := by
+    intro t ht
+    have h := OMARN.theta_fe_even n hsq hodd ht
+    rw [if_pos h4, one_mul] at h
+    exact h
+  obtain ⟨L, hLd, hLe, hL1⟩ := leadB2_exists_entire_value (leadB_tw4 n)
+    (Real.pi / (4 * n)) (leadB_kappa4_p_pos hodd.pos) (leadB_tw4_bound n) hFE
+    (fun s hs ↦ by
+      show LSeriesSummable (fun m : ℕ ↦ (((OMATW.twCoeff 4 (n : ℤ) m : ℤ) : ℝ) : ℂ)) s
+      rw [OMATW.cast_fun_eq]
+      exact hsum s hs)
+  have e : (OMATW.ETw 4 (n : ℤ)) = (⟨0, 0, 0, ((-(((2 * n : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ :
+      WeierstrassCurve.Affine ℚ) := by
+    have h : (4 * (n : ℤ) ^ 2) = ((2 * n : ℕ) : ℤ) ^ 2 := by
+      push_cast
+      ring
+    simp only [OMATW.ETw, h]
+  rw [← e]
+  refine ⟨L, hLd, ⟨fun x ↦ (hLd.analyticAt x).meromorphicAt, fun s hs ↦ ?_⟩, hL1⟩
+  rw [hLe s hs]
+  show LSeries (fun m : ℕ ↦ (((OMATW.twCoeff 4 (n : ℤ) m : ℤ) : ℝ) : ℂ)) s =
+    LSeries ((↑) ∘ (OMATW.ETw 4 (n : ℤ)).LFunction) s
+  congr 1
+  funext m
+  simp [OMATW.LFunction_ETw 4 (by decide) (n : ℤ) hsqZ (by exact_mod_cast hodd) m]
+
+/-- If `Sodd n = 0` (`n` odd squarefree, `n ≡ 1, 3 (mod 8)`), the L-function of `C_n` vanishes at
+`s = 1`. -/
+theorem leadB2_congruent_odd_L_one_eq_zero {n : ℕ} (hsq : Squarefree n) (hodd : Odd n)
+    (h8 : n % 8 = 1 ∨ n % 8 = 3) (hS : OMAR2.Sodd n = 0) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, ((-((n : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) L ∧ L 1 = 0 := by
+  obtain ⟨L, hLd, hL, hL1⟩ := leadB2_congruent_odd_L_one hsq hodd h8
+  refine ⟨L, hLd, hL, ?_⟩
+  rw [hL1, hS, mul_zero, Complex.ofReal_zero]
+
+/-- If `Sodd n ≠ 0` (`n` odd squarefree, `n ≡ 1, 3 (mod 8)`), the L-function of `C_n` does not
+vanish at `s = 1`. -/
+theorem leadB2_congruent_odd_order_zero {n : ℕ} (hsq : Squarefree n) (hodd : Odd n)
+    (h8 : n % 8 = 1 ∨ n % 8 = 3) (hS : OMAR2.Sodd n ≠ 0) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, ((-((n : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  obtain ⟨L, hLd, hL, hL1⟩ := leadB2_congruent_odd_L_one hsq hodd h8
+  have hne : L 1 ≠ 0 := by
+    rw [hL1]
+    exact Complex.ofReal_ne_zero.mpr (mul_ne_zero two_ne_zero hS)
+  refine ⟨L, hLd, hL, hne, ?_⟩
+  rw [(hLd.analyticAt 1).meromorphicOrderAt_eq,
+    (hLd.analyticAt 1).analyticOrderAt_eq_zero.mpr hne]
+  rfl
+
+/-- If `Seven n = 0` (`n` odd squarefree, `n ≡ 1 (mod 4)`), the L-function of `C_{2n}` vanishes
+at `s = 1`. -/
+theorem leadB2_congruent_even_L_one_eq_zero {n : ℕ} (hsq : Squarefree n) (hodd : Odd n)
+    (h4 : n % 4 = 1) (hS : OMAR2.Seven n = 0) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, ((-(((2 * n : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 = 0 := by
+  obtain ⟨L, hLd, hL, hL1⟩ := leadB2_congruent_even_L_one hsq hodd h4
+  refine ⟨L, hLd, hL, ?_⟩
+  rw [hL1, hS, mul_zero, Complex.ofReal_zero]
+
+/-- If `Seven n ≠ 0` (`n` odd squarefree, `n ≡ 1 (mod 4)`), the L-function of `C_{2n}` does not
+vanish at `s = 1`. -/
+theorem leadB2_congruent_even_order_zero {n : ℕ} (hsq : Squarefree n) (hodd : Odd n)
+    (h4 : n % 4 = 1) (hS : OMAR2.Seven n ≠ 0) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, ((-(((2 * n : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  obtain ⟨L, hLd, hL, hL1⟩ := leadB2_congruent_even_L_one hsq hodd h4
+  have hne : L 1 ≠ 0 := by
+    rw [hL1]
+    exact Complex.ofReal_ne_zero.mpr (mul_ne_zero two_ne_zero hS)
+  refine ⟨L, hLd, hL, hne, ?_⟩
+  rw [(hLd.analyticAt 1).meromorphicOrderAt_eq,
+    (hLd.analyticAt 1).analyticOrderAt_eq_zero.mpr hne]
+  rfl
+
+/-- **Birch's formula for the central value**: for an odd prime `p ≡ 1, 3 (mod 8)`, the
+L-function of `C_p` has an entire continuation `L` with
+`L 1 · G = ω₀ ∑_{a mod p} χ(a) β(a / p)`, the sum being the Gaussian integer computed by the
+evaluator. -/
+theorem leadB2_congruent_prime_L_one {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
+    (h8 : p % 8 = 1 ∨ p % 8 = 3) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, ((-((p : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 * leadB_G p = (leadB_omega0 : ℂ) * leadB2_toC (leadB2_T32 (p + 1) p) := by
+  have hp : p.Prime := Fact.out
+  obtain ⟨L, hLd, hL, hL1⟩ := leadB2_congruent_odd_L_one (Nat.prime_iff.mp hp).squarefree
+    (hp.odd_of_ne_two hp2) h8
+  refine ⟨L, hLd, hL, ?_⟩
+  rw [hL1, leadB2_birch32_prime hp2 h8, mul_comm]
+
+/-- **Birch's formula for the central value, level `64`**: for a prime `p ≡ 1 (mod 4)`, the
+L-function of `C_{2p}` has an entire continuation `L` with
+`L 1 · G = ω₄ ∑_{a mod p} χ(a) β(a / p)`. -/
+theorem leadB2_congruent_two_prime_L_one {p : ℕ} [Fact p.Prime] (h4 : p % 4 = 1) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, ((-(((2 * p : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 * leadB_G p = (leadB_omega4 : ℂ) * leadB2_toC (leadB2_T64 (p + 1) p) := by
+  have hp : p.Prime := Fact.out
+  have hodd : Odd p := Nat.odd_iff.mpr (by omega)
+  obtain ⟨L, hLd, hL, hL1⟩ := leadB2_congruent_even_L_one (Nat.prime_iff.mp hp).squarefree
+    hodd h4
+  refine ⟨L, hLd, hL, ?_⟩
+  rw [hL1, leadB2_birch64_prime h4, mul_comm]
+
+end OMABL
+
+namespace OMABL
+
+open Filter Topology
+
+/-! ## Part 5 (bonus): instances
+
+Each statement is one evaluation of an integer sum by the kernel: `L(C_N, 1) = 0` or `≠ 0`
+exactly, without numerics. Primes `p ≡ 1 (mod 8)` at level `32` (the curves `C_p`), primes
+`p ≡ 1 (mod 8)` at level `64` (the curves `C_{2p}`), and products of two primes at level `32`. -/
+
+/-- For two distinct odd primes with `p q ≡ 1, 3 (mod 8)`: `Sodd (p q) = 0` if and only if the
+twisted sum of the cusp values vanishes. -/
+theorem leadB2_Sodd_two_eq_zero_iff {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp2 : p ≠ 2)
+    (hq2 : q ≠ 2) (hpq : p ≠ q) (h8 : (p * q) % 8 = 1 ∨ (p * q) % 8 = 3) :
+    OMAR2.Sodd (p * q) = 0 ↔ leadB2_T32two (p * q + 1) p q = (0, 0) := by
+  have hsome : ∀ i ∈ Finset.range p ×ˢ Finset.range q,
+      (leadB2_beta32 (p * q + 1) (4 * ((q : ℤ) * (i.1 : ℤ) + (p : ℤ) * (i.2 : ℤ)))
+        ((p * q : ℕ) : ℤ)).isSome = true := by
+    intro i _
+    refine leadB2_beta32_isSome _ _ _ ?_ ?_
+    · exact_mod_cast Nat.mul_pos hp.pos hq.pos
+    · push_cast
+      omega
+  constructor
+  · intro h
+    by_contra hT
+    exact leadB2_Sodd_two_ne_zero hp hq hp2 hq2 hpq h8 (p * q + 1) hsome hT h
+  · exact leadB2_Sodd_two_eq_zero hp hq hp2 hq2 hpq h8 (p * q + 1) hsome
+
+/-! ### Level 32, primes `p ≡ 1 (mod 8)`: the curves `C_p` -/
+
+theorem leadB2_Sodd_17_ne_zero : OMAR2.Sodd 17 ≠ 0 := fun h ↦
+  absurd ((leadB2_Sodd_eq_zero_iff (p := 17) (by norm_num) (by decide) (by decide)).mp h)
+    (by decide +kernel)
+
+theorem leadB2_Sodd_73_ne_zero : OMAR2.Sodd 73 ≠ 0 := fun h ↦
+  absurd ((leadB2_Sodd_eq_zero_iff (p := 73) (by norm_num) (by decide) (by decide)).mp h)
+    (by decide +kernel)
+
+theorem leadB2_Sodd_89_ne_zero : OMAR2.Sodd 89 ≠ 0 := fun h ↦
+  absurd ((leadB2_Sodd_eq_zero_iff (p := 89) (by norm_num) (by decide) (by decide)).mp h)
+    (by decide +kernel)
+
+theorem leadB2_Sodd_97_ne_zero : OMAR2.Sodd 97 ≠ 0 := fun h ↦
+  absurd ((leadB2_Sodd_eq_zero_iff (p := 97) (by norm_num) (by decide) (by decide)).mp h)
+    (by decide +kernel)
+
+theorem leadB2_Sodd_113_ne_zero : OMAR2.Sodd 113 ≠ 0 := fun h ↦
+  absurd ((leadB2_Sodd_eq_zero_iff (p := 113) (by norm_num) (by decide) (by decide)).mp h)
+    (by decide +kernel)
+
+theorem leadB2_Sodd_193_ne_zero : OMAR2.Sodd 193 ≠ 0 := fun h ↦
+  absurd ((leadB2_Sodd_eq_zero_iff (p := 193) (by norm_num) (by decide) (by decide)).mp h)
+    (by decide +kernel)
+
+theorem leadB2_Sodd_137 : OMAR2.Sodd 137 = 0 :=
+  (leadB2_Sodd_eq_zero_iff (p := 137) (by norm_num) (by decide) (by decide)).mpr
+    (by decide +kernel)
+
+theorem leadB2_Sodd_257 : OMAR2.Sodd 257 = 0 :=
+  (leadB2_Sodd_eq_zero_iff (p := 257) (by norm_num) (by decide) (by decide)).mpr
+    (by decide +kernel)
+
+theorem leadB2_Sodd_313 : OMAR2.Sodd 313 = 0 :=
+  (leadB2_Sodd_eq_zero_iff (p := 313) (by norm_num) (by decide) (by decide)).mpr
+    (by decide +kernel)
+
+theorem leadB2_Sodd_353 : OMAR2.Sodd 353 = 0 :=
+  (leadB2_Sodd_eq_zero_iff (p := 353) (by norm_num) (by decide) (by decide)).mpr
+    (by decide +kernel)
+
+/-! ### Level 64, primes `p ≡ 1 (mod 8)`: the curves `C_{2p}` -/
+
+theorem leadB2_Seven_41_ne_zero : OMAR2.Seven 41 ≠ 0 := fun h ↦
+  absurd ((leadB2_Seven_eq_zero_iff (p := 41) (by norm_num) (by decide)).mp h)
+    (by decide +kernel)
+
+theorem leadB2_Seven_73_ne_zero : OMAR2.Seven 73 ≠ 0 := fun h ↦
+  absurd ((leadB2_Seven_eq_zero_iff (p := 73) (by norm_num) (by decide)).mp h)
+    (by decide +kernel)
+
+theorem leadB2_Seven_89_ne_zero : OMAR2.Seven 89 ≠ 0 := fun h ↦
+  absurd ((leadB2_Seven_eq_zero_iff (p := 89) (by norm_num) (by decide)).mp h)
+    (by decide +kernel)
+
+theorem leadB2_Seven_137_ne_zero : OMAR2.Seven 137 ≠ 0 := fun h ↦
+  absurd ((leadB2_Seven_eq_zero_iff (p := 137) (by norm_num) (by decide)).mp h)
+    (by decide +kernel)
+
+theorem leadB2_Seven_97 : OMAR2.Seven 97 = 0 :=
+  (leadB2_Seven_eq_zero_iff (p := 97) (by norm_num) (by decide)).mpr (by decide +kernel)
+
+theorem leadB2_Seven_113 : OMAR2.Seven 113 = 0 :=
+  (leadB2_Seven_eq_zero_iff (p := 113) (by norm_num) (by decide)).mpr (by decide +kernel)
+
+theorem leadB2_Seven_193 : OMAR2.Seven 193 = 0 :=
+  (leadB2_Seven_eq_zero_iff (p := 193) (by norm_num) (by decide)).mpr (by decide +kernel)
+
+/-! ### Level 32, products of two primes: the curves `C_{pq}` -/
+
+theorem leadB2_Sodd_33_ne_zero : OMAR2.Sodd 33 ≠ 0 := fun h ↦
+  absurd ((leadB2_Sodd_two_eq_zero_iff (p := 3) (q := 11) (by norm_num) (by norm_num) (by decide)
+    (by decide) (by decide) (by decide)).mp h) (by decide +kernel)
+
+theorem leadB2_Sodd_57_ne_zero : OMAR2.Sodd 57 ≠ 0 := fun h ↦
+  absurd ((leadB2_Sodd_two_eq_zero_iff (p := 3) (q := 19) (by norm_num) (by norm_num) (by decide)
+    (by decide) (by decide) (by decide)).mp h) (by decide +kernel)
+
+theorem leadB2_Sodd_145 : OMAR2.Sodd 145 = 0 :=
+  (leadB2_Sodd_two_eq_zero_iff (p := 5) (q := 29) (by norm_num) (by norm_num) (by decide)
+    (by decide) (by decide) (by decide)).mpr (by decide +kernel)
+
+theorem leadB2_Sodd_161 : OMAR2.Sodd 161 = 0 :=
+  (leadB2_Sodd_two_eq_zero_iff (p := 7) (q := 23) (by norm_num) (by norm_num) (by decide)
+    (by decide) (by decide) (by decide)).mpr (by decide +kernel)
+
+/-! ### The L-functions -/
+
+/-- **`L(C_41, 1) = 0`**: the L-function of `y² = x³ - 41² x` has an entire continuation that
+vanishes at `s = 1`. -/
+theorem leadB2_C41_L_one_eq_zero :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, ((-(((41 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 = 0 :=
+  leadB2_congruent_odd_L_one_eq_zero (n := 41) (Nat.prime_iff.mp (by norm_num)).squarefree
+    (by decide) (by decide) OMAR2.Sodd_41
+
+/-- **`L(C_34, 1) = 0`**: the L-function of `y² = x³ - 34² x` has an entire continuation that
+vanishes at `s = 1`. -/
+theorem leadB2_C34_L_one_eq_zero :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, ((-(((2 * 17 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 = 0 :=
+  leadB2_congruent_even_L_one_eq_zero (n := 17) (Nat.prime_iff.mp (by norm_num)).squarefree
+    (by decide) (by decide) OMAR2.Seven_17
+
+/-- **`L(C_65, 1) = 0`**: the L-function of `y² = x³ - 65² x` has an entire continuation that
+vanishes at `s = 1`. -/
+theorem leadB2_C65_L_one_eq_zero :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, ((-(((65 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 = 0 := by
+  have hsq : Squarefree (65 : ℕ) := by
+    have h : (65 : ℕ) = 5 * 13 := by norm_num
+    rw [h, Nat.squarefree_mul_iff]
+    exact ⟨by decide, (Nat.prime_iff.mp (by norm_num)).squarefree,
+      (Nat.prime_iff.mp (by norm_num)).squarefree⟩
+  exact leadB2_congruent_odd_L_one_eq_zero (n := 65) hsq (by decide) (by decide) OMAR2.Sodd_65
+
+/-- **`L(C_137, 1) = 0`**. -/
+theorem leadB2_C137_L_one_eq_zero :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, ((-(((137 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 = 0 :=
+  leadB2_congruent_odd_L_one_eq_zero (n := 137) (Nat.prime_iff.mp (by norm_num)).squarefree
+    (by decide) (by decide) leadB2_Sodd_137
+
+/-- **`L(C_113, 1) ≠ 0`**: the L-function of `y² = x³ - 113² x` has an entire continuation of
+order `0` at `s = 1` (a prime `p ≡ 1 (mod 8)`, out of reach of the parity argument). -/
+theorem leadB2_C113_order_zero :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, ((-(((113 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadB2_congruent_odd_order_zero (n := 113) (Nat.prime_iff.mp (by norm_num)).squarefree
+    (by decide) (by decide) leadB2_Sodd_113_ne_zero
+
+/-- **`L(C_17, 1) ≠ 0`**. -/
+theorem leadB2_C17_order_zero :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, ((-(((17 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadB2_congruent_odd_order_zero (n := 17) (Nat.prime_iff.mp (by norm_num)).squarefree
+    (by decide) (by decide) leadB2_Sodd_17_ne_zero
+
+end OMABL
+
+/-!
+The order of vanishing at `s = 1` of the L-functions of the congruent number curves of
+`N = 41, 34, 65` is exactly `2`, given that they vanish at `s = 1` (the stubs `OMAR2.Sodd_41`,
+`OMAR2.Seven_17`, `OMAR2.Sodd_65`); with the ranks (`OMART.leadT_finrank_C41`, `_C34`, `_C65`)
+this gives weak BSD for these three curves of rank `2`.
+
+Main results (namespace `OMAR2`):
+
+* `order_two_C41`, `order_two_C34`, `order_two_C65`: the L-function has an entire continuation
+  with a zero of order exactly `2` at `s = 1`;
+* `weakBSD_C41`, `weakBSD_C34`, `weakBSD_C65`: weak BSD for the three curves;
+* `leadO2_order_two_C41_of`, `leadO2_weakBSD_C41_of` (and the same for `34`, `65`): the same
+  statements with the vanishing `Sodd 41 = 0` (`Seven 17 = 0`, `Sodd 65 = 0`) as a hypothesis;
+  they do not depend on the stubs.
+
+Structure of the proof.
+
+* Stage A: the integrals `J2 a = ∫_1^∞ exp (-a t) (log t)² dt`. Integration by parts
+  (`leadO2_J2_eq`), the bound `J2 a ≤ 2 exp (-a) / a³` (`leadO2_J2_le`), and in the variable
+  `s = m t`: `J2 (κ m) = 2 / (κ m) * (K m - log m * G m)` with `K y = ∫_y^∞ exp (-κ s) log s / s ds`
+  and the exponential integral `G = OMAOR.leadO_G` (`leadO2_J2_eq_K`). `leadO2_diff`:
+  `x ^ (j + 1) l² / 2 ≤ (K j - K (j + 1)) - log j * (G j - G (j + 1)) ≤ x ^ j l² / 2` with
+  `x = exp (-κ)` and `l = log ((j + 1) / j)`.
+* Stage B: Hecke's argument. `leadO2_integral_theta_log_sq`: termwise integration of the theta
+  series against `(log t)²`. `leadO2_mellin_of_fe_even`: for an even functional equation the
+  Mellin transform `Λ` is entire, `Λ' 1 = 0` (functional equation `Λ (2 - s) = Λ s`) and
+  `Λ'' 1` is the Mellin transform of `(log t)² • F t` at `1` (differentiation under the integral
+  twice). `leadO2_order_two_of_deriv`: `Λ 1 = 0`, `Λ' 1 = 0`, `Λ'' 1 ≠ 0` give a zero of order
+  exactly `2`. `leadO2_order_two`: the criterion for a general sequence with `|c m| ≤ 3 m`:
+  if `∑ c m exp (-κ m) / m = 0` and `∑ c m J2 (κ m) > 0` then the order at `s = 1` is `2`;
+  `leadO2_twist_order_two`: the same for the curves `y² = x³ - D n² x`.
+* Stage C: the numerical criterion `leadO2_crit`. Two summations by parts (`OMAOR.leadO_abel`)
+  give `(κ / 2) ∑_{m < M} c m J2 (κ m) = ∑_{j < M} (Φ j * g j + D j * r j) + remainder`, where
+  `g j = G j - G (j + 1)`, `r j` is the second difference of Stage A, `D j = ∑_{m ≤ j} c m / m`
+  and `Φ j = ∑_{m ≤ j} (c m / m) log (j / m)` satisfies `Φ (j + 1) = Φ j + D j log ((j + 1) / j)`.
+  The numbers `Φ j` are enclosed by the rational recursions `leadO2_Plo`, `leadO2_Phi`, and the
+  certificate `leadO2_sum` is a rational lower bound for the main sum; the remainder and the tail
+  are bounded as in the criteria of `OMAOR`. The final inequalities between rational numbers are
+  closed terms, evaluated by the kernel (`decide +kernel`).
+* Stage D: `leadO2_order_two_odd`, `leadO2_order_two_even` (the criteria for the congruent number
+  curves of `n` and `2 n`, with the tables and the enclosures of `exp (-κ)` of `OMAOR`), and the
+  three curves.
+-/
+
+namespace OMAR2
+
+/-! ## Stage A: the integrals `J2 a = ∫_1^∞ exp (-a t) (log t)² dt` -/
+
+/-- The integral `∫_1^∞ exp (-a t) (log t)² dt`. -/
+noncomputable def leadO2_J2 (a : ℝ) : ℝ :=
+  ∫ t in Set.Ioi (1 : ℝ), Real.exp (-a * t) * Real.log t ^ 2
+
+lemma leadO2_J2_nonneg (a : ℝ) : 0 ≤ leadO2_J2 a :=
+  MeasureTheory.setIntegral_nonneg measurableSet_Ioi fun _ _ =>
+    mul_nonneg (Real.exp_pos _).le (sq_nonneg _)
+
+/-- For `t ≥ 1`: `exp (-a t) (log t)² ≤ (2 / a) exp (-(a / 2) t) log t`. -/
+lemma leadO2_exp_log_sq_le {a : ℝ} (ha : 0 < a) {t : ℝ} (ht : 1 ≤ t) :
+    Real.exp (-a * t) * Real.log t ^ 2 ≤ 2 / a * (Real.exp (-(a / 2) * t) * Real.log t) := by
+  have hlog0 : 0 ≤ Real.log t := Real.log_nonneg ht
+  have hlog1 : Real.log t ≤ t - 1 := Real.log_le_sub_one_of_pos (by linarith)
+  have he : Real.exp (-a * t) = Real.exp (-(a / 2) * t) * Real.exp (-(a / 2) * t) := by
+    rw [← Real.exp_add]
+    congr 1
+    ring
+  have hE : 0 < Real.exp (-(a / 2) * t) := Real.exp_pos _
+  have h1 : Real.exp (-(a / 2) * t) * Real.log t ≤ 2 / a := by
+    have h2 : a / 2 * (t - 1) + 1 ≤ Real.exp (a / 2 * (t - 1)) := Real.add_one_le_exp _
+    have h3 : Real.exp (a / 2 * (t - 1)) ≤ Real.exp (a / 2 * t) :=
+      Real.exp_le_exp.mpr (by nlinarith)
+    have h4 : Real.exp (-(a / 2) * t) * Real.exp (a / 2 * t) = 1 := by
+      rw [← Real.exp_add]
+      have e : -(a / 2) * t + a / 2 * t = 0 := by ring
+      rw [e, Real.exp_zero]
+    have h5 : Real.log t ≤ 2 / a * Real.exp (a / 2 * t) := by
+      have h6 : t - 1 ≤ 2 / a * Real.exp (a / 2 * t) := by
+        rw [div_mul_eq_mul_div, le_div_iff₀ ha]
+        nlinarith
+      linarith
+    calc Real.exp (-(a / 2) * t) * Real.log t
+        ≤ Real.exp (-(a / 2) * t) * (2 / a * Real.exp (a / 2 * t)) :=
+          mul_le_mul_of_nonneg_left h5 hE.le
+      _ = 2 / a * (Real.exp (-(a / 2) * t) * Real.exp (a / 2 * t)) := by ring
+      _ = 2 / a := by rw [h4, mul_one]
+  calc Real.exp (-a * t) * Real.log t ^ 2
+      = (Real.exp (-(a / 2) * t) * Real.log t) * (Real.exp (-(a / 2) * t) * Real.log t) := by
+        rw [he]
+        ring
+    _ ≤ 2 / a * (Real.exp (-(a / 2) * t) * Real.log t) :=
+        mul_le_mul_of_nonneg_right h1 (mul_nonneg hE.le hlog0)
+
+/-- The function `exp (-a t) (log t)²` is integrable on `(1, ∞)` for `a > 0`. -/
+lemma leadO2_integrableOn_exp_log_sq {a : ℝ} (ha : 0 < a) :
+    MeasureTheory.IntegrableOn (fun t : ℝ => Real.exp (-a * t) * Real.log t ^ 2)
+      (Set.Ioi 1) := by
+  refine MeasureTheory.Integrable.mono'
+    ((OMACM2.cm2Ia_integrableOn_exp_log (half_pos ha)).const_mul (2 / a)) ?_ ?_
+  · have hm : Measurable fun t : ℝ => Real.exp (-a * t) * Real.log t ^ 2 :=
+      (Real.measurable_exp.comp (measurable_const.mul measurable_id)).mul
+        (Real.measurable_log.pow_const 2)
+    exact hm.aestronglyMeasurable
+  · rw [MeasureTheory.ae_restrict_iff' measurableSet_Ioi]
+    refine Filter.Eventually.of_forall fun t ht => ?_
+    have ht1 : (1 : ℝ) < t := ht
+    rw [Real.norm_of_nonneg (mul_nonneg (Real.exp_pos _).le (sq_nonneg _))]
+    exact leadO2_exp_log_sq_le ha ht1.le
+
+/-- The function `exp (-a t) log t / t` is integrable on `(1, ∞)` for `a > 0`. -/
+lemma leadO2_integrableOn_exp_log_div {a : ℝ} (ha : 0 < a) :
+    MeasureTheory.IntegrableOn (fun t : ℝ => Real.exp (-a * t) * Real.log t / t)
+      (Set.Ioi 1) := by
+  refine MeasureTheory.Integrable.mono' (OMACM2.cm2Ia_integrableOn_exp_log ha) ?_ ?_
+  · have hm : Measurable fun t : ℝ => Real.exp (-a * t) * Real.log t / t :=
+      ((Real.measurable_exp.comp (measurable_const.mul measurable_id)).mul
+        Real.measurable_log).div measurable_id
+    exact hm.aestronglyMeasurable
+  · rw [MeasureTheory.ae_restrict_iff' measurableSet_Ioi]
+    refine Filter.Eventually.of_forall fun t ht => ?_
+    have ht1 : (1 : ℝ) < t := ht
+    have h0 : 0 ≤ Real.exp (-a * t) * Real.log t :=
+      mul_nonneg (Real.exp_pos _).le (Real.log_nonneg ht1.le)
+    rw [Real.norm_of_nonneg (div_nonneg h0 (by linarith))]
+    exact div_le_self h0 ht1.le
+
+lemma leadO2_tendsto_exp_log_sq {a : ℝ} (ha : 0 < a) :
+    Filter.Tendsto (fun t : ℝ => Real.exp (-a * t) * Real.log t ^ 2) Filter.atTop (nhds 0) := by
+  have h1 := (OMAOR.leadO_tendsto_exp_log (half_pos ha)).const_mul (2 / a)
+  rw [mul_zero] at h1
+  refine squeeze_zero' ?_ ?_ h1
+  · filter_upwards [Filter.eventually_ge_atTop (1 : ℝ)] with t _
+    exact mul_nonneg (Real.exp_pos _).le (sq_nonneg _)
+  · filter_upwards [Filter.eventually_ge_atTop (1 : ℝ)] with t ht
+    exact leadO2_exp_log_sq_le ha ht
+
+/-- Integration by parts:
+`∫_1^∞ exp (-a t) (log t)² dt = (2 / a) ∫_1^∞ exp (-a t) log t / t dt`. -/
+lemma leadO2_J2_eq {a : ℝ} (ha : 0 < a) :
+    leadO2_J2 a = 2 / a * ∫ t in Set.Ioi (1 : ℝ), Real.exp (-a * t) * Real.log t / t := by
+  have ha' : a ≠ 0 := ha.ne'
+  have hderiv : ∀ x ∈ Set.Ici (1 : ℝ),
+      HasDerivAt (fun t : ℝ => -(Real.exp (-a * t) * Real.log t ^ 2 / a))
+        (Real.exp (-a * x) * Real.log x ^ 2 -
+          2 / a * (Real.exp (-a * x) * Real.log x / x)) x := by
+    intro x hx
+    have hx1 : (1 : ℝ) ≤ x := hx
+    have hx0 : x ≠ 0 := by linarith
+    have h1 : HasDerivAt (fun t : ℝ => -a * t) (-a) x := hasDerivAt_const_mul (-a)
+    have h2 : HasDerivAt (fun t : ℝ => Real.exp (-a * t)) (Real.exp (-a * x) * (-a)) x := h1.exp
+    have h3 : HasDerivAt (fun t : ℝ => Real.log t ^ 2) (2 * Real.log x * x⁻¹) x := by
+      have h := (Real.hasDerivAt_log hx0).pow 2
+      refine h.congr_deriv ?_
+      norm_num
+    have h4 := ((h2.mul h3).div_const a).neg
+    refine h4.congr_deriv ?_
+    field_simp
+    ring
+  have hint1 := leadO2_integrableOn_exp_log_sq ha
+  have hint2 := (leadO2_integrableOn_exp_log_div ha).const_mul (2 / a)
+  have hlim : Filter.Tendsto (fun t : ℝ => -(Real.exp (-a * t) * Real.log t ^ 2 / a))
+      Filter.atTop (nhds 0) := by
+    have h := ((leadO2_tendsto_exp_log_sq ha).div_const a).neg
+    rw [zero_div, neg_zero] at h
+    exact h
+  have h := MeasureTheory.integral_Ioi_of_hasDerivAt_of_tendsto' hderiv (hint1.sub hint2) hlim
+  rw [MeasureTheory.integral_sub hint1 hint2, MeasureTheory.integral_const_mul] at h
+  unfold leadO2_J2
+  have e0 : (0 : ℝ) - -(Real.exp (-a * 1) * Real.log 1 ^ 2 / a) = 0 := by
+    rw [Real.log_one]
+    norm_num
+  rw [e0] at h
+  linarith
+
+/-- The upper bound `J2 a ≤ 2 exp (-a) / a³`. -/
+lemma leadO2_J2_le {a : ℝ} (ha : 0 < a) : leadO2_J2 a ≤ 2 * Real.exp (-a) / a ^ 3 := by
+  rw [leadO2_J2_eq ha]
+  have h1 : (∫ t in Set.Ioi (1 : ℝ), Real.exp (-a * t) * Real.log t / t) ≤
+      ∫ t in Set.Ioi (1 : ℝ), Real.exp (-a * t) * Real.log t := by
+    refine MeasureTheory.setIntegral_mono_on (leadO2_integrableOn_exp_log_div ha)
+      (OMACM2.cm2Ia_integrableOn_exp_log ha) measurableSet_Ioi fun t ht => ?_
+    have ht1 : (1 : ℝ) < t := ht
+    exact div_le_self (mul_nonneg (Real.exp_pos _).le (Real.log_nonneg ht1.le)) ht1.le
+  have h2 := OMACM2.cm2Ia_integral_exp_log_le ha
+  calc 2 / a * ∫ t in Set.Ioi (1 : ℝ), Real.exp (-a * t) * Real.log t / t
+      ≤ 2 / a * (Real.exp (-a) / a ^ 2) :=
+        mul_le_mul_of_nonneg_left (h1.trans h2) (by positivity)
+    _ = 2 * Real.exp (-a) / a ^ 3 := by
+        field_simp
+
+/-! ### The variable `s = m t` -/
+
+/-- The integral `∫_y^∞ exp (-κ s) log s / s ds`. -/
+noncomputable def leadO2_K (κ y : ℝ) : ℝ :=
+  ∫ s in Set.Ioi y, Real.exp (-κ * s) * Real.log s / s
+
+lemma leadO2_integrableOn_K {κ : ℝ} (hκ : 0 < κ) {y : ℝ} (hy : 1 ≤ y) :
+    MeasureTheory.IntegrableOn (fun s : ℝ => Real.exp (-κ * s) * Real.log s / s) (Set.Ioi y) :=
+  (leadO2_integrableOn_exp_log_div hκ).mono_set (Set.Ioi_subset_Ioi hy)
+
+/-- The integral `J2 (κ m)` in terms of the integrals `K` and `G` in the variable `s = m t`. -/
+lemma leadO2_J2_eq_K {κ : ℝ} (hκ : 0 < κ) {m : ℕ} (hm : 1 ≤ m) :
+    leadO2_J2 (κ * m) =
+      2 / (κ * m) * (leadO2_K κ m - Real.log m * OMAOR.leadO_G κ m) := by
+  have hm0 : (0 : ℝ) < m := by exact_mod_cast hm
+  have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast hm
+  rw [leadO2_J2_eq (mul_pos hκ hm0)]
+  congr 1
+  have h := MeasureTheory.integral_comp_mul_left_Ioi
+    (fun s : ℝ => Real.exp (-κ * s) * (Real.log s - Real.log m) / s) 1 hm0
+  have e : (∫ t in Set.Ioi (1 : ℝ), Real.exp (-(κ * m) * t) * Real.log t / t) =
+      (m : ℝ) * ∫ t in Set.Ioi (1 : ℝ),
+        Real.exp (-κ * (m * t)) * (Real.log (m * t) - Real.log m) / (m * t) := by
+    rw [← MeasureTheory.integral_const_mul]
+    refine MeasureTheory.setIntegral_congr_fun measurableSet_Ioi fun t ht => ?_
+    have ht1 : (1 : ℝ) < t := ht
+    have ht0 : t ≠ 0 := by linarith
+    show Real.exp (-(κ * m) * t) * Real.log t / t =
+      (m : ℝ) * (Real.exp (-κ * (m * t)) * (Real.log (m * t) - Real.log m) / (m * t))
+    rw [Real.log_mul hm0.ne' ht0, add_sub_cancel_left]
+    have e2 : -(κ * m) * t = -κ * (m * t) := by ring
+    rw [e2]
+    field_simp
+  have hsplit : (∫ s in Set.Ioi (m : ℝ),
+      Real.exp (-κ * s) * (Real.log s - Real.log m) / s) =
+        leadO2_K κ m - Real.log m * OMAOR.leadO_G κ m := by
+    unfold leadO2_K OMAOR.leadO_G
+    rw [← MeasureTheory.integral_const_mul, ← MeasureTheory.integral_sub
+      (leadO2_integrableOn_K hκ hm1)
+      ((OMAOR.leadO_integrableOn_exp_div hκ hm0).const_mul (Real.log m))]
+    refine MeasureTheory.setIntegral_congr_fun measurableSet_Ioi fun s _ => ?_
+    show Real.exp (-κ * s) * (Real.log s - Real.log m) / s =
+      Real.exp (-κ * s) * Real.log s / s - Real.log m * (Real.exp (-κ * s) / s)
+    ring
+  rw [e, h, mul_one, smul_eq_mul, hsplit]
+  field_simp
+
+lemma leadO2_K_succ {κ : ℝ} (hκ : 0 < κ) {y : ℝ} (hy : 1 ≤ y) :
+    leadO2_K κ y =
+      (∫ s in y..(y + 1), Real.exp (-κ * s) * Real.log s / s) + leadO2_K κ (y + 1) :=
+  (intervalIntegral.integral_interval_add_Ioi (leadO2_integrableOn_K hκ hy)
+    (leadO2_integrableOn_K hκ (by linarith))).symm
+
+/-- Bounds for the integral of `exp (-κ s) (log s - log y) / s` over an interval of length
+one. -/
+lemma leadO2_r_bounds {κ : ℝ} (hκ : 0 < κ) {y : ℝ} (hy : 0 < y) :
+    Real.exp (-κ * (y + 1)) * (Real.log ((y + 1) / y) ^ 2 / 2) ≤
+        ∫ s in y..(y + 1), Real.exp (-κ * s) * (Real.log s - Real.log y) / s ∧
+      (∫ s in y..(y + 1), Real.exp (-κ * s) * (Real.log s - Real.log y) / s) ≤
+        Real.exp (-κ * y) * (Real.log ((y + 1) / y) ^ 2 / 2) := by
+  have hy1 : y ≤ y + 1 := by linarith
+  have hne : ∀ s ∈ Set.uIcc y (y + 1), s ≠ 0 := by
+    intro s hs
+    rw [Set.uIcc_of_le hy1] at hs
+    exact (lt_of_lt_of_le hy hs.1).ne'
+  have hcw : ContinuousOn (fun s : ℝ => (Real.log s - Real.log y) / s) (Set.uIcc y (y + 1)) := by
+    refine ContinuousOn.div ?_ continuousOn_id hne
+    exact (Real.continuousOn_log.mono fun s hs =>
+      Set.mem_compl_singleton_iff.mpr (hne s hs)).sub continuousOn_const
+  have hce : Continuous (fun s : ℝ => Real.exp (-κ * s)) :=
+    Real.continuous_exp.comp (continuous_const.mul continuous_id)
+  have hIw : ∀ C : ℝ, IntervalIntegrable (fun s : ℝ => C * ((Real.log s - Real.log y) / s))
+      MeasureTheory.volume y (y + 1) :=
+    fun C => (continuousOn_const.mul hcw).intervalIntegrable
+  have hI : IntervalIntegrable (fun s : ℝ => Real.exp (-κ * s) * (Real.log s - Real.log y) / s)
+      MeasureTheory.volume y (y + 1) := by
+    have hc : ContinuousOn (fun s : ℝ => Real.exp (-κ * s) * (Real.log s - Real.log y) / s)
+        (Set.uIcc y (y + 1)) := by
+      simp only [mul_div_assoc]
+      exact hce.continuousOn.mul hcw
+    exact hc.intervalIntegrable
+  have hw : ∫ s in y..(y + 1), (Real.log s - Real.log y) / s =
+      Real.log ((y + 1) / y) ^ 2 / 2 := by
+    have hd : ∀ x ∈ Set.uIcc y (y + 1),
+        HasDerivAt (fun s : ℝ => (Real.log s - Real.log y) ^ 2 / 2)
+          ((Real.log x - Real.log y) / x) x := by
+      intro x hx
+      have hx0 : x ≠ 0 := hne x hx
+      have h1 := (((Real.hasDerivAt_log hx0).sub_const (Real.log y)).pow 2).div_const 2
+      refine h1.congr_deriv ?_
+      norm_num
+      field_simp
+    have hint : IntervalIntegrable (fun s : ℝ => (Real.log s - Real.log y) / s)
+        MeasureTheory.volume y (y + 1) := hcw.intervalIntegrable
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd hint,
+      Real.log_div (by linarith) hy.ne', sub_self]
+    ring
+  have hpt : ∀ s ∈ Set.Icc y (y + 1), 0 ≤ (Real.log s - Real.log y) / s := by
+    intro s hs
+    have hs0 : 0 < s := lt_of_lt_of_le hy hs.1
+    exact div_nonneg (sub_nonneg.mpr (Real.log_le_log hy hs.1)) hs0.le
+  constructor
+  · rw [← hw, ← intervalIntegral.integral_const_mul]
+    refine intervalIntegral.integral_mono_on hy1 (hIw _) hI fun s hs => ?_
+    rw [mul_div_assoc]
+    refine mul_le_mul_of_nonneg_right ?_ (hpt s hs)
+    exact Real.exp_le_exp.mpr (by nlinarith [hs.2])
+  · rw [← hw, ← intervalIntegral.integral_const_mul]
+    refine intervalIntegral.integral_mono_on hy1 hI (hIw _) fun s hs => ?_
+    rw [mul_div_assoc]
+    refine mul_le_mul_of_nonneg_right ?_ (hpt s hs)
+    exact Real.exp_le_exp.mpr (by nlinarith [hs.1])
+
+/-- The integral of `exp (-κ s) (log s - log y) / s` over `[y, y + 1]` in terms of the
+integrals defining `K` and `G`. -/
+lemma leadO2_r_eq (κ : ℝ) {y : ℝ} (hy : 0 < y) :
+    (∫ s in y..(y + 1), Real.exp (-κ * s) * (Real.log s - Real.log y) / s) =
+      (∫ s in y..(y + 1), Real.exp (-κ * s) * Real.log s / s) -
+        Real.log y * ∫ s in y..(y + 1), Real.exp (-κ * s) / s := by
+  have hy1 : y ≤ y + 1 := by linarith
+  have hne : ∀ s ∈ Set.uIcc y (y + 1), s ≠ 0 := by
+    intro s hs
+    rw [Set.uIcc_of_le hy1] at hs
+    exact (lt_of_lt_of_le hy hs.1).ne'
+  have hce : Continuous (fun s : ℝ => Real.exp (-κ * s)) :=
+    Real.continuous_exp.comp (continuous_const.mul continuous_id)
+  have hlog : ContinuousOn Real.log (Set.uIcc y (y + 1)) :=
+    Real.continuousOn_log.mono fun s hs => Set.mem_compl_singleton_iff.mpr (hne s hs)
+  have hI1 : IntervalIntegrable (fun s : ℝ => Real.exp (-κ * s) * Real.log s / s)
+      MeasureTheory.volume y (y + 1) :=
+    (ContinuousOn.div (hce.continuousOn.mul hlog) continuousOn_id hne).intervalIntegrable
+  have hI2 : IntervalIntegrable (fun s : ℝ => Real.log y * (Real.exp (-κ * s) / s))
+      MeasureTheory.volume y (y + 1) :=
+    (continuousOn_const.mul
+      (ContinuousOn.div hce.continuousOn continuousOn_id hne)).intervalIntegrable
+  rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_sub hI1 hI2]
+  refine intervalIntegral.integral_congr fun s _ => ?_
+  show Real.exp (-κ * s) * (Real.log s - Real.log y) / s =
+    Real.exp (-κ * s) * Real.log s / s - Real.log y * (Real.exp (-κ * s) / s)
+  ring
+
+/-- **The second differences at consecutive integers.** -/
+lemma leadO2_diff {κ : ℝ} (hκ : 0 < κ) {j : ℕ} (hj : 1 ≤ j) :
+    Real.exp (-κ) ^ (j + 1) * (Real.log (((j : ℝ) + 1) / j) ^ 2 / 2) ≤
+        (leadO2_K κ j - leadO2_K κ ((j + 1 : ℕ) : ℝ)) -
+          Real.log j * (OMAOR.leadO_G κ j - OMAOR.leadO_G κ ((j + 1 : ℕ) : ℝ)) ∧
+      (leadO2_K κ j - leadO2_K κ ((j + 1 : ℕ) : ℝ)) -
+          Real.log j * (OMAOR.leadO_G κ j - OMAOR.leadO_G κ ((j + 1 : ℕ) : ℝ)) ≤
+        Real.exp (-κ) ^ j * (Real.log (((j : ℝ) + 1) / j) ^ 2 / 2) := by
+  have hj0 : (0 : ℝ) < j := by exact_mod_cast hj
+  have hj1 : (1 : ℝ) ≤ j := by exact_mod_cast hj
+  have hK := leadO2_K_succ hκ hj1
+  have hG := OMAOR.leadO_G_succ hκ hj0
+  have hr := leadO2_r_eq κ hj0
+  obtain ⟨h1, h2⟩ := leadO2_r_bounds hκ hj0
+  have e1 : Real.exp (-κ * ((j : ℝ) + 1)) = Real.exp (-κ) ^ (j + 1) := by
+    rw [← OMAOR.leadO_exp_mul_nat]
+    push_cast
+    rfl
+  rw [e1] at h1
+  rw [OMAOR.leadO_exp_mul_nat] at h2
+  have hcast : ((j + 1 : ℕ) : ℝ) = (j : ℝ) + 1 := by
+    push_cast
+    rfl
+  have e2 : (leadO2_K κ j - leadO2_K κ ((j + 1 : ℕ) : ℝ)) -
+      Real.log j * (OMAOR.leadO_G κ j - OMAOR.leadO_G κ ((j + 1 : ℕ) : ℝ)) =
+        ∫ s in (j : ℝ)..((j : ℝ) + 1),
+          Real.exp (-κ * s) * (Real.log s - Real.log j) / s := by
+    rw [hcast, hr, hK, hG]
+    ring
+  rw [e2]
+  exact ⟨h1, h2⟩
+
+/-- Bounds for `K m - log m * G m = (κ m / 2) J2 (κ m)`. -/
+lemma leadO2_rho_bounds {κ : ℝ} (hκ : 0 < κ) {m : ℕ} (hm : 1 ≤ m) :
+    0 ≤ leadO2_K κ m - Real.log m * OMAOR.leadO_G κ m ∧
+      leadO2_K κ m - Real.log m * OMAOR.leadO_G κ m ≤ Real.exp (-κ) ^ m / (κ * m) ^ 2 := by
+  have hm0 : (0 : ℝ) < m := by exact_mod_cast hm
+  have ha : 0 < κ * m := mul_pos hκ hm0
+  have h1 := leadO2_J2_eq_K hκ hm
+  have h2 := leadO2_J2_nonneg (κ * m)
+  have h3 := leadO2_J2_le ha
+  have e3 : Real.exp (-(κ * m)) = Real.exp (-κ) ^ m := by
+    rw [← OMAOR.leadO_exp_mul_nat]
+    congr 1
+    ring
+  rw [e3] at h3
+  have e : leadO2_K κ m - Real.log m * OMAOR.leadO_G κ m = κ * m / 2 * leadO2_J2 (κ * m) := by
+    rw [h1]
+    field_simp
+  rw [e]
+  constructor
+  · positivity
+  · calc κ * m / 2 * leadO2_J2 (κ * m) ≤ κ * m / 2 * (2 * Real.exp (-κ) ^ m / (κ * m) ^ 3) :=
+          mul_le_mul_of_nonneg_left h3 (by positivity)
+      _ = Real.exp (-κ) ^ m / (κ * m) ^ 2 := by
+          field_simp
+
+/-! ## Stage B: Hecke's argument with root number `+1` and a double zero at `s = 1` -/
+
+/-- Each term of the series is integrable on `(1, ∞)`. -/
+lemma leadO2_integrable_term {c : ℕ → ℝ} {κ : ℝ} (hκ : 0 < κ)
+    (hbound : ∀ n : ℕ, |c n| ≤ 3 * n) (n : ℕ) :
+    MeasureTheory.Integrable (fun t : ℝ => c n * Real.exp (-κ * n * t) * Real.log t ^ 2)
+      (MeasureTheory.volume.restrict (Set.Ioi 1)) := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · have e : (fun t : ℝ => c 0 * Real.exp (-κ * ((0 : ℕ) : ℝ) * t) * Real.log t ^ 2) =
+        fun _ : ℝ => (0 : ℝ) := by
+      funext t
+      rw [OMACM8.cm8HE_c_zero hbound, zero_mul, zero_mul]
+    rw [e]
+    exact MeasureTheory.integrable_zero ℝ ℝ _
+  · have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+    have h := (leadO2_integrableOn_exp_log_sq (mul_pos hκ hn0)).const_mul (c n)
+    have e : (fun t : ℝ => c n * Real.exp (-κ * n * t) * Real.log t ^ 2) =
+        fun t : ℝ => c n * (Real.exp (-(κ * n) * t) * Real.log t ^ 2) := by
+      funext t
+      rw [neg_mul κ, mul_assoc]
+    rw [e]
+    exact h
+
+/-- The integral of the norm of a term. -/
+lemma leadO2_integral_norm_term (c : ℕ → ℝ) (κ : ℝ) (n : ℕ) :
+    ∫ t in Set.Ioi (1 : ℝ), ‖c n * Real.exp (-κ * n * t) * Real.log t ^ 2‖ =
+      |c n| * leadO2_J2 (κ * n) := by
+  unfold leadO2_J2
+  rw [← MeasureTheory.integral_const_mul]
+  refine MeasureTheory.setIntegral_congr_fun measurableSet_Ioi fun t _ => ?_
+  have h0 : 0 ≤ Real.exp (-(κ * n) * t) * Real.log t ^ 2 :=
+    mul_nonneg (Real.exp_pos _).le (sq_nonneg _)
+  show ‖c n * Real.exp (-κ * n * t) * Real.log t ^ 2‖ =
+    |c n| * (Real.exp (-(κ * n) * t) * Real.log t ^ 2)
+  rw [neg_mul κ, mul_assoc, norm_mul, Real.norm_eq_abs, Real.norm_of_nonneg h0]
+
+/-- A geometric majorant for the terms. -/
+lemma leadO2_abs_mul_J2_le {c : ℕ → ℝ} {κ : ℝ} (hκ : 0 < κ) (hbound : ∀ n : ℕ, |c n| ≤ 3 * n)
+    {n : ℕ} (hn : 1 ≤ n) :
+    |c n| * leadO2_J2 (κ * n) ≤ 6 / κ ^ 3 * (Real.exp (-κ) ^ n / n ^ 2) := by
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have h := leadO2_J2_le (mul_pos hκ hn0)
+  have e3 : Real.exp (-(κ * n)) = Real.exp (-κ) ^ n := by
+    rw [← OMAOR.leadO_exp_mul_nat]
+    congr 1
+    ring
+  rw [e3] at h
+  calc |c n| * leadO2_J2 (κ * n) ≤ (3 * n) * (2 * Real.exp (-κ) ^ n / (κ * n) ^ 3) :=
+        mul_le_mul (hbound n) h (leadO2_J2_nonneg _) (by positivity)
+    _ = 6 / κ ^ 3 * (Real.exp (-κ) ^ n / n ^ 2) := by
+        field_simp
+        ring
+
+/-- The series `∑ c n * ∫_1^∞ exp (-κ n t) (log t)² dt` converges absolutely. -/
+lemma leadO2_summable_J2 {c : ℕ → ℝ} {κ : ℝ} (hκ : 0 < κ) (hbound : ∀ n : ℕ, |c n| ≤ 3 * n) :
+    Summable fun n : ℕ ↦ c n * leadO2_J2 (κ * n) := by
+  have hx0 : 0 < Real.exp (-κ) := Real.exp_pos _
+  have hx1 : Real.exp (-κ) < 1 := by
+    have h := Real.exp_lt_exp.mpr (neg_lt_zero.mpr hκ)
+    rwa [Real.exp_zero] at h
+  refine Summable.of_norm_bounded
+    ((summable_geometric_of_lt_one hx0.le hx1).mul_left (6 / κ ^ 3)) fun n ↦ ?_
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · rw [OMACM8.cm8HE_c_zero hbound, zero_mul, norm_zero]
+    positivity
+  · have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (leadO2_J2_nonneg _)]
+    refine (leadO2_abs_mul_J2_le hκ hbound hn).trans ?_
+    gcongr
+    exact div_le_self (by positivity) (one_le_pow₀ hn1)
+
+/-- **Termwise integration of the theta series against the square of the logarithm.** -/
+theorem leadO2_integral_theta_log_sq {c : ℕ → ℝ} {κ : ℝ} (hκ : 0 < κ)
+    (hbound : ∀ n : ℕ, |c n| ≤ 3 * n) :
+    (∫ t in Set.Ioi (1 : ℝ), (∑' n : ℕ, c n * Real.exp (-κ * n * t)) * Real.log t ^ 2) =
+      ∑' n : ℕ, c n * leadO2_J2 (κ * n) := by
+  have hsum : Summable fun n : ℕ =>
+      ∫ t in Set.Ioi (1 : ℝ), ‖c n * Real.exp (-κ * n * t) * Real.log t ^ 2‖ := by
+    simp only [leadO2_integral_norm_term]
+    refine (leadO2_summable_J2 hκ hbound).abs.congr fun n ↦ ?_
+    rw [abs_mul, abs_of_nonneg (leadO2_J2_nonneg _)]
+  have h := MeasureTheory.integral_tsum_of_summable_integral_norm
+    (leadO2_integrable_term hκ hbound) hsum
+  simp only [_root_.tsum_mul_right] at h
+  rw [← h]
+  refine tsum_congr fun n => ?_
+  unfold leadO2_J2
+  rw [← MeasureTheory.integral_const_mul]
+  refine MeasureTheory.setIntegral_congr_fun measurableSet_Ioi fun t _ => ?_
+  show c n * Real.exp (-κ * n * t) * Real.log t ^ 2 =
+    c n * (Real.exp (-(κ * n) * t) * Real.log t ^ 2)
+  rw [neg_mul κ, mul_assoc]
+
+/-- Hecke, root number `+1`: a continuous function on the positive reals with rapid decay at
+infinity and an even weight two functional equation has an entire Mellin transform, whose
+derivative vanishes at `1` and whose second derivative at `1` is the Mellin transform of
+`(log t)² • F t` at `1`. -/
+lemma leadO2_mellin_of_fe_even {F : ℝ → ℂ} (hcont : ContinuousOn F (Set.Ioi 0))
+    (hfe : ∀ x : ℝ, 0 < x → F (1 / x) = ((x ^ (2 : ℝ) : ℝ) : ℂ) * F x)
+    (htop : ∀ r : ℝ, Asymptotics.IsBigO Filter.atTop F (fun x : ℝ => x ^ r)) :
+    Differentiable ℂ (mellin F) ∧ deriv (mellin F) 1 = 0 ∧
+      MellinConvergent (fun t : ℝ => Real.log t • (Real.log t • F t)) 1 ∧
+      deriv (deriv (mellin F)) 1 =
+        mellin (fun t : ℝ => Real.log t • (Real.log t • F t)) 1 := by
+  let P : WeakFEPair ℂ :=
+    { f := F
+      g := F
+      k := 2
+      ε := 1
+      f₀ := 0
+      g₀ := 0
+      hf_int := hcont.locallyIntegrableOn measurableSet_Ioi
+      hg_int := hcont.locallyIntegrableOn measurableSet_Ioi
+      hk := two_pos
+      hε := one_ne_zero
+      h_feq := fun x hx => by simpa using hfe x hx
+      hf_top := fun r => by simpa using htop r
+      hg_top := fun r => by simpa using htop r }
+  have hP : IsStrongFEPair P := ⟨rfl, rfl⟩
+  have hΛ : P.Λ = mellin F := hP.Λ_eq
+  have hΛ' : P.symm.Λ = mellin F := hP.symm_Λ_eq
+  have hdiff : Differentiable ℂ (mellin F) := by
+    have h := hP.differentiable_Λ
+    rw [hΛ] at h
+    exact h
+  -- the first derivative, everywhere
+  have hd1 : ∀ s : ℂ, HasDerivAt (mellin F) (mellin (fun t : ℝ => Real.log t • F t) s) s := by
+    intro s
+    exact (mellin_hasDerivAt_of_isBigO_rpow (a := s.re + 1) (b := s.re - 1) P.hf_int
+      (hP.hf_top (-(s.re + 1))) (by linarith) (hP.hf_zero (-(s.re - 1))) (by linarith)).2
+  have hderiv_eq : deriv (mellin F) = fun s : ℂ => mellin (fun t : ℝ => Real.log t • F t) s :=
+    funext fun s => (hd1 s).deriv
+  -- the second derivative at `1`
+  have hGint : MeasureTheory.LocallyIntegrableOn (fun t : ℝ => Real.log t • F t) (Set.Ioi 0) := by
+    have hc : ContinuousOn (fun t : ℝ => Real.log t • F t) (Set.Ioi 0) :=
+      (Real.continuousOn_log.mono fun t ht =>
+        Set.mem_compl_singleton_iff.mpr (ne_of_gt ht)).smul hcont
+    exact hc.locallyIntegrableOn measurableSet_Ioi
+  have hGtop : (fun t : ℝ => Real.log t • F t) =O[Filter.atTop] (· ^ (-(2 : ℝ))) :=
+    isBigO_rpow_top_log_smul (a := 3) (b := 2) (by norm_num) (hP.hf_top (-3))
+  have hGbot : (fun t : ℝ => Real.log t • F t) =O[nhdsWithin 0 (Set.Ioi 0)] (· ^ (-(0 : ℝ))) :=
+    isBigO_rpow_zero_log_smul (a := -1) (b := 0) (by norm_num) (hP.hf_zero (-(-1)))
+  have hd2 := mellin_hasDerivAt_of_isBigO_rpow (a := 2) (b := 0) (s := 1) hGint hGtop
+    (by simp) hGbot (by simp)
+  refine ⟨hdiff, ?_, hd2.1, ?_⟩
+  · -- the first derivative vanishes at `1` by the functional equation
+    have hfe2 : ∀ s : ℂ, mellin F (2 - s) = mellin F s := by
+      intro s
+      have h : mellin F (((2 : ℝ) : ℂ) - s) = (1 : ℂ) • mellin F s := by
+        have h' := P.functional_equation s
+        rw [hΛ, hΛ'] at h'
+        exact h'
+      rw [one_smul] at h
+      have e : ((2 : ℝ) : ℂ) = 2 := by norm_num
+      rw [e] at h
+      exact h
+    have h1 := hd1 1
+    have h3 : HasDerivAt (mellin F) (mellin (fun t : ℝ => Real.log t • F t) 1) (2 - 1) := by
+      have e : (2 : ℂ) - 1 = 1 := by norm_num
+      rw [e]
+      exact h1
+    have h2 := HasDerivAt.comp_const_sub (2 : ℂ) (1 : ℂ) h3
+    have h4 : (fun s : ℂ => mellin F (2 - s)) = mellin F := funext hfe2
+    rw [h4] at h2
+    have h5 := h2.unique h1
+    rw [h1.deriv]
+    linear_combination (-1 / 2 : ℂ) * h5
+  · rw [hderiv_eq]
+    exact hd2.2.deriv
+
+/-- The Mellin transform `Λ` of the theta series with an even functional equation: it is entire,
+`Λ' 1 = 0` and `Λ'' 1 = 2 ∑ c n * ∫_1^∞ exp (-κ n t) (log t)² dt`. -/
+lemma leadO2_mellin_theta {c : ℕ → ℝ} {κ : ℝ} (hκ : 0 < κ) (hbound : ∀ n : ℕ, |c n| ≤ 3 * n)
+    (hFE : ∀ t : ℝ, 0 < t → (∑' n : ℕ, c n * Real.exp (-κ * n / t)) =
+      t ^ 2 * ∑' n : ℕ, c n * Real.exp (-κ * n * t)) :
+    Differentiable ℂ
+        (mellin (fun t : ℝ => ((∑' n : ℕ, c n * Real.exp (-κ * n * t) : ℝ) : ℂ))) ∧
+      deriv (mellin (fun t : ℝ => ((∑' n : ℕ, c n * Real.exp (-κ * n * t) : ℝ) : ℂ))) 1 = 0 ∧
+      deriv (deriv (mellin (fun t : ℝ =>
+          ((∑' n : ℕ, c n * Real.exp (-κ * n * t) : ℝ) : ℂ)))) 1 =
+        ((2 * ∑' n : ℕ, c n * leadO2_J2 (κ * n) : ℝ) : ℂ) := by
+  obtain ⟨hdiff, hd1, hconv, hd2⟩ := leadO2_mellin_of_fe_even
+    (F := fun t : ℝ => ((∑' n : ℕ, c n * Real.exp (-κ * n * t) : ℝ) : ℂ))
+    (Complex.continuous_ofReal.comp_continuousOn (OMACM8.cm8HE_continuousOn_theta hκ hbound))
+    (fun x hx => by rw [OMACM8.cm8HE_theta_fe hFE hx, Real.rpow_two, Complex.ofReal_mul])
+    (OMACM8.cm8HE_theta_isBigO hκ hbound)
+  refine ⟨hdiff, hd1, ?_⟩
+  rw [hd2]
+  have hfun : (fun t : ℝ => ((t : ℂ) ^ ((1 : ℂ) - 1)) • (Real.log t • (Real.log t •
+      ((∑' n : ℕ, c n * Real.exp (-κ * n * t) : ℝ) : ℂ)))) =
+        fun t : ℝ =>
+          (((∑' n : ℕ, c n * Real.exp (-κ * n * t)) * Real.log t ^ 2 : ℝ) : ℂ) := by
+    funext t
+    rw [sub_self, Complex.cpow_zero, one_smul, Complex.real_smul, Complex.real_smul]
+    push_cast
+    ring
+  have hint : MeasureTheory.IntegrableOn (fun t : ℝ =>
+      (((∑' n : ℕ, c n * Real.exp (-κ * n * t)) * Real.log t ^ 2 : ℝ) : ℂ)) (Set.Ioi 0) := by
+    unfold MellinConvergent at hconv
+    rw [hfun] at hconv
+    exact hconv
+  have hintR : MeasureTheory.IntegrableOn (fun t : ℝ =>
+      (∑' n : ℕ, c n * Real.exp (-κ * n * t)) * Real.log t ^ 2) (Set.Ioi 0) := by
+    have h := hint.re
+    simp only [RCLike.re_to_complex, Complex.ofReal_re] at h
+    exact h
+  have hmel : mellin (fun t : ℝ => Real.log t • (Real.log t •
+      ((∑' n : ℕ, c n * Real.exp (-κ * n * t) : ℝ) : ℂ))) 1 =
+        ((∫ t in Set.Ioi (0 : ℝ),
+          (∑' n : ℕ, c n * Real.exp (-κ * n * t)) * Real.log t ^ 2 : ℝ) : ℂ) := by
+    unfold mellin
+    rw [hfun]
+    exact integral_ofReal
+  rw [hmel, OMACM2.cm2H_integral_Ioi_eq_two_mul hintR (fun x hx => ?_),
+    leadO2_integral_theta_log_sq hκ hbound]
+  show (∑' n : ℕ, c n * Real.exp (-κ * n * (1 / x))) * Real.log (1 / x) ^ 2 =
+    x ^ 2 * ((∑' n : ℕ, c n * Real.exp (-κ * n * x)) * Real.log x ^ 2)
+  rw [OMACM8.cm8HE_theta_fe hFE hx, one_div, Real.log_inv]
+  ring
+
+/-- A product `Λ * M` of entire functions with `Λ 1 = 0`, `Λ' 1 = 0`, `Λ'' 1 ≠ 0` and `M 1 ≠ 0`
+has a zero of order exactly `2` at `1`. -/
+lemma leadO2_order_two_of_deriv {Λ M : ℂ → ℂ} (hΛ : Differentiable ℂ Λ)
+    (hM : Differentiable ℂ M) (h0 : Λ 1 = 0) (h1 : deriv Λ 1 = 0)
+    (h2 : deriv (deriv Λ) 1 ≠ 0) (hM1 : M 1 ≠ 0) :
+    meromorphicOrderAt (fun s : ℂ => Λ s * M s) 1 = 2 := by
+  have hanΛ : AnalyticAt ℂ Λ 1 := hΛ.analyticAt 1
+  have hanM : AnalyticAt ℂ M 1 := hM.analyticAt 1
+  have han : AnalyticAt ℂ (fun s : ℂ => Λ s * M s) 1 := (hΛ.mul hM).analyticAt 1
+  have ho2 : analyticOrderAt (deriv (deriv Λ)) 1 = ((0 : ℕ) : ℕ∞) := by
+    rw [Nat.cast_zero]
+    exact hanΛ.deriv.deriv.analyticOrderAt_eq_zero.mpr h2
+  have ho1 : analyticOrderAt (deriv Λ) 1 = ((0 : ℕ) : ℕ∞) + 1 :=
+    (analyticOrderAt_deriv_eq_iff hanΛ.deriv h1).mpr ho2
+  have ho1' : analyticOrderAt (deriv Λ) 1 = ((1 : ℕ) : ℕ∞) := by
+    rw [ho1]
+    norm_num
+  have ho0 : analyticOrderAt Λ 1 = ((1 : ℕ) : ℕ∞) + 1 :=
+    (analyticOrderAt_deriv_eq_iff hanΛ h0).mpr ho1'
+  have hoM : analyticOrderAt M 1 = 0 := hanM.analyticOrderAt_eq_zero.mpr hM1
+  have ho : analyticOrderAt (fun s : ℂ => Λ s * M s) 1 = 2 := by
+    have h := analyticOrderAt_mul hanΛ hanM
+    rw [ho0, hoM] at h
+    have e : (Λ * M) = fun s : ℂ => Λ s * M s := rfl
+    rw [e] at h
+    rw [h]
+    norm_num
+  rw [han.meromorphicOrderAt_eq, ho]
+  rfl
+
+/-- **Hecke's argument, root number `+1`, with a criterion for a double zero.** If the theta-type
+series `g t = ∑ c m * exp (-κ m t)` satisfies `g (1 / t) = t ^ 2 * g t`, if
+`∑ c n * exp (-κ n) / n = 0` and if `∑ c n * ∫_1^∞ exp (-κ n t) (log t)² dt > 0`, then the
+Dirichlet series `∑ c m / m ^ s` extends to an entire function `L` with a zero of order exactly
+`2` at `s = 1`. -/
+theorem leadO2_order_two (c : ℕ → ℝ) (κ : ℝ) (hκ : 0 < κ) (hbound : ∀ m : ℕ, |c m| ≤ 3 * m)
+    (hFE : ∀ t : ℝ, 0 < t → (∑' m : ℕ, c m * Real.exp (-κ * m / t)) =
+      t ^ 2 * ∑' m : ℕ, c m * Real.exp (-κ * m * t))
+    (hzero : (∑' n : ℕ, c n * Real.exp (-κ * n) / n) = 0)
+    (hpos : 0 < ∑' n : ℕ, c n * leadO2_J2 (κ * n))
+    (hsum : ∀ s : ℂ, 3 / 2 < s.re → LSeriesSummable (fun m : ℕ ↦ (c m : ℂ)) s) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      (∀ s : ℂ, 3 / 2 < s.re → L s = LSeries (fun m : ℕ ↦ (c m : ℂ)) s) ∧
+      meromorphicOrderAt L 1 = 2 := by
+  have hκc : (κ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hκ.ne'
+  have hc0 : c 0 = 0 := OMACM8.cm8HE_c_zero hbound
+  obtain ⟨hdiff, hd1, hd2⟩ := leadO2_mellin_theta hκ hbound hFE
+  have hone : mellin (fun t : ℝ => ((∑' n : ℕ, c n * Real.exp (-κ * n * t) : ℝ) : ℂ)) 1 = 0 := by
+    rw [OMACM8.cm8HE_mellin_theta_one hκ hbound hFE, hzero, mul_zero, Complex.ofReal_zero]
+  have hMdiff : Differentiable ℂ (fun s : ℂ => (κ : ℂ) ^ s * (Complex.Gamma s)⁻¹) :=
+    (differentiable_id.const_cpow (Or.inl hκc)).mul Complex.differentiable_one_div_Gamma
+  refine ⟨fun s => mellin (fun t : ℝ => ((∑' n : ℕ, c n * Real.exp (-κ * n * t) : ℝ) : ℂ)) s *
+      ((κ : ℂ) ^ s * (Complex.Gamma s)⁻¹), hdiff.mul hMdiff, ?_, ?_⟩
+  · intro s hs
+    have hs0 : 0 < s.re := by linarith
+    have hG : Complex.Gamma s ≠ 0 := Complex.Gamma_ne_zero_of_re_pos hs0
+    have hpow : (κ : ℂ) ^ s ≠ 0 := by
+      rw [Ne, Complex.cpow_eq_zero_iff]
+      exact fun h => hκc h.1
+    show mellin (fun t : ℝ => ((∑' n : ℕ, c n * Real.exp (-κ * n * t) : ℝ) : ℂ)) s *
+      ((κ : ℂ) ^ s * (Complex.Gamma s)⁻¹) = _
+    rw [OMACM8.cm8HE_mellin_theta_eq hκ hc0 hbound hs0 (hsum s hs), Complex.cpow_neg]
+    field_simp
+  · refine leadO2_order_two_of_deriv hdiff hMdiff hone hd1 ?_ ?_
+    · rw [hd2]
+      exact Complex.ofReal_ne_zero.mpr (by linarith)
+    · show (κ : ℂ) ^ (1 : ℂ) * (Complex.Gamma 1)⁻¹ ≠ 0
+      rw [Complex.cpow_one, Complex.Gamma_one, inv_one, mul_one]
+      exact hκc
+
+/-- A zero of order exactly `2` at `s = 1` for a twisted curve, from the functional equation
+with sign `+1`, the vanishing at `s = 1` and the numerical criterion. -/
+theorem leadO2_twist_order_two (D : ℤ) (hD : D ∈ ({1, -1, 2, -2, 4, -4, 8, -8} : Finset ℤ))
+    (n : ℤ) (hn : Squarefree n) (hodd : Odd n) (hb : ∀ m : ℕ, |OMATW.baseCoeff D m| ≤ 3 * m)
+    (κ : ℝ) (hκ : 0 < κ)
+    (hFE : ∀ t : ℝ, 0 < t →
+      (∑' m : ℕ, ((OMATW.twCoeff D n m : ℤ) : ℝ) * Real.exp (-κ * m / t)) =
+        t ^ 2 * ∑' m : ℕ, ((OMATW.twCoeff D n m : ℤ) : ℝ) * Real.exp (-κ * m * t))
+    (hzero : (∑' m : ℕ, ((OMATW.twCoeff D n m : ℤ) : ℝ) * Real.exp (-κ * m) / m) = 0)
+    (hpos : 0 < ∑' m : ℕ, ((OMATW.twCoeff D n m : ℤ) : ℝ) * leadO2_J2 (κ * m)) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation (OMATW.ETw D n) L ∧ meromorphicOrderAt L 1 = 2 := by
+  obtain ⟨hsum, -⟩ := OMATW.exists_entire_twCoeff D hD n hn.ne_zero
+  obtain ⟨L, hLd, hLe, hL1⟩ := leadO2_order_two
+    (fun m : ℕ ↦ ((OMATW.twCoeff D n m : ℤ) : ℝ)) κ hκ (OMARN.leadN_twCoeff_bound D n hb) hFE
+    hzero hpos
+    (fun s hs ↦ by
+      rw [OMATW.cast_fun_eq]
+      exact hsum s hs)
+  refine ⟨L, hLd, ⟨fun x ↦ (hLd.analyticAt x).meromorphicAt, fun s hs ↦ ?_⟩, hL1⟩
+  rw [hLe s hs]
+  show LSeries (fun m : ℕ ↦ (((OMATW.twCoeff D n m : ℤ) : ℝ) : ℂ)) s =
+    LSeries ((↑) ∘ (OMATW.ETw D n).LFunction) s
+  congr 1
+  funext m
+  simp [OMATW.LFunction_ETw D hD n hn hodd m]
+
+/-! ## Stage C: the numerical criterion for the second derivative, with a certificate in `ℚ` -/
+
+/-- A rational lower bound for `Φ n = ∑_{m < n} (tab m / m) * log (n / m)`. -/
+def leadO2_Plo (tab : ℕ → ℤ) : ℕ → ℚ
+  | 0 => 0
+  | (n + 1) => leadO2_Plo tab n +
+      (if 0 ≤ OMAOR.leadO_D tab (n + 1) then OMAOR.leadO_D tab (n + 1) * OMAOR.leadO_llo n
+        else OMAOR.leadO_D tab (n + 1) * OMAOR.leadO_lhi n)
+
+/-- A rational upper bound for `Φ n = ∑_{m < n} (tab m / m) * log (n / m)`. -/
+def leadO2_Phi (tab : ℕ → ℤ) : ℕ → ℚ
+  | 0 => 0
+  | (n + 1) => leadO2_Phi tab n +
+      (if 0 ≤ OMAOR.leadO_D tab (n + 1) then OMAOR.leadO_D tab (n + 1) * OMAOR.leadO_lhi n
+        else OMAOR.leadO_D tab (n + 1) * OMAOR.leadO_llo n)
+
+/-- The certificate: a lower bound for
+`∑_{j < M} ∫_j^{j+1} exp (-κ s) (∑_{m ≤ j} (c m / m) log (s / m)) / s ds`. -/
+def leadO2_sum (tab : ℕ → ℤ) (xlo xhi : ℚ) : ℕ → ℚ
+  | 0 => 0
+  | (n + 1) => leadO2_sum tab xlo xhi n +
+      ((if 0 ≤ leadO2_Plo tab n then leadO2_Plo tab n * (xlo ^ (n + 1) * OMAOR.leadO_llo n)
+          else leadO2_Plo tab n * (xhi ^ n * OMAOR.leadO_lhi n)) +
+        (if 0 ≤ OMAOR.leadO_D tab (n + 1) then
+            OMAOR.leadO_D tab (n + 1) * (xlo ^ (n + 1) * (OMAOR.leadO_llo n ^ 2 / 2))
+          else OMAOR.leadO_D tab (n + 1) * (xhi ^ n * (OMAOR.leadO_lhi n ^ 2 / 2))))
+
+/-- The real numbers `Φ n = ∑_{m < n} d m * log (n / m)`. -/
+noncomputable def leadO2_PhiR (d : ℕ → ℝ) (n : ℕ) : ℝ :=
+  (∑ m ∈ Finset.range n, d m) * Real.log n - ∑ m ∈ Finset.range n, d m * Real.log m
+
+lemma leadO2_PhiR_zero (d : ℕ → ℝ) : leadO2_PhiR d 0 = 0 := by
+  simp [leadO2_PhiR]
+
+lemma leadO2_PhiR_one (d : ℕ → ℝ) : leadO2_PhiR d 1 = 0 := by
+  simp [leadO2_PhiR]
+
+lemma leadO2_PhiR_succ (d : ℕ → ℝ) {n : ℕ} (hn : 1 ≤ n) :
+    leadO2_PhiR d (n + 1) = leadO2_PhiR d n +
+      (∑ m ∈ Finset.range (n + 1), d m) * Real.log (((n : ℝ) + 1) / n) := by
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  unfold leadO2_PhiR
+  rw [Finset.sum_range_succ d n, Finset.sum_range_succ (fun m => d m * Real.log m) n,
+    Real.log_div (by positivity) hn0.ne']
+  push_cast
+  ring
+
+lemma leadO2_D_one (tab : ℕ → ℤ) : OMAOR.leadO_D tab (0 + 1) = 0 := by
+  show OMAOR.leadO_D tab 0 + (tab 0 : ℚ) / ((0 : ℕ) : ℚ) = 0
+  rw [Nat.cast_zero, div_zero, add_zero]
+  rfl
+
+/-- The rational recursions enclose the real numbers `Φ n`. -/
+lemma leadO2_Plo_le_Phi {c : ℕ → ℝ} (tab : ℕ → ℤ) (M : ℕ)
+    (htab : ∀ m < M, c m = (tab m : ℝ)) (n : ℕ) :
+    n ≤ M → ((leadO2_Plo tab n : ℚ) : ℝ) ≤ leadO2_PhiR (fun m => c m / m) n ∧
+      leadO2_PhiR (fun m => c m / m) n ≤ ((leadO2_Phi tab n : ℚ) : ℝ) := by
+  induction n with
+  | zero =>
+    intro _
+    rw [leadO2_PhiR_zero]
+    constructor <;> simp [leadO2_Plo, leadO2_Phi]
+  | succ n ih =>
+    intro hn
+    obtain ⟨ih1, ih2⟩ := ih (by omega)
+    have hD := OMAOR.leadO_D_eq (c := c) tab (n + 1) (fun m hm => htab m (by omega))
+    have e1 : leadO2_Plo tab (n + 1) = leadO2_Plo tab n +
+        (if 0 ≤ OMAOR.leadO_D tab (n + 1) then OMAOR.leadO_D tab (n + 1) * OMAOR.leadO_llo n
+          else OMAOR.leadO_D tab (n + 1) * OMAOR.leadO_lhi n) := rfl
+    have e2 : leadO2_Phi tab (n + 1) = leadO2_Phi tab n +
+        (if 0 ≤ OMAOR.leadO_D tab (n + 1) then OMAOR.leadO_D tab (n + 1) * OMAOR.leadO_lhi n
+          else OMAOR.leadO_D tab (n + 1) * OMAOR.leadO_llo n) := rfl
+    rcases Nat.eq_zero_or_pos n with rfl | hn1
+    · have hP1 : leadO2_Plo tab (0 + 1) = 0 := by
+        rw [e1, leadO2_D_one]
+        simp [leadO2_Plo]
+      have hP2 : leadO2_Phi tab (0 + 1) = 0 := by
+        rw [e2, leadO2_D_one]
+        simp [leadO2_Phi]
+      have hR : leadO2_PhiR (fun m => c m / m) (0 + 1) = 0 := leadO2_PhiR_one _
+      rw [hP1, hP2, hR]
+      simp
+    · have hR := leadO2_PhiR_succ (fun m => c m / m) hn1
+      rw [← hD] at hR
+      have l1 := OMAOR.leadO_llo_le hn1
+      have l2 := OMAOR.leadO_le_lhi hn1
+      rw [e1, e2, hR, Rat.cast_add, Rat.cast_add]
+      split_ifs with h
+      · have hd : (0 : ℝ) ≤ ((OMAOR.leadO_D tab (n + 1) : ℚ) : ℝ) := by exact_mod_cast h
+        rw [Rat.cast_mul, Rat.cast_mul]
+        have m1 := mul_le_mul_of_nonneg_left l1 hd
+        have m2 := mul_le_mul_of_nonneg_left l2 hd
+        constructor <;> linarith
+      · have hd : ((OMAOR.leadO_D tab (n + 1) : ℚ) : ℝ) ≤ 0 := by
+          exact_mod_cast (not_le.mp h).le
+        rw [Rat.cast_mul, Rat.cast_mul]
+        have m1 := mul_le_mul_of_nonpos_left l1 hd
+        have m2 := mul_le_mul_of_nonpos_left l2 hd
+        constructor <;> linarith
+
+/-- The certificate is a lower bound for the main sum. -/
+lemma leadO2_sum_le {c : ℕ → ℝ} {κ : ℝ} (hκ : 0 < κ) (tab : ℕ → ℤ) (xlo xhi : ℚ)
+    (hxlo0 : 0 ≤ xlo) (hxlo : (xlo : ℝ) ≤ Real.exp (-κ)) (hxhi : Real.exp (-κ) ≤ (xhi : ℝ))
+    (M : ℕ) (htab : ∀ m < M, c m = (tab m : ℝ)) :
+    ((leadO2_sum tab xlo xhi M : ℚ) : ℝ) ≤
+      ∑ j ∈ Finset.range M,
+        (leadO2_PhiR (fun m => c m / m) j *
+            (OMAOR.leadO_G κ (j : ℝ) - OMAOR.leadO_G κ ((j + 1 : ℕ) : ℝ)) +
+          (∑ m ∈ Finset.range (j + 1), c m / m) *
+            ((leadO2_K κ (j : ℝ) - leadO2_K κ ((j + 1 : ℕ) : ℝ)) -
+              Real.log j * (OMAOR.leadO_G κ (j : ℝ) - OMAOR.leadO_G κ ((j + 1 : ℕ) : ℝ)))) := by
+  have hxlo0' : (0 : ℝ) ≤ (xlo : ℝ) := by exact_mod_cast hxlo0
+  have hx0 : (0 : ℝ) ≤ Real.exp (-κ) := (Real.exp_pos _).le
+  induction M with
+  | zero => simp [leadO2_sum]
+  | succ M ih =>
+    rw [Finset.sum_range_succ]
+    have h1 := ih (fun m hm => htab m (by omega))
+    have hD := OMAOR.leadO_D_eq (c := c) tab (M + 1) htab
+    obtain ⟨p1, -⟩ := leadO2_Plo_le_Phi (c := c) tab (M + 1) htab M (by omega)
+    have e : leadO2_sum tab xlo xhi (M + 1) = leadO2_sum tab xlo xhi M +
+        ((if 0 ≤ leadO2_Plo tab M then leadO2_Plo tab M * (xlo ^ (M + 1) * OMAOR.leadO_llo M)
+            else leadO2_Plo tab M * (xhi ^ M * OMAOR.leadO_lhi M)) +
+          (if 0 ≤ OMAOR.leadO_D tab (M + 1) then
+              OMAOR.leadO_D tab (M + 1) * (xlo ^ (M + 1) * (OMAOR.leadO_llo M ^ 2 / 2))
+            else OMAOR.leadO_D tab (M + 1) * (xhi ^ M * (OMAOR.leadO_lhi M ^ 2 / 2)))) := rfl
+    rw [e, Rat.cast_add, Rat.cast_add, ← hD]
+    refine add_le_add h1 ?_
+    rcases Nat.eq_zero_or_pos M with rfl | hM
+    · have hP0 : leadO2_Plo tab 0 = 0 := rfl
+      rw [hP0, leadO2_D_one, leadO2_PhiR_zero]
+      simp
+    · obtain ⟨g1, g2⟩ := OMAOR.leadO_G_diff hκ hM
+      obtain ⟨r1, r2⟩ := leadO2_diff hκ hM
+      have l1 := OMAOR.leadO_llo_le hM
+      have l2 := OMAOR.leadO_le_lhi hM
+      have l0 := OMAOR.leadO_llo_nonneg M
+      have hlog0 : 0 ≤ Real.log (((M : ℝ) + 1) / M) := l0.trans l1
+      have hplo : (xlo : ℝ) ^ (M + 1) ≤ Real.exp (-κ) ^ (M + 1) :=
+        pow_le_pow_left₀ hxlo0' hxlo (M + 1)
+      have hphi : Real.exp (-κ) ^ M ≤ (xhi : ℝ) ^ M := pow_le_pow_left₀ hx0 hxhi M
+      -- the bounds for the difference of `G`
+      have hglo0 : (0 : ℝ) ≤ (xlo : ℝ) ^ (M + 1) * ((OMAOR.leadO_llo M : ℚ) : ℝ) :=
+        mul_nonneg (pow_nonneg hxlo0' _) l0
+      have hglo : (xlo : ℝ) ^ (M + 1) * ((OMAOR.leadO_llo M : ℚ) : ℝ) ≤
+          OMAOR.leadO_G κ (M : ℝ) - OMAOR.leadO_G κ ((M + 1 : ℕ) : ℝ) :=
+        (mul_le_mul hplo l1 l0 (pow_nonneg hx0 _)).trans g1
+      have hghi : OMAOR.leadO_G κ (M : ℝ) - OMAOR.leadO_G κ ((M + 1 : ℕ) : ℝ) ≤
+          (xhi : ℝ) ^ M * ((OMAOR.leadO_lhi M : ℚ) : ℝ) :=
+        g2.trans (mul_le_mul hphi l2 hlog0 (pow_nonneg (hx0.trans hxhi) _))
+      have hg0 : 0 ≤ OMAOR.leadO_G κ (M : ℝ) - OMAOR.leadO_G κ ((M + 1 : ℕ) : ℝ) :=
+        hglo0.trans hglo
+      -- the bounds for the second difference
+      have hsq1 : ((OMAOR.leadO_llo M : ℚ) : ℝ) ^ 2 / 2 ≤
+          Real.log (((M : ℝ) + 1) / M) ^ 2 / 2 :=
+        div_le_div_of_nonneg_right (pow_le_pow_left₀ l0 l1 2) (by norm_num)
+      have hsq2 : Real.log (((M : ℝ) + 1) / M) ^ 2 / 2 ≤
+          ((OMAOR.leadO_lhi M : ℚ) : ℝ) ^ 2 / 2 :=
+        div_le_div_of_nonneg_right (pow_le_pow_left₀ hlog0 l2 2) (by norm_num)
+      have hsq0 : (0 : ℝ) ≤ ((OMAOR.leadO_llo M : ℚ) : ℝ) ^ 2 / 2 := by positivity
+      have hrlo : (xlo : ℝ) ^ (M + 1) * (((OMAOR.leadO_llo M : ℚ) : ℝ) ^ 2 / 2) ≤
+          (leadO2_K κ (M : ℝ) - leadO2_K κ ((M + 1 : ℕ) : ℝ)) -
+            Real.log M * (OMAOR.leadO_G κ (M : ℝ) - OMAOR.leadO_G κ ((M + 1 : ℕ) : ℝ)) :=
+        (mul_le_mul hplo hsq1 hsq0 (pow_nonneg hx0 _)).trans r1
+      have hrhi : (leadO2_K κ (M : ℝ) - leadO2_K κ ((M + 1 : ℕ) : ℝ)) -
+            Real.log M * (OMAOR.leadO_G κ (M : ℝ) - OMAOR.leadO_G κ ((M + 1 : ℕ) : ℝ)) ≤
+          (xhi : ℝ) ^ M * (((OMAOR.leadO_lhi M : ℚ) : ℝ) ^ 2 / 2) :=
+        r2.trans (mul_le_mul hphi hsq2 (hsq0.trans hsq1) (pow_nonneg (hx0.trans hxhi) _))
+      refine add_le_add ?_ ?_
+      · -- the term with `Φ`
+        split_ifs with h
+        · have hp : (0 : ℝ) ≤ ((leadO2_Plo tab M : ℚ) : ℝ) := by exact_mod_cast h
+          rw [Rat.cast_mul, Rat.cast_mul, Rat.cast_pow]
+          exact mul_le_mul p1 hglo hglo0 (hp.trans p1)
+        · have hp : ((leadO2_Plo tab M : ℚ) : ℝ) ≤ 0 := by exact_mod_cast (not_le.mp h).le
+          rw [Rat.cast_mul, Rat.cast_mul, Rat.cast_pow]
+          have ha := mul_nonneg (sub_nonneg.mpr p1) hg0
+          have hb := mul_nonneg (neg_nonneg.mpr hp) (sub_nonneg.mpr hghi)
+          linarith
+      · -- the term with `D`
+        split_ifs with h
+        · have hd : (0 : ℝ) ≤ ((OMAOR.leadO_D tab (M + 1) : ℚ) : ℝ) := by exact_mod_cast h
+          rw [Rat.cast_mul, Rat.cast_mul, Rat.cast_pow, Rat.cast_div, Rat.cast_pow]
+          have := mul_le_mul_of_nonneg_left hrlo hd
+          simpa using this
+        · have hd : ((OMAOR.leadO_D tab (M + 1) : ℚ) : ℝ) ≤ 0 := by
+            exact_mod_cast (not_le.mp h).le
+          rw [Rat.cast_mul, Rat.cast_mul, Rat.cast_pow, Rat.cast_div, Rat.cast_pow]
+          have := mul_le_mul_of_nonpos_left hrhi hd
+          simpa using this
+
+/-- **The criterion for the positivity of the second derivative at `s = 1`.** Let `c` be
+supported on `n ≡ 1 (mod 4)` with `|c n| ≤ 3 n`, given by the table `tab` for `n < M`, and let
+`xlo ≤ exp (-κ) ≤ xhi` and `κlo ≤ κ`. If the certificate `leadO2_sum tab xlo xhi M` exceeds the
+bound for the remaining terms, then `∑ c n * ∫_1^∞ exp (-κ n t) (log t)² dt > 0`. -/
+theorem leadO2_crit {c : ℕ → ℝ} {κ : ℝ} (hκ : 0 < κ) (hbound : ∀ n : ℕ, |c n| ≤ 3 * n)
+    (hsupp : ∀ n : ℕ, n % 4 ≠ 1 → c n = 0) (tab : ℕ → ℤ) (M : ℕ) (hM : M % 4 = 1)
+    (htab : ∀ m < M, c m = (tab m : ℝ)) (xlo xhi κlo : ℚ) (hxlo0 : 0 ≤ xlo)
+    (hxlo : (xlo : ℝ) ≤ Real.exp (-κ)) (hxhi : Real.exp (-κ) ≤ (xhi : ℝ)) (hxhi1 : xhi < 1)
+    (hκlo0 : 0 < κlo) (hκlo : (κlo : ℝ) ≤ κ)
+    (hcheck : (max |leadO2_Plo tab M| |leadO2_Phi tab M| +
+        (|OMAOR.leadO_D tab M| + 3 / (1 - xhi ^ 4)) * (1 / (κlo * M))) *
+          (xhi ^ M / (κlo * M)) < leadO2_sum tab xlo xhi M) :
+    0 < ∑' n : ℕ, c n * leadO2_J2 (κ * n) := by
+  have hx0 : 0 < Real.exp (-κ) := Real.exp_pos _
+  have hxhi1' : ((xhi : ℚ) : ℝ) < 1 := by exact_mod_cast hxhi1
+  have hx1 : Real.exp (-κ) < 1 := lt_of_le_of_lt hxhi hxhi1'
+  have hκlo0' : (0 : ℝ) < (κlo : ℝ) := by exact_mod_cast hκlo0
+  have hM1 : 1 ≤ M := by omega
+  have hM0 : (0 : ℝ) < M := by exact_mod_cast hM1
+  have hs := leadO2_summable_J2 hκ hbound
+  -- each term in terms of the integrals `K` and `G`
+  have hterm_eq : ∀ n : ℕ, c n * leadO2_J2 (κ * n) =
+      2 / κ * (c n / n * leadO2_K κ (n : ℝ) -
+        c n / n * Real.log n * OMAOR.leadO_G κ (n : ℝ)) := by
+    intro n
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · rw [OMACM8.cm8HE_c_zero hbound]
+      simp
+    · have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+      rw [leadO2_J2_eq_K hκ hn]
+      field_simp
+  -- the tail
+  have htail := OMAOR.leadO_tail_geom hs hM (fun n hn => by rw [hsupp n hn, zero_mul]) hx0.le
+    hx1 (C := 6 / (κ ^ 3 * (M : ℝ) ^ 2))
+    (fun n hn => by
+      have hn1 : 1 ≤ n := hM1.trans hn
+      have hn0 : (0 : ℝ) < n := by exact_mod_cast hn1
+      have hMn : (M : ℝ) ≤ n := by exact_mod_cast hn
+      rw [abs_mul, abs_of_nonneg (leadO2_J2_nonneg _)]
+      refine (leadO2_abs_mul_J2_le hκ hbound hn1).trans ?_
+      have h1 : Real.exp (-κ) ^ n / (n : ℝ) ^ 2 ≤ Real.exp (-κ) ^ n / (M : ℝ) ^ 2 :=
+        div_le_div_of_nonneg_left (pow_pos hx0 n).le (by positivity)
+          (pow_le_pow_left₀ hM0.le hMn 2)
+      calc 6 / κ ^ 3 * (Real.exp (-κ) ^ n / (n : ℝ) ^ 2)
+          ≤ 6 / κ ^ 3 * (Real.exp (-κ) ^ n / (M : ℝ) ^ 2) :=
+            mul_le_mul_of_nonneg_left h1 (by positivity)
+        _ = 6 / (κ ^ 3 * (M : ℝ) ^ 2) * Real.exp (-κ) ^ n := by
+            field_simp)
+  -- the head, by two summations by parts
+  have hhead : ∑ n ∈ Finset.range M, c n * leadO2_J2 (κ * n) =
+      2 / κ * (∑ j ∈ Finset.range M,
+        (leadO2_PhiR (fun m => c m / m) j *
+            (OMAOR.leadO_G κ (j : ℝ) - OMAOR.leadO_G κ ((j + 1 : ℕ) : ℝ)) +
+          (∑ m ∈ Finset.range (j + 1), c m / m) *
+            ((leadO2_K κ (j : ℝ) - leadO2_K κ ((j + 1 : ℕ) : ℝ)) -
+              Real.log j * (OMAOR.leadO_G κ (j : ℝ) - OMAOR.leadO_G κ ((j + 1 : ℕ) : ℝ)))) +
+        ((∑ m ∈ Finset.range M, c m / m) *
+            (leadO2_K κ (M : ℝ) - Real.log M * OMAOR.leadO_G κ (M : ℝ)) +
+          leadO2_PhiR (fun m => c m / m) M * OMAOR.leadO_G κ (M : ℝ))) := by
+    have hA := OMAOR.leadO_abel (fun m => c m / m) (fun j => leadO2_K κ (j : ℝ)) M
+    have hB := OMAOR.leadO_abel (fun m => c m / m * Real.log m)
+      (fun j => OMAOR.leadO_G κ (j : ℝ)) M
+    have e1 : ∑ n ∈ Finset.range M, c n * leadO2_J2 (κ * n) =
+        2 / κ * (∑ m ∈ Finset.range M, c m / m * leadO2_K κ (m : ℝ) -
+          ∑ m ∈ Finset.range M, c m / m * Real.log m * OMAOR.leadO_G κ (m : ℝ)) := by
+      rw [← Finset.sum_sub_distrib, Finset.mul_sum]
+      exact Finset.sum_congr rfl fun n _ => hterm_eq n
+    have e2 : ∀ j : ℕ,
+        leadO2_PhiR (fun m => c m / m) j *
+            (OMAOR.leadO_G κ (j : ℝ) - OMAOR.leadO_G κ ((j + 1 : ℕ) : ℝ)) +
+          (∑ m ∈ Finset.range (j + 1), c m / m) *
+            ((leadO2_K κ (j : ℝ) - leadO2_K κ ((j + 1 : ℕ) : ℝ)) -
+              Real.log j * (OMAOR.leadO_G κ (j : ℝ) - OMAOR.leadO_G κ ((j + 1 : ℕ) : ℝ))) =
+        (∑ m ∈ Finset.range (j + 1), c m / m) *
+            (leadO2_K κ (j : ℝ) - leadO2_K κ ((j + 1 : ℕ) : ℝ)) -
+          (∑ m ∈ Finset.range (j + 1), c m / m * Real.log m) *
+            (OMAOR.leadO_G κ (j : ℝ) - OMAOR.leadO_G κ ((j + 1 : ℕ) : ℝ)) := by
+      intro j
+      unfold leadO2_PhiR
+      rw [Finset.sum_range_succ (fun m => c m / m) j,
+        Finset.sum_range_succ (fun m => c m / m * Real.log m) j]
+      ring
+    rw [e1, hA, hB, Finset.sum_congr rfl fun j _ => e2 j, Finset.sum_sub_distrib]
+    unfold leadO2_PhiR
+    ring
+  have hsum := leadO2_sum_le (c := c) hκ tab xlo xhi hxlo0 hxlo hxhi M htab
+  obtain ⟨p1, p2⟩ := leadO2_Plo_le_Phi (c := c) tab M htab M le_rfl
+  have hD := OMAOR.leadO_D_eq (c := c) tab M htab
+  obtain ⟨ρ0, ρ1⟩ := leadO2_rho_bounds hκ hM1
+  have hGM0 := OMAOR.leadO_G_nonneg κ hM0
+  have hGM1 := OMAOR.leadO_G_nat_le hκ hM1
+  -- the comparison with the rational bounds
+  have hxM : Real.exp (-κ) ^ M ≤ (xhi : ℝ) ^ M := pow_le_pow_left₀ hx0.le hxhi M
+  have hT : Real.exp (-κ) ^ M / (κ * M) ≤ (xhi : ℝ) ^ M / ((κlo : ℝ) * M) :=
+    div_le_div₀ (pow_nonneg (hx0.le.trans hxhi) M) hxM (by positivity)
+      (mul_le_mul_of_nonneg_right hκlo hM0.le)
+  have hT0 : 0 ≤ Real.exp (-κ) ^ M / (κ * M) := by positivity
+  have hV : 1 / (κ * M) ≤ 1 / ((κlo : ℝ) * M) :=
+    div_le_div_of_nonneg_left zero_le_one (by positivity)
+      (mul_le_mul_of_nonneg_right hκlo hM0.le)
+  have hV0 : 0 ≤ 1 / (κ * (M : ℝ)) := by positivity
+  have hTV : Real.exp (-κ) ^ M / (κ * M) * (1 / (κ * M)) ≤
+      (xhi : ℝ) ^ M / ((κlo : ℝ) * M) * (1 / ((κlo : ℝ) * M)) :=
+    mul_le_mul hT hV hV0 (hT0.trans hT)
+  have hx4 : Real.exp (-κ) ^ 4 ≤ (xhi : ℝ) ^ 4 := pow_le_pow_left₀ hx0.le hxhi 4
+  have hxhi4 : (xhi : ℝ) ^ 4 < 1 := pow_lt_one₀ (hx0.le.trans hxhi) hxhi1' (by norm_num)
+  have hW : 3 / (1 - Real.exp (-κ) ^ 4) ≤ 3 / (1 - (xhi : ℝ) ^ 4) :=
+    div_le_div_of_nonneg_left (by norm_num) (by linarith) (by linarith)
+  have hW0 : 0 ≤ 3 / (1 - Real.exp (-κ) ^ 4) := by
+    have : 0 < 1 - Real.exp (-κ) ^ 4 := by linarith
+    positivity
+  have hc : (((max |leadO2_Plo tab M| |leadO2_Phi tab M| +
+      (|OMAOR.leadO_D tab M| + 3 / (1 - xhi ^ 4)) * (1 / (κlo * M))) *
+        (xhi ^ M / (κlo * M)) : ℚ) : ℝ) < ((leadO2_sum tab xlo xhi M : ℚ) : ℝ) := by
+    exact_mod_cast hcheck
+  push_cast at hc
+  rw [hD] at hc
+  -- the term with `D`
+  have hDterm : -(|∑ m ∈ Finset.range M, c m / m| *
+      ((xhi : ℝ) ^ M / ((κlo : ℝ) * M) * (1 / ((κlo : ℝ) * M)))) ≤
+      (∑ m ∈ Finset.range M, c m / m) *
+        (leadO2_K κ (M : ℝ) - Real.log M * OMAOR.leadO_G κ (M : ℝ)) := by
+    have h1 := neg_abs_le ((∑ m ∈ Finset.range M, c m / m) *
+      (leadO2_K κ (M : ℝ) - Real.log M * OMAOR.leadO_G κ (M : ℝ)))
+    rw [abs_mul, abs_of_nonneg ρ0] at h1
+    have e : Real.exp (-κ) ^ M / (κ * M) ^ 2 =
+        Real.exp (-κ) ^ M / (κ * M) * (1 / (κ * M)) := by
+      field_simp
+    have h2 : leadO2_K κ (M : ℝ) - Real.log M * OMAOR.leadO_G κ (M : ℝ) ≤
+        (xhi : ℝ) ^ M / ((κlo : ℝ) * M) * (1 / ((κlo : ℝ) * M)) := by
+      rw [e] at ρ1
+      exact ρ1.trans hTV
+    have h3 := mul_le_mul_of_nonneg_left h2 (abs_nonneg (∑ m ∈ Finset.range M, c m / m))
+    linarith
+  -- the term with `Φ`
+  have hB : |leadO2_PhiR (fun m => c m / m) M| ≤
+      max |((leadO2_Plo tab M : ℚ) : ℝ)| |((leadO2_Phi tab M : ℚ) : ℝ)| :=
+    abs_le_max_abs_abs p1 p2
+  have hΦterm : -(max |((leadO2_Plo tab M : ℚ) : ℝ)| |((leadO2_Phi tab M : ℚ) : ℝ)| *
+      ((xhi : ℝ) ^ M / ((κlo : ℝ) * M))) ≤
+      leadO2_PhiR (fun m => c m / m) M * OMAOR.leadO_G κ (M : ℝ) := by
+    have h1 := neg_abs_le (leadO2_PhiR (fun m => c m / m) M * OMAOR.leadO_G κ (M : ℝ))
+    rw [abs_mul, abs_of_nonneg hGM0] at h1
+    have h2 : |leadO2_PhiR (fun m => c m / m) M| * OMAOR.leadO_G κ (M : ℝ) ≤
+        max |((leadO2_Plo tab M : ℚ) : ℝ)| |((leadO2_Phi tab M : ℚ) : ℝ)| *
+          ((xhi : ℝ) ^ M / ((κlo : ℝ) * M)) :=
+      mul_le_mul hB (hGM1.trans hT) hGM0 ((abs_nonneg _).trans hB)
+    linarith
+  -- the tail in the same shape
+  have htail' : -(2 / κ * (3 / (1 - (xhi : ℝ) ^ 4) *
+      ((xhi : ℝ) ^ M / ((κlo : ℝ) * M) * (1 / ((κlo : ℝ) * M))))) ≤
+      ∑' n : ℕ, c (n + M) * leadO2_J2 (κ * ((n + M : ℕ) : ℝ)) := by
+    refine le_trans ?_ htail
+    have e : 6 / (κ ^ 3 * (M : ℝ) ^ 2) * Real.exp (-κ) ^ M / (1 - Real.exp (-κ) ^ 4) =
+        2 / κ * (3 / (1 - Real.exp (-κ) ^ 4) *
+          (Real.exp (-κ) ^ M / (κ * M) * (1 / (κ * M)))) := by
+      have : (1 : ℝ) - Real.exp (-κ) ^ 4 ≠ 0 := by
+        have : 0 < 1 - Real.exp (-κ) ^ 4 := by linarith
+        exact this.ne'
+      field_simp
+      norm_num
+    rw [e, neg_le_neg_iff]
+    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+    exact mul_le_mul hW hTV (mul_nonneg hT0 hV0) (hW0.trans hW)
+  rw [← hs.sum_add_tsum_nat_add M, hhead]
+  have hq : 0 < 2 / κ := by positivity
+  generalize 2 / κ = q at hq htail' ⊢
+  have h1 := mul_le_mul_of_nonneg_left
+    (add_le_add hsum (add_le_add hDterm hΦterm)) hq.le
+  have h2 := mul_pos hq (sub_pos.mpr hc)
+  nlinarith [h1, h2, htail']
+
+/-! ## Stage D: the congruent number curves of `41`, `34` and `65` -/
+
+/-- **A zero of order exactly `2` at `s = 1` for the congruent number curve of an odd
+`n ≡ 1, 3 (mod 8)` with `Sodd n = 0`**, from a certificate computed in `ℚ` with a cutoff
+`M ≤ 1025`. -/
+theorem leadO2_order_two_odd (n : ℕ) (hn : Squarefree n) (hodd : Odd n)
+    (h8 : n % 8 = 1 ∨ n % 8 = 3) (hS : Sodd n = 0) (jac : ℕ → ℤ)
+    (hjac : ∀ m : ℕ, m % 4 = 1 → jacobiSym (n : ℤ) m = jac m) (M : ℕ)
+    (hM4 : M % 4 = 1) (hM : M ≤ 1025) (xlo xhi : ℚ)
+    (hxlo0 : 0 ≤ xlo) (hxhi1 : xhi < 1) (hk1 : OMAOR.leadO_khiOdd n ≤ 1)
+    (hxlo : xlo ≤ OMAOR.leadO_P4 (OMAOR.leadO_khiOdd n) - OMAOR.leadO_khiOdd n ^ 5 / 100)
+    (hxhi : OMAOR.leadO_P4 (OMAOR.leadO_kloOdd n) + OMAOR.leadO_kloOdd n ^ 5 / 100 ≤ xhi)
+    (hcheck : (max |leadO2_Plo (OMAOR.leadO_tabOdd jac) M| |leadO2_Phi (OMAOR.leadO_tabOdd jac) M| +
+        (|OMAOR.leadO_D (OMAOR.leadO_tabOdd jac) M| + 3 / (1 - xhi ^ 4)) *
+          (1 / (OMAOR.leadO_kloOdd n * M))) * (xhi ^ M / (OMAOR.leadO_kloOdd n * M)) <
+      leadO2_sum (OMAOR.leadO_tabOdd jac) xlo xhi M) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation (OMATW.ETw 1 (n : ℤ)) L ∧
+      meromorphicOrderAt L 1 = 2 := by
+  have hn0 : 0 < n := hodd.pos
+  have hbase : OMATW.baseCoeff 1 = OMACM8.cmTw := by norm_num [OMATW.baseCoeff]
+  have hs8 : 0 < Real.sqrt 8 := Real.sqrt_pos.mpr (by norm_num)
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn0
+  have hκ : 0 < Real.pi / ((n : ℝ) * Real.sqrt 8) := by positivity
+  have hb : ∀ m : ℕ, |OMATW.baseCoeff 1 m| ≤ 3 * m := fun m ↦ by
+    rw [hbase]
+    exact OMACM8.abs_cmTw_le m
+  obtain ⟨hk0, hk1'⟩ := OMAOR.leadO_kappa_odd hn0
+  have hklo0 : 0 < OMAOR.leadO_kloOdd n := by
+    unfold OMAOR.leadO_kloOdd
+    have : (0 : ℚ) < n := by exact_mod_cast hn0
+    positivity
+  obtain ⟨hx1, hx2⟩ := OMAOR.leadO_exp_bounds hklo0.le hk0 hk1' hk1 hxlo hxhi
+  exact leadO2_twist_order_two 1 (by decide) (n : ℤ) (Int.squarefree_natCast.mpr hn)
+    (by exact_mod_cast hodd) hb _ hκ
+    (fun t ht ↦ by
+      rw [OMARN.theta_fe_odd n hn hodd ht, if_pos (by omega), one_mul])
+    hS
+    (leadO2_crit hκ (OMARN.leadN_twCoeff_bound 1 _ hb)
+      (fun m hm ↦ OMARN.leadN_twCoeff_supp 1 (Or.inl rfl) _ hm)
+      (OMAOR.leadO_tabOdd jac) M hM4
+      (fun m hm => by
+        rw [OMAOR.leadO_twCoeff_one n jac hjac (lt_of_lt_of_le hm hM)]
+        rfl)
+      xlo xhi (OMAOR.leadO_kloOdd n) hxlo0 hx1 hx2 hxhi1 hklo0 hk0 hcheck)
+
+/-- **A zero of order exactly `2` at `s = 1` for the congruent number curve of `2 n`,
+`n ≡ 1 (mod 4)`, with `Seven n = 0`**, from a certificate computed in `ℚ` with a cutoff
+`M ≤ 1025`. -/
+theorem leadO2_order_two_even (n : ℕ) (hn : Squarefree n) (hodd : Odd n) (h4 : n % 4 = 1)
+    (hS : Seven n = 0) (jac : ℕ → ℤ)
+    (hjac : ∀ m : ℕ, m % 4 = 1 → jacobiSym (n : ℤ) m = jac m) (M : ℕ)
+    (hM4 : M % 4 = 1) (hM : M ≤ 1025) (xlo xhi : ℚ)
+    (hxlo0 : 0 ≤ xlo) (hxhi1 : xhi < 1) (hk1 : OMAOR.leadO_khiEven n ≤ 1)
+    (hxlo : xlo ≤ OMAOR.leadO_P4 (OMAOR.leadO_khiEven n) - OMAOR.leadO_khiEven n ^ 5 / 100)
+    (hxhi : OMAOR.leadO_P4 (OMAOR.leadO_kloEven n) + OMAOR.leadO_kloEven n ^ 5 / 100 ≤ xhi)
+    (hcheck : (max |leadO2_Plo (OMAOR.leadO_tabEven jac) M|
+          |leadO2_Phi (OMAOR.leadO_tabEven jac) M| +
+        (|OMAOR.leadO_D (OMAOR.leadO_tabEven jac) M| + 3 / (1 - xhi ^ 4)) *
+          (1 / (OMAOR.leadO_kloEven n * M))) * (xhi ^ M / (OMAOR.leadO_kloEven n * M)) <
+      leadO2_sum (OMAOR.leadO_tabEven jac) xlo xhi M) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation (OMATW.ETw 4 (n : ℤ)) L ∧
+      meromorphicOrderAt L 1 = 2 := by
+  have hn0 : 0 < n := hodd.pos
+  have hbase : OMATW.baseCoeff 4 = OMACM.cmCoeff := by norm_num [OMATW.baseCoeff]
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn0
+  have hκ : 0 < Real.pi / (4 * (n : ℝ)) := by positivity
+  have hb : ∀ m : ℕ, |OMATW.baseCoeff 4 m| ≤ 3 * m := fun m ↦ by
+    rw [hbase]
+    exact OMACM.abs_cmCoeff_le m
+  obtain ⟨hk0, hk1'⟩ := OMAOR.leadO_kappa_even hn0
+  have hklo0 : 0 < OMAOR.leadO_kloEven n := by
+    unfold OMAOR.leadO_kloEven
+    have : (0 : ℚ) < n := by exact_mod_cast hn0
+    positivity
+  obtain ⟨hx1, hx2⟩ := OMAOR.leadO_exp_bounds hklo0.le hk0 hk1' hk1 hxlo hxhi
+  exact leadO2_twist_order_two 4 (by decide) (n : ℤ) (Int.squarefree_natCast.mpr hn)
+    (by exact_mod_cast hodd) hb _ hκ
+    (fun t ht ↦ by
+      rw [OMARN.theta_fe_even n hn hodd ht, if_pos (by omega), one_mul])
+    hS
+    (leadO2_crit hκ (OMARN.leadN_twCoeff_bound 4 _ hb)
+      (fun m hm ↦ OMARN.leadN_twCoeff_supp 4 (Or.inr rfl) _ hm)
+      (OMAOR.leadO_tabEven jac) M hM4
+      (fun m hm => by
+        rw [OMAOR.leadO_twCoeff_four n jac hjac (lt_of_lt_of_le hm hM)]
+        rfl)
+      xlo xhi (OMAOR.leadO_kloEven n) hxlo0 hx1 hx2 hxhi1 hklo0 hk0 hcheck)
+
+/-- If the L-function of `y² = x³ - 1681 x` (the congruent number curve of `41`) vanishes at
+`s = 1`, in the form `Sodd 41 = 0`, then it has a zero of order exactly `2` there. -/
+theorem leadO2_order_two_C41_of (hS : Sodd 41 = 0) : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -1681, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 2 := by
+  have h := leadO2_order_two_odd 41
+    (by norm_num : Nat.Prime 41).squarefree
+    (by decide) (by decide) hS
+    (OMAOR.leadO_jacP 41)
+    (fun m hm => OMAOR.leadO_jacobi_prime (by norm_num : Nat.Prime 41) (by norm_num) hm)
+    201 (by norm_num) (by norm_num)
+    (2433182273 / 2500000000) (9732729273 / 10000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((41 : ℕ) : ℤ)) = (⟨0, 0, 0, -1681, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((41 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -1681, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- If the L-function of `y² = x³ - 1681 x` vanishes at `s = 1` (`Sodd 41 = 0`), then weak BSD
+holds for this curve: the rank and the order of vanishing at `s = 1` are both `2`. -/
+theorem leadO2_weakBSD_C41_of (hS : Sodd 41 = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -1681, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hL, hord⟩ := leadO2_order_two_C41_of hS
+  refine ⟨L, hL, ?_⟩
+  rw [hord, OMART.leadT_finrank_C41]
+  rfl
+
+/-- **The L-function of `y² = x³ - 1681 x`, the congruent number curve of `41`, has a zero of
+order exactly `2` at `s = 1`.** -/
+theorem order_two_C41 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -1681, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 2 :=
+  leadO2_order_two_C41_of Sodd_41
+
+/-- If the L-function of `y² = x³ - 1156 x` (the congruent number curve of `34`) vanishes at
+`s = 1`, in the form `Seven 17 = 0`, then it has a zero of order exactly `2` there. -/
+theorem leadO2_order_two_C34_of (hS : Seven 17 = 0) : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -1156, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 2 := by
+  have h := leadO2_order_two_even 17
+    (by norm_num : Nat.Prime 17).squarefree
+    (by decide) (by decide) hS
+    (OMAOR.leadO_jacP 17)
+    (fun m hm => OMAOR.leadO_jacobi_prime (by norm_num : Nat.Prime 17) (by norm_num) hm)
+    121 (by norm_num) (by norm_num)
+    (2387127677 / 2500000000) (9548510891 / 10000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 4 ((17 : ℕ) : ℤ)) = (⟨0, 0, 0, -1156, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(4 * ((17 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -1156, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- If the L-function of `y² = x³ - 1156 x` vanishes at `s = 1` (`Seven 17 = 0`), then weak BSD
+holds for this curve: the rank and the order of vanishing at `s = 1` are both `2`. -/
+theorem leadO2_weakBSD_C34_of (hS : Seven 17 = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -1156, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hL, hord⟩ := leadO2_order_two_C34_of hS
+  refine ⟨L, hL, ?_⟩
+  rw [hord, OMART.leadT_finrank_C34]
+  rfl
+
+/-- **The L-function of `y² = x³ - 1156 x`, the congruent number curve of `34`, has a zero of
+order exactly `2` at `s = 1`.** -/
+theorem order_two_C34 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -1156, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 2 :=
+  leadO2_order_two_C34_of Seven_17
+
+/-- If the L-function of `y² = x³ - 4225 x` (the congruent number curve of `65`) vanishes at
+`s = 1`, in the form `Sodd 65 = 0`, then it has a zero of order exactly `2` there. -/
+theorem leadO2_order_two_C65_of (hS : Sodd 65 = 0) : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -4225, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 2 := by
+  have h := leadO2_order_two_odd 65
+    (OMAOR.leadO_squarefree_mul Nat.prime_five (by norm_num : Nat.Prime 13)
+      (by norm_num))
+    (by decide) (by decide) hS
+    (fun m => OMAOR.leadO_jacP 5 m * OMAOR.leadO_jacP 13 m)
+    (fun m hm => OMAOR.leadO_jacobi_mul Nat.prime_five (by norm_num)
+      (by norm_num : Nat.Prime 13) (by norm_num) hm)
+    321 (by norm_num) (by norm_num)
+    (491528579 / 500000000) (1966114339 / 2000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((65 : ℕ) : ℤ)) = (⟨0, 0, 0, -4225, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((65 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -4225, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- If the L-function of `y² = x³ - 4225 x` vanishes at `s = 1` (`Sodd 65 = 0`), then weak BSD
+holds for this curve: the rank and the order of vanishing at `s = 1` are both `2`. -/
+theorem leadO2_weakBSD_C65_of (hS : Sodd 65 = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -4225, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hL, hord⟩ := leadO2_order_two_C65_of hS
+  refine ⟨L, hL, ?_⟩
+  rw [hord, OMART.leadT_finrank_C65]
+  rfl
+
+/-- **The L-function of `y² = x³ - 4225 x`, the congruent number curve of `65`, has a zero of
+order exactly `2` at `s = 1`.** -/
+theorem order_two_C65 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -4225, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 2 :=
+  leadO2_order_two_C65_of Sodd_65
+
+/-- **Weak BSD for `y² = x³ - 1681 x`, the congruent number curve of `41`**: the rank and the
+order of vanishing at `s = 1` are both `2`. -/
+theorem weakBSD_C41 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -1681, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hL, hord⟩ := order_two_C41
+  refine ⟨L, hL, ?_⟩
+  rw [hord, OMART.leadT_finrank_C41]
+  rfl
+
+/-- **Weak BSD for `y² = x³ - 1156 x`, the congruent number curve of `34`**: the rank and the
+order of vanishing at `s = 1` are both `2`. -/
+theorem weakBSD_C34 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -1156, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hL, hord⟩ := order_two_C34
+  refine ⟨L, hL, ?_⟩
+  rw [hord, OMART.leadT_finrank_C34]
+  rfl
+
+/-- **Weak BSD for `y² = x³ - 4225 x`, the congruent number curve of `65`**: the rank and the
+order of vanishing at `s = 1` are both `2`. -/
+theorem weakBSD_C65 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -4225, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hL, hord⟩ := order_two_C65
+  refine ⟨L, hL, ?_⟩
+  rw [hord, OMART.leadT_finrank_C65]
+  rfl
+
+end OMAR2
+
+namespace OMAR2F
+
+/-! ## The weak Birch and Swinnerton-Dyer conjecture in RANK 2: the congruent number curves of 34, 41, 65 -/
+
+/-- For `N = 34, 41, 65`: the group of rational points of `y² = x³ - N² x` has rank 2, and the L-function has a
+zero of order exactly 2 at `s = 1`. -/
+theorem rank_two_and_order_two :
+    (Module.finrank ℤ (WeierstrassCurve.Affine.Point
+        (⟨0, 0, 0, -1156, 0⟩ : WeierstrassCurve.Affine ℚ)) = 2 ∧
+      ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+        HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -1156, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+        meromorphicOrderAt L 1 = 2) ∧
+    (Module.finrank ℤ (WeierstrassCurve.Affine.Point
+        (⟨0, 0, 0, -1681, 0⟩ : WeierstrassCurve.Affine ℚ)) = 2 ∧
+      ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+        HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -1681, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+        meromorphicOrderAt L 1 = 2) ∧
+    (Module.finrank ℤ (WeierstrassCurve.Affine.Point
+        (⟨0, 0, 0, -4225, 0⟩ : WeierstrassCurve.Affine ℚ)) = 2 ∧
+      ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+        HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -4225, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+        meromorphicOrderAt L 1 = 2) :=
+  ⟨⟨OMART.leadT_finrank_C34, OMAR2.order_two_C34⟩, ⟨OMART.leadT_finrank_C41, OMAR2.order_two_C41⟩,
+    ⟨OMART.leadT_finrank_C65, OMAR2.order_two_C65⟩⟩
+
+/-- **Weak BSD for the congruent number curves of 34, 41 and 65 (rank 2).** -/
+theorem weakBSD_rank_two (N : ℕ) (hN : N = 34 ∨ N = 41 ∨ N = 65) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, ((-((N : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  rcases hN with rfl | rfl | rfl
+  · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) OMAR2.weakBSD_C34
+  · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) OMAR2.weakBSD_C41
+  · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) OMAR2.weakBSD_C65
+
+/-- **The weak Birch and Swinnerton-Dyer conjecture for the congruent number curve `y² = x³ - N² x` of EVERY
+squarefree `N < 100`** (ranks 0, 1 and 2). -/
+theorem weakBSD_congruent_lt_100 (N : ℕ) (hN : Squarefree N) (hlt : N < 100) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, ((-((N : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  by_cases h34 : N = 34
+  · exact weakBSD_rank_two N (Or.inl h34)
+  by_cases h41 : N = 41
+  · exact weakBSD_rank_two N (Or.inr (Or.inl h41))
+  by_cases h65 : N = 65
+  · exact weakBSD_rank_two N (Or.inr (Or.inr h65))
+  exact OMACN4.weakBSD_congruent_lt_100 N hN hlt h34 h41 h65
+
+/-- The ranks of these curves: 2 for `N = 34, 41, 65`; otherwise 1 if `N ≡ 5, 6, 7 (mod 8)` and 0 if
+`N ≡ 1, 2, 3 (mod 8)`. -/
+theorem finrank_congruent_lt_100 (N : ℕ) (hN : Squarefree N) (hlt : N < 100) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+        (⟨0, 0, 0, ((-((N : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ)) =
+      if N = 34 ∨ N = 41 ∨ N = 65 then 2 else if N % 8 = 5 ∨ N % 8 = 6 ∨ N % 8 = 7 then 1 else 0 := by
+  by_cases h34 : N = 34
+  · subst h34
+    rw [if_pos (Or.inl rfl), OMACN.finrank_congr (OMACN.curve_ext (b := -1156) (by norm_num))]
+    exact OMART.leadT_finrank_C34
+  by_cases h41 : N = 41
+  · subst h41
+    rw [if_pos (Or.inr (Or.inl rfl)), OMACN.finrank_congr (OMACN.curve_ext (b := -1681) (by norm_num))]
+    exact OMART.leadT_finrank_C41
+  by_cases h65 : N = 65
+  · subst h65
+    rw [if_pos (Or.inr (Or.inr rfl)), OMACN.finrank_congr (OMACN.curve_ext (b := -4225) (by norm_num))]
+    exact OMART.leadT_finrank_C65
+  rw [if_neg (by tauto)]
+  exact OMACN4.finrank_congruent_lt_100 N hN hlt h34 h41 h65
+
+end OMAR2F
