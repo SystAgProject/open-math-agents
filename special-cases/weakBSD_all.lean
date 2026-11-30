@@ -20,15 +20,31 @@ order at `s = 1` is the rank of `E(ℚ)`.
 * `OMAL256F.weakBSD_two_sq`, `OMAL256F.weakBSD_neg_eight_sq`: `y² = x³ + 2 n² x` and `y² = x³ - 8 n² x` for every
   squarefree `n` all of whose prime factors are `≡ 5 (mod 8)` (`OMAL256F.infinite_weakBSD_two_sq`).
 
-## Individual curves (ranks 0, 1 and 2)
+## Tables (ranks 0, 1 and 2)
 
 * `OMAR2F.weakBSD_congruent_lt_100`: the congruent number curve `y² = x³ - N² x` of EVERY squarefree `N < 100`;
   the ranks are in `OMAR2F.finrank_congruent_lt_100` (rank 2 for `N = 34, 41, 65`:
   `OMAR2F.rank_two_and_order_two`); companions `y² = x³ + 4 N² x` in `OMACN.weakBSD_congruent_table`;
-* `OMAR2JF.weakBSD_cube_37`, `OMAR2JF.weakBSD_cube_neg_61`: `y² = x³ + 37³` and `y² = x³ - 61³`, of rank 2
-  (`OMAR2JF.rank_two_and_order_two`; exact vanishing `OMAR2J.S36_37`, `OMAR2J.S144_61`);
+* `OMAJ0T.weakBSD_cube_prime_le_113`: `y² = x³ + p³` for every prime `5 ≤ p ≤ 113` except `p = 61`
+  (in particular every prime `5 ≤ p ≤ 59`: `OMAJ0T.weakBSD_cube_prime_le_59`);
+* `OMAJ0T.weakBSD_cube_neg_prime_le_157`: `y² = x³ - p³` for every prime `5 ≤ p ≤ 157` except `p = 37`
+  (in particular every prime `5 ≤ p ≤ 31`: `OMAJ0T.weakBSD_cube_neg_prime_le_31`).
+
+## Curves of rank 2 (ten)
+
+* `N = 34, 41, 65` above;
+* `OMAR2JF.weakBSD_cube_37`, `OMAR2JF.weakBSD_cube_neg_61`, `OMAR2JF.weakBSD_cube_193`,
+  `OMAR2JF.weakBSD_cube_neg_157`, `OMAR2JF.weakBSD_cube_349`, `OMAR2JF.weakBSD_cube_373`,
+  `OMAR2JF.weakBSD_cube_neg_397`: `y² = x³ + 37³`, `- 61³`, `+ 193³`, `- 157³`, `+ 349³`, `+ 373³`, `- 397³`
+  (rank 2 by descent with two independent points, exact vanishing of `L(1)` from modular symbols, and a zero
+  of order exactly 2).
+
+## Other individual curves
+
+* `OMAJ0T.weakBSD_cube_<p>`, `OMAJ0T.weakBSD_cube_neg_<p>` for `p = 13, 73, 97, 109, 181, 229, 241, 277, 337`
+  (rank 0 at primes `p ≡ 1 (mod 12)`: exact non-vanishing and first descent);
 * `OMAJ0F.weakBSD_E36`, `OMAJ0C.weakBSD_E144`, and the theorems `weakBSD_cube_<p>`, `weakBSD_cube_neg_<p>` of the
-  namespaces `OMAJ0C`, `OMAJ0C2`: `y² = x³ ± 1` and `y² = x³ ± p³` for small primes `p` (ranks 0 and 1);
+  namespaces `OMAJ0C`, `OMAJ0C2`: `y² = x³ ± 1` and `y² = x³ ± p³` for primes `p ≡ 7, 11 (mod 12)` (rank 1);
 * `OMAJ1728.weakBSD`: `y² = x³ - D x` for `D = ± 1, ± 2, ± 4, ± 8`.
 
 ## General theorems
@@ -37,8 +53,13 @@ order at `s = 1` is the rank of `E(ℚ)`.
   over `ℚ` with `j = 1728`, resp. `j = 0`, has an entire continuation (with quartic, resp. cubic, reciprocity);
 * `OMARN.leadN_congruentNumber_root_number`, `OMARN.leadN2_root_number_neg`, `OMARN.leadN2_root_number_pos`: the
   root numbers of all congruent number curves and of the twists of `y² = x³ ± 2 x`, `y² = x³ ± 8 x`;
+* exact central values: `OMABL.leadB3_S36_eq_zero_iff`, `OMABL.leadB3_S144_eq_zero_iff` (for the twists of
+  `y² = x³ ± 1` by a prime `p ≡ 1 (mod 4)`, `L(1) = 0` if and only if an explicitly computable integer
+  vanishes), and the analogous statements `OMABL.leadB2_Sodd_eq_zero_iff`, `OMABL.leadB2_Seven_eq_zero_iff`
+  for the congruent number curves of primes;
 * ranks by descent, for instance `OMAIS.leadI_finrank_cube_<p>`, `OMAIS.leadI_finrank_cube_neg_<p>`: the rank of
-  `y² = x³ ± p³` is `1` for every prime `p ≡ 7, 11 (mod 12)` below `400`.
+  `y² = x³ ± p³` is `1` for every prime `p ≡ 7, 11 (mod 12)` below `400`; `OMAIS.leadI_finrank_cube_zero_of_no_root`:
+  rank `0` for `p ≡ 1 (mod 4)` when two quartic polynomials have no root modulo `p`.
 
 The parts follow in the order in which they were proved; each begins with its own description.
 -/
@@ -82486,3 +82507,1925 @@ theorem rank_two_and_order_two :
 end OMAR2JF
 
 end PartR2JGlue
+
+section PartLeadIR
+
+namespace OMAIS
+
+/-! Part R (supplement, third round, not requested): further curves `y² = x³ ± p³` of rank `2`.
+
+The same criterion as in Part Q (`leadI_finrank_cube_eq_two`), for the other primes `p ≡ 1`
+modulo `12` below `400` for which the two points were found:
+
+* `y² = x³ + p³` for `p = 193, 349, 373`;
+* `y² = x³ - p³` for `p = 157, 397`.
+
+For a prime `p ≡ 1` modulo `12` and `d = ε p`, the first point has `X₁ = p M² / e²` (or
+`3 p e² / M²`, its translate by the point of order two) with `p N² = M⁴ - 3 ε M² e² + 3 e⁴`, and
+the second point is the image, under the isogeny of Part B, of the point `X = p M² / e²` of the
+isogenous curve, with `p N² = M⁴ + 6 ε M² e² - 3 e⁴`; here `w₀ = p N / (2 M e)`.
+
+For the other curves `y² = x³ ± p³` with `p ≡ 1` modulo `12`, `p < 400` (that is, all of them
+except these and the two curves of Part Q), neither equation has a solution with
+`M, e ≤ 10000`.
+-/
+
+/-- The curve `y² = x³ - 157³` has rank `2`: the points `(1430113 / 6084, 1432969615 / 474552)` and
+`(34697 / 64, 6384091 / 512)`. -/
+theorem leadI_finrank_cube_neg_157_two :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -3869893⟩ : WeierstrassCurve.Affine ℚ)) = 2 := by
+  have h := leadI_finrank_cube_eq_two (p := 157) (by norm_num) (by norm_num) (ε := (-1))
+    (by norm_num) (X₁ := 474925 / 6084) (y₁ := 1432969615 / 474552) (by norm_num) (by norm_num)
+    (by norm_num) (w₀ := 157 / 8) (y₀ := 6384091 / 512) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num)
+  rwa [leadI_curve_congr (c' := (-3869893 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ + 193³` has rank `2`: the points `(386 / 25, 335241 / 125)` and
+`(32424 / 25, 5848093 / 125)`. -/
+theorem leadI_finrank_cube_193_two :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 7189057⟩ : WeierstrassCurve.Affine ℚ)) = 2 := by
+  have h := leadI_finrank_cube_eq_two (p := 193) (by norm_num) (by norm_num) (ε := 1) (by norm_num)
+    (X₁ := 5211 / 25) (y₁ := 335241 / 125) (by norm_num) (by norm_num) (by norm_num) (w₀ := 193 / 5)
+    (y₀ := 5848093 / 125) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  rwa [leadI_curve_congr (c' := (7189057 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ + 349³` has rank `2`: the points
+`(-108933719 / 324900, 406477829429 / 185193000)` and `(99465 / 64, 31546459 / 512)`. -/
+theorem leadI_finrank_cube_349_two :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 42508549⟩ : WeierstrassCurve.Affine ℚ)) = 2 := by
+  have h := leadI_finrank_cube_eq_two (p := 349) (by norm_num) (by norm_num) (ε := 1) (by norm_num)
+    (X₁ := 4456381 / 324900) (y₁ := 406477829429 / 185193000) (by norm_num) (by norm_num)
+    (by norm_num) (w₀ := 349 / 8) (y₀ := 31546459 / 512) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num)
+  rwa [leadI_curve_congr (c' := (42508549 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ + 373³` has rank `2`: the points `(-4849 / 25, 834774 / 125)` and
+`(956072481 / 6400, 29562164563121 / 512000)`. -/
+theorem leadI_finrank_cube_373_two :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 51895117⟩ : WeierstrassCurve.Affine ℚ)) = 2 := by
+  have h := leadI_finrank_cube_eq_two (p := 373) (by norm_num) (by norm_num) (ε := 1) (by norm_num)
+    (X₁ := 4476 / 25) (y₁ := 834774 / 125) (by norm_num) (by norm_num) (by norm_num)
+    (w₀ := 30959 / 80) (y₀ := 29562164563121 / 512000) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num)
+  rwa [leadI_curve_congr (c' := (51895117 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ - 397³` has rank `2`: the points `(2215657 / 4356, 2388564395 / 287496)` and
+`(1072297 / 2304, 683865451 / 110592)`. -/
+theorem leadI_finrank_cube_neg_397_two :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -62570773⟩ : WeierstrassCurve.Affine ℚ)) = 2 := by
+  have h := leadI_finrank_cube_eq_two (p := 397) (by norm_num) (by norm_num) (ε := (-1))
+    (by norm_num) (X₁ := 486325 / 4356) (y₁ := 2388564395 / 287496) (by norm_num) (by norm_num)
+    (by norm_num) (w₀ := 397 / 48) (y₀ := 683865451 / 110592) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
+  rwa [leadI_curve_congr (c' := (-62570773 : ℚ)) (by norm_num)] at h
+
+end OMAIS
+
+end PartLeadIR
+
+section PartLeadIS
+
+namespace OMAIS
+
+/-! Part S (supplement, fourth round): rank `0` by the first descent, for primes `p ≡ 1` modulo
+`4`.
+
+For a prime `p` and `d = ± p`, the nontrivial classes of the descent by 2-isogeny on
+`y² = x³ + d³` lead to the equations `p N² = M⁴ - 3 ε M² e² + 3 e⁴` (the curve) and
+`p N² = M⁴ + 6 ε M² e² - 3 e⁴`, `p N² = M⁴ - 6 ε M² e² - 3 e⁴` (the isogenous curve). They have
+no solution as soon as the polynomials `m⁴ - 3 ε m² + 3`, `m⁴ + 6 ε m² - 3` and `m⁴ - 6 ε m² - 3`
+have no root modulo `p`; for `p ≡ 1` modulo `4` the sign `ε` does not matter, because `-1` is a
+square modulo `p`.
+
+* `leadI_finrank_cube_sign_of_no_root`: the rank of `y² = x³ + (ε p)³` is `0` if the three
+  polynomials have no root modulo `p`.
+* `leadI_finrank_cube_zero_of_no_root`: **for a prime `p ≡ 1` modulo `4` such that
+  `m⁴ - 3 m² + 3` and `m⁴ + 6 m² - 3` have no root modulo `p`, the ranks of `y² = x³ + p³` and of
+  `y² = x³ - p³` are `0`.** (For `p ≡ 5` modulo `12` the hypothesis holds: this is the family of
+  Part C. For `p ≡ 1` modulo `12` it says that `-3` is not a fourth power modulo `p` and that
+  `-3 + 2 √3` is not a square modulo `p`.)
+* `leadI_finrank_cube_13_zero`, `leadI_finrank_cube_73_zero`, `leadI_finrank_cube_97_zero`,
+  `leadI_finrank_cube_neg_13_zero`, `leadI_finrank_cube_neg_73_zero`,
+  `leadI_finrank_cube_neg_97_zero`, `leadI_finrank_cube_neg_109_zero`: **the curves
+  `y² = x³ + p³`, `p = 13, 73, 97`, and `y² = x³ - p³`, `p = 13, 73, 97, 109`, have rank `0`.**
+
+The hypothesis fails for `p = 37` and `p = 61` (the polynomials have roots modulo `p`, and the
+equations are soluble modulo every integer): the curves `y² = x³ - 37³` and `y² = x³ + 61³` are
+not covered by this part.
+-/
+
+open WeierstrassCurve.Affine
+
+/-! ### Congruences modulo a prime -/
+
+section leadI_no_root
+
+variable {p : ℕ} [Fact p.Prime]
+
+/-- If `m⁴ + c₁ m² + c₂` has no root modulo `p`, then `a⁴ + c₁ a² b² + c₂ b⁴ = 0` has only the
+trivial solution modulo `p`. -/
+lemma leadI_zmod_of_no_root {c₁ c₂ : ZMod p} (h : ∀ m : ZMod p, m ^ 4 + c₁ * m ^ 2 + c₂ ≠ 0)
+    (a b : ZMod p) (hab : a ^ 4 + c₁ * a ^ 2 * b ^ 2 + c₂ * b ^ 4 = 0) : a = 0 ∧ b = 0 := by
+  have hb : b = 0 := by
+    by_contra hb
+    refine h (a / b) ?_
+    have hb4 : b ^ 4 ≠ 0 := pow_ne_zero 4 hb
+    refine mul_right_cancel₀ hb4 ?_
+    rw [zero_mul]
+    have e : ((a / b) ^ 4 + c₁ * (a / b) ^ 2 + c₂) * b ^ 4 =
+        a ^ 4 + c₁ * a ^ 2 * b ^ 2 + c₂ * b ^ 4 := by
+      field_simp
+    rw [e]
+    exact hab
+  subst hb
+  have ha : a ^ 4 = 0 := by linear_combination hab
+  exact ⟨pow_eq_zero_iff (by norm_num) |>.mp ha, rfl⟩
+
+/-- If `m⁴ + c₁ m² + c₂` has no root modulo `p`, then `c₂ a⁴ + c₁ a² b² + b⁴ = 0` has only the
+trivial solution modulo `p`. -/
+lemma leadI_zmod_of_no_root' {c₁ c₂ : ZMod p} (h : ∀ m : ZMod p, m ^ 4 + c₁ * m ^ 2 + c₂ ≠ 0)
+    (a b : ZMod p) (hab : c₂ * a ^ 4 + c₁ * a ^ 2 * b ^ 2 + b ^ 4 = 0) : a = 0 ∧ b = 0 :=
+  (leadI_zmod_of_no_root h b a (by linear_combination hab)).symm
+
+end leadI_no_root
+
+/-! ### The classes -/
+
+/-- The classes on the curve `y² = X (X² - 3 d X + 3 d²)`, `d = ε p` with `ε = ± 1`: if
+`m⁴ - 3 ε m² + 3` has no root modulo the prime `p`, the `X`-coordinate of a rational point with
+`X ≠ 0` is a square or three times a square. -/
+lemma leadI_class_E_of_no_root {p : ℕ} (hp : p.Prime) {ε : ℤ} (hε : ε ^ 2 = 1)
+    (hz : ∀ m : ZMod p, m ^ 4 + (-3 * (ε : ZMod p)) * m ^ 2 + 3 ≠ 0) (X y : ℚ)
+    (h : y ^ 2 = X * (X ^ 2 - 3 * (ε * p) * X + 3 * (p : ℚ) ^ 2)) (hX : X ≠ 0) :
+    IsSquare X ∨ IsSquare (3 * X) := by
+  haveI := Fact.mk hp
+  have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have hy' : y ^ 2 = X * (X ^ 2 + (-3 * (ε * p)) * X + 3 * (p : ℚ) ^ 2) := by rw [h]; ring
+  rcases leadI_class_E_gen hp hε X y h hX with h1 | h1 | h1 | h1
+  · exact Or.inl h1
+  · exact Or.inr h1
+  · -- the class of `p`: the quartic `w² = p u⁴ - 3 d u² + 3 p`
+    exfalso
+    obtain ⟨v, hv⟩ := OMARK.leadR_eq_mul_sq_of_isSquare (a := (p : ℚ)) hp0 h1
+    have hq := leadI_quartic_point (c := (p : ℚ)) (B' := 3 * (p : ℚ)) hp0 (by ring) hy' hX hv
+    refine leadI_quartic_mod hp (A' := 1) (C' := -3 * ε) (B' := 3)
+      (fun a b hab ↦ leadI_zmod_of_no_root hz a b (by push_cast at hab; linear_combination hab))
+      v (y / ((p : ℚ) * v)) ?_
+    rw [hq]
+    push_cast
+    ring
+  · -- the class of `3 p`: the quartic `w² = 3 p u⁴ - 3 d u² + p`
+    exfalso
+    have h3p0 : 3 * (p : ℚ) ≠ 0 := mul_ne_zero three_ne_zero hp0
+    obtain ⟨v, hv⟩ := OMARK.leadR_eq_mul_sq_of_isSquare (a := 3 * (p : ℚ)) h3p0 h1
+    have hq := leadI_quartic_point (c := 3 * (p : ℚ)) (B' := (p : ℚ)) h3p0 (by ring) hy' hX hv
+    refine leadI_quartic_mod hp (A' := 3) (C' := -3 * ε) (B' := 1)
+      (fun a b hab ↦ leadI_zmod_of_no_root' hz a b (by push_cast at hab; linear_combination hab))
+      v (y / (3 * (p : ℚ) * v)) ?_
+    rw [hq]
+    push_cast
+    ring
+
+/-- The classes on the curve `y² = X (X² + 6 d X - 3 d²)`, `d = ε p` with `ε = ± 1` and `p ≠ 3`:
+if `m⁴ + 6 ε m² - 3` and `m⁴ - 6 ε m² - 3` have no root modulo the prime `p`, the `X`-coordinate
+of a rational point with `X ≠ 0` is a square or `-3` times a square. -/
+lemma leadI_class_Ebar_of_no_root {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) {ε : ℤ} (hε : ε ^ 2 = 1)
+    (hz : ∀ m : ZMod p, m ^ 4 + (6 * (ε : ZMod p)) * m ^ 2 + (-3) ≠ 0)
+    (hz' : ∀ m : ZMod p, m ^ 4 + (-6 * (ε : ZMod p)) * m ^ 2 + (-3) ≠ 0) (X y : ℚ)
+    (h : y ^ 2 = X * (X ^ 2 + 6 * (ε * p) * X - 3 * (p : ℚ) ^ 2)) (hX : X ≠ 0) :
+    IsSquare X ∨ IsSquare (-3 * X) := by
+  haveI := Fact.mk hp
+  have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have hy' : y ^ 2 = X * (X ^ 2 + (6 * (ε * p)) * X + (-3 * (p : ℚ) ^ 2)) := by rw [h]; ring
+  rcases leadI_class_Ebar_gen hp hp3 hε X y h hX with h1 | h1 | h1 | h1 | h1 | h1
+  · exact Or.inl h1
+  · exact Or.inr h1
+  · -- the class of `p`: the quartic `w² = p u⁴ + 6 d u² - 3 p`
+    exfalso
+    obtain ⟨v, hv⟩ := OMARK.leadR_eq_mul_sq_of_isSquare (a := (p : ℚ)) hp0 h1
+    have hq := leadI_quartic_point (c := (p : ℚ)) (B' := -3 * (p : ℚ)) hp0 (by ring) hy' hX hv
+    refine leadI_quartic_mod hp (A' := 1) (C' := 6 * ε) (B' := -3)
+      (fun a b hab ↦ leadI_zmod_of_no_root hz a b (by push_cast at hab; linear_combination hab))
+      v (y / ((p : ℚ) * v)) ?_
+    rw [hq]
+    push_cast
+    ring
+  · -- the class of `-3 p`: the quartic `w² = -3 p u⁴ + 6 d u² + p`
+    exfalso
+    have h3p0 : -3 * (p : ℚ) ≠ 0 := mul_ne_zero (by norm_num) hp0
+    obtain ⟨v, hv⟩ := OMARK.leadR_eq_mul_sq_of_isSquare (a := -3 * (p : ℚ)) h3p0 h1
+    have hq := leadI_quartic_point (c := -3 * (p : ℚ)) (B' := (p : ℚ)) h3p0 (by ring) hy' hX hv
+    refine leadI_quartic_mod hp (A' := -3) (C' := 6 * ε) (B' := 1)
+      (fun a b hab ↦ leadI_zmod_of_no_root' hz a b (by push_cast at hab; linear_combination hab))
+      v (y / (-3 * (p : ℚ) * v)) ?_
+    rw [hq]
+    push_cast
+    ring
+  · -- the class of `-p`: the quartic `w² = -p u⁴ + 6 d u² + 3 p`
+    exfalso
+    have hnp : -(p : ℚ) ≠ 0 := neg_ne_zero.mpr hp0
+    obtain ⟨v, hv⟩ := OMARK.leadR_eq_mul_sq_of_isSquare (a := -(p : ℚ)) hnp h1
+    have hq := leadI_quartic_point (c := -(p : ℚ)) (B' := 3 * (p : ℚ)) hnp (by ring) hy' hX hv
+    refine leadI_quartic_mod hp (A' := -1) (C' := 6 * ε) (B' := 3)
+      (fun a b hab ↦ leadI_zmod_of_no_root hz' a b
+        (by push_cast at hab; linear_combination (-1 : ZMod p) * hab))
+      v (y / (-(p : ℚ) * v)) ?_
+    rw [hq]
+    push_cast
+    ring
+  · -- the class of `3 p`: the quartic `w² = 3 p u⁴ + 6 d u² - p`
+    exfalso
+    have h3p0 : 3 * (p : ℚ) ≠ 0 := mul_ne_zero three_ne_zero hp0
+    obtain ⟨v, hv⟩ := OMARK.leadR_eq_mul_sq_of_isSquare (a := 3 * (p : ℚ)) h3p0 h1
+    have hq := leadI_quartic_point (c := 3 * (p : ℚ)) (B' := -(p : ℚ)) h3p0 (by ring) hy' hX hv
+    refine leadI_quartic_mod hp (A' := 3) (C' := 6 * ε) (B' := -1)
+      (fun a b hab ↦ leadI_zmod_of_no_root' hz' a b
+        (by push_cast at hab; linear_combination (-1 : ZMod p) * hab))
+      v (y / (3 * (p : ℚ) * v)) ?_
+    rw [hq]
+    push_cast
+    ring
+
+/-! ### Rank `0` -/
+
+/-- For a prime number `p ≠ 3` and `ε = ± 1`, the rank of `y² = x³ + (ε p)³` is `0` as soon as
+the polynomials `m⁴ - 3 ε m² + 3`, `m⁴ + 6 ε m² - 3` and `m⁴ - 6 ε m² - 3` have no root modulo
+`p`. -/
+theorem leadI_finrank_cube_sign_of_no_root {p : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) {ε : ℤ}
+    (hε : ε ^ 2 = 1) (h1 : ∀ m : ZMod p, m ^ 4 + (-3 * (ε : ZMod p)) * m ^ 2 + 3 ≠ 0)
+    (h2 : ∀ m : ZMod p, m ^ 4 + (6 * (ε : ZMod p)) * m ^ 2 + (-3) ≠ 0)
+    (h3 : ∀ m : ZMod p, m ^ 4 + (-6 * (ε : ZMod p)) * m ^ 2 + (-3) ≠ 0) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, ((ε : ℚ) * (p : ℚ)) ^ 3⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have hεq : (ε : ℚ) ^ 2 = 1 := by exact_mod_cast hε
+  refine leadI_finrank_cube_of (leadI_sign_mul_ne_zero hp hε) (fun X y h hX ↦ ?_)
+    (fun X y h hX ↦ ?_)
+  · exact leadI_class_E_of_no_root hp hε h1 X y
+      (by rw [h]; linear_combination (3 * X * (p : ℚ) ^ 2) * hεq) hX
+  · exact leadI_class_Ebar_of_no_root hp hp3 hε h2 h3 X y
+      (by rw [h]; linear_combination (-3 * X * (p : ℚ) ^ 2) * hεq) hX
+
+/-- **Rank `0` for `y² = x³ ± p³`, `p ≡ 1` modulo `4`.** If the polynomials `m⁴ - 3 m² + 3` and
+`m⁴ + 6 m² - 3` have no root modulo the prime `p ≡ 1` modulo `4`, then for `ε = ± 1` the rank of
+`y² = x³ + (ε p)³` is `0`. -/
+theorem leadI_finrank_cube_zero_of_no_root {p : ℕ} (hp : p.Prime) (h4 : p % 4 = 1)
+    (h1 : ∀ m : ZMod p, m ^ 4 - 3 * m ^ 2 + 3 ≠ 0) (h2 : ∀ m : ZMod p, m ^ 4 + 6 * m ^ 2 - 3 ≠ 0)
+    {ε : ℤ} (hε : ε ^ 2 = 1) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, ((ε : ℚ) * (p : ℚ)) ^ 3⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  haveI := Fact.mk hp
+  have hp3 : p ≠ 3 := by
+    rintro rfl
+    omega
+  -- `-1 = i²` modulo `p`: the substitution `m ↦ i m` changes the sign of the middle coefficient
+  obtain ⟨i, hi⟩ : IsSquare (-1 : ZMod p) := ZMod.exists_sq_eq_neg_one_iff.mpr (by omega)
+  have h1' : ∀ m : ZMod p, m ^ 4 + 3 * m ^ 2 + 3 ≠ 0 := fun m hm ↦ h1 (i * m)
+    (by linear_combination hm - (m ^ 4 * (i * i - 1) - 3 * m ^ 2) * hi)
+  have h2' : ∀ m : ZMod p, m ^ 4 - 6 * m ^ 2 - 3 ≠ 0 := fun m hm ↦ h2 (i * m)
+    (by linear_combination hm - (m ^ 4 * (i * i - 1) + 6 * m ^ 2) * hi)
+  have hcases : ε = 1 ∨ ε = -1 := by
+    have h0 : (ε - 1) * (ε + 1) = 0 := by linear_combination hε
+    rcases mul_eq_zero.mp h0 with h | h
+    · exact Or.inl (by linarith)
+    · exact Or.inr (by linarith)
+  rcases hcases with rfl | rfl
+  · refine leadI_finrank_cube_sign_of_no_root hp hp3 hε (fun m hm ↦ h1 m ?_) (fun m hm ↦ h2 m ?_)
+      (fun m hm ↦ h2' m ?_)
+    · push_cast at hm
+      linear_combination hm
+    · push_cast at hm
+      linear_combination hm
+    · push_cast at hm
+      linear_combination hm
+  · refine leadI_finrank_cube_sign_of_no_root hp hp3 hε (fun m hm ↦ h1' m ?_)
+      (fun m hm ↦ h2' m ?_) (fun m hm ↦ h2 m ?_)
+    · push_cast at hm
+      linear_combination hm
+    · push_cast at hm
+      linear_combination hm
+    · push_cast at hm
+      linear_combination hm
+
+/-- The same criterion for `y² = x³ + p³`. -/
+theorem leadI_finrank_cube_zero_pos_of_no_root {p : ℕ} (hp : p.Prime) (h4 : p % 4 = 1)
+    (h1 : ∀ m : ZMod p, m ^ 4 - 3 * m ^ 2 + 3 ≠ 0)
+    (h2 : ∀ m : ZMod p, m ^ 4 + 6 * m ^ 2 - 3 ≠ 0) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, (p : ℚ) ^ 3⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have h := leadI_finrank_cube_zero_of_no_root hp h4 h1 h2 (ε := 1) (by norm_num)
+  rwa [leadI_curve_congr (c' := (p : ℚ) ^ 3) (by push_cast; ring)] at h
+
+/-- The same criterion for `y² = x³ - p³`. -/
+theorem leadI_finrank_cube_zero_neg_of_no_root {p : ℕ} (hp : p.Prime) (h4 : p % 4 = 1)
+    (h1 : ∀ m : ZMod p, m ^ 4 - 3 * m ^ 2 + 3 ≠ 0)
+    (h2 : ∀ m : ZMod p, m ^ 4 + 6 * m ^ 2 - 3 ≠ 0) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -(p : ℚ) ^ 3⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have h := leadI_finrank_cube_zero_of_no_root hp h4 h1 h2 (ε := -1) (by norm_num)
+  rwa [leadI_curve_congr (c' := -(p : ℚ) ^ 3) (by push_cast; ring)] at h
+
+/-! ### The curves `y² = x³ ± p³` for `p = 13, 73, 97, 109` -/
+
+/-- The polynomials `m⁴ - 3 m² + 3` and `m⁴ + 6 m² - 3` have no root modulo `13`. -/
+lemma leadI_no_root_13 : (∀ m : ZMod 13, m ^ 4 - 3 * m ^ 2 + 3 ≠ 0) ∧
+    (∀ m : ZMod 13, m ^ 4 + 6 * m ^ 2 - 3 ≠ 0) := by
+  decide +kernel
+
+/-- The polynomials `m⁴ - 3 m² + 3` and `m⁴ + 6 m² - 3` have no root modulo `73`. -/
+lemma leadI_no_root_73 : (∀ m : ZMod 73, m ^ 4 - 3 * m ^ 2 + 3 ≠ 0) ∧
+    (∀ m : ZMod 73, m ^ 4 + 6 * m ^ 2 - 3 ≠ 0) := by
+  decide +kernel
+
+/-- The polynomials `m⁴ - 3 m² + 3` and `m⁴ + 6 m² - 3` have no root modulo `97`. -/
+lemma leadI_no_root_97 : (∀ m : ZMod 97, m ^ 4 - 3 * m ^ 2 + 3 ≠ 0) ∧
+    (∀ m : ZMod 97, m ^ 4 + 6 * m ^ 2 - 3 ≠ 0) := by
+  decide +kernel
+
+/-- The polynomials `m⁴ - 3 m² + 3` and `m⁴ + 6 m² - 3` have no root modulo `109`. -/
+lemma leadI_no_root_109 : (∀ m : ZMod 109, m ^ 4 - 3 * m ^ 2 + 3 ≠ 0) ∧
+    (∀ m : ZMod 109, m ^ 4 + 6 * m ^ 2 - 3 ≠ 0) := by
+  decide +kernel
+
+/-- **The curve `y² = x³ + 13³` has rank `0`.** -/
+theorem leadI_finrank_cube_13_zero :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 2197⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have h := leadI_finrank_cube_zero_pos_of_no_root (p := 13) (by norm_num) (by norm_num)
+    leadI_no_root_13.1 leadI_no_root_13.2
+  rwa [leadI_curve_congr (c' := (2197 : ℚ)) (by norm_num)] at h
+
+/-- **The curve `y² = x³ - 13³` has rank `0`.** -/
+theorem leadI_finrank_cube_neg_13_zero :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -2197⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have h := leadI_finrank_cube_zero_neg_of_no_root (p := 13) (by norm_num) (by norm_num)
+    leadI_no_root_13.1 leadI_no_root_13.2
+  rwa [leadI_curve_congr (c' := (-2197 : ℚ)) (by norm_num)] at h
+
+/-- **The curve `y² = x³ + 73³` has rank `0`.** -/
+theorem leadI_finrank_cube_73_zero :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 389017⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have h := leadI_finrank_cube_zero_pos_of_no_root (p := 73) (by norm_num) (by norm_num)
+    leadI_no_root_73.1 leadI_no_root_73.2
+  rwa [leadI_curve_congr (c' := (389017 : ℚ)) (by norm_num)] at h
+
+/-- **The curve `y² = x³ - 73³` has rank `0`.** -/
+theorem leadI_finrank_cube_neg_73_zero :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -389017⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have h := leadI_finrank_cube_zero_neg_of_no_root (p := 73) (by norm_num) (by norm_num)
+    leadI_no_root_73.1 leadI_no_root_73.2
+  rwa [leadI_curve_congr (c' := (-389017 : ℚ)) (by norm_num)] at h
+
+/-- **The curve `y² = x³ + 97³` has rank `0`.** -/
+theorem leadI_finrank_cube_97_zero :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 912673⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have h := leadI_finrank_cube_zero_pos_of_no_root (p := 97) (by norm_num) (by norm_num)
+    leadI_no_root_97.1 leadI_no_root_97.2
+  rwa [leadI_curve_congr (c' := (912673 : ℚ)) (by norm_num)] at h
+
+/-- **The curve `y² = x³ - 97³` has rank `0`.** -/
+theorem leadI_finrank_cube_neg_97_zero :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -912673⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have h := leadI_finrank_cube_zero_neg_of_no_root (p := 97) (by norm_num) (by norm_num)
+    leadI_no_root_97.1 leadI_no_root_97.2
+  rwa [leadI_curve_congr (c' := (-912673 : ℚ)) (by norm_num)] at h
+
+/-- **The curve `y² = x³ - 109³` has rank `0`.** -/
+theorem leadI_finrank_cube_neg_109_zero :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -1295029⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have h := leadI_finrank_cube_zero_neg_of_no_root (p := 109) (by norm_num) (by norm_num)
+    leadI_no_root_109.1 leadI_no_root_109.2
+  rwa [leadI_curve_congr (c' := (-1295029 : ℚ)) (by norm_num)] at h
+
+end OMAIS
+
+namespace OMAIS
+
+/-! Part T (supplement, fourth round, not requested): further curves `y² = x³ ± p³` of rank `0`.
+
+The criterion of Part S (`leadI_finrank_cube_zero_of_no_root`) for the other primes `p ≡ 1`
+modulo `12` below `400` such that `m⁴ - 3 m² + 3` and `m⁴ + 6 m² - 3` have no root modulo `p`:
+
+* `y² = x³ + p³` for `p = 109, 181, 229, 241, 277, 337`;
+* `y² = x³ - p³` for `p = 181, 229, 241, 277, 337`.
+
+With Parts Q, R, S and this part, the rank of `y² = x³ ± p³` is known for the primes `p ≡ 1`
+modulo `12` below `400`, except for `y² = x³ + p³`, `p = 61, 157, 313, 397`, and `y² = x³ - p³`,
+`p = 37, 193, 313, 349, 373`: for these nine curves the two polynomials have roots modulo `p`
+and no rational point of infinite order is known.
+-/
+
+/-- The polynomials `m⁴ - 3 m² + 3` and `m⁴ + 6 m² - 3` have no root modulo `181`. -/
+lemma leadI_no_root_181 : (∀ m : ZMod 181, m ^ 4 - 3 * m ^ 2 + 3 ≠ 0) ∧
+    (∀ m : ZMod 181, m ^ 4 + 6 * m ^ 2 - 3 ≠ 0) := by
+  decide +kernel
+
+/-- The polynomials `m⁴ - 3 m² + 3` and `m⁴ + 6 m² - 3` have no root modulo `229`. -/
+lemma leadI_no_root_229 : (∀ m : ZMod 229, m ^ 4 - 3 * m ^ 2 + 3 ≠ 0) ∧
+    (∀ m : ZMod 229, m ^ 4 + 6 * m ^ 2 - 3 ≠ 0) := by
+  decide +kernel
+
+/-- The polynomials `m⁴ - 3 m² + 3` and `m⁴ + 6 m² - 3` have no root modulo `241`. -/
+lemma leadI_no_root_241 : (∀ m : ZMod 241, m ^ 4 - 3 * m ^ 2 + 3 ≠ 0) ∧
+    (∀ m : ZMod 241, m ^ 4 + 6 * m ^ 2 - 3 ≠ 0) := by
+  decide +kernel
+
+/-- The polynomials `m⁴ - 3 m² + 3` and `m⁴ + 6 m² - 3` have no root modulo `277`. -/
+lemma leadI_no_root_277 : (∀ m : ZMod 277, m ^ 4 - 3 * m ^ 2 + 3 ≠ 0) ∧
+    (∀ m : ZMod 277, m ^ 4 + 6 * m ^ 2 - 3 ≠ 0) := by
+  decide +kernel
+
+/-- The polynomials `m⁴ - 3 m² + 3` and `m⁴ + 6 m² - 3` have no root modulo `337`. -/
+lemma leadI_no_root_337 : (∀ m : ZMod 337, m ^ 4 - 3 * m ^ 2 + 3 ≠ 0) ∧
+    (∀ m : ZMod 337, m ^ 4 + 6 * m ^ 2 - 3 ≠ 0) := by
+  decide +kernel
+
+/-- The curve `y² = x³ + 109³` has rank `0`. -/
+theorem leadI_finrank_cube_109_zero :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 1295029⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have h := leadI_finrank_cube_zero_pos_of_no_root (p := 109) (by norm_num) (by norm_num)
+    leadI_no_root_109.1 leadI_no_root_109.2
+  rwa [leadI_curve_congr (c' := (1295029 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ + 181³` has rank `0`. -/
+theorem leadI_finrank_cube_181_zero :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 5929741⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have h := leadI_finrank_cube_zero_pos_of_no_root (p := 181) (by norm_num) (by norm_num)
+    leadI_no_root_181.1 leadI_no_root_181.2
+  rwa [leadI_curve_congr (c' := (5929741 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ - 181³` has rank `0`. -/
+theorem leadI_finrank_cube_neg_181_zero :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -5929741⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have h := leadI_finrank_cube_zero_neg_of_no_root (p := 181) (by norm_num) (by norm_num)
+    leadI_no_root_181.1 leadI_no_root_181.2
+  rwa [leadI_curve_congr (c' := (-5929741 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ + 229³` has rank `0`. -/
+theorem leadI_finrank_cube_229_zero :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 12008989⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have h := leadI_finrank_cube_zero_pos_of_no_root (p := 229) (by norm_num) (by norm_num)
+    leadI_no_root_229.1 leadI_no_root_229.2
+  rwa [leadI_curve_congr (c' := (12008989 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ - 229³` has rank `0`. -/
+theorem leadI_finrank_cube_neg_229_zero :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -12008989⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have h := leadI_finrank_cube_zero_neg_of_no_root (p := 229) (by norm_num) (by norm_num)
+    leadI_no_root_229.1 leadI_no_root_229.2
+  rwa [leadI_curve_congr (c' := (-12008989 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ + 241³` has rank `0`. -/
+theorem leadI_finrank_cube_241_zero :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 13997521⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have h := leadI_finrank_cube_zero_pos_of_no_root (p := 241) (by norm_num) (by norm_num)
+    leadI_no_root_241.1 leadI_no_root_241.2
+  rwa [leadI_curve_congr (c' := (13997521 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ - 241³` has rank `0`. -/
+theorem leadI_finrank_cube_neg_241_zero :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -13997521⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have h := leadI_finrank_cube_zero_neg_of_no_root (p := 241) (by norm_num) (by norm_num)
+    leadI_no_root_241.1 leadI_no_root_241.2
+  rwa [leadI_curve_congr (c' := (-13997521 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ + 277³` has rank `0`. -/
+theorem leadI_finrank_cube_277_zero :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 21253933⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have h := leadI_finrank_cube_zero_pos_of_no_root (p := 277) (by norm_num) (by norm_num)
+    leadI_no_root_277.1 leadI_no_root_277.2
+  rwa [leadI_curve_congr (c' := (21253933 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ - 277³` has rank `0`. -/
+theorem leadI_finrank_cube_neg_277_zero :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -21253933⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have h := leadI_finrank_cube_zero_neg_of_no_root (p := 277) (by norm_num) (by norm_num)
+    leadI_no_root_277.1 leadI_no_root_277.2
+  rwa [leadI_curve_congr (c' := (-21253933 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ + 337³` has rank `0`. -/
+theorem leadI_finrank_cube_337_zero :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 38272753⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have h := leadI_finrank_cube_zero_pos_of_no_root (p := 337) (by norm_num) (by norm_num)
+    leadI_no_root_337.1 leadI_no_root_337.2
+  rwa [leadI_curve_congr (c' := (38272753 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ - 337³` has rank `0`. -/
+theorem leadI_finrank_cube_neg_337_zero :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -38272753⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have h := leadI_finrank_cube_zero_neg_of_no_root (p := 337) (by norm_num) (by norm_num)
+    leadI_no_root_337.1 leadI_no_root_337.2
+  rwa [leadI_curve_congr (c' := (-38272753 : ℚ)) (by norm_num)] at h
+
+end OMAIS
+
+end PartLeadIS
+
+section PartLeadB4
+
+/-!
+Follow-up to the file on the exact cusp values at the levels `36` and `144` (`leadB3`, in
+`OMAALL2`).
+
+* Part 1: exact vanishing for the three primes beyond `200`: `leadB3_S36_349`, `leadB3_S36_373`
+  (the curves `y² = x³ + 349³`, `y² = x³ + 373³`, level `36`) and `leadB3_S144_397` (the curve
+  `y² = x³ - 397³`, level `144`), with the statements `L 1 = 0` on the L-functions
+  (`leadB3_cube_349_L_one_eq_zero`, `leadB3_cube_373_L_one_eq_zero`,
+  `leadB3_neg_cube_397_L_one_eq_zero`, in the same form as for `193` and `157`; and the same
+  statements with literal coefficients, `leadB4_L_one_eq_zero_cube_349`,
+  `leadB4_L_one_eq_zero_cube_373`, `leadB4_L_one_eq_zero_cube_neg_397`). Each vanishing is one
+  evaluation of a pair of integers by the kernel.
+* Part 2: a table for primes `p ≡ 1 (mod 12)` where the sum does not vanish, with literal
+  coefficients: for `p = 13, 61, 73, 97` the L-function of `y² = x³ + p³` has an entire
+  continuation with `L 1 ≠ 0`, of order `0` at `s = 1` (`leadB4_order_zero_cube_<p>`), hence the
+  weak Birch and Swinnerton-Dyer conjecture if the rank is `0` (`leadB4_weakBSD_cube_<p>_of_rank`);
+  for `p = 13, 37, 73, 97, 109` the same for `y² = x³ - p³` (`leadB4_order_zero_cube_neg_<p>`,
+  `leadB4_weakBSD_cube_neg_<p>_of_rank`).
+* Part 3 (not requested): the rest of the table for the primes `p ≡ 1 (mod 12)`, `p < 200`, with
+  the same names: `p = 109, 157, 181` for `y² = x³ + p³` and `p = 181, 193` for `y² = x³ - p³`.
+  Any further prime is one line with `leadB4_order_zero_cube_of`, `leadB4_order_zero_cube_neg_of`.
+-/
+
+namespace OMABL
+
+open Filter Topology OMABL36 OMABL144
+
+/-! ## Part 1: exact vanishing for `p = 349, 373` (level `36`) and `p = 397` (level `144`) -/
+
+/-- The sum of the order-zero criterion of `y² = x³ + 349³` is `0`. -/
+theorem leadB3_S36_349 : leadB3_S36 349 = 0 :=
+  (leadB3_S36_eq_zero_iff (p := 349) (by norm_num) (by norm_num) (by decide)).mpr
+    (by decide +kernel)
+
+/-- The sum of the order-zero criterion of `y² = x³ + 373³` is `0`. -/
+theorem leadB3_S36_373 : leadB3_S36 373 = 0 :=
+  (leadB3_S36_eq_zero_iff (p := 373) (by norm_num) (by norm_num) (by decide)).mpr
+    (by decide +kernel)
+
+/-- The sum of the order-zero criterion of `y² = x³ - 397³` is `0`. -/
+theorem leadB3_S144_397 : leadB3_S144 397 = 0 :=
+  (leadB3_S144_eq_zero_iff (p := 397) (by norm_num) (by norm_num) (by decide)).mpr
+    (by decide +kernel)
+
+/-- **`L(y² = x³ + 349³, 1) = 0`**. -/
+theorem leadB3_cube_349_L_one_eq_zero :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, ((((349 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 = 0 :=
+  leadB3_cube_twist_L_one_eq_zero (p := 349) (by norm_num) (by norm_num) (by decide)
+    leadB3_S36_349
+
+/-- **`L(y² = x³ + 373³, 1) = 0`**. -/
+theorem leadB3_cube_373_L_one_eq_zero :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, ((((373 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 = 0 :=
+  leadB3_cube_twist_L_one_eq_zero (p := 373) (by norm_num) (by norm_num) (by decide)
+    leadB3_S36_373
+
+/-- **`L(y² = x³ - 397³, 1) = 0`**. -/
+theorem leadB3_neg_cube_397_L_one_eq_zero :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, ((-(((397 : ℕ) : ℤ) ^ 3) : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 = 0 :=
+  leadB3_neg_cube_twist_L_one_eq_zero (p := 397) (by norm_num) (by norm_num) (by decide)
+    leadB3_S144_397
+
+/-- **`L(y² = x³ + 42508549, 1) = 0`** (`349³ = 42508549`): the same with a literal coefficient. -/
+theorem leadB4_L_one_eq_zero_cube_349 :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, 42508549⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 = 0 := by
+  have h := leadB3_cube_349_L_one_eq_zero
+  have e : ((((349 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 42508549 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- **`L(y² = x³ + 51895117, 1) = 0`** (`373³ = 51895117`): the same with a literal coefficient. -/
+theorem leadB4_L_one_eq_zero_cube_373 :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, 51895117⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 = 0 := by
+  have h := leadB3_cube_373_L_one_eq_zero
+  have e : ((((373 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 51895117 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- **`L(y² = x³ - 62570773, 1) = 0`** (`397³ = 62570773`): the same with a literal coefficient. -/
+theorem leadB4_L_one_eq_zero_cube_neg_397 :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, -62570773⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 = 0 := by
+  have h := leadB3_neg_cube_397_L_one_eq_zero
+  have e : ((-(((397 : ℕ) : ℤ) ^ 3) : ℤ) : ℚ) = -62570773 := by norm_num
+  rw [e] at h
+  exact h
+
+/-! ## Part 2: the table of non-vanishing, with literal coefficients -/
+
+/-- Order `0` at `s = 1` for `y² = x³ + b`, `b = p³`, from the non-vanishing of the sum. -/
+lemma leadB4_order_zero_cube_of {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (h4 : p % 4 = 1)
+    (hS : leadB3_S36 p ≠ 0) {b : ℚ} (hb : (((p : ℤ) ^ 3 : ℤ) : ℚ) = b) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, b⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  subst hb
+  exact leadB3_cube_twist_order_zero hp h5 h4 hS
+
+/-- Order `0` at `s = 1` for `y² = x³ + b`, `b = -p³`, from the non-vanishing of the sum. -/
+lemma leadB4_order_zero_cube_neg_of {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (h4 : p % 4 = 1)
+    (hS : leadB3_S144 p ≠ 0) {b : ℚ} (hb : ((-((p : ℤ) ^ 3) : ℤ) : ℚ) = b) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, b⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  subst hb
+  exact leadB3_neg_cube_twist_order_zero hp h5 h4 hS
+
+/-! ### Level 36: the curves `y² = x³ + p³`, `p = 13, 61, 73, 97` -/
+
+/-- **`L(y² = x³ + 13³, 1) ≠ 0`** (`13³ = 2197`): an entire continuation of order `0` at
+`s = 1`. -/
+theorem leadB4_order_zero_cube_13 :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, 2197⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadB4_order_zero_cube_of (p := 13) (by norm_num) (by norm_num) (by decide)
+    leadB3_S36_13_ne_zero (by norm_num)
+
+/-- The weak Birch and Swinnerton-Dyer conjecture for `y² = x³ + 13³`, if its rank is `0`. -/
+theorem leadB4_weakBSD_cube_13_of_rank :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 2197⟩ : WeierstrassCurve.Affine ℚ)) = 0 →
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 2197⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadD_weakBSD_of_order_zero _ leadB4_order_zero_cube_13
+
+/-- **`L(y² = x³ + 61³, 1) ≠ 0`** (`61³ = 226981`): an entire continuation of order `0` at
+`s = 1`. -/
+theorem leadB4_order_zero_cube_61 :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, 226981⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadB4_order_zero_cube_of (p := 61) (by norm_num) (by norm_num) (by decide)
+    leadB3_S36_61_ne_zero (by norm_num)
+
+/-- The weak Birch and Swinnerton-Dyer conjecture for `y² = x³ + 61³`, if its rank is `0`. -/
+theorem leadB4_weakBSD_cube_61_of_rank :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 226981⟩ : WeierstrassCurve.Affine ℚ)) = 0 →
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 226981⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadD_weakBSD_of_order_zero _ leadB4_order_zero_cube_61
+
+/-- **`L(y² = x³ + 73³, 1) ≠ 0`** (`73³ = 389017`): an entire continuation of order `0` at
+`s = 1`. -/
+theorem leadB4_order_zero_cube_73 :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, 389017⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadB4_order_zero_cube_of (p := 73) (by norm_num) (by norm_num) (by decide)
+    leadB3_S36_73_ne_zero (by norm_num)
+
+/-- The weak Birch and Swinnerton-Dyer conjecture for `y² = x³ + 73³`, if its rank is `0`. -/
+theorem leadB4_weakBSD_cube_73_of_rank :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 389017⟩ : WeierstrassCurve.Affine ℚ)) = 0 →
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 389017⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadD_weakBSD_of_order_zero _ leadB4_order_zero_cube_73
+
+/-- **`L(y² = x³ + 97³, 1) ≠ 0`** (`97³ = 912673`): an entire continuation of order `0` at
+`s = 1`. -/
+theorem leadB4_order_zero_cube_97 :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, 912673⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadB4_order_zero_cube_of (p := 97) (by norm_num) (by norm_num) (by decide)
+    leadB3_S36_97_ne_zero (by norm_num)
+
+/-- The weak Birch and Swinnerton-Dyer conjecture for `y² = x³ + 97³`, if its rank is `0`. -/
+theorem leadB4_weakBSD_cube_97_of_rank :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 912673⟩ : WeierstrassCurve.Affine ℚ)) = 0 →
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 912673⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadD_weakBSD_of_order_zero _ leadB4_order_zero_cube_97
+
+/-! ### Level 144: the curves `y² = x³ - p³`, `p = 13, 37, 73, 97, 109` -/
+
+/-- **`L(y² = x³ - 13³, 1) ≠ 0`** (`13³ = 2197`): an entire continuation of order `0` at
+`s = 1`. -/
+theorem leadB4_order_zero_cube_neg_13 :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, -2197⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadB4_order_zero_cube_neg_of (p := 13) (by norm_num) (by norm_num) (by decide)
+    leadB3_S144_13_ne_zero (by norm_num)
+
+/-- The weak Birch and Swinnerton-Dyer conjecture for `y² = x³ - 13³`, if its rank is `0`. -/
+theorem leadB4_weakBSD_cube_neg_13_of_rank :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -2197⟩ : WeierstrassCurve.Affine ℚ)) = 0 →
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -2197⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadD_weakBSD_of_order_zero _ leadB4_order_zero_cube_neg_13
+
+/-- **`L(y² = x³ - 37³, 1) ≠ 0`** (`37³ = 50653`): an entire continuation of order `0` at
+`s = 1`. -/
+theorem leadB4_order_zero_cube_neg_37 :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, -50653⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadB4_order_zero_cube_neg_of (p := 37) (by norm_num) (by norm_num) (by decide)
+    leadB3_S144_37_ne_zero (by norm_num)
+
+/-- The weak Birch and Swinnerton-Dyer conjecture for `y² = x³ - 37³`, if its rank is `0`. -/
+theorem leadB4_weakBSD_cube_neg_37_of_rank :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -50653⟩ : WeierstrassCurve.Affine ℚ)) = 0 →
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -50653⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadD_weakBSD_of_order_zero _ leadB4_order_zero_cube_neg_37
+
+/-- **`L(y² = x³ - 73³, 1) ≠ 0`** (`73³ = 389017`): an entire continuation of order `0` at
+`s = 1`. -/
+theorem leadB4_order_zero_cube_neg_73 :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, -389017⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadB4_order_zero_cube_neg_of (p := 73) (by norm_num) (by norm_num) (by decide)
+    leadB3_S144_73_ne_zero (by norm_num)
+
+/-- The weak Birch and Swinnerton-Dyer conjecture for `y² = x³ - 73³`, if its rank is `0`. -/
+theorem leadB4_weakBSD_cube_neg_73_of_rank :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -389017⟩ : WeierstrassCurve.Affine ℚ)) = 0 →
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -389017⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadD_weakBSD_of_order_zero _ leadB4_order_zero_cube_neg_73
+
+/-- **`L(y² = x³ - 97³, 1) ≠ 0`** (`97³ = 912673`): an entire continuation of order `0` at
+`s = 1`. -/
+theorem leadB4_order_zero_cube_neg_97 :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, -912673⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadB4_order_zero_cube_neg_of (p := 97) (by norm_num) (by norm_num) (by decide)
+    leadB3_S144_97_ne_zero (by norm_num)
+
+/-- The weak Birch and Swinnerton-Dyer conjecture for `y² = x³ - 97³`, if its rank is `0`. -/
+theorem leadB4_weakBSD_cube_neg_97_of_rank :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -912673⟩ : WeierstrassCurve.Affine ℚ)) = 0 →
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -912673⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadD_weakBSD_of_order_zero _ leadB4_order_zero_cube_neg_97
+
+/-- **`L(y² = x³ - 109³, 1) ≠ 0`** (`109³ = 1295029`): an entire continuation of order `0` at
+`s = 1`. -/
+theorem leadB4_order_zero_cube_neg_109 :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, -1295029⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadB4_order_zero_cube_neg_of (p := 109) (by norm_num) (by norm_num) (by decide)
+    leadB3_S144_109_ne_zero (by norm_num)
+
+/-- The weak Birch and Swinnerton-Dyer conjecture for `y² = x³ - 109³`, if its rank is `0`. -/
+theorem leadB4_weakBSD_cube_neg_109_of_rank :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -1295029⟩ : WeierstrassCurve.Affine ℚ)) = 0 →
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -1295029⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadD_weakBSD_of_order_zero _ leadB4_order_zero_cube_neg_109
+
+/-! ## Part 3 (not requested): the rest of the table for `p ≡ 1 (mod 12)`, `p < 200` -/
+
+/-! ### Level 36: the curves `y² = x³ + p³`, `p = 109, 157, 181` -/
+
+/-- **`L(y² = x³ + 109³, 1) ≠ 0`** (`109³ = 1295029`): an entire continuation of order `0` at
+`s = 1`. -/
+theorem leadB4_order_zero_cube_109 :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, 1295029⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadB4_order_zero_cube_of (p := 109) (by norm_num) (by norm_num) (by decide)
+    leadB3_S36_109_ne_zero (by norm_num)
+
+/-- The weak Birch and Swinnerton-Dyer conjecture for `y² = x³ + 109³`, if its rank is `0`. -/
+theorem leadB4_weakBSD_cube_109_of_rank :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 1295029⟩ : WeierstrassCurve.Affine ℚ)) = 0 →
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 1295029⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadD_weakBSD_of_order_zero _ leadB4_order_zero_cube_109
+
+/-- **`L(y² = x³ + 157³, 1) ≠ 0`** (`157³ = 3869893`): an entire continuation of order `0` at
+`s = 1`. -/
+theorem leadB4_order_zero_cube_157 :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, 3869893⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadB4_order_zero_cube_of (p := 157) (by norm_num) (by norm_num) (by decide)
+    leadB3_S36_157_ne_zero (by norm_num)
+
+/-- The weak Birch and Swinnerton-Dyer conjecture for `y² = x³ + 157³`, if its rank is `0`. -/
+theorem leadB4_weakBSD_cube_157_of_rank :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 3869893⟩ : WeierstrassCurve.Affine ℚ)) = 0 →
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 3869893⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadD_weakBSD_of_order_zero _ leadB4_order_zero_cube_157
+
+/-- **`L(y² = x³ + 181³, 1) ≠ 0`** (`181³ = 5929741`): an entire continuation of order `0` at
+`s = 1`. -/
+theorem leadB4_order_zero_cube_181 :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, 5929741⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadB4_order_zero_cube_of (p := 181) (by norm_num) (by norm_num) (by decide)
+    leadB3_S36_181_ne_zero (by norm_num)
+
+/-- The weak Birch and Swinnerton-Dyer conjecture for `y² = x³ + 181³`, if its rank is `0`. -/
+theorem leadB4_weakBSD_cube_181_of_rank :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 5929741⟩ : WeierstrassCurve.Affine ℚ)) = 0 →
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 5929741⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadD_weakBSD_of_order_zero _ leadB4_order_zero_cube_181
+
+/-! ### Level 144: the curves `y² = x³ - p³`, `p = 181, 193` -/
+
+/-- **`L(y² = x³ - 181³, 1) ≠ 0`** (`181³ = 5929741`): an entire continuation of order `0` at
+`s = 1`. -/
+theorem leadB4_order_zero_cube_neg_181 :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, -5929741⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadB4_order_zero_cube_neg_of (p := 181) (by norm_num) (by norm_num) (by decide)
+    leadB3_S144_181_ne_zero (by norm_num)
+
+/-- The weak Birch and Swinnerton-Dyer conjecture for `y² = x³ - 181³`, if its rank is `0`. -/
+theorem leadB4_weakBSD_cube_neg_181_of_rank :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -5929741⟩ : WeierstrassCurve.Affine ℚ)) = 0 →
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -5929741⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadD_weakBSD_of_order_zero _ leadB4_order_zero_cube_neg_181
+
+/-- **`L(y² = x³ - 193³, 1) ≠ 0`** (`193³ = 7189057`): an entire continuation of order `0` at
+`s = 1`. -/
+theorem leadB4_order_zero_cube_neg_193 :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, -7189057⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadB4_order_zero_cube_neg_of (p := 193) (by norm_num) (by norm_num) (by decide)
+    leadB3_S144_193_ne_zero (by norm_num)
+
+/-- The weak Birch and Swinnerton-Dyer conjecture for `y² = x³ - 193³`, if its rank is `0`. -/
+theorem leadB4_weakBSD_cube_neg_193_of_rank :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -7189057⟩ : WeierstrassCurve.Affine ℚ)) = 0 →
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -7189057⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadD_weakBSD_of_order_zero _ leadB4_order_zero_cube_neg_193
+
+end OMABL
+
+end PartLeadB4
+
+section PartLeadO4
+
+/-!
+The order of vanishing at `s = 1` of the L-functions of further curves with `j = 0` of rank `2`
+is exactly `2`: `y² = x³ + 193³` (conductor `36 · 193²`, `κ = π / 579`) and `y² = x³ - 157³`
+(conductor `144 · 157²`, `κ = π / 942`), whose L-functions vanish at `s = 1`
+(`OMABL.leadB3_S36_193`, `OMABL.leadB3_S144_157`).
+
+Main results (namespace `OMAR2J`):
+
+* `order_two_cube_193`, `order_two_cube_neg_157`: the L-function has an entire continuation with
+  a zero of order exactly `2` at `s = 1`;
+* `leadO4_weakBSD_cube_193_of_rank`, `leadO4_weakBSD_cube_neg_157_of_rank`: weak BSD for the two
+  curves, given that their rank is `2`;
+* `leadO4_order_two_cube_193_of`, `leadO4_order_two_cube_neg_157_of`: the order `2` with the
+  vanishing at `s = 1` as a hypothesis.
+
+Further results, with the vanishing at `s = 1` as a hypothesis (`OMABL.leadB3_S36 p = 0`,
+`OMABL.leadB3_S144 p = 0`):
+
+* `leadO4_order_two_cube_349_of`, `leadO4_order_two_cube_373_of`,
+  `leadO4_order_two_cube_neg_397_of` (`y² = x³ + 349³`, `y² = x³ + 373³`, `y² = x³ - 397³`), and
+  `leadO4_weakBSD_cube_349_of`, `leadO4_weakBSD_cube_373_of`, `leadO4_weakBSD_cube_neg_397_of`
+  (weak BSD given moreover the rank `2`).
+
+Tools for further curves:
+
+* `leadO4_c36_table`: the coefficients `c36 m` for `m < 2113`;
+* `leadO4_cube_twist_crit`, `leadO4_neg_cube_twist_crit`: the criteria of the library
+  (`OMAR2J.leadO3_cube_twist_crit`, `OMAR2J.leadO3_neg_cube_twist_crit`) with a cutoff up to
+  `2113` instead of `1027`;
+* `leadO4_stages`: the evaluation of a certificate by the kernel in several steps.
+
+By the theorems of the library (`OMAR2J.leadO3_cube_twist_order_two`,
+`OMAR2J.leadO3_neg_cube_twist_order_two`: Hecke's argument with a double zero) it remains to
+prove that `S2 = ∑ c m * ∫_1^∞ exp (-κ m t) (log t)² dt` is positive. In floating point:
+
+    p = 193 (level 36):   S2 = +2823.70,  sum of the absolute values of the terms  6414.98
+    p = 157 (level 144):  S2 = +5797.74,  sum of the absolute values of the terms 13641.46
+    p = 349 (level 36):   S2 = +10816.88, sum of the absolute values of the terms 16070.78
+    p = 373 (level 36):   S2 = +6363.09,  sum of the absolute values of the terms 17795.98
+    p = 397 (level 144):  S2 = +13948.55, sum of the absolute values of the terms 56178.76
+
+* Evaluation in several steps: the inequalities between rational numbers of the certificates are
+  closed terms, evaluated by the kernel (`decide +kernel`). The functions of the certificate
+  (`OMAOR.leadO_D`, `OMAR2.leadO2_Plo`, `OMAR2.leadO2_Phi`, `OMAR2.leadO2_sum`) are defined by a
+  recursion on the cutoff, and the kernel does not evaluate them directly for a cutoff of `1500`
+  (recursion too deep). The certificates are therefore stated in the form
+  `leadO4_stages tab xlo xhi 300 k ∧ (the inequality of the criterion)`: the first part makes
+  the kernel compute the values at `300, 600, …, 300 k` first.
+* Stages A and B: the certificates of the criteria of the library (table of `c36` for
+  `m < 1027`), with the cutoffs `841` (`p = 193`) and `1027` (`p = 157, 349, 373`); they give
+  `S2 ≥ 2778`, `5481`, `10138`, `5405`.
+* Stage C: the table of `c36 m` for `m < 2113`. By `OMAF36.leadF_c36_eq_fib`, `c36 n` is the sum
+  of `Y` over the points `(Y, w)` with `Y² + 3 w² = n`, `Y ≡ 1 (mod 3)`, `Y + w` odd; for
+  `n < 2116` they lie in a box of `30 · 53` points, and the kernel compares the sums with the
+  digits of the number `leadO4_code` in base `512`.
+* Stage D: the criteria with this table, and the certificate of `y² = x³ - 397³`
+  (`κ = π / 2382`) with the cutoff `2101`; it gives `S2 ≥ 9043`.
+-/
+
+namespace OMAR2J
+
+/-! ## Evaluation of a certificate in several steps -/
+
+/-- A trivially true statement about the values at `n` of the four functions of the certificate
+of `OMAR2J.leadO3_crit`. When the kernel evaluates its `Decidable` instance it computes these
+values, and they stay in its cache. -/
+def leadO4_stage (tab : ℕ → ℤ) (xlo xhi : ℚ) (n : ℕ) : Prop :=
+  OMAOR.leadO_D tab n = OMAOR.leadO_D tab n ∧
+    OMAR2.leadO2_Plo tab n = OMAR2.leadO2_Plo tab n ∧
+    OMAR2.leadO2_Phi tab n = OMAR2.leadO2_Phi tab n ∧
+    OMAR2.leadO2_sum tab xlo xhi n = OMAR2.leadO2_sum tab xlo xhi n
+
+instance leadO4_stage_decidable (tab : ℕ → ℤ) (xlo xhi : ℚ) (n : ℕ) :
+    Decidable (leadO4_stage tab xlo xhi n) :=
+  inferInstanceAs (Decidable (_ ∧ _ ∧ _ ∧ _))
+
+/-- The statements `leadO4_stage` at `q, 2 q, …, k q`. The certificates below are stated in the
+form `leadO4_stages tab xlo xhi q k ∧ (the inequality of the criterion)`: the kernel evaluates
+the first part first, so that the functions of the certificate, which are defined by a
+recursion on the cutoff, are evaluated in steps of recursion depth about `q` (a direct
+evaluation with a cutoff of `1500` exceeds the recursion depth of the kernel). -/
+def leadO4_stages (tab : ℕ → ℤ) (xlo xhi : ℚ) (q : ℕ) : ℕ → Prop
+  | 0 => True
+  | (k + 1) => leadO4_stages tab xlo xhi q k ∧ leadO4_stage tab xlo xhi (q * (k + 1))
+
+instance leadO4_stages_decidable (tab : ℕ → ℤ) (xlo xhi : ℚ) (q : ℕ) :
+    ∀ k : ℕ, Decidable (leadO4_stages tab xlo xhi q k)
+  | 0 => isTrue trivial
+  | (k + 1) => @instDecidableAnd _ _ (leadO4_stages_decidable tab xlo xhi q k)
+      (leadO4_stage_decidable tab xlo xhi (q * (k + 1)))
+
+/-! ## Stage A: the curves `y² = x³ + 193³` and `y² = x³ - 157³` -/
+
+/-- If the L-function of `y² = x³ + 193³` vanishes at `s = 1` (in the form
+`OMABL.leadB3_S36 193 = 0`), then it has a zero of order exactly `2` there (certificate with
+the cutoff `841`). -/
+theorem leadO4_order_two_cube_193_of (hS : OMABL.leadB3_S36 193 = 0) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, 7189057⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      meromorphicOrderAt L 1 = 2 := by
+  have h := leadO3_cube_twist_order_two (p := 193) (by norm_num) (by norm_num) (by norm_num)
+    hS
+    (leadO3_cube_twist_crit (p := 193) (by norm_num) (by norm_num) 841 (by norm_num)
+      (by norm_num) (9945887989 / 10000000000) (9945888007 / 10000000000)
+      (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel : leadO4_stages (OMAF36.leadF_tabTw 193) (9945887989 / 10000000000)
+        (9945888007 / 10000000000) 300 2 ∧ _).2)
+  have e : ((((193 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 7189057 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- **The L-function of `y² = x³ + 193³` has a zero of order exactly `2` at `s = 1`.** -/
+theorem order_two_cube_193 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, 7189057⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 2 :=
+  leadO4_order_two_cube_193_of OMABL.leadB3_S36_193
+
+/-- **Weak BSD for `y² = x³ + 193³`**, given that its rank is `2`. -/
+theorem leadO4_weakBSD_cube_193_of_rank
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 7189057⟩ : WeierstrassCurve.Affine ℚ)) = 2) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 7189057⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hL, hord⟩ := order_two_cube_193
+  refine ⟨L, hL, ?_⟩
+  rw [hord, hrank]
+  rfl
+
+/-- If the L-function of `y² = x³ - 157³` vanishes at `s = 1` (in the form
+`OMABL.leadB3_S144 157 = 0`), then it has a zero of order exactly `2` there (certificate with
+the cutoff `1027`). -/
+theorem leadO4_order_two_cube_neg_157_of (hS : OMABL.leadB3_S144 157 = 0) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, -3869893⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      meromorphicOrderAt L 1 = 2 := by
+  have h := leadO3_neg_cube_twist_order_two (p := 157) (by norm_num) (by norm_num) (by norm_num)
+    hS
+    (leadO3_neg_cube_twist_crit (p := 157) (by norm_num) (by norm_num) 1027 (by norm_num)
+      (by norm_num) (4983352653 / 5000000000) (9966705317 / 10000000000)
+      (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel : leadO4_stages (OMAF36.leadF_tabTwd 157) (4983352653 / 5000000000)
+        (9966705317 / 10000000000) 300 3 ∧ _).2)
+  have e : ((-(((157 : ℕ) : ℤ) ^ 3) : ℤ) : ℚ) = -3869893 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- **The L-function of `y² = x³ - 157³` has a zero of order exactly `2` at `s = 1`.** -/
+theorem order_two_cube_neg_157 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, -3869893⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 2 :=
+  leadO4_order_two_cube_neg_157_of OMABL.leadB3_S144_157
+
+/-- **Weak BSD for `y² = x³ - 157³`**, given that its rank is `2`. -/
+theorem leadO4_weakBSD_cube_neg_157_of_rank
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -3869893⟩ : WeierstrassCurve.Affine ℚ)) = 2) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -3869893⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hL, hord⟩ := order_two_cube_neg_157
+  refine ⟨L, hL, ?_⟩
+  rw [hord, hrank]
+  rfl
+
+/-! ## Stage B: the curves `y² = x³ + 349³` and `y² = x³ + 373³`, given the vanishing at `s = 1` -/
+
+/-- If the L-function of `y² = x³ + 349³` vanishes at `s = 1` (in the form
+`OMABL.leadB3_S36 349 = 0`), then it has a zero of order exactly `2` there (certificate with
+the cutoff `1027`). -/
+theorem leadO4_order_two_cube_349_of (hS : OMABL.leadB3_S36 349 = 0) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, 42508549⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      meromorphicOrderAt L 1 = 2 := by
+  have h := leadO3_cube_twist_order_two (p := 349) (by norm_num) (by norm_num) (by norm_num)
+    hS
+    (leadO3_cube_twist_crit (p := 349) (by norm_num) (by norm_num) 1027 (by norm_num)
+      (by norm_num) (2492509827 / 2500000000) (4985019659 / 5000000000)
+      (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel : leadO4_stages (OMAF36.leadF_tabTw 349) (2492509827 / 2500000000)
+        (4985019659 / 5000000000) 300 3 ∧ _).2)
+  have e : ((((349 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 42508549 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 349³`, given that its L-function vanishes at `s = 1` (in the
+form `OMABL.leadB3_S36 349 = 0`) and that its rank is `2`. -/
+theorem leadO4_weakBSD_cube_349_of (hS : OMABL.leadB3_S36 349 = 0)
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 42508549⟩ : WeierstrassCurve.Affine ℚ)) = 2) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 42508549⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hL, hord⟩ := leadO4_order_two_cube_349_of hS
+  refine ⟨L, hL, ?_⟩
+  rw [hord, hrank]
+  rfl
+
+/-- If the L-function of `y² = x³ + 373³` vanishes at `s = 1` (in the form
+`OMABL.leadB3_S36 373 = 0`), then it has a zero of order exactly `2` there (certificate with
+the cutoff `1027`). -/
+theorem leadO4_order_two_cube_373_of (hS : OMABL.leadB3_S36 373 = 0) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, 51895117⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      meromorphicOrderAt L 1 = 2 := by
+  have h := leadO3_cube_twist_order_two (p := 373) (by norm_num) (by norm_num) (by norm_num)
+    hS
+    (leadO3_cube_twist_crit (p := 373) (by norm_num) (by norm_num) 1027 (by norm_num)
+      (by norm_num) (623247773 / 625000000) (4985982189 / 5000000000)
+      (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel : leadO4_stages (OMAF36.leadF_tabTw 373) (623247773 / 625000000)
+        (4985982189 / 5000000000) 300 3 ∧ _).2)
+  have e : ((((373 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 51895117 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 373³`, given that its L-function vanishes at `s = 1` (in the
+form `OMABL.leadB3_S36 373 = 0`) and that its rank is `2`. -/
+theorem leadO4_weakBSD_cube_373_of (hS : OMABL.leadB3_S36 373 = 0)
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 51895117⟩ : WeierstrassCurve.Affine ℚ)) = 2) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 51895117⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hL, hord⟩ := leadO4_order_two_cube_373_of hS
+  refine ⟨L, hL, ?_⟩
+  rw [hord, hrank]
+  rfl
+
+/-! ## Stage C: a longer table of the coefficients `c36 m` (`m < 2113`) -/
+
+/-- The first coordinates of the box: `Y ≡ 1 (mod 3)`, `|Y| ≤ 45`. -/
+def leadO4_Ys : List ℤ :=
+  [-44, -41, -38, -35, -32, -29, -26, -23, -20, -17, -14, -11, -8, -5, -2, 1, 4, 7, 10, 13, 16,
+   19, 22, 25, 28, 31, 34, 37, 40, 43]
+
+/-- The second coordinates of the box: `|w| ≤ 26`. -/
+def leadO4_Ws : List ℤ :=
+  [-26, -25, -24, -23, -22, -21, -20, -19, -18, -17, -16, -15, -14, -13, -12, -11, -10, -9, -8,
+   -7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
+   18, 19, 20, 21, 22, 23, 24, 25, 26]
+
+/-- A box containing the fibres of `c36 n` for `n < 2116`, as a list. -/
+def leadO4_boxL : List (ℤ × ℤ) := leadO4_Ys ×ˢ leadO4_Ws
+
+lemma leadO4_mem_Ys {a : ℤ} (h1 : -46 < a) (h2 : a < 46) (h3 : a % 3 = 1) : a ∈ leadO4_Ys := by
+  unfold leadO4_Ys
+  interval_cases a <;> first | omega | decide
+
+lemma leadO4_mem_Ws {b : ℤ} (h1 : -27 < b) (h2 : b < 27) : b ∈ leadO4_Ws := by
+  unfold leadO4_Ws
+  interval_cases b <;> decide
+
+/-- For `n < 2116` the fibre of `c36 n` is cut out of the box by the equation and the parity
+condition. -/
+lemma leadO4_fib_eq {n : ℕ} (hn : n < 2116) :
+    OMAF36.leadF_fib n = leadO4_boxL.toFinset.filter
+      (fun v : ℤ × ℤ ↦ v.1 ^ 2 + 3 * v.2 ^ 2 = (n : ℤ) ∧ (v.1 + v.2) % 2 = 1) := by
+  ext v
+  rw [OMAF36.leadF_mem_fib, Finset.mem_filter, List.mem_toFinset]
+  constructor
+  · rintro ⟨h1, h2, h3⟩
+    refine ⟨?_, h1, h3⟩
+    have hn' : (n : ℤ) < 2116 := by exact_mod_cast hn
+    have ha1 : -46 < v.1 := by nlinarith [sq_nonneg v.2]
+    have ha2 : v.1 < 46 := by nlinarith [sq_nonneg v.2]
+    have hb1 : -27 < v.2 := by nlinarith [sq_nonneg v.1]
+    have hb2 : v.2 < 27 := by nlinarith [sq_nonneg v.1]
+    have hv : v = (v.1, v.2) := rfl
+    rw [hv]
+    unfold leadO4_boxL
+    rw [List.mem_product]
+    exact ⟨leadO4_mem_Ys ha1 ha2 h2, leadO4_mem_Ws hb1 hb2⟩
+  · rintro ⟨hbox, h1, h3⟩
+    refine ⟨h1, ?_, h3⟩
+    have hv : v = (v.1, v.2) := rfl
+    rw [hv] at hbox
+    unfold leadO4_boxL at hbox
+    rw [List.mem_product] at hbox
+    have h : ∀ a ∈ leadO4_Ys, a % 3 = 1 := by decide
+    exact h _ hbox.1
+
+lemma leadO4_boxL_nodup : leadO4_boxL.Nodup :=
+  List.Nodup.product (by decide) (by decide)
+
+/-- The norm and the first coordinate of a point of the box. -/
+def leadO4_key (v : ℤ × ℤ) : ℕ × ℤ := ((v.1 ^ 2 + 3 * v.2 ^ 2).toNat, v.1)
+
+/-- The pairs `(Y² + 3 w², Y)` for the points `(Y, w)` of the box with `Y + w` odd. -/
+def leadO4_pairs : List (ℕ × ℤ) :=
+  (leadO4_boxL.filter (fun v : ℤ × ℤ ↦ (v.1 + v.2) % 2 = 1)).map leadO4_key
+
+/-- The sum of the first coordinates over the points of a list with a given norm and `Y + w` odd,
+in terms of the list of the pairs `(norm, Y)`. -/
+lemma leadO4_list_sum (l : List (ℤ × ℤ)) (n : ℕ) :
+    ((l.filter (fun v : ℤ × ℤ ↦ v.1 ^ 2 + 3 * v.2 ^ 2 = (n : ℤ) ∧ (v.1 + v.2) % 2 = 1)).map
+        Prod.fst).sum =
+      ((((l.filter (fun v : ℤ × ℤ ↦ (v.1 + v.2) % 2 = 1)).map leadO4_key).filter
+        (fun e : ℕ × ℤ ↦ e.1 = n)).map Prod.snd).sum := by
+  induction l with
+  | nil => rfl
+  | cons v l ih =>
+    have hnn : (0 : ℤ) ≤ v.1 ^ 2 + 3 * v.2 ^ 2 := by positivity
+    have hk : (v.1 ^ 2 + 3 * v.2 ^ 2).toNat = n ↔ v.1 ^ 2 + 3 * v.2 ^ 2 = (n : ℤ) := by
+      generalize v.1 ^ 2 + 3 * v.2 ^ 2 = t at hnn
+      omega
+    by_cases hp : (v.1 + v.2) % 2 = 1
+    · by_cases he : v.1 ^ 2 + 3 * v.2 ^ 2 = (n : ℤ)
+      · simpa [hp, he, leadO4_key] using ih
+      · have he' : ¬ (v.1 ^ 2 + 3 * v.2 ^ 2).toNat = n := fun h ↦ he (hk.mp h)
+        simpa [hp, he, he', leadO4_key] using ih
+    · simpa [hp] using ih
+
+/-- `c36 n` as a sum over the list of the pairs, for `n < 2116`. -/
+lemma leadO4_c36_eq_pairs {n : ℕ} (hn : n < 2116) :
+    OMAF36.c36 n = ((leadO4_pairs.filter (fun e : ℕ × ℤ ↦ e.1 = n)).map Prod.snd).sum := by
+  rw [OMAF36.leadF_c36_eq_fib, leadO4_fib_eq hn, List.filter_toFinset,
+    List.sum_toFinset _ (leadO4_boxL_nodup.filter _)]
+  exact leadO4_list_sum leadO4_boxL n
+
+/-- The values of `c36 m` for `m = 6 k + 1 < 2113`, as the digits of a number in base `512`:
+the digit of index `k` is `c36 (6 k + 1) + 256`. -/
+def leadO4_code : ℕ :=
+  54398087543014839264042109828314107871984654540874711142284226824936081717505 + 2 ^ 256 * (
+  100668303684475129754389289195320927895209927504814237169910095196995663078031 + 2 ^ 256 * (
+  7252934871185288657535181126698631963103788826407661331731654354334877235696 + 2 ^ 256 * (
+  65674590806277600983734313938873208769398883462580821510475221512866807169061 + 2 ^ 256 * (
+  74882898885863586595380591542840349849680470893412319421824043171559191888897 + 2 ^ 256 * (
+  26236343430533061624408581100220615242530975164454435707678068223749853846577 + 2 ^ 256 * (
+  29012622817317122408674454726335349632417742898141471623898295732372549429188 + 2 ^ 256 * (
+  1812681577876727404992162769901707450029099409819839157442368771703665918592 + 2 ^ 256 * (
+  43504382082733392939245134419937109057674512885929773944142284530589286536184 + 2 ^ 256 * (
+  2718691513647018149936406505800512233581484203431648595906781368841550797056 + 2 ^ 256 * (
+  78978654759452679793182339878434046894727993105313415028228504560513362960400 + 2 ^ 256 * (
+  8042715729869991857036425218137389990736277592625702970205501524244017971704 + 2 ^ 256 * (
+  50833064318222013805453393312))))))))))))
+
+/-- The table of `c36 m` for `m < 2113` as a computable function. -/
+def leadO4_tab (m : ℕ) : ℤ :=
+  if m % 6 = 1 then ((leadO4_code / 512 ^ (m / 6) % 512 : ℕ) : ℤ) - 256 else 0
+
+/-- The pairs of `leadO4_pairs` whose first coordinate `k` satisfies `k / 6 % 16 = r`. -/
+def leadO4_bucket (r : ℕ) : List (ℕ × ℤ) :=
+  leadO4_pairs.filter (fun e : ℕ × ℤ ↦ e.1 / 6 % 16 = r)
+
+/-- The sixteen lists `leadO4_bucket r` (closed terms: the kernel computes each of them once). -/
+def leadO4_buckets : List (List (ℕ × ℤ)) := (List.range 16).map leadO4_bucket
+
+/-- The list `leadO4_bucket (n / 6 % 16)`, taken in `leadO4_buckets`. -/
+def leadO4_sel (n : ℕ) : List (ℕ × ℤ) := leadO4_buckets.getD (n / 6 % 16) []
+
+lemma leadO4_sel_eq (n : ℕ) : leadO4_sel n = leadO4_bucket (n / 6 % 16) := by
+  have h : n / 6 % 16 < 16 := Nat.mod_lt _ (by norm_num)
+  unfold leadO4_sel leadO4_buckets
+  rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range h]
+  rfl
+
+lemma leadO4_sel_filter (n : ℕ) :
+    (leadO4_sel n).filter (fun e : ℕ × ℤ ↦ e.1 = n) =
+      leadO4_pairs.filter (fun e : ℕ × ℤ ↦ e.1 = n) := by
+  rw [leadO4_sel_eq]
+  unfold leadO4_bucket
+  rw [List.filter_filter]
+  apply List.filter_congr
+  intro e _
+  by_cases h : e.1 = n
+  · simp [h]
+  · simp [h]
+
+lemma leadO4_tab_check : ∀ k : ℕ, k < 352 →
+    (((leadO4_sel (6 * k + 1)).filter (fun e : ℕ × ℤ ↦ e.1 = 6 * k + 1)).map Prod.snd).sum =
+      leadO4_tab (6 * k + 1) := by
+  decide +kernel
+
+lemma leadO4_tab_eq_zero {n : ℕ} (h : n % 6 ≠ 1) : leadO4_tab n = 0 := by
+  unfold leadO4_tab
+  rw [if_neg h]
+
+/-- **The table of the coefficients `c36 m` for `m < 2113`.** -/
+theorem leadO4_c36_table {n : ℕ} (hn : n < 2113) : OMAF36.c36 n = leadO4_tab n := by
+  by_cases h6 : n % 6 = 1
+  · have e : 6 * (n / 6) + 1 = n := by omega
+    have h := leadO4_tab_check (n / 6) (by omega)
+    rw [e] at h
+    rw [leadO4_c36_eq_pairs (by omega), ← leadO4_sel_filter]
+    exact h
+  · rw [OMAF36.c36_eq_zero h6, leadO4_tab_eq_zero h6]
+
+/-! ## Stage D: the criteria with the longer table, and the curve `y² = x³ - 397³` -/
+
+/-- The table of the coefficients `J(p | m) * c36 m` of `y² = x³ + p³` for `m < 2113`. -/
+def leadO4_tabTw (p m : ℕ) : ℤ := OMAOR.leadO_jacP p m * leadO4_tab m
+
+/-- The table of the coefficients `J(p | m) * c144 m` of `y² = x³ - p³` for `m < 2113`. -/
+def leadO4_tabTwd (p m : ℕ) : ℤ :=
+  OMAOR.leadO_jacP p m * (OMAF36.leadF_chi4 m * leadO4_tab m)
+
+lemma leadO4_twist_tab {p : ℕ} (hp : p.Prime) (h4 : p % 4 = 1) {m : ℕ} (hm : m < 2113) :
+    jacobiSym p m * OMAF36.c36 m = leadO4_tabTw p m := by
+  unfold leadO4_tabTw
+  rw [leadO4_c36_table hm]
+  by_cases h6 : m % 6 = 1
+  · rw [← OMAF36.leadF_jacobi_recip h4 (by omega),
+      OMAOR.leadO_jacobi_right_prime hp (by omega)]
+  · rw [leadO4_tab_eq_zero h6, mul_zero, mul_zero]
+
+lemma leadO4_twist144_tab {p : ℕ} (hp : p.Prime) (h4 : p % 4 = 1) {m : ℕ} (hm : m < 2113) :
+    jacobiSym p m * OMAF144.c144 m = leadO4_tabTwd p m := by
+  unfold leadO4_tabTwd
+  rw [OMAF144.leadF2_c144_eq_c36, leadO4_c36_table hm]
+  by_cases h6 : m % 6 = 1
+  · rw [← OMAF36.leadF_jacobi_recip h4 (by omega),
+      OMAOR.leadO_jacobi_right_prime hp (by omega), OMAF36.leadF_jacobi_neg_one (by omega)]
+  · rw [leadO4_tab_eq_zero h6, mul_zero, mul_zero, mul_zero, mul_zero]
+
+/-- **The second derivative sum of `y² = x³ + p³` is positive**, from a certificate computed in
+`ℚ` with a cutoff `M ≤ 2113` (table `leadO4_tabTw p`, `κ = π / (3 p)`). -/
+theorem leadO4_cube_twist_crit {p : ℕ} (hp : p.Prime) (h4 : p % 4 = 1) (M : ℕ)
+    (hM6 : M % 6 = 1) (hM : M ≤ 2113) (xlo xhi : ℚ) (hxlo0 : 0 ≤ xlo) (hxhi1 : xhi < 1)
+    (hk1 : OMAF36.leadF_khi p ≤ 1)
+    (hxlo : xlo ≤ OMAOR.leadO_P4 (OMAF36.leadF_khi p) - OMAF36.leadF_khi p ^ 5 / 100)
+    (hxhi : OMAOR.leadO_P4 (OMAF36.leadF_klo p) + OMAF36.leadF_klo p ^ 5 / 100 ≤ xhi)
+    (hcheck : (max |OMAR2.leadO2_Plo (leadO4_tabTw p) M| |OMAR2.leadO2_Phi (leadO4_tabTw p) M| +
+        (|OMAOR.leadO_D (leadO4_tabTw p) M| + 3 / (1 - xhi ^ 6)) *
+          (1 / (OMAF36.leadF_klo p * M))) * (xhi ^ M / (OMAF36.leadF_klo p * M)) <
+      OMAR2.leadO2_sum (leadO4_tabTw p) xlo xhi M) :
+    0 < ∑' m : ℕ, OMABL36.leadD_tw p m * OMAR2.leadO2_J2 (Real.pi / (3 * p) * m) := by
+  have hκ := OMABL36.leadD_kappa_p_pos hp.pos
+  obtain ⟨hk0, hk1'⟩ := OMAF36.leadF_kappa hp.pos
+  have hklo0 : 0 < OMAF36.leadF_klo p := by
+    unfold OMAF36.leadF_klo
+    have : (0 : ℚ) < p := by exact_mod_cast hp.pos
+    positivity
+  obtain ⟨hx1, hx2⟩ := OMAOR.leadO_exp_bounds hklo0.le hk0 hk1' hk1 hxlo hxhi
+  exact leadO3_crit hκ (OMABL36.leadD_tw_bound p)
+    (fun m hm ↦ by
+      unfold OMABL36.leadD_tw
+      rw [OMAF36.leadF_twist_supp p hm, Int.cast_zero])
+    (leadO4_tabTw p) M hM6
+    (fun m hm ↦ by
+      unfold OMABL36.leadD_tw
+      rw [leadO4_twist_tab hp h4 (lt_of_lt_of_le hm hM)])
+    xlo xhi (OMAF36.leadF_klo p) hxlo0 hx1 hx2 hxhi1 hklo0 hk0 hcheck
+
+/-- **The second derivative sum of `y² = x³ - p³` is positive**, from a certificate computed in
+`ℚ` with a cutoff `M ≤ 2113` (table `leadO4_tabTwd p`, `κ = π / (6 p)`). -/
+theorem leadO4_neg_cube_twist_crit {p : ℕ} (hp : p.Prime) (h4 : p % 4 = 1) (M : ℕ)
+    (hM6 : M % 6 = 1) (hM : M ≤ 2113) (xlo xhi : ℚ) (hxlo0 : 0 ≤ xlo) (hxhi1 : xhi < 1)
+    (hk1 : OMAF36.leadF_khi6 p ≤ 1)
+    (hxlo : xlo ≤ OMAOR.leadO_P4 (OMAF36.leadF_khi6 p) - OMAF36.leadF_khi6 p ^ 5 / 100)
+    (hxhi : OMAOR.leadO_P4 (OMAF36.leadF_klo6 p) + OMAF36.leadF_klo6 p ^ 5 / 100 ≤ xhi)
+    (hcheck : (max |OMAR2.leadO2_Plo (leadO4_tabTwd p) M| |OMAR2.leadO2_Phi (leadO4_tabTwd p) M| +
+        (|OMAOR.leadO_D (leadO4_tabTwd p) M| + 3 / (1 - xhi ^ 6)) *
+          (1 / (OMAF36.leadF_klo6 p * M))) * (xhi ^ M / (OMAF36.leadF_klo6 p * M)) <
+      OMAR2.leadO2_sum (leadO4_tabTwd p) xlo xhi M) :
+    0 < ∑' m : ℕ, OMABL144.leadD144_tw p m * OMAR2.leadO2_J2 (Real.pi / (6 * p) * m) := by
+  have hκ := OMABL144.leadD144_kappa_p_pos hp.pos
+  obtain ⟨hk0, hk1'⟩ := OMAF36.leadF_kappa6 hp.pos
+  have hklo0 : 0 < OMAF36.leadF_klo6 p := by
+    unfold OMAF36.leadF_klo6
+    have : (0 : ℚ) < p := by exact_mod_cast hp.pos
+    positivity
+  obtain ⟨hx1, hx2⟩ := OMAOR.leadO_exp_bounds hklo0.le hk0 hk1' hk1 hxlo hxhi
+  exact leadO3_crit hκ (OMABL144.leadD144_tw_bound p)
+    (fun m hm ↦ by
+      unfold OMABL144.leadD144_tw
+      rw [OMAF144.c144_eq_zero hm, mul_zero, Int.cast_zero])
+    (leadO4_tabTwd p) M hM6
+    (fun m hm ↦ by
+      unfold OMABL144.leadD144_tw
+      rw [leadO4_twist144_tab hp h4 (lt_of_lt_of_le hm hM)])
+    xlo xhi (OMAF36.leadF_klo6 p) hxlo0 hx1 hx2 hxhi1 hklo0 hk0 hcheck
+
+/-- If the L-function of `y² = x³ - 397³` vanishes at `s = 1` (in the form
+`OMABL.leadB3_S144 397 = 0`), then it has a zero of order exactly `2` there (certificate with
+the cutoff `2101`). -/
+theorem leadO4_order_two_cube_neg_397_of (hS : OMABL.leadB3_S144 397 = 0) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, -62570773⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      meromorphicOrderAt L 1 = 2 := by
+  have h := leadO3_neg_cube_twist_order_two (p := 397) (by norm_num) (by norm_num) (by norm_num)
+    hS
+    (leadO4_neg_cube_twist_crit (p := 397) (by norm_num) (by norm_num) 2101 (by norm_num)
+      (by norm_num) (49934099 / 50000000) (99868199 / 100000000)
+      (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+      (by decide +kernel : leadO4_stages (leadO4_tabTwd 397) (49934099 / 50000000)
+        (99868199 / 100000000) 300 7 ∧ _).2)
+  have e : ((-(((397 : ℕ) : ℤ) ^ 3) : ℤ) : ℚ) = -62570773 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ - 397³`, given that its L-function vanishes at `s = 1` (in the
+form `OMABL.leadB3_S144 397 = 0`) and that its rank is `2`. -/
+theorem leadO4_weakBSD_cube_neg_397_of (hS : OMABL.leadB3_S144 397 = 0)
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -62570773⟩ : WeierstrassCurve.Affine ℚ)) = 2) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -62570773⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hL, hord⟩ := leadO4_order_two_cube_neg_397_of hS
+  refine ⟨L, hL, ?_⟩
+  rw [hord, hrank]
+  rfl
+
+end OMAR2J
+
+end PartLeadO4
+
+section PartR2JGlue2
+
+namespace OMAR2JF
+
+/-! ## Five more curves of rank 2 with `j = 0`
+
+`y² = x³ + 193³`, `y² = x³ - 157³`, `y² = x³ + 349³`, `y² = x³ + 373³`, `y² = x³ - 397³`: rank 2 by descent by
+2-isogeny with two independent points, exact vanishing of the L-function at `s = 1` from the modular symbols,
+and a zero of order exactly 2 (even functional equation, second derivative positive by kernel-checked bounds). -/
+
+/-- **Weak BSD for `y² = x³ + 193³ = x³ + 7189057`** (rank 2). -/
+theorem weakBSD_cube_193 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, 7189057⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAR2J.leadO4_weakBSD_cube_193_of_rank OMAIS.leadI_finrank_cube_193_two
+
+/-- **Weak BSD for `y² = x³ - 157³ = x³ - 3869893`** (rank 2). -/
+theorem weakBSD_cube_neg_157 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -3869893⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAR2J.leadO4_weakBSD_cube_neg_157_of_rank OMAIS.leadI_finrank_cube_neg_157_two
+
+/-- **Weak BSD for `y² = x³ + 349³ = x³ + 42508549`** (rank 2). -/
+theorem weakBSD_cube_349 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, 42508549⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAR2J.leadO4_weakBSD_cube_349_of OMABL.leadB3_S36_349 OMAIS.leadI_finrank_cube_349_two
+
+/-- **Weak BSD for `y² = x³ + 373³ = x³ + 51895117`** (rank 2). -/
+theorem weakBSD_cube_373 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, 51895117⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAR2J.leadO4_weakBSD_cube_373_of OMABL.leadB3_S36_373 OMAIS.leadI_finrank_cube_373_two
+
+/-- **Weak BSD for `y² = x³ - 397³ = x³ - 62570773`** (rank 2). -/
+theorem weakBSD_cube_neg_397 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -62570773⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAR2J.leadO4_weakBSD_cube_neg_397_of OMABL.leadB3_S144_397 OMAIS.leadI_finrank_cube_neg_397_two
+
+end OMAR2JF
+
+end PartR2JGlue2
+
+section PartJ0TGlue
+
+namespace OMAJ0T
+
+/-! ## The twists of `y² = x³ ± 1` by primes: rank 0 at primes `p ≡ 1 (mod 12)`, and two tables
+
+For a prime `p ≡ 1 (mod 12)` the twisted sum of the modular symbols is an integer computed exactly; when it
+is not `0` the L-function does not vanish at `s = 1`, and when moreover the first descent by 2-isogeny gives
+rank `0` the weak conjecture follows. Together with the family `p ≡ 5 (mod 12)` (rank 0), the curves of rank 1
+for `p ≡ 7, 11 (mod 12)` and the curves of rank 2, this gives the weak conjecture for `y² = x³ + p³` for every
+prime `5 ≤ p ≤ 113` except `61`, and for `y² = x³ - p³` for every prime `5 ≤ p ≤ 157` except `37`. -/
+
+/-- Equality of two curves `y² = x³ + a`. -/
+theorem curve_ext0 {a b : ℚ} (h : a = b) :
+    (⟨0, 0, 0, 0, a⟩ : WeierstrassCurve.Affine ℚ) = ⟨0, 0, 0, 0, b⟩ := by
+  rw [h]
+
+theorem S36_229_ne_zero : OMABL.leadB3_S36 229 ≠ 0 := fun h ↦
+  absurd ((OMABL.leadB3_S36_eq_zero_iff (p := 229) (by norm_num) (by norm_num) (by decide)).mp h)
+    (by decide +kernel)
+
+theorem S144_229_ne_zero : OMABL.leadB3_S144 229 ≠ 0 := fun h ↦
+  absurd ((OMABL.leadB3_S144_eq_zero_iff (p := 229) (by norm_num) (by norm_num) (by decide)).mp h)
+    (by decide +kernel)
+
+theorem S36_241_ne_zero : OMABL.leadB3_S36 241 ≠ 0 := fun h ↦
+  absurd ((OMABL.leadB3_S36_eq_zero_iff (p := 241) (by norm_num) (by norm_num) (by decide)).mp h)
+    (by decide +kernel)
+
+theorem S144_241_ne_zero : OMABL.leadB3_S144 241 ≠ 0 := fun h ↦
+  absurd ((OMABL.leadB3_S144_eq_zero_iff (p := 241) (by norm_num) (by norm_num) (by decide)).mp h)
+    (by decide +kernel)
+
+theorem S36_277_ne_zero : OMABL.leadB3_S36 277 ≠ 0 := fun h ↦
+  absurd ((OMABL.leadB3_S36_eq_zero_iff (p := 277) (by norm_num) (by norm_num) (by decide)).mp h)
+    (by decide +kernel)
+
+theorem S144_277_ne_zero : OMABL.leadB3_S144 277 ≠ 0 := fun h ↦
+  absurd ((OMABL.leadB3_S144_eq_zero_iff (p := 277) (by norm_num) (by norm_num) (by decide)).mp h)
+    (by decide +kernel)
+
+theorem S36_337_ne_zero : OMABL.leadB3_S36 337 ≠ 0 := fun h ↦
+  absurd ((OMABL.leadB3_S36_eq_zero_iff (p := 337) (by norm_num) (by norm_num) (by decide)).mp h)
+    (by decide +kernel)
+
+theorem S144_337_ne_zero : OMABL.leadB3_S144 337 ≠ 0 := fun h ↦
+  absurd ((OMABL.leadB3_S144_eq_zero_iff (p := 337) (by norm_num) (by norm_num) (by decide)).mp h)
+    (by decide +kernel)
+
+/-- **Weak BSD for `y² = x³ + 13³`** (rank 0). -/
+theorem weakBSD_cube_13 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, 2197⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMABL.leadB4_weakBSD_cube_13_of_rank OMAIS.leadI_finrank_cube_13_zero
+
+/-- **Weak BSD for `y² = x³ - 13³`** (rank 0). -/
+theorem weakBSD_cube_neg_13 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -2197⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMABL.leadB4_weakBSD_cube_neg_13_of_rank OMAIS.leadI_finrank_cube_neg_13_zero
+
+/-- **Weak BSD for `y² = x³ + 73³`** (rank 0). -/
+theorem weakBSD_cube_73 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, 389017⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMABL.leadB4_weakBSD_cube_73_of_rank OMAIS.leadI_finrank_cube_73_zero
+
+/-- **Weak BSD for `y² = x³ - 73³`** (rank 0). -/
+theorem weakBSD_cube_neg_73 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -389017⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMABL.leadB4_weakBSD_cube_neg_73_of_rank OMAIS.leadI_finrank_cube_neg_73_zero
+
+/-- **Weak BSD for `y² = x³ + 97³`** (rank 0). -/
+theorem weakBSD_cube_97 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, 912673⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMABL.leadB4_weakBSD_cube_97_of_rank OMAIS.leadI_finrank_cube_97_zero
+
+/-- **Weak BSD for `y² = x³ - 97³`** (rank 0). -/
+theorem weakBSD_cube_neg_97 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -912673⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMABL.leadB4_weakBSD_cube_neg_97_of_rank OMAIS.leadI_finrank_cube_neg_97_zero
+
+/-- **Weak BSD for `y² = x³ + 109³`** (rank 0). -/
+theorem weakBSD_cube_109 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, 1295029⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMABL.leadB4_weakBSD_cube_109_of_rank OMAIS.leadI_finrank_cube_109_zero
+
+/-- **Weak BSD for `y² = x³ - 109³`** (rank 0). -/
+theorem weakBSD_cube_neg_109 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -1295029⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMABL.leadB4_weakBSD_cube_neg_109_of_rank OMAIS.leadI_finrank_cube_neg_109_zero
+
+/-- **Weak BSD for `y² = x³ + 181³`** (rank 0). -/
+theorem weakBSD_cube_181 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, 5929741⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMABL.leadB4_weakBSD_cube_181_of_rank OMAIS.leadI_finrank_cube_181_zero
+
+/-- **Weak BSD for `y² = x³ - 181³`** (rank 0). -/
+theorem weakBSD_cube_neg_181 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -5929741⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMABL.leadB4_weakBSD_cube_neg_181_of_rank OMAIS.leadI_finrank_cube_neg_181_zero
+
+/-- **Weak BSD for `y² = x³ + 229³`** (rank 0). -/
+theorem weakBSD_cube_229 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, 12008989⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMABL36.leadD_weakBSD_of_order_zero _
+    (OMABL.leadB4_order_zero_cube_of (p := 229) (by norm_num) (by norm_num) (by decide)
+      S36_229_ne_zero (by norm_num)) OMAIS.leadI_finrank_cube_229_zero
+
+/-- **Weak BSD for `y² = x³ - 229³`** (rank 0). -/
+theorem weakBSD_cube_neg_229 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -12008989⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMABL36.leadD_weakBSD_of_order_zero _
+    (OMABL.leadB4_order_zero_cube_neg_of (p := 229) (by norm_num) (by norm_num) (by decide)
+      S144_229_ne_zero (by norm_num)) OMAIS.leadI_finrank_cube_neg_229_zero
+
+/-- **Weak BSD for `y² = x³ + 241³`** (rank 0). -/
+theorem weakBSD_cube_241 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, 13997521⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMABL36.leadD_weakBSD_of_order_zero _
+    (OMABL.leadB4_order_zero_cube_of (p := 241) (by norm_num) (by norm_num) (by decide)
+      S36_241_ne_zero (by norm_num)) OMAIS.leadI_finrank_cube_241_zero
+
+/-- **Weak BSD for `y² = x³ - 241³`** (rank 0). -/
+theorem weakBSD_cube_neg_241 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -13997521⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMABL36.leadD_weakBSD_of_order_zero _
+    (OMABL.leadB4_order_zero_cube_neg_of (p := 241) (by norm_num) (by norm_num) (by decide)
+      S144_241_ne_zero (by norm_num)) OMAIS.leadI_finrank_cube_neg_241_zero
+
+/-- **Weak BSD for `y² = x³ + 277³`** (rank 0). -/
+theorem weakBSD_cube_277 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, 21253933⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMABL36.leadD_weakBSD_of_order_zero _
+    (OMABL.leadB4_order_zero_cube_of (p := 277) (by norm_num) (by norm_num) (by decide)
+      S36_277_ne_zero (by norm_num)) OMAIS.leadI_finrank_cube_277_zero
+
+/-- **Weak BSD for `y² = x³ - 277³`** (rank 0). -/
+theorem weakBSD_cube_neg_277 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -21253933⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMABL36.leadD_weakBSD_of_order_zero _
+    (OMABL.leadB4_order_zero_cube_neg_of (p := 277) (by norm_num) (by norm_num) (by decide)
+      S144_277_ne_zero (by norm_num)) OMAIS.leadI_finrank_cube_neg_277_zero
+
+/-- **Weak BSD for `y² = x³ + 337³`** (rank 0). -/
+theorem weakBSD_cube_337 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, 38272753⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMABL36.leadD_weakBSD_of_order_zero _
+    (OMABL.leadB4_order_zero_cube_of (p := 337) (by norm_num) (by norm_num) (by decide)
+      S36_337_ne_zero (by norm_num)) OMAIS.leadI_finrank_cube_337_zero
+
+/-- **Weak BSD for `y² = x³ - 337³`** (rank 0). -/
+theorem weakBSD_cube_neg_337 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -38272753⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMABL36.leadD_weakBSD_of_order_zero _
+    (OMABL.leadB4_order_zero_cube_neg_of (p := 337) (by norm_num) (by norm_num) (by decide)
+      S144_337_ne_zero (by norm_num)) OMAIS.leadI_finrank_cube_neg_337_zero
+
+/-- **Weak BSD for `y² = x³ + p³`, for every prime `5 ≤ p ≤ 113` except `p = 61`** (ranks 0, 1 and 2). -/
+theorem weakBSD_cube_prime_le_113 (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) (hle : p ≤ 113) (hne : p ≠ 61) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, (((p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) := by
+  interval_cases p
+  · exact OMAJ0F.weakBSD_cube (p := 5) (by norm_num) (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C.weakBSD_cube_7
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C.weakBSD_cube_11
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) weakBSD_cube_13
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMAJ0F.weakBSD_cube (p := 17) (by norm_num) (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C.weakBSD_cube_19
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C.weakBSD_cube_23
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMAJ0F.weakBSD_cube (p := 29) (by norm_num) (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C.weakBSD_cube_31
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAR2JF.weakBSD_cube_37
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMAJ0F.weakBSD_cube (p := 41) (by norm_num) (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C2.weakBSD_cube_43
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C2.weakBSD_cube_47
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMAJ0F.weakBSD_cube (p := 53) (by norm_num) (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C2.weakBSD_cube_59
+  · exact absurd hp (by norm_num)
+  · exact absurd rfl hne
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C.weakBSD_cube_67
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C.weakBSD_cube_71
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) weakBSD_cube_73
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C2.weakBSD_cube_79
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C2.weakBSD_cube_83
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMAJ0F.weakBSD_cube (p := 89) (by norm_num) (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) weakBSD_cube_97
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMAJ0F.weakBSD_cube (p := 101) (by norm_num) (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C2.weakBSD_cube_103
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C2.weakBSD_cube_107
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) weakBSD_cube_109
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMAJ0F.weakBSD_cube (p := 113) (by norm_num) (by norm_num)
+
+/-- **Weak BSD for `y² = x³ - p³`, for every prime `5 ≤ p ≤ 157` except `p = 37`** (ranks 0, 1 and 2). -/
+theorem weakBSD_cube_neg_prime_le_157 (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) (hle : p ≤ 157) (hne : p ≠ 37) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, ((-(p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) := by
+  interval_cases p
+  · exact OMAJ0S.weakBSD_neg_cube (p := 5) (by norm_num) (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C.weakBSD_cube_neg_7
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C.weakBSD_cube_neg_11
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) weakBSD_cube_neg_13
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMAJ0S.weakBSD_neg_cube (p := 17) (by norm_num) (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C.weakBSD_cube_neg_19
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C.weakBSD_cube_neg_23
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMAJ0S.weakBSD_neg_cube (p := 29) (by norm_num) (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C.weakBSD_cube_neg_31
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd rfl hne
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMAJ0S.weakBSD_neg_cube (p := 41) (by norm_num) (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C2.weakBSD_cube_neg_43
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C.weakBSD_cube_neg_47
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMAJ0S.weakBSD_neg_cube (p := 53) (by norm_num) (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C2.weakBSD_cube_neg_59
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAR2JF.weakBSD_cube_neg_61
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C2.weakBSD_cube_neg_67
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C2.weakBSD_cube_neg_71
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) weakBSD_cube_neg_73
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C2.weakBSD_cube_neg_79
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C2.weakBSD_cube_neg_83
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMAJ0S.weakBSD_neg_cube (p := 89) (by norm_num) (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) weakBSD_cube_neg_97
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMAJ0S.weakBSD_neg_cube (p := 101) (by norm_num) (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C.weakBSD_cube_neg_103
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C2.weakBSD_cube_neg_107
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) weakBSD_cube_neg_109
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMAJ0S.weakBSD_neg_cube (p := 113) (by norm_num) (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C2.weakBSD_cube_neg_127
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C2.weakBSD_cube_neg_131
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMAJ0S.weakBSD_neg_cube (p := 137) (by norm_num) (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C2.weakBSD_cube_neg_139
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMAJ0S.weakBSD_neg_cube (p := 149) (by norm_num) (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAJ0C2.weakBSD_cube_neg_151
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact absurd hp (by norm_num)
+  · exact OMACN.weakBSD_congr (curve_ext0 (by norm_num)) OMAR2JF.weakBSD_cube_neg_157
+
+/-- **Weak BSD for `y² = x³ + p³`, for every prime `5 ≤ p ≤ 59`.** -/
+theorem weakBSD_cube_prime_le_59 (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) (hle : p ≤ 59) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, (((p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) :=
+  weakBSD_cube_prime_le_113 p hp h5 (by omega) (by omega)
+
+/-- **Weak BSD for `y² = x³ - p³`, for every prime `5 ≤ p ≤ 31`.** -/
+theorem weakBSD_cube_neg_prime_le_31 (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) (hle : p ≤ 31) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, ((-(p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) :=
+  weakBSD_cube_neg_prime_le_157 p hp h5 (by omega) (by omega)
+
+end OMAJ0T
+
+end PartJ0TGlue
