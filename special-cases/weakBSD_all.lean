@@ -84426,6 +84426,39 @@ theorem weakBSD_cube_neg_prime_le_31 (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) (hl
       (⟨0, 0, 0, 0, ((-(p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) :=
   weakBSD_cube_neg_prime_le_157 p hp h5 (by omega) (by omega)
 
+/-- When the two descent quartics have no root and both modular symbols are nonzero,
+weak BSD holds for both signs of the prime cube twist. -/
+theorem weakBSD_cube_pair_of_quartics_and_symbols {p : ℕ} (hp : p.Prime)
+    (h5 : 5 ≤ p) (h4 : p % 4 = 1)
+    (h₁ : ∀ x : ZMod p, x ^ 4 - 3 * x ^ 2 + 3 ≠ 0)
+    (h₂ : ∀ x : ZMod p, x ^ 4 + 6 * x ^ 2 - 3 ≠ 0)
+    (h36 : OMABL.leadB3_T36 (p + 1) p ≠ (0, 0))
+    (h144 : OMABL.leadB3_T144 (p + 1) p ≠ (0, 0)) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, (p : ℚ) ^ 3⟩ : WeierstrassCurve.Affine ℚ) ∧
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -(p : ℚ) ^ 3⟩ : WeierstrassCurve.Affine ℚ) := by
+  constructor
+  · obtain ⟨L, _, hL, _, horder⟩ := OMABL.leadB3_cube_twist_order_zero hp h5 h4
+      ((OMABL.leadB3_S36_eq_zero_iff hp h5 h4).not.mpr h36)
+    push_cast at hL
+    exact ⟨L, hL, by rw [horder, OMAIS.leadI_finrank_cube_zero_pos_of_no_root hp h4 h₁ h₂]; rfl⟩
+  · obtain ⟨L, _, hL, _, horder⟩ := OMABL.leadB3_neg_cube_twist_order_zero hp h5 h4
+      ((OMABL.leadB3_S144_eq_zero_iff hp h5 h4).not.mpr h144)
+    push_cast at hL
+    exact ⟨L, hL, by rw [horder, OMAIS.leadI_finrank_cube_zero_neg_of_no_root hp h4 h₁ h₂]; rfl⟩
+
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
+/-- Weak BSD for both curves `y² = x³ ± 409³`. -/
+theorem weakBSD_cube_pair_409 :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, (409 : ℚ) ^ 3⟩ : WeierstrassCurve.Affine ℚ) ∧
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -(409 : ℚ) ^ 3⟩ : WeierstrassCurve.Affine ℚ) :=
+  weakBSD_cube_pair_of_quartics_and_symbols (p := 409) (by decide) (by decide) (by decide)
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+
 end OMAJ0T
 
 end PartJ0TGlue
