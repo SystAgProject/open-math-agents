@@ -1,55 +1,31 @@
 import OMAMW
 
 /-
-# The weak Birch and Swinnerton-Dyer conjecture for 58 curves of the congruent number family:
-# y^2 = x^3 - N^2 x for N = 3, 5, 6, 7, 10, 11, 13, 14, 15, 19, 23, 26, 29, 31, 33, 35, 37, 42, 43, 47, 51, 57, 58,
-# 59, 66, 67, 74, 83, 91, and their 2-isogenous companions y^2 = x^3 + 4 N^2 x (N odd), y^2 = x^3 + (N/2)^2 x (N even).
-# Also: the exact order of vanishing at s = 1 for EVERY squarefree N < 100 except 34, 41, 65, and, for prime N,
-# rank ≤ analytic rank when N ≢ 1 (mod 8).
+# The weak Birch and Swinnerton-Dyer conjecture for the congruent number curve y^2 = x^3 - N^2 x of EVERY squarefree
+# N < 100 other than 34, 41, 65 (58 values of N), and for the 2-isogenous companions of 29 of them.
 
 Produced during the live event of 29-30 November 2026 on the Birch and Swinnerton-Dyer conjecture
-(FormalConjectures/Millennium/BSD.lean: WeierstrassCurve.Affine.NumberField.WeakBSD). With the eight curves
-y^2 = x^3 - D x, D = ±1, ±2, ±4, ±8, of weakBSD_j1728.lean (same directory; they include N = 1 and N = 2), this makes
-66 individual elliptic curves over ℚ for which the weak conjecture is machine-checked (the infinite families are in
-weakBSD_infinite_family.lean and weakBSD_j0_family.lean, same directory).
+(FormalConjectures/Millennium/BSD.lean: WeierstrassCurve.Affine.NumberField.WeakBSD E :=
+ ∃ L, HasseWeil.HasMeromorphicContinuation E L ∧ meromorphicOrderAt L 1 = Module.finrank ℤ E.Point).
 
-Main theorems (last parts of the file, namespaces OMACN and OMACN3):
+Main theorems (last part of the file, namespace OMACN4):
 
-  theorem OMACN3.weakBSD_congruent_table (N : ℕ)
-      (hN : N ∈ ({1, 2, 3, 5, 6, 7, 10, 11, 13, 14, 15, 19, 23, 26, 29, 31, 33, 35, 37, 42, 43, 47, 51, 57, 58, 59,
-        66, 67, 74, 83, 91} : Finset ℕ)) :
+  theorem weakBSD_congruent_lt_100 (N : ℕ) (hN : Squarefree N) (hlt : N < 100) (h34 : N ≠ 34) (h41 : N ≠ 41)
+      (h65 : N ≠ 65) :
       WeierstrassCurve.Affine.NumberField.WeakBSD
         (⟨0, 0, 0, ((-((N : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ)
-  theorems OMACN3.weakBSD_C26, _C33, _C35, _C42, _C51, _C57, _C58, _C66, _C74, _C91 and the companions _iso
-      (rank 0; ranks from the families of the namespace OMARS: 2p with p ≡ 5 (mod 8); pq with p ≡ q ≡ 3, or
-      (p, q) ≡ (1, 3), (5, 7) modulo 8 and p not a square modulo q; 2pq with p ≡ q ≡ 3 or (p, q) ≡ (3, 7) and p
-      not a square modulo q. The namespace OMARS also has rank 0 for products of arbitrarily many primes
-      (leadS_finrank_iskra, leadS_finrank_mutual).)
-  Earlier (namespace OMACN):
+  theorem finrank_congruent_lt_100: for the same N the rank is 1 if N ≡ 5, 6, 7 (mod 8) and 0 otherwise
+      (so, below 100, the squarefree congruent numbers are exactly the N ≡ 5, 6, 7 (mod 8) and 34, 41, 65).
+  theorem finrank_congruent_34_41_65: the three exceptions have rank 2. (Their L-functions vanish to order at least 2
+      at s = 1 numerically; no theorem about that order is proved here, so no statement of weak BSD for them.)
 
-  theorem weakBSD_congruent_table (N : ℕ)
-      (hN : N ∈ ({1, 2, 3, 5, 6, 7, 10, 11, 13, 14, 15, 19, 23, 29, 31, 37, 43, 47, 59, 67, 83} : Finset ℕ)) :
-      WeierstrassCurve.Affine.NumberField.WeakBSD
-        (⟨0, 0, 0, ((-((N : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ)
-  theorems weakBSD_C3, weakBSD_C5, ..., weakBSD_C83: the same with the literals -9, -25, ..., -6889.
-      Rank 0 for N = 3, 10, 11, 19, 43, 59, 67, 83; rank 1 with a simple zero for N = 5, 6, 7, 13, 14, 15, 23, 29, 31, 37, 47.
-  theorems weakBSD_C3_iso, ..., weakBSD_C83_iso: the companions y^2 = x^3 + 36 x, + 100 x, + 9 x, + 196 x, + 25 x,
-      + 484 x, + 676 x, + 49 x, + 900 x, + 1444 x, + 2116 x, + 3364 x, + 3844 x, + 5476 x, + 7396 x, + 8836 x,
-      + 13924 x, + 17956 x, + 27556 x (same L-function: LFunction_ETw_neg_four, LFunction_ETw_neg_one; ranks by
-      their own 2-descent).
+Rank 0: N = 1, 2, 3, 10, 11, 17, 19, 26, 33, 35, 42, 43, 51, 57, 58, 59, 66, 67, 73, 74, 82, 83, 89, 91, 97.
+Rank 1 (simple zero at s = 1): N = 5, 6, 7, 13, 14, 15, 21, 22, 23, 29, 30, 31, 37, 38, 39, 46, 47, 53, 55, 61, 62, 69,
+70, 71, 77, 78, 79, 85, 86, 87, 93, 94, 95.
 
-  theorem weakBSD_congruent_iff_rank (N : ℕ) (hN : Squarefree N) (hlt : N < 100) (h34 : N ≠ 34) (h41 : N ≠ 41)
-      (h65 : N ≠ 65) : WeakBSD C_N ↔ rank C_N(ℚ) = if N % 8 = 5 ∨ N % 8 = 6 ∨ N % 8 = 7 then 1 else 0
-      (the order of vanishing at s = 1 is proved for all these N: OMAOR.leadO_order_congruentNumber; what is missing
-      for the other N < 100 is only the rank. For N = 34, 41, 65 the L-function vanishes to order at least 2.)
-
-  theorem finrank_le_order_of_prime {p : ℕ} (hp : p.Prime) (h8 : p % 8 ≠ 1) (L : ℂ → ℂ)
-      (hL : HasseWeil.HasMeromorphicContinuation C_p L) :
-      ∃ k : ℕ, meromorphicOrderAt L 1 = k ∧ Module.finrank ℤ C_p.Point ≤ k
-  theorem parity_of_prime_three_mod_eight: for a prime p ≡ 3 (mod 8) the rank is 0 and the order at s = 1 is even.
-  theorem weakBSD_iff_of_prime_three_mod_eight: for such p, weak BSD for C_p ⟺ a continuation does not vanish at 1.
-  theorem weakBSD_iff_of_prime_five_seven_mod_eight: for a prime p ≡ 5, 7 (mod 8), weak BSD for C_p ⟺ the rank is 1
-      and the zero at s = 1 is simple.
+Companions (namespaces OMACN, OMACN3: theorems weakBSD_C<N>_iso): y^2 = x^3 + 4 N^2 x (N odd) and y^2 = x^3 + (N/2)^2 x
+(N even) for N = 3, 5, 6, 7, 10, 11, 13, 14, 15, 19, 23, 26, 29, 31, 33, 35, 37, 42, 43, 47, 51, 57, 58, 59, 66, 67, 74,
+83, 91.
 
 Axioms of all of them: propext, Classical.choice, Quot.sound.
 
@@ -59,18 +35,21 @@ repository lefttosolve2/open-math-agents (the Mordell-Weil theorem over ℚ by d
 header of weakBSD_j1728.lean (same directory).
 
 Structure.
-  Parts 1 to 4: the content of hasseWeil_twists.lean (same directory).
-  Part 5 (namespace OMARN): the content of congruent_rootNumbers.lean (same directory): functional equations with
-     their signs, L(C_N, 1) = 0 for N ≡ 5, 6, 7 (mod 8), Hecke's argument for the order at s = 1.
-  Part 6 (namespace OMARK): the ranks, by 2-descent on the merged Mordell-Weil proof: the homomorphism
-     P ↦ (x(P), x(P) - n) modulo squares, whose kernel is 2 E(ℚ); the image is bounded by local conditions
-     (signs, valuations, congruences modulo 8 and 16, quartics without rational points), and the rank is read
-     from the index [E(ℚ) : 2 E(ℚ)] = 2^(rank + 2). Includes rank 0 for C_p for EVERY prime p ≡ 3 (mod 8).
-  Part 7 (namespace OMAOR): the exact orders at s = 1 by rigorous numerics: tables of exact coefficients (multiplicative,
-     from the prime powers), rational enclosures of exp(-κ) from Taylor polynomials and bounds on π and sqrt 8,
-     enclosures of the exponential integrals, a geometric tail; the final inequalities are closed rational terms
-     checked by kernel reduction (decide +kernel: no native_decide, no extra axiom).
-  Part 8 (namespace OMACN): the combination.
+  Parts 1 to 4: the content of hasseWeil_twists.lean (same directory): the eight base curves and their twists.
+  Part 5 (namespace OMARN): functional equations of the twists with their signs; L(C_N, 1) = 0 for N ≡ 5, 6, 7 (mod 8);
+     Hecke's argument for the order at s = 1.
+  Part 6 (namespace OMARK): ranks by 2-descent on the merged Mordell-Weil proof (P ↦ (x(P), x(P) - n) modulo
+     squares, kernel 2E(ℚ)); rank 0 of C_p for every prime p ≡ 3 (mod 8).
+  Part 7 (namespace OMAOR): the exact orders at s = 1 for every squarefree N < 100 except 34, 41, 65, by rigorous
+     numerics (exact tables of coefficients, rational enclosures of exponentials and exponential integrals,
+     geometric tails; the final inequalities are closed rational terms checked by kernel reduction).
+  Part 8 (namespace OMARS): rank 0 families: 2p (p ≡ 5 mod 8), pq, 2pq under residue conditions, products of
+     arbitrarily many primes (Iskra).
+  Part 9 (namespace OMART): the ranks of the 32 remaining curves: explicit generators for the rank 1 cases
+     (for instance N = 53, 61, 71, 79), complete 2-descents on pairs of classes for N = 42, 66, and SECOND descents
+     for N = 17, 73, 89, 97 (conics X^2 + Y^2 = a W^2) and N = 82 (conic X^2 - 2 Y^2 = D W^2), where the first
+     descent leaves a non-trivial 2-Selmer group; rank 2 for N = 34, 41, 65.
+  Part 10 (namespaces OMACN, OMACN3, OMACN4): the combinations.
 -/
 
 /- Library: everything proved so far (weak BSD for the eight curves; Hasse-Weil for their twists). -/
@@ -33379,6 +33358,11337 @@ theorem leadS_weakBSD_mutual_of_pos {t : ℕ} (p : Fin (t + 1) → ℕ) (hp : �
 
 end OMARS
 
+namespace OMART
+
+/-! Ranks of the congruent number curves `C_N : y² = x³ - N² x` for `32` squarefree integers
+`N < 100`, and the weak Birch and Swinnerton-Dyer conjecture for these curves.
+
+Main results (namespace `OMART`). For each `N` of the list below:
+
+* `finrank_C<N>`: the rank of the group of rational points of `C_N` is `1` if `N ≡ 5, 6, 7` modulo
+  `8`, and `0` otherwise;
+* `weakBSD_C<N>`: the weak Birch and Swinnerton-Dyer conjecture for `C_N` (the order of vanishing
+  of the L-function at `s = 1` is the theorem `OMAOR.leadO_weakBSD_C<N>` of the library).
+
+The list.
+
+* Rank `1`: the primes `53`, `61`, `71`, `79`; `22`, `38`, `46`, `62`, `86`, `94` (`N = 2 p`);
+  `21`, `39`, `55`, `69`, `77`, `85`, `87`, `93`, `95` (`N = p q`); `30`, `70`, `78` (`N = 2 p q`).
+* Rank `0`: `35`, `51`, `91` (`N = p q`); `42`, `66` (`N = 2 p q`); the primes `17`, `73`, `89`,
+  `97` (congruent to `1` modulo `8`) and `82`.
+
+Method. The 2-descent of the library (`OMARK`): the homomorphism `μ` with kernel `2 Γ`, its first
+component (the class of `x` modulo squares) and, on the kernel of the first component, the class
+of a rational number `s` such that `s (s² + 4 N²)` is a square; the rank formula
+`card (range μ) = 2 ^ rank * 4`.
+
+* Part A: `leadT_finrank_one_x`, the rank is `1` when the classes of `x` are those of the eight
+  points `T`, `G + T` (`T` killed by `2`, `G` an explicit point) and `μ` is trivial on the kernel
+  of the first component.
+* Part P: the primes `53`, `61`, `71`, `79`, with `OMARK.leadR_finrank_prime_eq_one` and an explicit
+  point.
+* Parts C`N` for `N = 22, …, 78` (except `42`, `66`): descent by 2-isogeny. A class `a` of `x` or
+  of `s` that does not occur leads to a rational point on a quartic `w² = a u⁴ + b`, without
+  rational points by a congruence modulo an odd prime dividing `N` or modulo `16`; for the rank
+  `1` an explicit point is given.
+* Part B and Parts C42, C66: complete 2-descent, with the classes `(d₁, d₂, d₃)` of the three
+  factors `x`, `x - N`, `x + N`: each excluded pair is killed by a conic without rational points
+  (`leadT_conic`) or by two conics modulo `16` (`leadT_two_system`).
+* Part D and Parts S17, S73, S89, S97: the first descent leaves three classes of `s` that do not
+  occur; second descent on the conic `X² + Y² = a W²` (`leadT_second_sum`, `leadT_twist`), each
+  twist being impossible modulo `16`, `32` or `p`.
+* Part E and Part C82: the first descent leaves twelve classes of pairs that do not occur; they
+  are moved by translations by the points of order two to three classes `(D, D, 1)`, excluded by
+  a second descent on the conic `X² - 2 Y² = D W²` (`leadT_second_sqrt2`).
+
+Supplement (beyond the list of the brief; no statement on the L-function).
+
+* Part X and Parts X34, X41, X65: the three remaining curves of rank `2`,
+  `leadT_finrank_C34`, `leadT_finrank_C41`, `leadT_finrank_C65`: the rank of `C_34`, `C_41`, `C_65`
+  is `2` (descent by 2-isogeny and two explicit independent points; the image of `μ` has `16`
+  elements).
+-/
+
+end OMART
+
+namespace OMART
+
+/-! Part A: a rank criterion for the congruent number curve `y² = x³ - n² x` when the generator has
+a new class of `x`-coordinates.
+
+With the definitions of the namespace `OMARK` (`leadR_IsCong W n`, the first component `leadR_pi1`
+of the 2-descent homomorphism `μ`, the points `leadR_T0`, `leadR_T1`, `leadR_T2` of order two):
+
+* `leadT_finrank_one_x`: the rank is `1` if there is a rational point `(x₀, y₀)` with `y₀ ≠ 0`
+  whose `x`-coordinate is not, up to squares, one of `1`, `-1`, `n`, `-n`; if the `x`-coordinate
+  of every rational point with `x ≠ 0` is, up to squares, one of the eight numbers `±1`, `±n`,
+  `±x₀`, `±n x₀`; and if every rational number `s ≠ 0` such that `s (s² + 4 n²)` is a square is a
+  square. (The first component of `μ` takes its values at the eight points `T`, `G + T`, where
+  `G = (x₀, y₀)` and `T` is killed by `2`, and `μ` is trivial on the kernel of the first
+  component: the image of `μ` has at least `5` and at most `8` elements.)
+-/
+
+open WeierstrassCurve.Affine OMACM8 OMARK
+
+section leadT_curve
+
+variable {W : WeierstrassCurve.Affine ℚ} {n : ℚ} [W.IsElliptic] [W.IsCharNeTwoNF]
+
+/-- The rank of `y² = x³ - n² x` is `1` if: neither `n` nor `-n` is a square; there is a rational
+point `(x₀, y₀)` with `y₀ ≠ 0` such that none of `x₀`, `-x₀`, `n x₀`, `-n x₀` is a square; the
+`x`-coordinate of every rational point with `x ≠ 0` is, up to squares, one of `±1`, `±n`, `±x₀`,
+`±n x₀`; and every rational number `s ≠ 0` such that `s (s² + 4 n²)` is a square is a square. -/
+theorem leadT_finrank_one_x (hW : leadR_IsCong W n) (hsq1 : ¬ IsSquare n)
+    (hsq2 : ¬ IsSquare (-n)) {x₀ y₀ : ℚ} (hG : y₀ ^ 2 = x₀ ^ 3 - n ^ 2 * x₀) (hy₀ : y₀ ≠ 0)
+    (h1 : ¬ IsSquare x₀) (h2 : ¬ IsSquare (-x₀)) (h3 : ¬ IsSquare (n * x₀))
+    (h4 : ¬ IsSquare (-(n * x₀)))
+    (hX : ∀ x y : ℚ, y ^ 2 = x ^ 3 - n ^ 2 * x → x ≠ 0 →
+      IsSquare x ∨ IsSquare (-x) ∨ IsSquare (n * x) ∨ IsSquare (-(n * x)) ∨
+        IsSquare (x₀ * x) ∨ IsSquare (-(x₀ * x)) ∨ IsSquare (n * x₀ * x) ∨
+        IsSquare (-(n * x₀ * x)))
+    (hS : ∀ s z : ℚ, z ^ 2 = s * (s ^ 2 + 4 * n ^ 2) → s ≠ 0 → IsSquare s) :
+    Module.finrank ℤ W.Point = 1 := by
+  have hn := hW.ne
+  have hns : W.Nonsingular x₀ y₀ := leadR_nonsingular hW hG
+  have hf₀ : W.f.eval x₀ ≠ 0 := by
+    rw [leadR_eval_f hW, ← hG]
+    exact pow_ne_zero 2 hy₀
+  have hx₀0 : x₀ ≠ 0 := leadR_ne_zero_of_eval_f_ne_zero hW hf₀
+  have eG : leadR_pi1 hW (Multiplicative.ofAdd (Point.some x₀ y₀ hns)) =
+      cm8Rn8_cls x₀ hx₀0.isUnit := leadR_pi1_some hW hns hf₀ hx₀0
+  have e0 := leadR_pi1_zero hW (leadR_nonsingular_T0 hW)
+  have e1 := leadR_pi1_pos hW (leadR_nonsingular_T1 hW)
+  have e2 := leadR_pi1_neg hW (leadR_nonsingular_T2 hW)
+  -- the first component takes its values at eight points
+  have hA : ∀ g : Multiplicative W.Point,
+      ∃ a ∈ [1, Multiplicative.ofAdd (leadR_T0 hW), Multiplicative.ofAdd (leadR_T1 hW),
+        Multiplicative.ofAdd (leadR_T2 hW), Multiplicative.ofAdd (Point.some x₀ y₀ hns),
+        Multiplicative.ofAdd (Point.some x₀ y₀ hns) * Multiplicative.ofAdd (leadR_T0 hW),
+        Multiplicative.ofAdd (Point.some x₀ y₀ hns) * Multiplicative.ofAdd (leadR_T1 hW),
+        Multiplicative.ofAdd (Point.some x₀ y₀ hns) * Multiplicative.ofAdd (leadR_T2 hW)],
+        leadR_pi1 hW g = leadR_pi1 hW a := by
+    refine leadR_pi1_mem hW _ (by simp) (by simp) (by simp) (by simp) (fun x y h hf ↦ ?_)
+    have hx0 : x ≠ 0 := leadR_ne_zero_of_eval_f_ne_zero hW hf
+    rw [leadR_pi1_some hW h hf hx0]
+    rcases hX x y ((leadR_equation_iff hW x y).mp h.1) hx0 with
+      hsq | hsq | hsq | hsq | hsq | hsq | hsq | hsq
+    · refine ⟨1, by simp, ?_⟩
+      rw [map_one, cm8Rn8_cls_eq_one_iff]
+      exact hsq
+    · refine ⟨Multiplicative.ofAdd (leadR_T0 hW), by simp, ?_⟩
+      rw [e0, cm8Rn8_cls_eq_iff]
+      obtain ⟨r, hr⟩ := hsq
+      exact ⟨r * n, by linear_combination n ^ 2 * hr⟩
+    · refine ⟨Multiplicative.ofAdd (leadR_T1 hW), by simp, ?_⟩
+      rw [e1, cm8Rn8_cls_eq_iff, mul_comm]
+      exact hsq
+    · refine ⟨Multiplicative.ofAdd (leadR_T2 hW), by simp, ?_⟩
+      rw [e2, cm8Rn8_cls_eq_iff]
+      obtain ⟨r, hr⟩ := hsq
+      exact ⟨r, by linear_combination hr⟩
+    · refine ⟨Multiplicative.ofAdd (Point.some x₀ y₀ hns), by simp, ?_⟩
+      rw [eG, cm8Rn8_cls_eq_iff, mul_comm]
+      exact hsq
+    · refine ⟨Multiplicative.ofAdd (Point.some x₀ y₀ hns) * Multiplicative.ofAdd (leadR_T0 hW),
+        by simp, ?_⟩
+      rw [map_mul, eG, e0, cm8Rn8_cls_mul, cm8Rn8_cls_eq_iff]
+      obtain ⟨r, hr⟩ := hsq
+      exact ⟨r * n, by linear_combination n ^ 2 * hr⟩
+    · refine ⟨Multiplicative.ofAdd (Point.some x₀ y₀ hns) * Multiplicative.ofAdd (leadR_T1 hW),
+        by simp, ?_⟩
+      rw [map_mul, eG, e1, cm8Rn8_cls_mul, cm8Rn8_cls_eq_iff]
+      obtain ⟨r, hr⟩ := hsq
+      exact ⟨r, by linear_combination hr⟩
+    · refine ⟨Multiplicative.ofAdd (Point.some x₀ y₀ hns) * Multiplicative.ofAdd (leadR_T2 hW),
+        by simp, ?_⟩
+      rw [map_mul, eG, e2, cm8Rn8_cls_mul, cm8Rn8_cls_eq_iff]
+      obtain ⟨r, hr⟩ := hsq
+      exact ⟨r, by linear_combination hr⟩
+  -- the image of `μ` has at most eight elements
+  obtain ⟨hfin, hle⟩ := leadR_card_range_le (μ (W := W)) (leadR_pi1 hW) _ _ hA
+    (leadR_mu_eq_one_of_pi1_eq_one hW hsq1 hsq2 hS)
+  -- the image of `μ` has at least five elements
+  have hne0 : leadR_pi1 hW (Multiplicative.ofAdd (Point.some x₀ y₀ hns)) ≠ leadR_pi1 hW 1 := by
+    rw [eG, map_one, Ne, cm8Rn8_cls_eq_one_iff]
+    exact h1
+  have hne1 : leadR_pi1 hW (Multiplicative.ofAdd (Point.some x₀ y₀ hns)) ≠
+      leadR_pi1 hW (Multiplicative.ofAdd (leadR_T0 hW)) := by
+    rw [eG, e0, Ne, cm8Rn8_cls_eq_iff]
+    rintro ⟨r, hr⟩
+    refine h2 ⟨r / n, ?_⟩
+    field_simp
+    linear_combination hr
+  have hne2 : leadR_pi1 hW (Multiplicative.ofAdd (Point.some x₀ y₀ hns)) ≠
+      leadR_pi1 hW (Multiplicative.ofAdd (leadR_T1 hW)) := by
+    rw [eG, e1, Ne, cm8Rn8_cls_eq_iff, mul_comm]
+    exact h3
+  have hne3 : leadR_pi1 hW (Multiplicative.ofAdd (Point.some x₀ y₀ hns)) ≠
+      leadR_pi1 hW (Multiplicative.ofAdd (leadR_T2 hW)) := by
+    rw [eG, e2, Ne, cm8Rn8_cls_eq_iff]
+    rintro ⟨r, hr⟩
+    exact h4 ⟨r, by linear_combination hr⟩
+  have h5 := leadR_le_card_range (μ (W := W)) hfin _
+    (leadR_nodup_five hW hsq1 hsq2 _ (leadR_mu_ne_of_pi1_ne hW hne0)
+      (leadR_mu_ne_of_pi1_ne hW hne1) (leadR_mu_ne_of_pi1_ne hW hne2)
+      (leadR_mu_ne_of_pi1_ne hW hne3))
+  exact leadR_finrank_eq_one_of_card hW h5 hle
+
+end leadT_curve
+
+end OMART
+
+namespace OMART
+
+/-! Part B: tools for the complete 2-descent on `y² = x (x - N) (x + N)`, with the classes modulo
+squares of the three factors `x`, `x - N`, `x + N` of a rational point with `y ≠ 0`.
+
+* `leadT_rat_class`: if `q (α q² + γ q + β)` is a rational square and `q ≠ 0`, then `a q` is a
+  rational square for a squarefree integer `a` dividing `α β` (applied to `q = x - N`, a root of
+  `q (q² + 3 N q + 2 N²)`).
+* `leadT_sign`: the classes of `x` and `x - N` have the same sign.
+* `leadT_third`: the class of `x + N` is the product of the classes of `x` and `x - N`.
+* `leadT_conic`: a conic `α X² + β Y² + p γ Z² = 0` has no rational point if `p` does not divide
+  `γ` and `α u² + β v² = 0` has only the trivial solution modulo the prime `p`.
+* `leadT_two_system`: a pair of conics `b² = α a² + β`, `c² = γ a² + δ` with a common variable has
+  no rational point if, modulo `16`, the two forms `α A² + β E²`, `γ A² + δ E²` are both squares
+  only for `A` and `E` even.
+-/
+
+open OMARK
+
+/-! ### The class of a rational root of a cubic -/
+
+/-- Descent step on rational numbers, for a cubic with three terms: if `q * (α * q ^ 2 + γ * q + β)`
+is a rational square and `q ≠ 0`, then `a * q` is a rational square for some squarefree integer `a`
+dividing `α * β`. -/
+lemma leadT_rat_class {α β γ : ℤ} {q z : ℚ} (h : z ^ 2 = q * (α * q ^ 2 + γ * q + β))
+    (hq : q ≠ 0) : ∃ a : ℤ, Squarefree a ∧ a ∣ α * β ∧ IsSquare ((a : ℚ) * q) := by
+  have hb : (q.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr q.den_ne_zero
+  have key : (z * (q.den : ℚ) ^ 2) ^ 2 =
+      ((q.num * (q.den : ℤ) * (α * q.num ^ 2 + γ * (q.num * (q.den : ℤ)) +
+        β * (q.den : ℤ) ^ 2) : ℤ) : ℚ) := by
+    push_cast
+    rw [← Rat.mul_den_eq_num q]
+    linear_combination ((q.den : ℚ) ^ 4) * h
+  obtain ⟨c, hc⟩ := OMACM8.cm8Rn8_rat_eq_int_of_sq_eq_int key
+  rw [hc] at key
+  have keyZ : q.num * (q.den : ℤ) * (α * q.num ^ 2 + γ * (q.num * (q.den : ℤ)) +
+      β * (q.den : ℤ) ^ 2) = c ^ 2 := by
+    exact_mod_cast key.symm
+  have hm : q.num * (q.den : ℤ) ≠ 0 :=
+    mul_ne_zero (Rat.num_ne_zero.mpr hq) (Int.natCast_ne_zero.mpr q.den_ne_zero)
+  obtain ⟨a, ha, ha1, ha2, r, hr⟩ := leadR_int_class keyZ hm
+  have ha3 : a ∣ α * q.num ^ 2 + β * (q.den : ℤ) ^ 2 := by
+    have e : α * q.num ^ 2 + β * (q.den : ℤ) ^ 2 =
+        (α * q.num ^ 2 + γ * (q.num * (q.den : ℤ)) + β * (q.den : ℤ) ^ 2) -
+          γ * (q.num * (q.den : ℤ)) := by ring
+    rw [e]
+    exact dvd_sub ha2 (Dvd.dvd.mul_left ha1 _)
+  refine ⟨a, ha, leadR_dvd_mul_of_coprime q.isCoprime_num_den ha1 ha3, (r : ℚ) / q.den, ?_⟩
+  have hr' : (a : ℚ) * ((q.num : ℚ) * (q.den : ℚ)) = (r : ℚ) * r := by exact_mod_cast hr
+  rw [div_mul_div_comm, eq_div_iff (mul_ne_zero hb hb)]
+  linear_combination ((a : ℚ) * q.den) * (Rat.mul_den_eq_num q) + hr'
+
+/-! ### Signs and the third class -/
+
+/-- On `y² = x³ - N² x` with `N > 0`: at a point with `y ≠ 0`, the numbers `x` and `x - N` have
+the same sign. -/
+lemma leadT_mul_pos {N x y : ℚ} (hN : 0 < N) (h : y ^ 2 = x ^ 3 - N ^ 2 * x) (hy : y ≠ 0) :
+    0 < x * (x - N) := by
+  have hy2 : 0 < y ^ 2 := by positivity
+  have hf : y ^ 2 = x * (x - N) * (x + N) := by rw [h]; ring
+  rcases lt_trichotomy x 0 with hx | hx | hx
+  · exact mul_pos_of_neg_of_neg hx (by linarith)
+  · rw [hx] at hf
+    rw [hf] at hy2
+    simp at hy2
+  · have h1 : 0 < x + N := by linarith
+    by_contra hneg
+    have h2 : x * (x - N) ≤ 0 := not_lt.mp hneg
+    have h3 : x * (x - N) * (x + N) ≤ 0 := mul_nonpos_of_nonpos_of_nonneg h2 h1.le
+    linarith
+
+/-- On `y² = x³ - N² x` with `N > 0`: if `a x` and `b (x - N)` are rational squares at a point
+with `y ≠ 0`, for nonzero integers `a`, `b`, then `a` and `b` have the same sign. -/
+lemma leadT_sign {N x y : ℚ} (hN : 0 < N) (h : y ^ 2 = x ^ 3 - N ^ 2 * x) (hy : y ≠ 0)
+    {a b : ℤ} (ha : a ≠ 0) (hb : b ≠ 0) (h1 : IsSquare ((a : ℚ) * x))
+    (h2 : IsSquare ((b : ℚ) * (x - N))) : 0 < a * b := by
+  have hpos := leadT_mul_pos hN h hy
+  obtain ⟨r, hr⟩ := h1
+  obtain ⟨s, hs⟩ := h2
+  have h3 : ((a * b : ℤ) : ℚ) * (x * (x - N)) = (r * s) ^ 2 := by
+    push_cast
+    linear_combination ((b : ℚ) * (x - N)) * hr + (r * r) * hs
+  have h4 : (0 : ℚ) ≤ ((a * b : ℤ) : ℚ) := by
+    by_contra hneg
+    have h5 : ((a * b : ℤ) : ℚ) * (x * (x - N)) < 0 :=
+      mul_neg_of_neg_of_pos (not_le.mp hneg) hpos
+    nlinarith [sq_nonneg (r * s)]
+  have h6 : 0 ≤ a * b := by exact_mod_cast h4
+  exact lt_of_le_of_ne h6 (Ne.symm (mul_ne_zero ha hb))
+
+/-- On `y² = x³ - N² x`: if `x = d₁ a²` and `x - N = d₂ b²` at a point with `y ≠ 0`, and
+`d₁ d₂ = d₃ g²`, then `x + N = d₃ c²` for a rational number `c`. -/
+lemma leadT_third {N x y d₁ d₂ d₃ g a b : ℚ} (h : y ^ 2 = x ^ 3 - N ^ 2 * x) (hy : y ≠ 0)
+    (ha : x = d₁ * a ^ 2) (hb : x - N = d₂ * b ^ 2) (hd : d₁ * d₂ = d₃ * g ^ 2) :
+    ∃ c : ℚ, x + N = d₃ * c ^ 2 := by
+  have hP : x * (x - N) = d₃ * (g * a * b) ^ 2 := by
+    calc x * (x - N) = d₁ * a ^ 2 * (d₂ * b ^ 2) := by rw [← ha, ← hb]
+      _ = d₃ * (g * a * b) ^ 2 := by linear_combination (a ^ 2 * b ^ 2) * hd
+  have hf : y ^ 2 = d₃ * (g * a * b) ^ 2 * (x + N) := by rw [← hP, h]; ring
+  have hne : d₃ * (g * a * b) ^ 2 ≠ 0 := by
+    intro h0
+    rw [h0, zero_mul] at hf
+    exact hy (pow_eq_zero_iff two_ne_zero |>.mp hf)
+  have hd₃ : d₃ ≠ 0 := left_ne_zero_of_mul hne
+  have hG : g * a * b ≠ 0 := fun h0 ↦ hne (by rw [h0]; ring)
+  have hg : g ≠ 0 := fun h0 ↦ hG (by rw [h0]; ring)
+  have ha0 : a ≠ 0 := fun h0 ↦ hG (by rw [h0]; ring)
+  have hb0 : b ≠ 0 := fun h0 ↦ hG (by rw [h0]; ring)
+  refine ⟨y / (d₃ * (g * a * b)), ?_⟩
+  have e : d₃ * (y / (d₃ * (g * a * b))) ^ 2 = y ^ 2 / (d₃ * (g * a * b) ^ 2) := by
+    field_simp
+  rw [e, hf]
+  exact (mul_div_cancel_left₀ _ hne).symm
+
+/-! ### Conics without rational points -/
+
+/-- Integer solutions of `α X² + β Y² + p γ Z² = 0`: if `p` is a prime that does not divide `γ`
+and `α u² + β v² = 0` has only the trivial solution modulo `p`, then the only solution is
+`X = Y = Z = 0` (descent on `|X| + |Y| + |Z|`). -/
+lemma leadT_conic_int {p : ℕ} (hp : p.Prime) {α β γ : ℤ}
+    (hαβ : ∀ u v : ZMod p, (α : ZMod p) * u ^ 2 + (β : ZMod p) * v ^ 2 = 0 → u = 0 ∧ v = 0)
+    (hγ : ¬ (p : ℤ) ∣ γ) :
+    ∀ (n : ℕ) (X Y Z : ℤ), X.natAbs + Y.natAbs + Z.natAbs = n →
+      α * X ^ 2 + β * Y ^ 2 + p * γ * Z ^ 2 = 0 → X = 0 ∧ Y = 0 ∧ Z = 0 := by
+  haveI : NeZero p := ⟨hp.ne_zero⟩
+  have hpZ : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
+  intro n
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+    intro X Y Z hn h
+    have h1 : (α : ZMod p) * (X : ZMod p) ^ 2 + (β : ZMod p) * (Y : ZMod p) ^ 2 = 0 := by
+      have h4 := congrArg (Int.cast : ℤ → ZMod p) h
+      push_cast at h4
+      rw [ZMod.natCast_self, zero_mul, zero_mul, add_zero] at h4
+      exact h4
+    obtain ⟨hX, hY⟩ := hαβ _ _ h1
+    obtain ⟨X', rfl⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd X p).mp hX
+    obtain ⟨Y', rfl⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd Y p).mp hY
+    have h2 : (p : ℤ) * (α * X' ^ 2 + β * Y' ^ 2) + γ * Z ^ 2 = 0 := by
+      refine mul_left_cancel₀ hpZ.ne_zero ?_
+      linear_combination h
+    have h3 : (p : ℤ) ∣ γ * Z ^ 2 := ⟨-(α * X' ^ 2 + β * Y' ^ 2), by linear_combination h2⟩
+    have h5 : (p : ℤ) ∣ Z := hpZ.dvd_of_dvd_pow ((hpZ.dvd_or_dvd h3).resolve_left hγ)
+    obtain ⟨Z', rfl⟩ := h5
+    have h6 : α * X' ^ 2 + β * Y' ^ 2 + p * γ * Z' ^ 2 = 0 := by
+      refine mul_left_cancel₀ hpZ.ne_zero ?_
+      linear_combination h2
+    by_cases hzero : X'.natAbs + Y'.natAbs + Z'.natAbs = 0
+    · have hX' : X' = 0 := Int.natAbs_eq_zero.mp (by omega)
+      have hY' : Y' = 0 := Int.natAbs_eq_zero.mp (by omega)
+      have hZ' : Z' = 0 := Int.natAbs_eq_zero.mp (by omega)
+      rw [hX', hY', hZ']
+      simp
+    · have hlt : X'.natAbs + Y'.natAbs + Z'.natAbs < n := by
+        rw [← hn, Int.natAbs_mul, Int.natAbs_mul, Int.natAbs_mul, Int.natAbs_natCast]
+        have hp2 := hp.two_le
+        have hpos : 0 < X'.natAbs + Y'.natAbs + Z'.natAbs := Nat.pos_of_ne_zero hzero
+        nlinarith
+      obtain ⟨hX', hY', hZ'⟩ := ih _ hlt X' Y' Z' rfl h6
+      rw [hX', hY', hZ']
+      simp
+
+/-- A conic `α X² + β Y² + p γ Z² = 0` has no rational point other than `X = Y = Z = 0` if `p` is
+a prime that does not divide `γ` and `α u² + β v² = 0` has only the trivial solution modulo
+`p`. -/
+lemma leadT_conic {p : ℕ} (hp : p.Prime) {α β γ : ℤ}
+    (hαβ : ∀ u v : ZMod p, (α : ZMod p) * u ^ 2 + (β : ZMod p) * v ^ 2 = 0 → u = 0 ∧ v = 0)
+    (hγ : ¬ (p : ℤ) ∣ γ) (X Y Z : ℚ)
+    (h : (α : ℚ) * X ^ 2 + (β : ℚ) * Y ^ 2 + (p : ℚ) * (γ : ℚ) * Z ^ 2 = 0) :
+    X = 0 ∧ Y = 0 ∧ Z = 0 := by
+  have hX : (X.num : ℚ) = X * (X.den : ℚ) := (Rat.mul_den_eq_num X).symm
+  have hY : (Y.num : ℚ) = Y * (Y.den : ℚ) := (Rat.mul_den_eq_num Y).symm
+  have hZ : (Z.num : ℚ) = Z * (Z.den : ℚ) := (Rat.mul_den_eq_num Z).symm
+  have hXd : (X.den : ℤ) ≠ 0 := Int.natCast_ne_zero.mpr X.den_ne_zero
+  have hYd : (Y.den : ℤ) ≠ 0 := Int.natCast_ne_zero.mpr Y.den_ne_zero
+  have hZd : (Z.den : ℤ) ≠ 0 := Int.natCast_ne_zero.mpr Z.den_ne_zero
+  have key : α * (X.num * (Y.den : ℤ) * (Z.den : ℤ)) ^ 2 +
+      β * (Y.num * (X.den : ℤ) * (Z.den : ℤ)) ^ 2 +
+      p * γ * (Z.num * (X.den : ℤ) * (Y.den : ℤ)) ^ 2 = 0 := by
+    have hq : ((α * (X.num * (Y.den : ℤ) * (Z.den : ℤ)) ^ 2 +
+        β * (Y.num * (X.den : ℤ) * (Z.den : ℤ)) ^ 2 +
+        p * γ * (Z.num * (X.den : ℤ) * (Y.den : ℤ)) ^ 2 : ℤ) : ℚ) = 0 := by
+      push_cast
+      rw [hX, hY, hZ]
+      linear_combination ((X.den : ℚ) * (Y.den : ℚ) * (Z.den : ℚ)) ^ 2 * h
+    exact_mod_cast hq
+  obtain ⟨h1, h2, h3⟩ := leadT_conic_int hp hαβ hγ _ _ _ _ rfl key
+  have e1 : X.num = 0 := by
+    rcases mul_eq_zero.mp h1 with h | h
+    · rcases mul_eq_zero.mp h with h | h
+      · exact h
+      · exact absurd h hYd
+    · exact absurd h hZd
+  have e2 : Y.num = 0 := by
+    rcases mul_eq_zero.mp h2 with h | h
+    · rcases mul_eq_zero.mp h with h | h
+      · exact h
+      · exact absurd h hXd
+    · exact absurd h hZd
+  have e3 : Z.num = 0 := by
+    rcases mul_eq_zero.mp h3 with h | h
+    · rcases mul_eq_zero.mp h with h | h
+      · exact h
+      · exact absurd h hXd
+    · exact absurd h hYd
+  exact ⟨Rat.num_eq_zero.mp e1, Rat.num_eq_zero.mp e2, Rat.num_eq_zero.mp e3⟩
+
+/-! ### A pair of conics modulo `16` -/
+
+/-- A pair of conics `b² = α a² + β`, `c² = γ a² + δ` with a common variable has no rational point
+if, modulo `16`, the forms `α A² + β E²` and `γ A² + δ E²` are both squares only for `A` and `E`
+even. (Write `a = A / E` in lowest terms: both forms take square values at `(A, E)`.) -/
+lemma leadT_two_system {α β γ δ : ℤ}
+    (hmod : ∀ A E : ZMod 16,
+      (∃ B : ZMod 16, B ^ 2 = (α : ZMod 16) * A ^ 2 + (β : ZMod 16) * E ^ 2) →
+      (∃ C : ZMod 16, C ^ 2 = (γ : ZMod 16) * A ^ 2 + (δ : ZMod 16) * E ^ 2) →
+      8 * A = 0 ∧ 8 * E = 0)
+    (a b c : ℚ) (h1 : b ^ 2 = (α : ℚ) * a ^ 2 + (β : ℚ))
+    (h2 : c ^ 2 = (γ : ℚ) * a ^ 2 + (δ : ℚ)) : False := by
+  have hn : (a.num : ℚ) = a * (a.den : ℚ) := (Rat.mul_den_eq_num a).symm
+  have key1 : (b * (a.den : ℚ)) ^ 2 =
+      ((α * a.num ^ 2 + β * (a.den : ℤ) ^ 2 : ℤ) : ℚ) := by
+    push_cast
+    rw [hn]
+    linear_combination ((a.den : ℚ) ^ 2) * h1
+  have key2 : (c * (a.den : ℚ)) ^ 2 =
+      ((γ * a.num ^ 2 + δ * (a.den : ℤ) ^ 2 : ℤ) : ℚ) := by
+    push_cast
+    rw [hn]
+    linear_combination ((a.den : ℚ) ^ 2) * h2
+  obtain ⟨B, hB⟩ := OMACM8.cm8Rn8_rat_eq_int_of_sq_eq_int key1
+  obtain ⟨C, hC⟩ := OMACM8.cm8Rn8_rat_eq_int_of_sq_eq_int key2
+  rw [hB] at key1
+  rw [hC] at key2
+  have k1 : B ^ 2 = α * a.num ^ 2 + β * (a.den : ℤ) ^ 2 := by exact_mod_cast key1
+  have k2 : C ^ 2 = γ * a.num ^ 2 + δ * (a.den : ℤ) ^ 2 := by exact_mod_cast key2
+  have z1 : (B : ZMod 16) ^ 2 = (α : ZMod 16) * (a.num : ZMod 16) ^ 2 +
+      (β : ZMod 16) * (((a.den : ℤ) : ZMod 16)) ^ 2 := by
+    exact_mod_cast congrArg (Int.cast : ℤ → ZMod 16) k1
+  have z2 : (C : ZMod 16) ^ 2 = (γ : ZMod 16) * (a.num : ZMod 16) ^ 2 +
+      (δ : ZMod 16) * (((a.den : ℤ) : ZMod 16)) ^ 2 := by
+    exact_mod_cast congrArg (Int.cast : ℤ → ZMod 16) k2
+  obtain ⟨e1, e2⟩ := hmod _ _ ⟨_, z1⟩ ⟨_, z2⟩
+  have e : ∀ n : ℤ, 8 * (n : ZMod 16) = 0 → 2 ∣ n := by
+    intro n hn
+    have h8 : ((8 * n : ℤ) : ZMod 16) = 0 := by
+      push_cast
+      exact hn
+    rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at h8
+    omega
+  exact Int.prime_two.not_isUnit (a.isCoprime_num_den.isUnit_of_dvd' (e _ e1) (e _ e2))
+
+end OMART
+
+namespace OMART
+
+/-! Part P: the congruent number curves `C_p : y² = x³ - p² x` of the primes `p = 53, 61, 71, 79`
+have rank `1`.
+
+For a prime `p ≡ 5, 7` modulo `8`, the criterion `OMARK.leadR_finrank_prime_eq_one` gives the rank
+`1` as soon as there is a rational point `(u₀², y₀)` with `y₀ ≠ 0` such that `2 (y₀ / u₀ + u₀²)` is
+not a rational square. The points were found on the quartics `w² = p (u⁴ + 4 v⁴)` (`p = 53, 61`)
+and `w² = 2 u⁴ + 2 p² v⁴` (`p = 71, 79`) of the descent by 2-isogeny:
+
+* `p = 53`: `u₀ = 315085/34034`, and `2 (y₀ / u₀ + u₀²) = 53 (119/143)²`;
+* `p = 61`: `u₀ = 27145/3198`, and `2 (y₀ / u₀ + u₀²) = 61 (41/39)²`;
+* `p = 71`: `u₀ = 61/7`, and `2 (y₀ / u₀ + u₀²) = 2 · 7²`;
+* `p = 79`: `u₀ = 18329/161`, and `2 (y₀ / u₀ + u₀²) = 2 · 161²`.
+-/
+
+/-- The curve `C_53 : y² = x³ - 2809 x` has rank `1`: the point
+`((315085/34034)², -24583549770420915/39422029951304)`. -/
+theorem finrank_C53 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -2809, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1 :=
+  OMARK.leadR_finrank_prime_eq_one_of_eq (p := 53) (by norm_num) (Or.inl (by norm_num))
+    (by norm_num) (u₀ := 315085 / 34034) (y₀ := -24583549770420915 / 39422029951304)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Weak BSD for the congruent number curve `C_53`. -/
+theorem weakBSD_C53 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -2809, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C53 finrank_C53
+
+/-- The curve `C_61 : y² = x³ - 3721 x` has rank `1`: the point
+`((27145/3198)², -10643776627535/32706598392)`. -/
+theorem finrank_C61 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -3721, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1 :=
+  OMARK.leadR_finrank_prime_eq_one_of_eq (p := 61) (by norm_num) (Or.inl (by norm_num))
+    (by norm_num) (u₀ := 27145 / 3198) (y₀ := -10643776627535 / 32706598392)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Weak BSD for the congruent number curve `C_61`. -/
+theorem weakBSD_C61 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -3721, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C61 finrank_C61
+
+/-- The curve `C_71 : y² = x³ - 5041 x` has rank `1`: the point `((61/7)², -80520/343)`. -/
+theorem finrank_C71 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -5041, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1 :=
+  OMARK.leadR_finrank_prime_eq_one_of_eq (p := 71) (by norm_num) (Or.inr (by norm_num))
+    (by norm_num) (u₀ := 61 / 7) (y₀ := -80520 / 343)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Weak BSD for the congruent number curve `C_71`. -/
+theorem weakBSD_C71 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -5041, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C71 finrank_C71
+
+/-- The curve `C_79 : y² = x³ - 6241 x` has rank `1`: the point
+`((18329/161)², 6157554234000/4173281)`. -/
+theorem finrank_C79 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -6241, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1 :=
+  OMARK.leadR_finrank_prime_eq_one_of_eq (p := 79) (by norm_num) (Or.inr (by norm_num))
+    (by norm_num) (u₀ := 18329 / 161) (y₀ := 6157554234000 / 4173281)
+    (by norm_num) (by norm_num) (by norm_num)
+
+/-- Weak BSD for the congruent number curve `C_79`. -/
+theorem weakBSD_C79 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -6241, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C79 finrank_C79
+
+end OMART
+
+namespace OMART
+
+/-! Part C22: the curve `C_22 : y² = x³ - 484 x` has rank `1` (`22 = 2 · 11`).
+
+* `leadT_xclass22`: the `x`-coordinate of a rational point with `x ≠ 0` is, up to squares, one of
+  `1`, `-1`, `2`, `-2`, `11`, `-11`, `22`, `-22`: these are the classes of the eight points `T`,
+  `G + T`,
+  where `T` is killed by `2` and `G = (-2/9, -280/27)`.
+* `leadT_sclass22`: a rational number `s ≠ 0` such that `s (s² + 1936)` is a square is a square:
+  the other classes lead to rational points on quartics `w² = a u⁴ + 1936 / a` without
+  rational points, by congruences modulo `11`.
+-/
+
+open OMARK
+
+/-- The integer divisors of `22`. -/
+lemma leadT_int_dvd_22 {a : ℤ} (h : a ∣ 22) :
+    a = 1 ∨ a = -1 ∨ a = 2 ∨ a = -2 ∨ a = 11 ∨ a = -11 ∨ a = 22 ∨ a = -22 := by
+  have h1 : a ≤ 22 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 22 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -22 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The `x`-coordinate of a rational point of `y² = x³ - 484 x` with `x ≠ 0` is, up to squares,
+one of `±1`, `±22`, `±x₀`, `±22 x₀`, where `x₀ = -2/9`. -/
+lemma leadT_xclass22 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 22 ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (22 * x) ∨ IsSquare (-(22 * x)) ∨
+      IsSquare ((-2 / 9 : ℚ) * x) ∨ IsSquare (-((-2 / 9 : ℚ) * x)) ∨
+      IsSquare (22 * (-2 / 9 : ℚ) * x) ∨ IsSquare (-(22 * (-2 / 9 : ℚ) * x)) := by
+  obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -484) (x := x) (z := y)
+    (by rw [h]; push_cast; ring) hx
+  have hN : a ∣ 22 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_22 hN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨(1 / 3) * r, by linear_combination (1 / 3) ^ 2 * hr⟩
+  · right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨(1 / 3) * r, by linear_combination (1 / 3) ^ 2 * hr⟩
+  · right; right; right; right; right; right; right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨(2 / 3) * r, by linear_combination (2 / 3) ^ 2 * hr⟩
+  · right; right; right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨(2 / 3) * r, by linear_combination (2 / 3) ^ 2 * hr⟩
+  · right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+
+/-- The quartic `w² = 2 u⁴ + 968` has no rational point: `2` and `8` are not squares
+modulo `11`. -/
+lemma leadT_q22s_2_968 (u w : ℚ) : w ^ 2 ≠ 2 * u ^ 4 + 968 := by
+  have h := leadR_quartic_two (p := 11) (by norm_num) (A := 2) (B' := 8)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 11 u⁴ + 176` has no rational point: `1 a⁴ + 16 b⁴` vanishes modulo `11`
+only for `a = b = 0`. -/
+lemma leadT_q22s_11_176 (u w : ℚ) : w ^ 2 ≠ 11 * u ^ 4 + 176 := by
+  have h := leadR_quartic_one (p := 11) (by norm_num) (A' := 1) (B' := 16)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 22 u⁴ + 88` has no rational point: `2 a⁴ + 8 b⁴` vanishes modulo `11`
+only for `a = b = 0`. -/
+lemma leadT_q22s_22_88 (u w : ℚ) : w ^ 2 ≠ 22 * u ^ 4 + 88 := by
+  have h := leadR_quartic_one (p := 11) (by norm_num) (A' := 2) (B' := 8)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- A rational number `s ≠ 0` such that `s (s² + 1936)` is a square is a square. -/
+lemma leadT_sclass22 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * 22 ^ 2)) (hs : s ≠ 0) :
+    IsSquare s := by
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 1936) (by norm_num) (s := s)
+    (z := z) (by rw [h]; push_cast; ring) hs
+  have hM : a ∣ 22 :=
+    (ha.dvd_pow_iff_dvd (n := 4) (by norm_num)).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_22 hM with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨r, by linear_combination hr⟩
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) (by simpa using hsq)
+    exact leadT_q22s_2_968 v _
+      (leadR_quartic_point (a := 2) (B' := 968) (by norm_num) (by norm_num) h hs hv)
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 11) (by norm_num) (by simpa using hsq)
+    exact leadT_q22s_11_176 v _
+      (leadR_quartic_point (a := 11) (B' := 176) (by norm_num) (by norm_num) h hs hv)
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 22) (by norm_num) (by simpa using hsq)
+    exact leadT_q22s_22_88 v _
+      (leadR_quartic_point (a := 22) (B' := 88) (by norm_num) (by norm_num) h hs hv)
+  · omega
+
+/-- The congruent number curve `C_22 : y² = x³ - 484 x`. -/
+abbrev leadT_C22 : WeierstrassCurve.Affine ℚ := ⟨0, 0, 0, -484, 0⟩
+
+/-- `C_22` is the congruent number curve of `n = 22`. -/
+lemma leadT_isCong22 : leadR_IsCong leadT_C22 22 :=
+  ⟨rfl, by change (-484 : ℚ) = -22 ^ 2; norm_num, rfl, by norm_num⟩
+
+/-- The congruent number curve `C_22` is elliptic. -/
+theorem leadT_isElliptic_C22 :
+    (⟨0, 0, 0, -484, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_isElliptic rfl rfl leadT_isCong22
+
+/-- The group of rational points of the congruent number curve `C_22 : y² = x³ - 484 x` has rank
+`1`. -/
+theorem finrank_C22 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -484, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  haveI : leadT_C22.IsElliptic := leadT_isElliptic_C22
+  haveI : (leadT_C22 : WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadT_finrank_one_x leadT_isCong22 (by norm_num) (by norm_num)
+    (x₀ := (-2 / 9 : ℚ)) (y₀ := (-280 / 27 : ℚ))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    leadT_xclass22 leadT_sclass22
+
+/-- Weak BSD for the congruent number curve `C_22 : y² = x³ - 484 x`. -/
+theorem weakBSD_C22 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -484, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C22 finrank_C22
+
+end OMART
+
+namespace OMART
+
+/-! Part C38: the curve `C_38 : y² = x³ - 1444 x` has rank `1` (`38 = 2 · 19`).
+
+* `leadT_xclass38`: the `x`-coordinate of a rational point with `x ≠ 0` is, up to squares, one of
+  `1`, `-1`, `2`, `-2`, `19`, `-19`, `38`, `-38`: these are the classes of the eight points `T`,
+  `G + T`,
+  where `T` is killed by `2` and `G = (-1922/81, -105400/729)`.
+* `leadT_sclass38`: a rational number `s ≠ 0` such that `s (s² + 5776)` is a square is a square:
+  the other classes lead to rational points on quartics `w² = a u⁴ + 5776 / a` without
+  rational points, by congruences modulo `19`.
+-/
+
+open OMARK
+
+/-- The integer divisors of `38`. -/
+lemma leadT_int_dvd_38 {a : ℤ} (h : a ∣ 38) :
+    a = 1 ∨ a = -1 ∨ a = 2 ∨ a = -2 ∨ a = 19 ∨ a = -19 ∨ a = 38 ∨ a = -38 := by
+  have h1 : a ≤ 38 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 38 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -38 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The `x`-coordinate of a rational point of `y² = x³ - 1444 x` with `x ≠ 0` is, up to squares,
+one of `±1`, `±38`, `±x₀`, `±38 x₀`, where `x₀ = -1922/81`. -/
+lemma leadT_xclass38 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 38 ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (38 * x) ∨ IsSquare (-(38 * x)) ∨
+      IsSquare ((-1922 / 81 : ℚ) * x) ∨ IsSquare (-((-1922 / 81 : ℚ) * x)) ∨
+      IsSquare (38 * (-1922 / 81 : ℚ) * x) ∨ IsSquare (-(38 * (-1922 / 81 : ℚ) * x)) := by
+  obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -1444) (x := x) (z := y)
+    (by rw [h]; push_cast; ring) hx
+  have hN : a ∣ 38 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_38 hN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨(31 / 9) * r, by linear_combination (31 / 9) ^ 2 * hr⟩
+  · right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨(31 / 9) * r, by linear_combination (31 / 9) ^ 2 * hr⟩
+  · right; right; right; right; right; right; right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨(62 / 9) * r, by linear_combination (62 / 9) ^ 2 * hr⟩
+  · right; right; right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨(62 / 9) * r, by linear_combination (62 / 9) ^ 2 * hr⟩
+  · right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+
+/-- The quartic `w² = 2 u⁴ + 2888` has no rational point: `2` and `8` are not squares
+modulo `19`. -/
+lemma leadT_q38s_2_2888 (u w : ℚ) : w ^ 2 ≠ 2 * u ^ 4 + 2888 := by
+  have h := leadR_quartic_two (p := 19) (by norm_num) (A := 2) (B' := 8)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 19 u⁴ + 304` has no rational point: `1 a⁴ + 16 b⁴` vanishes modulo `19`
+only for `a = b = 0`. -/
+lemma leadT_q38s_19_304 (u w : ℚ) : w ^ 2 ≠ 19 * u ^ 4 + 304 := by
+  have h := leadR_quartic_one (p := 19) (by norm_num) (A' := 1) (B' := 16)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 38 u⁴ + 152` has no rational point: `2 a⁴ + 8 b⁴` vanishes modulo `19`
+only for `a = b = 0`. -/
+lemma leadT_q38s_38_152 (u w : ℚ) : w ^ 2 ≠ 38 * u ^ 4 + 152 := by
+  have h := leadR_quartic_one (p := 19) (by norm_num) (A' := 2) (B' := 8)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- A rational number `s ≠ 0` such that `s (s² + 5776)` is a square is a square. -/
+lemma leadT_sclass38 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * 38 ^ 2)) (hs : s ≠ 0) :
+    IsSquare s := by
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 5776) (by norm_num) (s := s)
+    (z := z) (by rw [h]; push_cast; ring) hs
+  have hM : a ∣ 38 :=
+    (ha.dvd_pow_iff_dvd (n := 4) (by norm_num)).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_38 hM with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨r, by linear_combination hr⟩
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) (by simpa using hsq)
+    exact leadT_q38s_2_2888 v _
+      (leadR_quartic_point (a := 2) (B' := 2888) (by norm_num) (by norm_num) h hs hv)
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 19) (by norm_num) (by simpa using hsq)
+    exact leadT_q38s_19_304 v _
+      (leadR_quartic_point (a := 19) (B' := 304) (by norm_num) (by norm_num) h hs hv)
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 38) (by norm_num) (by simpa using hsq)
+    exact leadT_q38s_38_152 v _
+      (leadR_quartic_point (a := 38) (B' := 152) (by norm_num) (by norm_num) h hs hv)
+  · omega
+
+/-- The congruent number curve `C_38 : y² = x³ - 1444 x`. -/
+abbrev leadT_C38 : WeierstrassCurve.Affine ℚ := ⟨0, 0, 0, -1444, 0⟩
+
+/-- `C_38` is the congruent number curve of `n = 38`. -/
+lemma leadT_isCong38 : leadR_IsCong leadT_C38 38 :=
+  ⟨rfl, by change (-1444 : ℚ) = -38 ^ 2; norm_num, rfl, by norm_num⟩
+
+/-- The congruent number curve `C_38` is elliptic. -/
+theorem leadT_isElliptic_C38 :
+    (⟨0, 0, 0, -1444, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_isElliptic rfl rfl leadT_isCong38
+
+/-- The group of rational points of the congruent number curve `C_38 : y² = x³ - 1444 x` has rank
+`1`. -/
+theorem finrank_C38 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -1444, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  haveI : leadT_C38.IsElliptic := leadT_isElliptic_C38
+  haveI : (leadT_C38 : WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadT_finrank_one_x leadT_isCong38 (by norm_num) (by norm_num)
+    (x₀ := (-1922 / 81 : ℚ)) (y₀ := (-105400 / 729 : ℚ))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    leadT_xclass38 leadT_sclass38
+
+/-- Weak BSD for the congruent number curve `C_38 : y² = x³ - 1444 x`. -/
+theorem weakBSD_C38 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -1444, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C38 finrank_C38
+
+end OMART
+
+namespace OMART
+
+/-! Part C46: the curve `C_46 : y² = x³ - 2116 x` has rank `1` (`46 = 2 · 23`).
+
+* `leadT_xclass46`: the `x`-coordinate of a rational point with `x ≠ 0` is, up to squares, one of
+  `1`, `-1`, `2`, `-2`, `23`, `-23`, `46`, `-46`: these are the classes of the eight points `T`,
+  `G + T`,
+  where `T` is killed by `2` and `G = (242, 3696)`.
+* `leadT_sclass46`: a rational number `s ≠ 0` such that `s (s² + 8464)` is a square is a square:
+  the other classes lead to rational points on quartics `w² = a u⁴ + 8464 / a` without
+  rational points, by congruences modulo `16`, `23`.
+-/
+
+open OMARK
+
+/-- The integer divisors of `46`. -/
+lemma leadT_int_dvd_46 {a : ℤ} (h : a ∣ 46) :
+    a = 1 ∨ a = -1 ∨ a = 2 ∨ a = -2 ∨ a = 23 ∨ a = -23 ∨ a = 46 ∨ a = -46 := by
+  have h1 : a ≤ 46 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 46 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -46 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The `x`-coordinate of a rational point of `y² = x³ - 2116 x` with `x ≠ 0` is, up to squares,
+one of `±1`, `±46`, `±x₀`, `±46 x₀`, where `x₀ = 242`. -/
+lemma leadT_xclass46 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 46 ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (46 * x) ∨ IsSquare (-(46 * x)) ∨
+      IsSquare ((242 : ℚ) * x) ∨ IsSquare (-((242 : ℚ) * x)) ∨
+      IsSquare (46 * (242 : ℚ) * x) ∨ IsSquare (-(46 * (242 : ℚ) * x)) := by
+  obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -2116) (x := x) (z := y)
+    (by rw [h]; push_cast; ring) hx
+  have hN : a ∣ 46 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_46 hN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨11 * r, by linear_combination 11 ^ 2 * hr⟩
+  · right; right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨11 * r, by linear_combination 11 ^ 2 * hr⟩
+  · right; right; right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨22 * r, by linear_combination 22 ^ 2 * hr⟩
+  · right; right; right; right; right; right; right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨22 * r, by linear_combination 22 ^ 2 * hr⟩
+  · right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+
+/-- The quartic `w² = 2 u⁴ + 4232` has no rational point: modulo `16`, `2 a⁴ + 4232 b⁴` is a
+square only if `a` and `b` are even. -/
+lemma leadT_q46s_2_4232 (u w : ℚ) : w ^ 2 ≠ 2 * u ^ 4 + 4232 := by
+  have h := OMACM8.cm8R8_quartic_no_rat_point (p := 2) (q := 4232)
+    (OMACM8.cm8R8_even_of_zmod16 (by decide)) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 23 u⁴ + 368` has no rational point: `1 a⁴ + 16 b⁴` vanishes modulo `23`
+only for `a = b = 0`. -/
+lemma leadT_q46s_23_368 (u w : ℚ) : w ^ 2 ≠ 23 * u ^ 4 + 368 := by
+  have h := leadR_quartic_one (p := 23) (by norm_num) (A' := 1) (B' := 16)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 46 u⁴ + 184` has no rational point: `2 a⁴ + 8 b⁴` vanishes modulo `23`
+only for `a = b = 0`. -/
+lemma leadT_q46s_46_184 (u w : ℚ) : w ^ 2 ≠ 46 * u ^ 4 + 184 := by
+  have h := leadR_quartic_one (p := 23) (by norm_num) (A' := 2) (B' := 8)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- A rational number `s ≠ 0` such that `s (s² + 8464)` is a square is a square. -/
+lemma leadT_sclass46 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * 46 ^ 2)) (hs : s ≠ 0) :
+    IsSquare s := by
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 8464) (by norm_num) (s := s)
+    (z := z) (by rw [h]; push_cast; ring) hs
+  have hM : a ∣ 46 :=
+    (ha.dvd_pow_iff_dvd (n := 4) (by norm_num)).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_46 hM with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨r, by linear_combination hr⟩
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) (by simpa using hsq)
+    exact leadT_q46s_2_4232 v _
+      (leadR_quartic_point (a := 2) (B' := 4232) (by norm_num) (by norm_num) h hs hv)
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 23) (by norm_num) (by simpa using hsq)
+    exact leadT_q46s_23_368 v _
+      (leadR_quartic_point (a := 23) (B' := 368) (by norm_num) (by norm_num) h hs hv)
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 46) (by norm_num) (by simpa using hsq)
+    exact leadT_q46s_46_184 v _
+      (leadR_quartic_point (a := 46) (B' := 184) (by norm_num) (by norm_num) h hs hv)
+  · omega
+
+/-- The congruent number curve `C_46 : y² = x³ - 2116 x`. -/
+abbrev leadT_C46 : WeierstrassCurve.Affine ℚ := ⟨0, 0, 0, -2116, 0⟩
+
+/-- `C_46` is the congruent number curve of `n = 46`. -/
+lemma leadT_isCong46 : leadR_IsCong leadT_C46 46 :=
+  ⟨rfl, by change (-2116 : ℚ) = -46 ^ 2; norm_num, rfl, by norm_num⟩
+
+/-- The congruent number curve `C_46` is elliptic. -/
+theorem leadT_isElliptic_C46 :
+    (⟨0, 0, 0, -2116, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_isElliptic rfl rfl leadT_isCong46
+
+/-- The group of rational points of the congruent number curve `C_46 : y² = x³ - 2116 x` has rank
+`1`. -/
+theorem finrank_C46 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -2116, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  haveI : leadT_C46.IsElliptic := leadT_isElliptic_C46
+  haveI : (leadT_C46 : WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadT_finrank_one_x leadT_isCong46 (by norm_num) (by norm_num)
+    (x₀ := (242 : ℚ)) (y₀ := (3696 : ℚ))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    leadT_xclass46 leadT_sclass46
+
+/-- Weak BSD for the congruent number curve `C_46 : y² = x³ - 2116 x`. -/
+theorem weakBSD_C46 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -2116, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C46 finrank_C46
+
+end OMART
+
+namespace OMART
+
+/-! Part C62: the curve `C_62 : y² = x³ - 3844 x` has rank `1` (`62 = 2 · 31`).
+
+* `leadT_xclass62`: the `x`-coordinate of a rational point with `x ≠ 0` is, up to squares, one of
+  `1`, `-1`, `2`, `-2`, `31`, `-31`, `62`, `-62`: these are the classes of the eight points `T`,
+  `G + T`,
+  where `T` is killed by `2` and `G = (124002/529, 42110880/12167)`.
+* `leadT_sclass62`: a rational number `s ≠ 0` such that `s (s² + 15376)` is a square is a square:
+  the other classes lead to rational points on quartics `w² = a u⁴ + 15376 / a` without
+  rational points, by congruences modulo `16`, `31`.
+-/
+
+open OMARK
+
+/-- The integer divisors of `62`. -/
+lemma leadT_int_dvd_62 {a : ℤ} (h : a ∣ 62) :
+    a = 1 ∨ a = -1 ∨ a = 2 ∨ a = -2 ∨ a = 31 ∨ a = -31 ∨ a = 62 ∨ a = -62 := by
+  have h1 : a ≤ 62 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 62 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -62 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The `x`-coordinate of a rational point of `y² = x³ - 3844 x` with `x ≠ 0` is, up to squares,
+one of `±1`, `±62`, `±x₀`, `±62 x₀`, where `x₀ = 124002/529`. -/
+lemma leadT_xclass62 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 62 ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (62 * x) ∨ IsSquare (-(62 * x)) ∨
+      IsSquare ((124002 / 529 : ℚ) * x) ∨ IsSquare (-((124002 / 529 : ℚ) * x)) ∨
+      IsSquare (62 * (124002 / 529 : ℚ) * x) ∨ IsSquare (-(62 * (124002 / 529 : ℚ) * x)) := by
+  obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -3844) (x := x) (z := y)
+    (by rw [h]; push_cast; ring) hx
+  have hN : a ∣ 62 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_62 hN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨(249 / 23) * r, by linear_combination (249 / 23) ^ 2 * hr⟩
+  · right; right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨(249 / 23) * r, by linear_combination (249 / 23) ^ 2 * hr⟩
+  · right; right; right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨(498 / 23) * r, by linear_combination (498 / 23) ^ 2 * hr⟩
+  · right; right; right; right; right; right; right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨(498 / 23) * r, by linear_combination (498 / 23) ^ 2 * hr⟩
+  · right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+
+/-- The quartic `w² = 2 u⁴ + 7688` has no rational point: modulo `16`, `2 a⁴ + 7688 b⁴` is a
+square only if `a` and `b` are even. -/
+lemma leadT_q62s_2_7688 (u w : ℚ) : w ^ 2 ≠ 2 * u ^ 4 + 7688 := by
+  have h := OMACM8.cm8R8_quartic_no_rat_point (p := 2) (q := 7688)
+    (OMACM8.cm8R8_even_of_zmod16 (by decide)) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 31 u⁴ + 496` has no rational point: `1 a⁴ + 16 b⁴` vanishes modulo `31`
+only for `a = b = 0`. -/
+lemma leadT_q62s_31_496 (u w : ℚ) : w ^ 2 ≠ 31 * u ^ 4 + 496 := by
+  have h := leadR_quartic_one (p := 31) (by norm_num) (A' := 1) (B' := 16)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 62 u⁴ + 248` has no rational point: `2 a⁴ + 8 b⁴` vanishes modulo `31`
+only for `a = b = 0`. -/
+lemma leadT_q62s_62_248 (u w : ℚ) : w ^ 2 ≠ 62 * u ^ 4 + 248 := by
+  have h := leadR_quartic_one (p := 31) (by norm_num) (A' := 2) (B' := 8)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- A rational number `s ≠ 0` such that `s (s² + 15376)` is a square is a square. -/
+lemma leadT_sclass62 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * 62 ^ 2)) (hs : s ≠ 0) :
+    IsSquare s := by
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 15376) (by norm_num) (s := s)
+    (z := z) (by rw [h]; push_cast; ring) hs
+  have hM : a ∣ 62 :=
+    (ha.dvd_pow_iff_dvd (n := 4) (by norm_num)).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_62 hM with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨r, by linear_combination hr⟩
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) (by simpa using hsq)
+    exact leadT_q62s_2_7688 v _
+      (leadR_quartic_point (a := 2) (B' := 7688) (by norm_num) (by norm_num) h hs hv)
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 31) (by norm_num) (by simpa using hsq)
+    exact leadT_q62s_31_496 v _
+      (leadR_quartic_point (a := 31) (B' := 496) (by norm_num) (by norm_num) h hs hv)
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 62) (by norm_num) (by simpa using hsq)
+    exact leadT_q62s_62_248 v _
+      (leadR_quartic_point (a := 62) (B' := 248) (by norm_num) (by norm_num) h hs hv)
+  · omega
+
+/-- The congruent number curve `C_62 : y² = x³ - 3844 x`. -/
+abbrev leadT_C62 : WeierstrassCurve.Affine ℚ := ⟨0, 0, 0, -3844, 0⟩
+
+/-- `C_62` is the congruent number curve of `n = 62`. -/
+lemma leadT_isCong62 : leadR_IsCong leadT_C62 62 :=
+  ⟨rfl, by change (-3844 : ℚ) = -62 ^ 2; norm_num, rfl, by norm_num⟩
+
+/-- The congruent number curve `C_62` is elliptic. -/
+theorem leadT_isElliptic_C62 :
+    (⟨0, 0, 0, -3844, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_isElliptic rfl rfl leadT_isCong62
+
+/-- The group of rational points of the congruent number curve `C_62 : y² = x³ - 3844 x` has rank
+`1`. -/
+theorem finrank_C62 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -3844, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  haveI : leadT_C62.IsElliptic := leadT_isElliptic_C62
+  haveI : (leadT_C62 : WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadT_finrank_one_x leadT_isCong62 (by norm_num) (by norm_num)
+    (x₀ := (124002 / 529 : ℚ)) (y₀ := (42110880 / 12167 : ℚ))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    leadT_xclass62 leadT_sclass62
+
+/-- Weak BSD for the congruent number curve `C_62 : y² = x³ - 3844 x`. -/
+theorem weakBSD_C62 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -3844, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C62 finrank_C62
+
+end OMART
+
+namespace OMART
+
+/-! Part C86: the curve `C_86 : y² = x³ - 7396 x` has rank `1` (`86 = 2 · 43`).
+
+* `leadT_xclass86`: the `x`-coordinate of a rational point with `x ≠ 0` is, up to squares, one of
+  `1`, `-1`, `2`, `-2`, `43`, `-43`, `86`, `-86`: these are the classes of the eight points `T`,
+  `G + T`,
+  where `T` is killed by `2` and `G = (-578/9, -12376/27)`.
+* `leadT_sclass86`: a rational number `s ≠ 0` such that `s (s² + 29584)` is a square is a square:
+  the other classes lead to rational points on quartics `w² = a u⁴ + 29584 / a` without
+  rational points, by congruences modulo `43`.
+-/
+
+open OMARK
+
+/-- The integer divisors of `86`. -/
+lemma leadT_int_dvd_86 {a : ℤ} (h : a ∣ 86) :
+    a = 1 ∨ a = -1 ∨ a = 2 ∨ a = -2 ∨ a = 43 ∨ a = -43 ∨ a = 86 ∨ a = -86 := by
+  have h1 : a ≤ 86 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 86 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -86 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The `x`-coordinate of a rational point of `y² = x³ - 7396 x` with `x ≠ 0` is, up to squares,
+one of `±1`, `±86`, `±x₀`, `±86 x₀`, where `x₀ = -578/9`. -/
+lemma leadT_xclass86 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 86 ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (86 * x) ∨ IsSquare (-(86 * x)) ∨
+      IsSquare ((-578 / 9 : ℚ) * x) ∨ IsSquare (-((-578 / 9 : ℚ) * x)) ∨
+      IsSquare (86 * (-578 / 9 : ℚ) * x) ∨ IsSquare (-(86 * (-578 / 9 : ℚ) * x)) := by
+  obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -7396) (x := x) (z := y)
+    (by rw [h]; push_cast; ring) hx
+  have hN : a ∣ 86 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_86 hN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨(17 / 3) * r, by linear_combination (17 / 3) ^ 2 * hr⟩
+  · right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨(17 / 3) * r, by linear_combination (17 / 3) ^ 2 * hr⟩
+  · right; right; right; right; right; right; right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨(34 / 3) * r, by linear_combination (34 / 3) ^ 2 * hr⟩
+  · right; right; right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨(34 / 3) * r, by linear_combination (34 / 3) ^ 2 * hr⟩
+  · right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+
+/-- The quartic `w² = 2 u⁴ + 14792` has no rational point: `2` and `8` are not squares
+modulo `43`. -/
+lemma leadT_q86s_2_14792 (u w : ℚ) : w ^ 2 ≠ 2 * u ^ 4 + 14792 := by
+  have h := leadR_quartic_two (p := 43) (by norm_num) (A := 2) (B' := 8)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 43 u⁴ + 688` has no rational point: `1 a⁴ + 16 b⁴` vanishes modulo `43`
+only for `a = b = 0`. -/
+lemma leadT_q86s_43_688 (u w : ℚ) : w ^ 2 ≠ 43 * u ^ 4 + 688 := by
+  have h := leadR_quartic_one (p := 43) (by norm_num) (A' := 1) (B' := 16)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 86 u⁴ + 344` has no rational point: `2 a⁴ + 8 b⁴` vanishes modulo `43`
+only for `a = b = 0`. -/
+lemma leadT_q86s_86_344 (u w : ℚ) : w ^ 2 ≠ 86 * u ^ 4 + 344 := by
+  have h := leadR_quartic_one (p := 43) (by norm_num) (A' := 2) (B' := 8)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- A rational number `s ≠ 0` such that `s (s² + 29584)` is a square is a square. -/
+lemma leadT_sclass86 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * 86 ^ 2)) (hs : s ≠ 0) :
+    IsSquare s := by
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 29584) (by norm_num) (s := s)
+    (z := z) (by rw [h]; push_cast; ring) hs
+  have hM : a ∣ 86 :=
+    (ha.dvd_pow_iff_dvd (n := 4) (by norm_num)).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_86 hM with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨r, by linear_combination hr⟩
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) (by simpa using hsq)
+    exact leadT_q86s_2_14792 v _
+      (leadR_quartic_point (a := 2) (B' := 14792) (by norm_num) (by norm_num) h hs hv)
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 43) (by norm_num) (by simpa using hsq)
+    exact leadT_q86s_43_688 v _
+      (leadR_quartic_point (a := 43) (B' := 688) (by norm_num) (by norm_num) h hs hv)
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 86) (by norm_num) (by simpa using hsq)
+    exact leadT_q86s_86_344 v _
+      (leadR_quartic_point (a := 86) (B' := 344) (by norm_num) (by norm_num) h hs hv)
+  · omega
+
+/-- The congruent number curve `C_86 : y² = x³ - 7396 x`. -/
+abbrev leadT_C86 : WeierstrassCurve.Affine ℚ := ⟨0, 0, 0, -7396, 0⟩
+
+/-- `C_86` is the congruent number curve of `n = 86`. -/
+lemma leadT_isCong86 : leadR_IsCong leadT_C86 86 :=
+  ⟨rfl, by change (-7396 : ℚ) = -86 ^ 2; norm_num, rfl, by norm_num⟩
+
+/-- The congruent number curve `C_86` is elliptic. -/
+theorem leadT_isElliptic_C86 :
+    (⟨0, 0, 0, -7396, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_isElliptic rfl rfl leadT_isCong86
+
+/-- The group of rational points of the congruent number curve `C_86 : y² = x³ - 7396 x` has rank
+`1`. -/
+theorem finrank_C86 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -7396, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  haveI : leadT_C86.IsElliptic := leadT_isElliptic_C86
+  haveI : (leadT_C86 : WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadT_finrank_one_x leadT_isCong86 (by norm_num) (by norm_num)
+    (x₀ := (-578 / 9 : ℚ)) (y₀ := (-12376 / 27 : ℚ))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    leadT_xclass86 leadT_sclass86
+
+/-- Weak BSD for the congruent number curve `C_86 : y² = x³ - 7396 x`. -/
+theorem weakBSD_C86 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -7396, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C86 finrank_C86
+
+end OMART
+
+namespace OMART
+
+/-! Part C94: the curve `C_94 : y² = x³ - 8836 x` has rank `1` (`94 = 2 · 47`).
+
+* `leadT_xclass94`: the `x`-coordinate of a rational point with `x ≠ 0` is, up to squares, one of
+  `1`, `-1`, `2`, `-2`, `47`, `-47`, `94`, `-94`: these are the classes of the eight points `T`,
+  `G + T`,
+  where `T` is killed by `2` and `G = (-24863/7056, -104509999/592704)`.
+* `leadT_sclass94`: a rational number `s ≠ 0` such that `s (s² + 35344)` is a square is a square:
+  the other classes lead to rational points on quartics `w² = a u⁴ + 35344 / a` without
+  rational points, by congruences modulo `16`, `47`.
+-/
+
+open OMARK
+
+/-- The integer divisors of `94`. -/
+lemma leadT_int_dvd_94 {a : ℤ} (h : a ∣ 94) :
+    a = 1 ∨ a = -1 ∨ a = 2 ∨ a = -2 ∨ a = 47 ∨ a = -47 ∨ a = 94 ∨ a = -94 := by
+  have h1 : a ≤ 94 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 94 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -94 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The `x`-coordinate of a rational point of `y² = x³ - 8836 x` with `x ≠ 0` is, up to squares,
+one of `±1`, `±94`, `±x₀`, `±94 x₀`, where `x₀ = -24863/7056`. -/
+lemma leadT_xclass94 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 94 ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (94 * x) ∨ IsSquare (-(94 * x)) ∨
+      IsSquare ((-24863 / 7056 : ℚ) * x) ∨ IsSquare (-((-24863 / 7056 : ℚ) * x)) ∨
+      IsSquare (94 * (-24863 / 7056 : ℚ) * x) ∨ IsSquare (-(94 * (-24863 / 7056 : ℚ) * x)) := by
+  obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -8836) (x := x) (z := y)
+    (by rw [h]; push_cast; ring) hx
+  have hN : a ∣ 94 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_94 hN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; right; right; right; right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨(1081 / 84) * r, by linear_combination (1081 / 84) ^ 2 * hr⟩
+  · right; right; right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨(1081 / 84) * r, by linear_combination (1081 / 84) ^ 2 * hr⟩
+  · right; right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨(23 / 84) * r, by linear_combination (23 / 84) ^ 2 * hr⟩
+  · right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨(23 / 84) * r, by linear_combination (23 / 84) ^ 2 * hr⟩
+  · right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+
+/-- The quartic `w² = 2 u⁴ + 17672` has no rational point: modulo `16`, `2 a⁴ + 17672 b⁴` is a
+square only if `a` and `b` are even. -/
+lemma leadT_q94s_2_17672 (u w : ℚ) : w ^ 2 ≠ 2 * u ^ 4 + 17672 := by
+  have h := OMACM8.cm8R8_quartic_no_rat_point (p := 2) (q := 17672)
+    (OMACM8.cm8R8_even_of_zmod16 (by decide)) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 47 u⁴ + 752` has no rational point: `1 a⁴ + 16 b⁴` vanishes modulo `47`
+only for `a = b = 0`. -/
+lemma leadT_q94s_47_752 (u w : ℚ) : w ^ 2 ≠ 47 * u ^ 4 + 752 := by
+  have h := leadR_quartic_one (p := 47) (by norm_num) (A' := 1) (B' := 16)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 94 u⁴ + 376` has no rational point: `2 a⁴ + 8 b⁴` vanishes modulo `47`
+only for `a = b = 0`. -/
+lemma leadT_q94s_94_376 (u w : ℚ) : w ^ 2 ≠ 94 * u ^ 4 + 376 := by
+  have h := leadR_quartic_one (p := 47) (by norm_num) (A' := 2) (B' := 8)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- A rational number `s ≠ 0` such that `s (s² + 35344)` is a square is a square. -/
+lemma leadT_sclass94 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * 94 ^ 2)) (hs : s ≠ 0) :
+    IsSquare s := by
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 35344) (by norm_num) (s := s)
+    (z := z) (by rw [h]; push_cast; ring) hs
+  have hM : a ∣ 94 :=
+    (ha.dvd_pow_iff_dvd (n := 4) (by norm_num)).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_94 hM with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨r, by linear_combination hr⟩
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) (by simpa using hsq)
+    exact leadT_q94s_2_17672 v _
+      (leadR_quartic_point (a := 2) (B' := 17672) (by norm_num) (by norm_num) h hs hv)
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 47) (by norm_num) (by simpa using hsq)
+    exact leadT_q94s_47_752 v _
+      (leadR_quartic_point (a := 47) (B' := 752) (by norm_num) (by norm_num) h hs hv)
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 94) (by norm_num) (by simpa using hsq)
+    exact leadT_q94s_94_376 v _
+      (leadR_quartic_point (a := 94) (B' := 376) (by norm_num) (by norm_num) h hs hv)
+  · omega
+
+/-- The congruent number curve `C_94 : y² = x³ - 8836 x`. -/
+abbrev leadT_C94 : WeierstrassCurve.Affine ℚ := ⟨0, 0, 0, -8836, 0⟩
+
+/-- `C_94` is the congruent number curve of `n = 94`. -/
+lemma leadT_isCong94 : leadR_IsCong leadT_C94 94 :=
+  ⟨rfl, by change (-8836 : ℚ) = -94 ^ 2; norm_num, rfl, by norm_num⟩
+
+/-- The congruent number curve `C_94` is elliptic. -/
+theorem leadT_isElliptic_C94 :
+    (⟨0, 0, 0, -8836, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_isElliptic rfl rfl leadT_isCong94
+
+/-- The group of rational points of the congruent number curve `C_94 : y² = x³ - 8836 x` has rank
+`1`. -/
+theorem finrank_C94 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -8836, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  haveI : leadT_C94.IsElliptic := leadT_isElliptic_C94
+  haveI : (leadT_C94 : WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadT_finrank_one_x leadT_isCong94 (by norm_num) (by norm_num)
+    (x₀ := (-24863 / 7056 : ℚ)) (y₀ := (-104509999 / 592704 : ℚ))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    leadT_xclass94 leadT_sclass94
+
+/-- Weak BSD for the congruent number curve `C_94 : y² = x³ - 8836 x`. -/
+theorem weakBSD_C94 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -8836, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C94 finrank_C94
+
+end OMART
+
+namespace OMART
+
+/-! Part C21: the curve `C_21 : y² = x³ - 441 x` has rank `1` (`21 = 3 · 7`).
+
+* `leadT_xclass21`: the `x`-coordinate of a rational point with `x ≠ 0` is, up to squares, one of
+  `1`, `-1`, `3`, `-3`, `7`, `-7`, `21`, `-21`: these are the classes of the eight points `T`,
+  `G + T`,
+  where `T` is killed by `2` and `G = (-3, -36)`.
+* `leadT_sclass21`: a rational number `s ≠ 0` such that `s (s² + 1764)` is a square is a square:
+  the other classes lead to rational points on quartics `w² = a u⁴ + 1764 / a` without
+  rational points, by congruences modulo `3`, `7`.
+-/
+
+open OMARK
+
+/-- The integer divisors of `21`. -/
+lemma leadT_int_dvd_21 {a : ℤ} (h : a ∣ 21) :
+    a = 1 ∨ a = -1 ∨ a = 3 ∨ a = -3 ∨ a = 7 ∨ a = -7 ∨ a = 21 ∨ a = -21 := by
+  have h1 : a ≤ 21 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 21 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -21 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The positive integer divisors of `42`. -/
+lemma leadT_pos_dvd_42 {a : ℤ} (ha : 0 < a) (h : a ∣ 42) :
+    a = 1 ∨ a = 2 ∨ a = 3 ∨ a = 6 ∨ a = 7 ∨ a = 14 ∨ a = 21 ∨ a = 42 := by
+  have h1 : a ≤ 42 := Int.le_of_dvd (by norm_num) h
+  interval_cases a <;> omega
+
+/-- The `x`-coordinate of a rational point of `y² = x³ - 441 x` with `x ≠ 0` is, up to squares,
+one of `±1`, `±21`, `±x₀`, `±21 x₀`, where `x₀ = -3`. -/
+lemma leadT_xclass21 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 21 ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (21 * x) ∨ IsSquare (-(21 * x)) ∨
+      IsSquare ((-3 : ℚ) * x) ∨ IsSquare (-((-3 : ℚ) * x)) ∨
+      IsSquare (21 * (-3 : ℚ) * x) ∨ IsSquare (-(21 * (-3 : ℚ) * x)) := by
+  obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -441) (x := x) (z := y)
+    (by rw [h]; push_cast; ring) hx
+  have hN : a ∣ 21 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_21 hN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; right; right; right; right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨3 * r, by linear_combination 3 ^ 2 * hr⟩
+  · right; right; right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨3 * r, by linear_combination 3 ^ 2 * hr⟩
+  · right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+
+/-- The quartic `w² = 2 u⁴ + 882` has no rational point: `2` and `98` are not squares
+modulo `3`. -/
+lemma leadT_q21s_2_882 (u w : ℚ) : w ^ 2 ≠ 2 * u ^ 4 + 882 := by
+  have h := leadR_quartic_two (p := 3) (by norm_num) (A := 2) (B' := 98)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 3 u⁴ + 588` has no rational point: `1 a⁴ + 196 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q21s_3_588 (u w : ℚ) : w ^ 2 ≠ 3 * u ^ 4 + 588 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 1) (B' := 196)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 6 u⁴ + 294` has no rational point: `2 a⁴ + 98 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q21s_6_294 (u w : ℚ) : w ^ 2 ≠ 6 * u ^ 4 + 294 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 2) (B' := 98)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 7 u⁴ + 252` has no rational point: `1 a⁴ + 36 b⁴` vanishes modulo `7`
+only for `a = b = 0`. -/
+lemma leadT_q21s_7_252 (u w : ℚ) : w ^ 2 ≠ 7 * u ^ 4 + 252 := by
+  have h := leadR_quartic_one (p := 7) (by norm_num) (A' := 1) (B' := 36)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 14 u⁴ + 126` has no rational point: `14` and `14` are not squares
+modulo `3`. -/
+lemma leadT_q21s_14_126 (u w : ℚ) : w ^ 2 ≠ 14 * u ^ 4 + 126 := by
+  have h := leadR_quartic_two (p := 3) (by norm_num) (A := 14) (B' := 14)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 21 u⁴ + 84` has no rational point: `7 a⁴ + 28 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q21s_21_84 (u w : ℚ) : w ^ 2 ≠ 21 * u ^ 4 + 84 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 7) (B' := 28)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 42 u⁴ + 42` has no rational point: `14 a⁴ + 14 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q21s_42_42 (u w : ℚ) : w ^ 2 ≠ 42 * u ^ 4 + 42 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 14) (B' := 14)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- A rational number `s ≠ 0` such that `s (s² + 1764)` is a square is a square. -/
+lemma leadT_sclass21 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * 21 ^ 2)) (hs : s ≠ 0) :
+    IsSquare s := by
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 1764) (by norm_num) (s := s)
+    (z := z) (by rw [h]; push_cast; ring) hs
+  have hM : a ∣ 42 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_pos_dvd_42 hpos hM with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨r, by linear_combination hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) (by simpa using hsq)
+    exact leadT_q21s_2_882 v _
+      (leadR_quartic_point (a := 2) (B' := 882) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 3) (by norm_num) (by simpa using hsq)
+    exact leadT_q21s_3_588 v _
+      (leadR_quartic_point (a := 3) (B' := 588) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 6) (by norm_num) (by simpa using hsq)
+    exact leadT_q21s_6_294 v _
+      (leadR_quartic_point (a := 6) (B' := 294) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 7) (by norm_num) (by simpa using hsq)
+    exact leadT_q21s_7_252 v _
+      (leadR_quartic_point (a := 7) (B' := 252) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 14) (by norm_num) (by simpa using hsq)
+    exact leadT_q21s_14_126 v _
+      (leadR_quartic_point (a := 14) (B' := 126) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 21) (by norm_num) (by simpa using hsq)
+    exact leadT_q21s_21_84 v _
+      (leadR_quartic_point (a := 21) (B' := 84) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 42) (by norm_num) (by simpa using hsq)
+    exact leadT_q21s_42_42 v _
+      (leadR_quartic_point (a := 42) (B' := 42) (by norm_num) (by norm_num) h hs hv)
+
+/-- The congruent number curve `C_21 : y² = x³ - 441 x`. -/
+abbrev leadT_C21 : WeierstrassCurve.Affine ℚ := ⟨0, 0, 0, -441, 0⟩
+
+/-- `C_21` is the congruent number curve of `n = 21`. -/
+lemma leadT_isCong21 : leadR_IsCong leadT_C21 21 :=
+  ⟨rfl, by change (-441 : ℚ) = -21 ^ 2; norm_num, rfl, by norm_num⟩
+
+/-- The congruent number curve `C_21` is elliptic. -/
+theorem leadT_isElliptic_C21 :
+    (⟨0, 0, 0, -441, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_isElliptic rfl rfl leadT_isCong21
+
+/-- The group of rational points of the congruent number curve `C_21 : y² = x³ - 441 x` has rank
+`1`. -/
+theorem finrank_C21 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -441, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  haveI : leadT_C21.IsElliptic := leadT_isElliptic_C21
+  haveI : (leadT_C21 : WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadT_finrank_one_x leadT_isCong21 (by norm_num) (by norm_num)
+    (x₀ := (-3 : ℚ)) (y₀ := (-36 : ℚ))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    leadT_xclass21 leadT_sclass21
+
+/-- Weak BSD for the congruent number curve `C_21 : y² = x³ - 441 x`. -/
+theorem weakBSD_C21 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -441, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C21 finrank_C21
+
+end OMART
+
+namespace OMART
+
+/-! Part C39: the curve `C_39 : y² = x³ - 1521 x` has rank `1` (`39 = 3 · 13`).
+
+* `leadT_xclass39`: the `x`-coordinate of a rational point with `x ≠ 0` is, up to squares, one of
+  `1`, `-1`, `39`, `-39`: the other classes lead to rational points on quartics
+  `w² = a u⁴ - 1521 / a` without rational points, by congruences modulo
+  `16`.
+* `leadT_sclass39`: a rational number `s ≠ 0` such that `s (s² + 6084)` is a square is a square or
+  `13` times a square: the other classes lead to rational points on quartics
+  `w² = a u⁴ + 6084 / a` without rational points, by congruences modulo `3`.
+* The point `((13/2)², -845/8)` has a square `x`-coordinate, and its parameter is
+  `t = 26`, with `2 t = 13 · (2)²` not a square.
+-/
+
+open OMARK
+
+/-- The integer divisors of `39`. -/
+lemma leadT_int_dvd_39 {a : ℤ} (h : a ∣ 39) :
+    a = 1 ∨ a = -1 ∨ a = 3 ∨ a = -3 ∨ a = 13 ∨ a = -13 ∨ a = 39 ∨ a = -39 := by
+  have h1 : a ≤ 39 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 39 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -39 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The positive integer divisors of `78`. -/
+lemma leadT_pos_dvd_78 {a : ℤ} (ha : 0 < a) (h : a ∣ 78) :
+    a = 1 ∨ a = 2 ∨ a = 3 ∨ a = 6 ∨ a = 13 ∨ a = 26 ∨ a = 39 ∨ a = 78 := by
+  have h1 : a ≤ 78 := Int.le_of_dvd (by norm_num) h
+  interval_cases a <;> omega
+
+/-- The quartic `w² = 3 u⁴ - 507` has no rational point: modulo `16`, `3 a⁴ - 507 b⁴` is a
+square only if `a` and `b` are even. -/
+lemma leadT_q39x_3_n507 (u w : ℚ) : w ^ 2 ≠ 3 * u ^ 4 + (-507) := by
+  have h := OMACM8.cm8R8_quartic_no_rat_point (p := 3) (q := -507)
+    (OMACM8.cm8R8_even_of_zmod16 (by decide)) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -3 u⁴ + 507` has no rational point: modulo `16`, `-3 a⁴ + 507 b⁴` is a
+square only if `a` and `b` are even. -/
+lemma leadT_q39x_n3_507 (u w : ℚ) : w ^ 2 ≠ (-3) * u ^ 4 + 507 := by
+  have h := OMACM8.cm8R8_quartic_no_rat_point (p := -3) (q := 507)
+    (OMACM8.cm8R8_even_of_zmod16 (by decide)) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 13 u⁴ - 117` has no rational point: modulo `16`, `13 a⁴ - 117 b⁴` is a
+square only if `a` and `b` are even. -/
+lemma leadT_q39x_13_n117 (u w : ℚ) : w ^ 2 ≠ 13 * u ^ 4 + (-117) := by
+  have h := OMACM8.cm8R8_quartic_no_rat_point (p := 13) (q := -117)
+    (OMACM8.cm8R8_even_of_zmod16 (by decide)) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -13 u⁴ + 117` has no rational point: modulo `16`, `-13 a⁴ + 117 b⁴` is a
+square only if `a` and `b` are even. -/
+lemma leadT_q39x_n13_117 (u w : ℚ) : w ^ 2 ≠ (-13) * u ^ 4 + 117 := by
+  have h := OMACM8.cm8R8_quartic_no_rat_point (p := -13) (q := 117)
+    (OMACM8.cm8R8_even_of_zmod16 (by decide)) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The `x`-coordinate of a rational point of `y² = x³ - 1521 x` with `x ≠ 0` is, up to squares,
+one of `1`, `-1`, `39`, `-39`. -/
+lemma leadT_xclass39 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 39 ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (39 * x) ∨ IsSquare (-(39 * x)) := by
+  have h' : y ^ 2 = x * (x ^ 2 + (-1521)) := by rw [h]; ring
+  obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -1521) (x := x) (z := y)
+    (by rw [h]; push_cast; ring) hx
+  have hN : a ∣ 39 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_39 hN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 3) (by norm_num) (by simpa using hsq)
+    exact leadT_q39x_3_n507 v _
+      (leadR_quartic_point (a := 3) (B' := (-507)) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (-3)) (by norm_num) (by simpa using hsq)
+    exact leadT_q39x_n3_507 v _
+      (leadR_quartic_point (a := (-3)) (B' := 507) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 13) (by norm_num) (by simpa using hsq)
+    exact leadT_q39x_13_n117 v _
+      (leadR_quartic_point (a := 13) (B' := (-117)) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (-13)) (by norm_num) (by simpa using hsq)
+    exact leadT_q39x_n13_117 v _
+      (leadR_quartic_point (a := (-13)) (B' := 117) (by norm_num) (by norm_num) h' hx hv)
+  · right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+
+/-- The quartic `w² = 2 u⁴ + 3042` has no rational point: `2` and `338` are not squares
+modulo `3`. -/
+lemma leadT_q39s_2_3042 (u w : ℚ) : w ^ 2 ≠ 2 * u ^ 4 + 3042 := by
+  have h := leadR_quartic_two (p := 3) (by norm_num) (A := 2) (B' := 338)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 3 u⁴ + 2028` has no rational point: `1 a⁴ + 676 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q39s_3_2028 (u w : ℚ) : w ^ 2 ≠ 3 * u ^ 4 + 2028 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 1) (B' := 676)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 6 u⁴ + 1014` has no rational point: `2 a⁴ + 338 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q39s_6_1014 (u w : ℚ) : w ^ 2 ≠ 6 * u ^ 4 + 1014 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 2) (B' := 338)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 26 u⁴ + 234` has no rational point: `26` and `26` are not squares
+modulo `3`. -/
+lemma leadT_q39s_26_234 (u w : ℚ) : w ^ 2 ≠ 26 * u ^ 4 + 234 := by
+  have h := leadR_quartic_two (p := 3) (by norm_num) (A := 26) (B' := 26)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 39 u⁴ + 156` has no rational point: `13 a⁴ + 52 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q39s_39_156 (u w : ℚ) : w ^ 2 ≠ 39 * u ^ 4 + 156 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 13) (B' := 52)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 78 u⁴ + 78` has no rational point: `26 a⁴ + 26 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q39s_78_78 (u w : ℚ) : w ^ 2 ≠ 78 * u ^ 4 + 78 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 26) (B' := 26)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- A rational number `s ≠ 0` such that `s (s² + 6084)` is a square is a square or `13` times a
+square. -/
+lemma leadT_sclass39 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * 39 ^ 2)) (hs : s ≠ 0) :
+    IsSquare s ∨ IsSquare (s * (2 * 26)) := by
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 6084) (by norm_num) (s := s)
+    (z := z) (by rw [h]; push_cast; ring) hs
+  have hM : a ∣ 78 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_pos_dvd_78 hpos hM with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact Or.inl ⟨r, by linear_combination hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) (by simpa using hsq)
+    exact leadT_q39s_2_3042 v _
+      (leadR_quartic_point (a := 2) (B' := 3042) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 3) (by norm_num) (by simpa using hsq)
+    exact leadT_q39s_3_2028 v _
+      (leadR_quartic_point (a := 3) (B' := 2028) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 6) (by norm_num) (by simpa using hsq)
+    exact leadT_q39s_6_1014 v _
+      (leadR_quartic_point (a := 6) (B' := 1014) (by norm_num) (by norm_num) h hs hv)
+  · right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨2 * r, by linear_combination 2 ^ 2 * hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 26) (by norm_num) (by simpa using hsq)
+    exact leadT_q39s_26_234 v _
+      (leadR_quartic_point (a := 26) (B' := 234) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 39) (by norm_num) (by simpa using hsq)
+    exact leadT_q39s_39_156 v _
+      (leadR_quartic_point (a := 39) (B' := 156) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 78) (by norm_num) (by simpa using hsq)
+    exact leadT_q39s_78_78 v _
+      (leadR_quartic_point (a := 78) (B' := 78) (by norm_num) (by norm_num) h hs hv)
+
+/-- The congruent number curve `C_39 : y² = x³ - 1521 x`. -/
+abbrev leadT_C39 : WeierstrassCurve.Affine ℚ := ⟨0, 0, 0, -1521, 0⟩
+
+/-- `C_39` is the congruent number curve of `n = 39`. -/
+lemma leadT_isCong39 : leadR_IsCong leadT_C39 39 :=
+  ⟨rfl, by change (-1521 : ℚ) = -39 ^ 2; norm_num, rfl, by norm_num⟩
+
+/-- The congruent number curve `C_39` is elliptic. -/
+theorem leadT_isElliptic_C39 :
+    (⟨0, 0, 0, -1521, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_isElliptic rfl rfl leadT_isCong39
+
+/-- The group of rational points of the congruent number curve `C_39 : y² = x³ - 1521 x` has rank
+`1`. -/
+theorem finrank_C39 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -1521, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  haveI : leadT_C39.IsElliptic := leadT_isElliptic_C39
+  haveI : (leadT_C39 : WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadR_finrank_one leadT_isCong39 (by norm_num) (by norm_num) leadT_xclass39
+    (x₀ := (169 / 4)) (y₀ := (-845 / 8)) (t₀ := 26)
+    (by norm_num) ⟨(13 / 2), by norm_num⟩
+    (by norm_num) (by norm_num) (by norm_num) leadT_sclass39
+
+/-- Weak BSD for the congruent number curve `C_39 : y² = x³ - 1521 x`. -/
+theorem weakBSD_C39 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -1521, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C39 finrank_C39
+
+end OMART
+
+namespace OMART
+
+/-! Part C55: the curve `C_55 : y² = x³ - 3025 x` has rank `1` (`55 = 5 · 11`).
+
+* `leadT_xclass55`: the `x`-coordinate of a rational point with `x ≠ 0` is, up to squares, one of
+  `1`, `-1`, `55`, `-55`: the other classes lead to rational points on quartics
+  `w² = a u⁴ - 3025 / a` without rational points, by congruences modulo
+  `16`.
+* `leadT_sclass55`: a rational number `s ≠ 0` such that `s (s² + 12100)` is a square is a square or
+  `5` times a square: the other classes lead to rational points on quartics
+  `w² = a u⁴ + 12100 / a` without rational points, by congruences modulo `5`, `11`.
+* The point `((25/2)², -14625/8)` has a square `x`-coordinate, and its parameter is
+  `t = 10`, with `2 t = 5 · (2)²` not a square.
+-/
+
+open OMARK
+
+/-- The integer divisors of `55`. -/
+lemma leadT_int_dvd_55 {a : ℤ} (h : a ∣ 55) :
+    a = 1 ∨ a = -1 ∨ a = 5 ∨ a = -5 ∨ a = 11 ∨ a = -11 ∨ a = 55 ∨ a = -55 := by
+  have h1 : a ≤ 55 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 55 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -55 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The positive integer divisors of `110`. -/
+lemma leadT_pos_dvd_110 {a : ℤ} (ha : 0 < a) (h : a ∣ 110) :
+    a = 1 ∨ a = 2 ∨ a = 5 ∨ a = 10 ∨ a = 11 ∨ a = 22 ∨ a = 55 ∨ a = 110 := by
+  have h1 : a ≤ 110 := Int.le_of_dvd (by norm_num) h
+  interval_cases a <;> omega
+
+/-- The quartic `w² = 5 u⁴ - 605` has no rational point: modulo `16`, `5 a⁴ - 605 b⁴` is a
+square only if `a` and `b` are even. -/
+lemma leadT_q55x_5_n605 (u w : ℚ) : w ^ 2 ≠ 5 * u ^ 4 + (-605) := by
+  have h := OMACM8.cm8R8_quartic_no_rat_point (p := 5) (q := -605)
+    (OMACM8.cm8R8_even_of_zmod16 (by decide)) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -5 u⁴ + 605` has no rational point: modulo `16`, `-5 a⁴ + 605 b⁴` is a
+square only if `a` and `b` are even. -/
+lemma leadT_q55x_n5_605 (u w : ℚ) : w ^ 2 ≠ (-5) * u ^ 4 + 605 := by
+  have h := OMACM8.cm8R8_quartic_no_rat_point (p := -5) (q := 605)
+    (OMACM8.cm8R8_even_of_zmod16 (by decide)) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 11 u⁴ - 275` has no rational point: modulo `16`, `11 a⁴ - 275 b⁴` is a
+square only if `a` and `b` are even. -/
+lemma leadT_q55x_11_n275 (u w : ℚ) : w ^ 2 ≠ 11 * u ^ 4 + (-275) := by
+  have h := OMACM8.cm8R8_quartic_no_rat_point (p := 11) (q := -275)
+    (OMACM8.cm8R8_even_of_zmod16 (by decide)) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -11 u⁴ + 275` has no rational point: modulo `16`, `-11 a⁴ + 275 b⁴` is a
+square only if `a` and `b` are even. -/
+lemma leadT_q55x_n11_275 (u w : ℚ) : w ^ 2 ≠ (-11) * u ^ 4 + 275 := by
+  have h := OMACM8.cm8R8_quartic_no_rat_point (p := -11) (q := 275)
+    (OMACM8.cm8R8_even_of_zmod16 (by decide)) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The `x`-coordinate of a rational point of `y² = x³ - 3025 x` with `x ≠ 0` is, up to squares,
+one of `1`, `-1`, `55`, `-55`. -/
+lemma leadT_xclass55 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 55 ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (55 * x) ∨ IsSquare (-(55 * x)) := by
+  have h' : y ^ 2 = x * (x ^ 2 + (-3025)) := by rw [h]; ring
+  obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -3025) (x := x) (z := y)
+    (by rw [h]; push_cast; ring) hx
+  have hN : a ∣ 55 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_55 hN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 5) (by norm_num) (by simpa using hsq)
+    exact leadT_q55x_5_n605 v _
+      (leadR_quartic_point (a := 5) (B' := (-605)) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (-5)) (by norm_num) (by simpa using hsq)
+    exact leadT_q55x_n5_605 v _
+      (leadR_quartic_point (a := (-5)) (B' := 605) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 11) (by norm_num) (by simpa using hsq)
+    exact leadT_q55x_11_n275 v _
+      (leadR_quartic_point (a := 11) (B' := (-275)) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (-11)) (by norm_num) (by simpa using hsq)
+    exact leadT_q55x_n11_275 v _
+      (leadR_quartic_point (a := (-11)) (B' := 275) (by norm_num) (by norm_num) h' hx hv)
+  · right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+
+/-- The quartic `w² = 2 u⁴ + 6050` has no rational point: `2` and `242` are not squares
+modulo `5`. -/
+lemma leadT_q55s_2_6050 (u w : ℚ) : w ^ 2 ≠ 2 * u ^ 4 + 6050 := by
+  have h := leadR_quartic_two (p := 5) (by norm_num) (A := 2) (B' := 242)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 10 u⁴ + 1210` has no rational point: `2 a⁴ + 242 b⁴` vanishes modulo `5`
+only for `a = b = 0`. -/
+lemma leadT_q55s_10_1210 (u w : ℚ) : w ^ 2 ≠ 10 * u ^ 4 + 1210 := by
+  have h := leadR_quartic_one (p := 5) (by norm_num) (A' := 2) (B' := 242)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 11 u⁴ + 1100` has no rational point: `1 a⁴ + 100 b⁴` vanishes modulo `11`
+only for `a = b = 0`. -/
+lemma leadT_q55s_11_1100 (u w : ℚ) : w ^ 2 ≠ 11 * u ^ 4 + 1100 := by
+  have h := leadR_quartic_one (p := 11) (by norm_num) (A' := 1) (B' := 100)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 22 u⁴ + 550` has no rational point: `22` and `22` are not squares
+modulo `5`. -/
+lemma leadT_q55s_22_550 (u w : ℚ) : w ^ 2 ≠ 22 * u ^ 4 + 550 := by
+  have h := leadR_quartic_two (p := 5) (by norm_num) (A := 22) (B' := 22)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 55 u⁴ + 220` has no rational point: `5 a⁴ + 20 b⁴` vanishes modulo `11`
+only for `a = b = 0`. -/
+lemma leadT_q55s_55_220 (u w : ℚ) : w ^ 2 ≠ 55 * u ^ 4 + 220 := by
+  have h := leadR_quartic_one (p := 11) (by norm_num) (A' := 5) (B' := 20)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 110 u⁴ + 110` has no rational point: `22 a⁴ + 22 b⁴` vanishes modulo `5`
+only for `a = b = 0`. -/
+lemma leadT_q55s_110_110 (u w : ℚ) : w ^ 2 ≠ 110 * u ^ 4 + 110 := by
+  have h := leadR_quartic_one (p := 5) (by norm_num) (A' := 22) (B' := 22)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- A rational number `s ≠ 0` such that `s (s² + 12100)` is a square is a square or `5` times a
+square. -/
+lemma leadT_sclass55 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * 55 ^ 2)) (hs : s ≠ 0) :
+    IsSquare s ∨ IsSquare (s * (2 * 10)) := by
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 12100) (by norm_num) (s := s)
+    (z := z) (by rw [h]; push_cast; ring) hs
+  have hM : a ∣ 110 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_pos_dvd_110 hpos hM with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact Or.inl ⟨r, by linear_combination hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) (by simpa using hsq)
+    exact leadT_q55s_2_6050 v _
+      (leadR_quartic_point (a := 2) (B' := 6050) (by norm_num) (by norm_num) h hs hv)
+  · right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨2 * r, by linear_combination 2 ^ 2 * hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 10) (by norm_num) (by simpa using hsq)
+    exact leadT_q55s_10_1210 v _
+      (leadR_quartic_point (a := 10) (B' := 1210) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 11) (by norm_num) (by simpa using hsq)
+    exact leadT_q55s_11_1100 v _
+      (leadR_quartic_point (a := 11) (B' := 1100) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 22) (by norm_num) (by simpa using hsq)
+    exact leadT_q55s_22_550 v _
+      (leadR_quartic_point (a := 22) (B' := 550) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 55) (by norm_num) (by simpa using hsq)
+    exact leadT_q55s_55_220 v _
+      (leadR_quartic_point (a := 55) (B' := 220) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 110) (by norm_num) (by simpa using hsq)
+    exact leadT_q55s_110_110 v _
+      (leadR_quartic_point (a := 110) (B' := 110) (by norm_num) (by norm_num) h hs hv)
+
+/-- The congruent number curve `C_55 : y² = x³ - 3025 x`. -/
+abbrev leadT_C55 : WeierstrassCurve.Affine ℚ := ⟨0, 0, 0, -3025, 0⟩
+
+/-- `C_55` is the congruent number curve of `n = 55`. -/
+lemma leadT_isCong55 : leadR_IsCong leadT_C55 55 :=
+  ⟨rfl, by change (-3025 : ℚ) = -55 ^ 2; norm_num, rfl, by norm_num⟩
+
+/-- The congruent number curve `C_55` is elliptic. -/
+theorem leadT_isElliptic_C55 :
+    (⟨0, 0, 0, -3025, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_isElliptic rfl rfl leadT_isCong55
+
+/-- The group of rational points of the congruent number curve `C_55 : y² = x³ - 3025 x` has rank
+`1`. -/
+theorem finrank_C55 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -3025, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  haveI : leadT_C55.IsElliptic := leadT_isElliptic_C55
+  haveI : (leadT_C55 : WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadR_finrank_one leadT_isCong55 (by norm_num) (by norm_num) leadT_xclass55
+    (x₀ := (625 / 4)) (y₀ := (-14625 / 8)) (t₀ := 10)
+    (by norm_num) ⟨(25 / 2), by norm_num⟩
+    (by norm_num) (by norm_num) (by norm_num) leadT_sclass55
+
+/-- Weak BSD for the congruent number curve `C_55 : y² = x³ - 3025 x`. -/
+theorem weakBSD_C55 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -3025, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C55 finrank_C55
+
+end OMART
+
+namespace OMART
+
+/-! Part C69: the curve `C_69 : y² = x³ - 4761 x` has rank `1` (`69 = 3 · 23`).
+
+* `leadT_xclass69`: the `x`-coordinate of a rational point with `x ≠ 0` is, up to squares, one of
+  `1`, `-1`, `3`, `-3`, `23`, `-23`, `69`, `-69`: these are the classes of the eight points `T`,
+  `G + T`,
+  where `T` is killed by `2` and `G = (1083, 35568)`.
+* `leadT_sclass69`: a rational number `s ≠ 0` such that `s (s² + 19044)` is a square is a square:
+  the other classes lead to rational points on quartics `w² = a u⁴ + 19044 / a` without
+  rational points, by congruences modulo `3`, `23`.
+-/
+
+open OMARK
+
+/-- The integer divisors of `69`. -/
+lemma leadT_int_dvd_69 {a : ℤ} (h : a ∣ 69) :
+    a = 1 ∨ a = -1 ∨ a = 3 ∨ a = -3 ∨ a = 23 ∨ a = -23 ∨ a = 69 ∨ a = -69 := by
+  have h1 : a ≤ 69 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 69 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -69 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The positive integer divisors of `138`. -/
+lemma leadT_pos_dvd_138 {a : ℤ} (ha : 0 < a) (h : a ∣ 138) :
+    a = 1 ∨ a = 2 ∨ a = 3 ∨ a = 6 ∨ a = 23 ∨ a = 46 ∨ a = 69 ∨ a = 138 := by
+  have h1 : a ≤ 138 := Int.le_of_dvd (by norm_num) h
+  interval_cases a <;> omega
+
+/-- The `x`-coordinate of a rational point of `y² = x³ - 4761 x` with `x ≠ 0` is, up to squares,
+one of `±1`, `±69`, `±x₀`, `±69 x₀`, where `x₀ = 1083`. -/
+lemma leadT_xclass69 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 69 ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (69 * x) ∨ IsSquare (-(69 * x)) ∨
+      IsSquare ((1083 : ℚ) * x) ∨ IsSquare (-((1083 : ℚ) * x)) ∨
+      IsSquare (69 * (1083 : ℚ) * x) ∨ IsSquare (-(69 * (1083 : ℚ) * x)) := by
+  obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -4761) (x := x) (z := y)
+    (by rw [h]; push_cast; ring) hx
+  have hN : a ∣ 69 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_69 hN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨19 * r, by linear_combination 19 ^ 2 * hr⟩
+  · right; right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨19 * r, by linear_combination 19 ^ 2 * hr⟩
+  · right; right; right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨57 * r, by linear_combination 57 ^ 2 * hr⟩
+  · right; right; right; right; right; right; right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨57 * r, by linear_combination 57 ^ 2 * hr⟩
+  · right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+
+/-- The quartic `w² = 2 u⁴ + 9522` has no rational point: `2` and `1058` are not squares
+modulo `3`. -/
+lemma leadT_q69s_2_9522 (u w : ℚ) : w ^ 2 ≠ 2 * u ^ 4 + 9522 := by
+  have h := leadR_quartic_two (p := 3) (by norm_num) (A := 2) (B' := 1058)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 3 u⁴ + 6348` has no rational point: `1 a⁴ + 2116 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q69s_3_6348 (u w : ℚ) : w ^ 2 ≠ 3 * u ^ 4 + 6348 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 1) (B' := 2116)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 6 u⁴ + 3174` has no rational point: `2 a⁴ + 1058 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q69s_6_3174 (u w : ℚ) : w ^ 2 ≠ 6 * u ^ 4 + 3174 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 2) (B' := 1058)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 23 u⁴ + 828` has no rational point: `23` and `92` are not squares
+modulo `3`. -/
+lemma leadT_q69s_23_828 (u w : ℚ) : w ^ 2 ≠ 23 * u ^ 4 + 828 := by
+  have h := leadR_quartic_two (p := 3) (by norm_num) (A := 23) (B' := 92)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 46 u⁴ + 414` has no rational point: `2 a⁴ + 18 b⁴` vanishes modulo `23`
+only for `a = b = 0`. -/
+lemma leadT_q69s_46_414 (u w : ℚ) : w ^ 2 ≠ 46 * u ^ 4 + 414 := by
+  have h := leadR_quartic_one (p := 23) (by norm_num) (A' := 2) (B' := 18)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 69 u⁴ + 276` has no rational point: `23 a⁴ + 92 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q69s_69_276 (u w : ℚ) : w ^ 2 ≠ 69 * u ^ 4 + 276 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 23) (B' := 92)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 138 u⁴ + 138` has no rational point: `46 a⁴ + 46 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q69s_138_138 (u w : ℚ) : w ^ 2 ≠ 138 * u ^ 4 + 138 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 46) (B' := 46)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- A rational number `s ≠ 0` such that `s (s² + 19044)` is a square is a square. -/
+lemma leadT_sclass69 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * 69 ^ 2)) (hs : s ≠ 0) :
+    IsSquare s := by
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 19044) (by norm_num) (s := s)
+    (z := z) (by rw [h]; push_cast; ring) hs
+  have hM : a ∣ 138 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_pos_dvd_138 hpos hM with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨r, by linear_combination hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) (by simpa using hsq)
+    exact leadT_q69s_2_9522 v _
+      (leadR_quartic_point (a := 2) (B' := 9522) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 3) (by norm_num) (by simpa using hsq)
+    exact leadT_q69s_3_6348 v _
+      (leadR_quartic_point (a := 3) (B' := 6348) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 6) (by norm_num) (by simpa using hsq)
+    exact leadT_q69s_6_3174 v _
+      (leadR_quartic_point (a := 6) (B' := 3174) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 23) (by norm_num) (by simpa using hsq)
+    exact leadT_q69s_23_828 v _
+      (leadR_quartic_point (a := 23) (B' := 828) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 46) (by norm_num) (by simpa using hsq)
+    exact leadT_q69s_46_414 v _
+      (leadR_quartic_point (a := 46) (B' := 414) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 69) (by norm_num) (by simpa using hsq)
+    exact leadT_q69s_69_276 v _
+      (leadR_quartic_point (a := 69) (B' := 276) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 138) (by norm_num) (by simpa using hsq)
+    exact leadT_q69s_138_138 v _
+      (leadR_quartic_point (a := 138) (B' := 138) (by norm_num) (by norm_num) h hs hv)
+
+/-- The congruent number curve `C_69 : y² = x³ - 4761 x`. -/
+abbrev leadT_C69 : WeierstrassCurve.Affine ℚ := ⟨0, 0, 0, -4761, 0⟩
+
+/-- `C_69` is the congruent number curve of `n = 69`. -/
+lemma leadT_isCong69 : leadR_IsCong leadT_C69 69 :=
+  ⟨rfl, by change (-4761 : ℚ) = -69 ^ 2; norm_num, rfl, by norm_num⟩
+
+/-- The congruent number curve `C_69` is elliptic. -/
+theorem leadT_isElliptic_C69 :
+    (⟨0, 0, 0, -4761, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_isElliptic rfl rfl leadT_isCong69
+
+/-- The group of rational points of the congruent number curve `C_69 : y² = x³ - 4761 x` has rank
+`1`. -/
+theorem finrank_C69 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -4761, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  haveI : leadT_C69.IsElliptic := leadT_isElliptic_C69
+  haveI : (leadT_C69 : WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadT_finrank_one_x leadT_isCong69 (by norm_num) (by norm_num)
+    (x₀ := (1083 : ℚ)) (y₀ := (35568 : ℚ))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    leadT_xclass69 leadT_sclass69
+
+/-- Weak BSD for the congruent number curve `C_69 : y² = x³ - 4761 x`. -/
+theorem weakBSD_C69 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -4761, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C69 finrank_C69
+
+end OMART
+
+namespace OMART
+
+/-! Part C77: the curve `C_77 : y² = x³ - 5929 x` has rank `1` (`77 = 7 · 11`).
+
+* `leadT_xclass77`: the `x`-coordinate of a rational point with `x ≠ 0` is, up to squares, one of
+  `1`, `-1`, `7`, `-7`, `11`, `-11`, `77`, `-77`: these are the classes of the eight points `T`,
+  `G + T`,
+  where `T` is killed by `2` and `G = (-539/5625, -10055584/421875)`.
+* `leadT_sclass77`: a rational number `s ≠ 0` such that `s (s² + 23716)` is a square is a square:
+  the other classes lead to rational points on quartics `w² = a u⁴ + 23716 / a` without
+  rational points, by congruences modulo `7`, `11`.
+-/
+
+open OMARK
+
+/-- The integer divisors of `77`. -/
+lemma leadT_int_dvd_77 {a : ℤ} (h : a ∣ 77) :
+    a = 1 ∨ a = -1 ∨ a = 7 ∨ a = -7 ∨ a = 11 ∨ a = -11 ∨ a = 77 ∨ a = -77 := by
+  have h1 : a ≤ 77 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 77 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -77 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The positive integer divisors of `154`. -/
+lemma leadT_pos_dvd_154 {a : ℤ} (ha : 0 < a) (h : a ∣ 154) :
+    a = 1 ∨ a = 2 ∨ a = 7 ∨ a = 11 ∨ a = 14 ∨ a = 22 ∨ a = 77 ∨ a = 154 := by
+  have h1 : a ≤ 154 := Int.le_of_dvd (by norm_num) h
+  interval_cases a <;> omega
+
+/-- The `x`-coordinate of a rational point of `y² = x³ - 5929 x` with `x ≠ 0` is, up to squares,
+one of `±1`, `±77`, `±x₀`, `±77 x₀`, where `x₀ = -539/5625`. -/
+lemma leadT_xclass77 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 77 ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (77 * x) ∨ IsSquare (-(77 * x)) ∨
+      IsSquare ((-539 / 5625 : ℚ) * x) ∨ IsSquare (-((-539 / 5625 : ℚ) * x)) ∨
+      IsSquare (77 * (-539 / 5625 : ℚ) * x) ∨ IsSquare (-(77 * (-539 / 5625 : ℚ) * x)) := by
+  obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -5929) (x := x) (z := y)
+    (by rw [h]; push_cast; ring) hx
+  have hN : a ∣ 77 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_77 hN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; right; right; right; right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨(77 / 75) * r, by linear_combination (77 / 75) ^ 2 * hr⟩
+  · right; right; right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨(77 / 75) * r, by linear_combination (77 / 75) ^ 2 * hr⟩
+  · right; right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨(7 / 75) * r, by linear_combination (7 / 75) ^ 2 * hr⟩
+  · right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨(7 / 75) * r, by linear_combination (7 / 75) ^ 2 * hr⟩
+  · right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+
+/-- The quartic `w² = 2 u⁴ + 11858` has no rational point: `2` and `98` are not squares
+modulo `11`. -/
+lemma leadT_q77s_2_11858 (u w : ℚ) : w ^ 2 ≠ 2 * u ^ 4 + 11858 := by
+  have h := leadR_quartic_two (p := 11) (by norm_num) (A := 2) (B' := 98)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 7 u⁴ + 3388` has no rational point: `1 a⁴ + 484 b⁴` vanishes modulo `7`
+only for `a = b = 0`. -/
+lemma leadT_q77s_7_3388 (u w : ℚ) : w ^ 2 ≠ 7 * u ^ 4 + 3388 := by
+  have h := leadR_quartic_one (p := 7) (by norm_num) (A' := 1) (B' := 484)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 11 u⁴ + 2156` has no rational point: `1 a⁴ + 196 b⁴` vanishes modulo `11`
+only for `a = b = 0`. -/
+lemma leadT_q77s_11_2156 (u w : ℚ) : w ^ 2 ≠ 11 * u ^ 4 + 2156 := by
+  have h := leadR_quartic_one (p := 11) (by norm_num) (A' := 1) (B' := 196)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 14 u⁴ + 1694` has no rational point: `2 a⁴ + 242 b⁴` vanishes modulo `7`
+only for `a = b = 0`. -/
+lemma leadT_q77s_14_1694 (u w : ℚ) : w ^ 2 ≠ 14 * u ^ 4 + 1694 := by
+  have h := leadR_quartic_one (p := 7) (by norm_num) (A' := 2) (B' := 242)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 22 u⁴ + 1078` has no rational point: `2 a⁴ + 98 b⁴` vanishes modulo `11`
+only for `a = b = 0`. -/
+lemma leadT_q77s_22_1078 (u w : ℚ) : w ^ 2 ≠ 22 * u ^ 4 + 1078 := by
+  have h := leadR_quartic_one (p := 11) (by norm_num) (A' := 2) (B' := 98)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 77 u⁴ + 308` has no rational point: `11 a⁴ + 44 b⁴` vanishes modulo `7`
+only for `a = b = 0`. -/
+lemma leadT_q77s_77_308 (u w : ℚ) : w ^ 2 ≠ 77 * u ^ 4 + 308 := by
+  have h := leadR_quartic_one (p := 7) (by norm_num) (A' := 11) (B' := 44)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 154 u⁴ + 154` has no rational point: `22 a⁴ + 22 b⁴` vanishes modulo `7`
+only for `a = b = 0`. -/
+lemma leadT_q77s_154_154 (u w : ℚ) : w ^ 2 ≠ 154 * u ^ 4 + 154 := by
+  have h := leadR_quartic_one (p := 7) (by norm_num) (A' := 22) (B' := 22)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- A rational number `s ≠ 0` such that `s (s² + 23716)` is a square is a square. -/
+lemma leadT_sclass77 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * 77 ^ 2)) (hs : s ≠ 0) :
+    IsSquare s := by
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 23716) (by norm_num) (s := s)
+    (z := z) (by rw [h]; push_cast; ring) hs
+  have hM : a ∣ 154 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_pos_dvd_154 hpos hM with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨r, by linear_combination hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) (by simpa using hsq)
+    exact leadT_q77s_2_11858 v _
+      (leadR_quartic_point (a := 2) (B' := 11858) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 7) (by norm_num) (by simpa using hsq)
+    exact leadT_q77s_7_3388 v _
+      (leadR_quartic_point (a := 7) (B' := 3388) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 11) (by norm_num) (by simpa using hsq)
+    exact leadT_q77s_11_2156 v _
+      (leadR_quartic_point (a := 11) (B' := 2156) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 14) (by norm_num) (by simpa using hsq)
+    exact leadT_q77s_14_1694 v _
+      (leadR_quartic_point (a := 14) (B' := 1694) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 22) (by norm_num) (by simpa using hsq)
+    exact leadT_q77s_22_1078 v _
+      (leadR_quartic_point (a := 22) (B' := 1078) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 77) (by norm_num) (by simpa using hsq)
+    exact leadT_q77s_77_308 v _
+      (leadR_quartic_point (a := 77) (B' := 308) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 154) (by norm_num) (by simpa using hsq)
+    exact leadT_q77s_154_154 v _
+      (leadR_quartic_point (a := 154) (B' := 154) (by norm_num) (by norm_num) h hs hv)
+
+/-- The congruent number curve `C_77 : y² = x³ - 5929 x`. -/
+abbrev leadT_C77 : WeierstrassCurve.Affine ℚ := ⟨0, 0, 0, -5929, 0⟩
+
+/-- `C_77` is the congruent number curve of `n = 77`. -/
+lemma leadT_isCong77 : leadR_IsCong leadT_C77 77 :=
+  ⟨rfl, by change (-5929 : ℚ) = -77 ^ 2; norm_num, rfl, by norm_num⟩
+
+/-- The congruent number curve `C_77` is elliptic. -/
+theorem leadT_isElliptic_C77 :
+    (⟨0, 0, 0, -5929, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_isElliptic rfl rfl leadT_isCong77
+
+/-- The group of rational points of the congruent number curve `C_77 : y² = x³ - 5929 x` has rank
+`1`. -/
+theorem finrank_C77 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -5929, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  haveI : leadT_C77.IsElliptic := leadT_isElliptic_C77
+  haveI : (leadT_C77 : WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadT_finrank_one_x leadT_isCong77 (by norm_num) (by norm_num)
+    (x₀ := (-539 / 5625 : ℚ)) (y₀ := (-10055584 / 421875 : ℚ))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    leadT_xclass77 leadT_sclass77
+
+/-- Weak BSD for the congruent number curve `C_77 : y² = x³ - 5929 x`. -/
+theorem weakBSD_C77 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -5929, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C77 finrank_C77
+
+end OMART
+
+namespace OMART
+
+/-! Part C85: the curve `C_85 : y² = x³ - 7225 x` has rank `1` (`85 = 5 · 17`).
+
+* `leadT_xclass85`: the `x`-coordinate of a rational point with `x ≠ 0` is, up to squares, one of
+  `1`, `-1`, `85`, `-85`: the other classes lead to rational points on quartics
+  `w² = a u⁴ - 7225 / a` without rational points, by congruences modulo
+  `5`.
+* `leadT_sclass85`: a rational number `s ≠ 0` such that `s (s² + 28900)` is a square is a square or
+  `85` times a square: the other classes lead to rational points on quartics
+  `w² = a u⁴ + 28900 / a` without rational points, by congruences modulo `5`, `17`.
+* The point `((85/6)², 556325/216)` has a square `x`-coordinate, and its parameter is
+  `t = 765/2`, with `2 t = 85 · (3)²` not a square.
+-/
+
+open OMARK
+
+/-- The integer divisors of `85`. -/
+lemma leadT_int_dvd_85 {a : ℤ} (h : a ∣ 85) :
+    a = 1 ∨ a = -1 ∨ a = 5 ∨ a = -5 ∨ a = 17 ∨ a = -17 ∨ a = 85 ∨ a = -85 := by
+  have h1 : a ≤ 85 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 85 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -85 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The positive integer divisors of `170`. -/
+lemma leadT_pos_dvd_170 {a : ℤ} (ha : 0 < a) (h : a ∣ 170) :
+    a = 1 ∨ a = 2 ∨ a = 5 ∨ a = 10 ∨ a = 17 ∨ a = 34 ∨ a = 85 ∨ a = 170 := by
+  have h1 : a ≤ 170 := Int.le_of_dvd (by norm_num) h
+  interval_cases a <;> omega
+
+/-- The quartic `w² = 5 u⁴ - 1445` has no rational point: `1 a⁴ - 289 b⁴` vanishes modulo `5`
+only for `a = b = 0`. -/
+lemma leadT_q85x_5_n1445 (u w : ℚ) : w ^ 2 ≠ 5 * u ^ 4 + (-1445) := by
+  have h := leadR_quartic_one (p := 5) (by norm_num) (A' := 1) (B' := -289)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -5 u⁴ + 1445` has no rational point: `-1 a⁴ + 289 b⁴` vanishes modulo `5`
+only for `a = b = 0`. -/
+lemma leadT_q85x_n5_1445 (u w : ℚ) : w ^ 2 ≠ (-5) * u ^ 4 + 1445 := by
+  have h := leadR_quartic_one (p := 5) (by norm_num) (A' := -1) (B' := 289)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 17 u⁴ - 425` has no rational point: `17` and `-17` are not squares
+modulo `5`. -/
+lemma leadT_q85x_17_n425 (u w : ℚ) : w ^ 2 ≠ 17 * u ^ 4 + (-425) := by
+  have h := leadR_quartic_two (p := 5) (by norm_num) (A := 17) (B' := -17)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -17 u⁴ + 425` has no rational point: `-17` and `17` are not squares
+modulo `5`. -/
+lemma leadT_q85x_n17_425 (u w : ℚ) : w ^ 2 ≠ (-17) * u ^ 4 + 425 := by
+  have h := leadR_quartic_two (p := 5) (by norm_num) (A := -17) (B' := 17)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The `x`-coordinate of a rational point of `y² = x³ - 7225 x` with `x ≠ 0` is, up to squares,
+one of `1`, `-1`, `85`, `-85`. -/
+lemma leadT_xclass85 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 85 ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (85 * x) ∨ IsSquare (-(85 * x)) := by
+  have h' : y ^ 2 = x * (x ^ 2 + (-7225)) := by rw [h]; ring
+  obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -7225) (x := x) (z := y)
+    (by rw [h]; push_cast; ring) hx
+  have hN : a ∣ 85 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_85 hN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 5) (by norm_num) (by simpa using hsq)
+    exact leadT_q85x_5_n1445 v _
+      (leadR_quartic_point (a := 5) (B' := (-1445)) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (-5)) (by norm_num) (by simpa using hsq)
+    exact leadT_q85x_n5_1445 v _
+      (leadR_quartic_point (a := (-5)) (B' := 1445) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 17) (by norm_num) (by simpa using hsq)
+    exact leadT_q85x_17_n425 v _
+      (leadR_quartic_point (a := 17) (B' := (-425)) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (-17)) (by norm_num) (by simpa using hsq)
+    exact leadT_q85x_n17_425 v _
+      (leadR_quartic_point (a := (-17)) (B' := 425) (by norm_num) (by norm_num) h' hx hv)
+  · right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+
+/-- The quartic `w² = 2 u⁴ + 14450` has no rational point: `2` and `578` are not squares
+modulo `5`. -/
+lemma leadT_q85s_2_14450 (u w : ℚ) : w ^ 2 ≠ 2 * u ^ 4 + 14450 := by
+  have h := leadR_quartic_two (p := 5) (by norm_num) (A := 2) (B' := 578)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 5 u⁴ + 5780` has no rational point: `1 a⁴ + 1156 b⁴` vanishes modulo `5`
+only for `a = b = 0`. -/
+lemma leadT_q85s_5_5780 (u w : ℚ) : w ^ 2 ≠ 5 * u ^ 4 + 5780 := by
+  have h := leadR_quartic_one (p := 5) (by norm_num) (A' := 1) (B' := 1156)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 10 u⁴ + 2890` has no rational point: `10` and `10` are not squares
+modulo `17`. -/
+lemma leadT_q85s_10_2890 (u w : ℚ) : w ^ 2 ≠ 10 * u ^ 4 + 2890 := by
+  have h := leadR_quartic_two (p := 17) (by norm_num) (A := 10) (B' := 10)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 17 u⁴ + 1700` has no rational point: `17` and `68` are not squares
+modulo `5`. -/
+lemma leadT_q85s_17_1700 (u w : ℚ) : w ^ 2 ≠ 17 * u ^ 4 + 1700 := by
+  have h := leadR_quartic_two (p := 5) (by norm_num) (A := 17) (B' := 68)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 34 u⁴ + 850` has no rational point: `2 a⁴ + 50 b⁴` vanishes modulo `17`
+only for `a = b = 0`. -/
+lemma leadT_q85s_34_850 (u w : ℚ) : w ^ 2 ≠ 34 * u ^ 4 + 850 := by
+  have h := leadR_quartic_one (p := 17) (by norm_num) (A' := 2) (B' := 50)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 170 u⁴ + 170` has no rational point: `34 a⁴ + 34 b⁴` vanishes modulo `5`
+only for `a = b = 0`. -/
+lemma leadT_q85s_170_170 (u w : ℚ) : w ^ 2 ≠ 170 * u ^ 4 + 170 := by
+  have h := leadR_quartic_one (p := 5) (by norm_num) (A' := 34) (B' := 34)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- A rational number `s ≠ 0` such that `s (s² + 28900)` is a square is a square or `85` times a
+square. -/
+lemma leadT_sclass85 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * 85 ^ 2)) (hs : s ≠ 0) :
+    IsSquare s ∨ IsSquare (s * (2 * (765 / 2))) := by
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 28900) (by norm_num) (s := s)
+    (z := z) (by rw [h]; push_cast; ring) hs
+  have hM : a ∣ 170 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_pos_dvd_170 hpos hM with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact Or.inl ⟨r, by linear_combination hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) (by simpa using hsq)
+    exact leadT_q85s_2_14450 v _
+      (leadR_quartic_point (a := 2) (B' := 14450) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 5) (by norm_num) (by simpa using hsq)
+    exact leadT_q85s_5_5780 v _
+      (leadR_quartic_point (a := 5) (B' := 5780) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 10) (by norm_num) (by simpa using hsq)
+    exact leadT_q85s_10_2890 v _
+      (leadR_quartic_point (a := 10) (B' := 2890) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 17) (by norm_num) (by simpa using hsq)
+    exact leadT_q85s_17_1700 v _
+      (leadR_quartic_point (a := 17) (B' := 1700) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 34) (by norm_num) (by simpa using hsq)
+    exact leadT_q85s_34_850 v _
+      (leadR_quartic_point (a := 34) (B' := 850) (by norm_num) (by norm_num) h hs hv)
+  · right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨3 * r, by linear_combination 3 ^ 2 * hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 170) (by norm_num) (by simpa using hsq)
+    exact leadT_q85s_170_170 v _
+      (leadR_quartic_point (a := 170) (B' := 170) (by norm_num) (by norm_num) h hs hv)
+
+/-- The congruent number curve `C_85 : y² = x³ - 7225 x`. -/
+abbrev leadT_C85 : WeierstrassCurve.Affine ℚ := ⟨0, 0, 0, -7225, 0⟩
+
+/-- `C_85` is the congruent number curve of `n = 85`. -/
+lemma leadT_isCong85 : leadR_IsCong leadT_C85 85 :=
+  ⟨rfl, by change (-7225 : ℚ) = -85 ^ 2; norm_num, rfl, by norm_num⟩
+
+/-- The congruent number curve `C_85` is elliptic. -/
+theorem leadT_isElliptic_C85 :
+    (⟨0, 0, 0, -7225, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_isElliptic rfl rfl leadT_isCong85
+
+/-- The group of rational points of the congruent number curve `C_85 : y² = x³ - 7225 x` has rank
+`1`. -/
+theorem finrank_C85 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -7225, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  haveI : leadT_C85.IsElliptic := leadT_isElliptic_C85
+  haveI : (leadT_C85 : WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadR_finrank_one leadT_isCong85 (by norm_num) (by norm_num) leadT_xclass85
+    (x₀ := (7225 / 36)) (y₀ := (556325 / 216)) (t₀ := (765 / 2))
+    (by norm_num) ⟨(85 / 6), by norm_num⟩
+    (by norm_num) (by norm_num) (by norm_num) leadT_sclass85
+
+/-- Weak BSD for the congruent number curve `C_85 : y² = x³ - 7225 x`. -/
+theorem weakBSD_C85 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -7225, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C85 finrank_C85
+
+end OMART
+
+namespace OMART
+
+/-! Part C87: the curve `C_87 : y² = x³ - 7569 x` has rank `1` (`87 = 3 · 29`).
+
+* `leadT_xclass87`: the `x`-coordinate of a rational point with `x ≠ 0` is, up to squares, one of
+  `1`, `-1`, `87`, `-87`: the other classes lead to rational points on quartics
+  `w² = a u⁴ - 7569 / a` without rational points, by congruences modulo
+  `29`.
+* `leadT_sclass87`: a rational number `s ≠ 0` such that `s (s² + 30276)` is a square is a square or
+  `58` times a square: the other classes lead to rational points on quartics
+  `w² = a u⁴ + 30276 / a` without rational points, by congruences modulo `3`.
+* The point `((725/77)², -73251100/456533)` has a square `x`-coordinate, and its parameter is
+  `t = 3509/49`, with `2 t = 58 · (11/7)²` not a square.
+-/
+
+open OMARK
+
+/-- The integer divisors of `87`. -/
+lemma leadT_int_dvd_87 {a : ℤ} (h : a ∣ 87) :
+    a = 1 ∨ a = -1 ∨ a = 3 ∨ a = -3 ∨ a = 29 ∨ a = -29 ∨ a = 87 ∨ a = -87 := by
+  have h1 : a ≤ 87 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 87 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -87 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The positive integer divisors of `174`. -/
+lemma leadT_pos_dvd_174 {a : ℤ} (ha : 0 < a) (h : a ∣ 174) :
+    a = 1 ∨ a = 2 ∨ a = 3 ∨ a = 6 ∨ a = 29 ∨ a = 58 ∨ a = 87 ∨ a = 174 := by
+  have h1 : a ≤ 174 := Int.le_of_dvd (by norm_num) h
+  interval_cases a <;> omega
+
+/-- The quartic `w² = 3 u⁴ - 2523` has no rational point: `3` and `-3` are not squares
+modulo `29`. -/
+lemma leadT_q87x_3_n2523 (u w : ℚ) : w ^ 2 ≠ 3 * u ^ 4 + (-2523) := by
+  have h := leadR_quartic_two (p := 29) (by norm_num) (A := 3) (B' := -3)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -3 u⁴ + 2523` has no rational point: `-3` and `3` are not squares
+modulo `29`. -/
+lemma leadT_q87x_n3_2523 (u w : ℚ) : w ^ 2 ≠ (-3) * u ^ 4 + 2523 := by
+  have h := leadR_quartic_two (p := 29) (by norm_num) (A := -3) (B' := 3)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 29 u⁴ - 261` has no rational point: `1 a⁴ - 9 b⁴` vanishes modulo `29`
+only for `a = b = 0`. -/
+lemma leadT_q87x_29_n261 (u w : ℚ) : w ^ 2 ≠ 29 * u ^ 4 + (-261) := by
+  have h := leadR_quartic_one (p := 29) (by norm_num) (A' := 1) (B' := -9)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -29 u⁴ + 261` has no rational point: `-1 a⁴ + 9 b⁴` vanishes modulo `29`
+only for `a = b = 0`. -/
+lemma leadT_q87x_n29_261 (u w : ℚ) : w ^ 2 ≠ (-29) * u ^ 4 + 261 := by
+  have h := leadR_quartic_one (p := 29) (by norm_num) (A' := -1) (B' := 9)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The `x`-coordinate of a rational point of `y² = x³ - 7569 x` with `x ≠ 0` is, up to squares,
+one of `1`, `-1`, `87`, `-87`. -/
+lemma leadT_xclass87 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 87 ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (87 * x) ∨ IsSquare (-(87 * x)) := by
+  have h' : y ^ 2 = x * (x ^ 2 + (-7569)) := by rw [h]; ring
+  obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -7569) (x := x) (z := y)
+    (by rw [h]; push_cast; ring) hx
+  have hN : a ∣ 87 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_87 hN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 3) (by norm_num) (by simpa using hsq)
+    exact leadT_q87x_3_n2523 v _
+      (leadR_quartic_point (a := 3) (B' := (-2523)) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (-3)) (by norm_num) (by simpa using hsq)
+    exact leadT_q87x_n3_2523 v _
+      (leadR_quartic_point (a := (-3)) (B' := 2523) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 29) (by norm_num) (by simpa using hsq)
+    exact leadT_q87x_29_n261 v _
+      (leadR_quartic_point (a := 29) (B' := (-261)) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (-29)) (by norm_num) (by simpa using hsq)
+    exact leadT_q87x_n29_261 v _
+      (leadR_quartic_point (a := (-29)) (B' := 261) (by norm_num) (by norm_num) h' hx hv)
+  · right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+
+/-- The quartic `w² = 2 u⁴ + 15138` has no rational point: `2` and `1682` are not squares
+modulo `3`. -/
+lemma leadT_q87s_2_15138 (u w : ℚ) : w ^ 2 ≠ 2 * u ^ 4 + 15138 := by
+  have h := leadR_quartic_two (p := 3) (by norm_num) (A := 2) (B' := 1682)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 3 u⁴ + 10092` has no rational point: `1 a⁴ + 3364 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q87s_3_10092 (u w : ℚ) : w ^ 2 ≠ 3 * u ^ 4 + 10092 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 1) (B' := 3364)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 6 u⁴ + 5046` has no rational point: `2 a⁴ + 1682 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q87s_6_5046 (u w : ℚ) : w ^ 2 ≠ 6 * u ^ 4 + 5046 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 2) (B' := 1682)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 29 u⁴ + 1044` has no rational point: `29` and `116` are not squares
+modulo `3`. -/
+lemma leadT_q87s_29_1044 (u w : ℚ) : w ^ 2 ≠ 29 * u ^ 4 + 1044 := by
+  have h := leadR_quartic_two (p := 3) (by norm_num) (A := 29) (B' := 116)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 87 u⁴ + 348` has no rational point: `29 a⁴ + 116 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q87s_87_348 (u w : ℚ) : w ^ 2 ≠ 87 * u ^ 4 + 348 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 29) (B' := 116)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 174 u⁴ + 174` has no rational point: `58 a⁴ + 58 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q87s_174_174 (u w : ℚ) : w ^ 2 ≠ 174 * u ^ 4 + 174 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 58) (B' := 58)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- A rational number `s ≠ 0` such that `s (s² + 30276)` is a square is a square or `58` times a
+square. -/
+lemma leadT_sclass87 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * 87 ^ 2)) (hs : s ≠ 0) :
+    IsSquare s ∨ IsSquare (s * (2 * (3509 / 49))) := by
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 30276) (by norm_num) (s := s)
+    (z := z) (by rw [h]; push_cast; ring) hs
+  have hM : a ∣ 174 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_pos_dvd_174 hpos hM with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact Or.inl ⟨r, by linear_combination hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) (by simpa using hsq)
+    exact leadT_q87s_2_15138 v _
+      (leadR_quartic_point (a := 2) (B' := 15138) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 3) (by norm_num) (by simpa using hsq)
+    exact leadT_q87s_3_10092 v _
+      (leadR_quartic_point (a := 3) (B' := 10092) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 6) (by norm_num) (by simpa using hsq)
+    exact leadT_q87s_6_5046 v _
+      (leadR_quartic_point (a := 6) (B' := 5046) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 29) (by norm_num) (by simpa using hsq)
+    exact leadT_q87s_29_1044 v _
+      (leadR_quartic_point (a := 29) (B' := 1044) (by norm_num) (by norm_num) h hs hv)
+  · right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨(11 / 7) * r, by linear_combination (11 / 7) ^ 2 * hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 87) (by norm_num) (by simpa using hsq)
+    exact leadT_q87s_87_348 v _
+      (leadR_quartic_point (a := 87) (B' := 348) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 174) (by norm_num) (by simpa using hsq)
+    exact leadT_q87s_174_174 v _
+      (leadR_quartic_point (a := 174) (B' := 174) (by norm_num) (by norm_num) h hs hv)
+
+/-- The congruent number curve `C_87 : y² = x³ - 7569 x`. -/
+abbrev leadT_C87 : WeierstrassCurve.Affine ℚ := ⟨0, 0, 0, -7569, 0⟩
+
+/-- `C_87` is the congruent number curve of `n = 87`. -/
+lemma leadT_isCong87 : leadR_IsCong leadT_C87 87 :=
+  ⟨rfl, by change (-7569 : ℚ) = -87 ^ 2; norm_num, rfl, by norm_num⟩
+
+/-- The congruent number curve `C_87` is elliptic. -/
+theorem leadT_isElliptic_C87 :
+    (⟨0, 0, 0, -7569, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_isElliptic rfl rfl leadT_isCong87
+
+/-- The group of rational points of the congruent number curve `C_87 : y² = x³ - 7569 x` has rank
+`1`. -/
+theorem finrank_C87 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -7569, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  haveI : leadT_C87.IsElliptic := leadT_isElliptic_C87
+  haveI : (leadT_C87 : WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadR_finrank_one leadT_isCong87 (by norm_num) (by norm_num) leadT_xclass87
+    (x₀ := (525625 / 5929)) (y₀ := (-73251100 / 456533)) (t₀ := (3509 / 49))
+    (by norm_num) ⟨(725 / 77), by norm_num⟩
+    (by norm_num) (by norm_num) (by norm_num) leadT_sclass87
+
+/-- Weak BSD for the congruent number curve `C_87 : y² = x³ - 7569 x`. -/
+theorem weakBSD_C87 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -7569, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C87 finrank_C87
+
+end OMART
+
+namespace OMART
+
+/-! Part C93: the curve `C_93 : y² = x³ - 8649 x` has rank `1` (`93 = 3 · 31`).
+
+* `leadT_xclass93`: the `x`-coordinate of a rational point with `x ≠ 0` is, up to squares, one of
+  `1`, `-1`, `3`, `-3`, `31`, `-31`, `93`, `-93`: these are the classes of the eight points `T`,
+  `G + T`,
+  where `T` is killed by `2` and `G = (-4107/49, -126540/343)`.
+* `leadT_sclass93`: a rational number `s ≠ 0` such that `s (s² + 34596)` is a square is a square:
+  the other classes lead to rational points on quartics `w² = a u⁴ + 34596 / a` without
+  rational points, by congruences modulo `3`, `31`.
+-/
+
+open OMARK
+
+/-- The integer divisors of `93`. -/
+lemma leadT_int_dvd_93 {a : ℤ} (h : a ∣ 93) :
+    a = 1 ∨ a = -1 ∨ a = 3 ∨ a = -3 ∨ a = 31 ∨ a = -31 ∨ a = 93 ∨ a = -93 := by
+  have h1 : a ≤ 93 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 93 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -93 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The positive integer divisors of `186`. -/
+lemma leadT_pos_dvd_186 {a : ℤ} (ha : 0 < a) (h : a ∣ 186) :
+    a = 1 ∨ a = 2 ∨ a = 3 ∨ a = 6 ∨ a = 31 ∨ a = 62 ∨ a = 93 ∨ a = 186 := by
+  have h1 : a ≤ 186 := Int.le_of_dvd (by norm_num) h
+  interval_cases a <;> omega
+
+/-- The `x`-coordinate of a rational point of `y² = x³ - 8649 x` with `x ≠ 0` is, up to squares,
+one of `±1`, `±93`, `±x₀`, `±93 x₀`, where `x₀ = -4107/49`. -/
+lemma leadT_xclass93 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 93 ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (93 * x) ∨ IsSquare (-(93 * x)) ∨
+      IsSquare ((-4107 / 49 : ℚ) * x) ∨ IsSquare (-((-4107 / 49 : ℚ) * x)) ∨
+      IsSquare (93 * (-4107 / 49 : ℚ) * x) ∨ IsSquare (-(93 * (-4107 / 49 : ℚ) * x)) := by
+  obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -8649) (x := x) (z := y)
+    (by rw [h]; push_cast; ring) hx
+  have hN : a ∣ 93 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_93 hN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨(37 / 7) * r, by linear_combination (37 / 7) ^ 2 * hr⟩
+  · right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨(37 / 7) * r, by linear_combination (37 / 7) ^ 2 * hr⟩
+  · right; right; right; right; right; right; right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨(111 / 7) * r, by linear_combination (111 / 7) ^ 2 * hr⟩
+  · right; right; right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨(111 / 7) * r, by linear_combination (111 / 7) ^ 2 * hr⟩
+  · right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+
+/-- The quartic `w² = 2 u⁴ + 17298` has no rational point: `2` and `1922` are not squares
+modulo `3`. -/
+lemma leadT_q93s_2_17298 (u w : ℚ) : w ^ 2 ≠ 2 * u ^ 4 + 17298 := by
+  have h := leadR_quartic_two (p := 3) (by norm_num) (A := 2) (B' := 1922)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 3 u⁴ + 11532` has no rational point: `1 a⁴ + 3844 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q93s_3_11532 (u w : ℚ) : w ^ 2 ≠ 3 * u ^ 4 + 11532 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 1) (B' := 3844)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 6 u⁴ + 5766` has no rational point: `2 a⁴ + 1922 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q93s_6_5766 (u w : ℚ) : w ^ 2 ≠ 6 * u ^ 4 + 5766 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 2) (B' := 1922)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 31 u⁴ + 1116` has no rational point: `1 a⁴ + 36 b⁴` vanishes modulo `31`
+only for `a = b = 0`. -/
+lemma leadT_q93s_31_1116 (u w : ℚ) : w ^ 2 ≠ 31 * u ^ 4 + 1116 := by
+  have h := leadR_quartic_one (p := 31) (by norm_num) (A' := 1) (B' := 36)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 62 u⁴ + 558` has no rational point: `62` and `62` are not squares
+modulo `3`. -/
+lemma leadT_q93s_62_558 (u w : ℚ) : w ^ 2 ≠ 62 * u ^ 4 + 558 := by
+  have h := leadR_quartic_two (p := 3) (by norm_num) (A := 62) (B' := 62)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 93 u⁴ + 372` has no rational point: `31 a⁴ + 124 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q93s_93_372 (u w : ℚ) : w ^ 2 ≠ 93 * u ^ 4 + 372 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 31) (B' := 124)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 186 u⁴ + 186` has no rational point: `62 a⁴ + 62 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q93s_186_186 (u w : ℚ) : w ^ 2 ≠ 186 * u ^ 4 + 186 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 62) (B' := 62)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- A rational number `s ≠ 0` such that `s (s² + 34596)` is a square is a square. -/
+lemma leadT_sclass93 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * 93 ^ 2)) (hs : s ≠ 0) :
+    IsSquare s := by
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 34596) (by norm_num) (s := s)
+    (z := z) (by rw [h]; push_cast; ring) hs
+  have hM : a ∣ 186 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_pos_dvd_186 hpos hM with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨r, by linear_combination hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) (by simpa using hsq)
+    exact leadT_q93s_2_17298 v _
+      (leadR_quartic_point (a := 2) (B' := 17298) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 3) (by norm_num) (by simpa using hsq)
+    exact leadT_q93s_3_11532 v _
+      (leadR_quartic_point (a := 3) (B' := 11532) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 6) (by norm_num) (by simpa using hsq)
+    exact leadT_q93s_6_5766 v _
+      (leadR_quartic_point (a := 6) (B' := 5766) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 31) (by norm_num) (by simpa using hsq)
+    exact leadT_q93s_31_1116 v _
+      (leadR_quartic_point (a := 31) (B' := 1116) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 62) (by norm_num) (by simpa using hsq)
+    exact leadT_q93s_62_558 v _
+      (leadR_quartic_point (a := 62) (B' := 558) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 93) (by norm_num) (by simpa using hsq)
+    exact leadT_q93s_93_372 v _
+      (leadR_quartic_point (a := 93) (B' := 372) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 186) (by norm_num) (by simpa using hsq)
+    exact leadT_q93s_186_186 v _
+      (leadR_quartic_point (a := 186) (B' := 186) (by norm_num) (by norm_num) h hs hv)
+
+/-- The congruent number curve `C_93 : y² = x³ - 8649 x`. -/
+abbrev leadT_C93 : WeierstrassCurve.Affine ℚ := ⟨0, 0, 0, -8649, 0⟩
+
+/-- `C_93` is the congruent number curve of `n = 93`. -/
+lemma leadT_isCong93 : leadR_IsCong leadT_C93 93 :=
+  ⟨rfl, by change (-8649 : ℚ) = -93 ^ 2; norm_num, rfl, by norm_num⟩
+
+/-- The congruent number curve `C_93` is elliptic. -/
+theorem leadT_isElliptic_C93 :
+    (⟨0, 0, 0, -8649, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_isElliptic rfl rfl leadT_isCong93
+
+/-- The group of rational points of the congruent number curve `C_93 : y² = x³ - 8649 x` has rank
+`1`. -/
+theorem finrank_C93 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -8649, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  haveI : leadT_C93.IsElliptic := leadT_isElliptic_C93
+  haveI : (leadT_C93 : WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadT_finrank_one_x leadT_isCong93 (by norm_num) (by norm_num)
+    (x₀ := (-4107 / 49 : ℚ)) (y₀ := (-126540 / 343 : ℚ))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    leadT_xclass93 leadT_sclass93
+
+/-- Weak BSD for the congruent number curve `C_93 : y² = x³ - 8649 x`. -/
+theorem weakBSD_C93 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -8649, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C93 finrank_C93
+
+end OMART
+
+namespace OMART
+
+/-! Part C95: the curve `C_95 : y² = x³ - 9025 x` has rank `1` (`95 = 5 · 19`).
+
+* `leadT_xclass95`: the `x`-coordinate of a rational point with `x ≠ 0` is, up to squares, one of
+  `1`, `-1`, `95`, `-95`: the other classes lead to rational points on quartics
+  `w² = a u⁴ - 9025 / a` without rational points, by congruences modulo
+  `16`.
+* `leadT_sclass95`: a rational number `s ≠ 0` such that `s (s² + 36100)` is a square is a square or
+  `5` times a square: the other classes lead to rational points on quartics
+  `w² = a u⁴ + 36100 / a` without rational points, by congruences modulo `5`, `19`.
+* The point `((85/2)², -613275/8)` has a square `x`-coordinate, and its parameter is
+  `t = 5/2`, with `2 t = 5 · (1)²` not a square.
+-/
+
+open OMARK
+
+/-- The integer divisors of `95`. -/
+lemma leadT_int_dvd_95 {a : ℤ} (h : a ∣ 95) :
+    a = 1 ∨ a = -1 ∨ a = 5 ∨ a = -5 ∨ a = 19 ∨ a = -19 ∨ a = 95 ∨ a = -95 := by
+  have h1 : a ≤ 95 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 95 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -95 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The positive integer divisors of `190`. -/
+lemma leadT_pos_dvd_190 {a : ℤ} (ha : 0 < a) (h : a ∣ 190) :
+    a = 1 ∨ a = 2 ∨ a = 5 ∨ a = 10 ∨ a = 19 ∨ a = 38 ∨ a = 95 ∨ a = 190 := by
+  have h1 : a ≤ 190 := Int.le_of_dvd (by norm_num) h
+  interval_cases a <;> omega
+
+/-- The quartic `w² = 5 u⁴ - 1805` has no rational point: modulo `16`, `5 a⁴ - 1805 b⁴` is a
+square only if `a` and `b` are even. -/
+lemma leadT_q95x_5_n1805 (u w : ℚ) : w ^ 2 ≠ 5 * u ^ 4 + (-1805) := by
+  have h := OMACM8.cm8R8_quartic_no_rat_point (p := 5) (q := -1805)
+    (OMACM8.cm8R8_even_of_zmod16 (by decide)) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -5 u⁴ + 1805` has no rational point: modulo `16`, `-5 a⁴ + 1805 b⁴` is a
+square only if `a` and `b` are even. -/
+lemma leadT_q95x_n5_1805 (u w : ℚ) : w ^ 2 ≠ (-5) * u ^ 4 + 1805 := by
+  have h := OMACM8.cm8R8_quartic_no_rat_point (p := -5) (q := 1805)
+    (OMACM8.cm8R8_even_of_zmod16 (by decide)) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 19 u⁴ - 475` has no rational point: modulo `16`, `19 a⁴ - 475 b⁴` is a
+square only if `a` and `b` are even. -/
+lemma leadT_q95x_19_n475 (u w : ℚ) : w ^ 2 ≠ 19 * u ^ 4 + (-475) := by
+  have h := OMACM8.cm8R8_quartic_no_rat_point (p := 19) (q := -475)
+    (OMACM8.cm8R8_even_of_zmod16 (by decide)) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -19 u⁴ + 475` has no rational point: modulo `16`, `-19 a⁴ + 475 b⁴` is a
+square only if `a` and `b` are even. -/
+lemma leadT_q95x_n19_475 (u w : ℚ) : w ^ 2 ≠ (-19) * u ^ 4 + 475 := by
+  have h := OMACM8.cm8R8_quartic_no_rat_point (p := -19) (q := 475)
+    (OMACM8.cm8R8_even_of_zmod16 (by decide)) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The `x`-coordinate of a rational point of `y² = x³ - 9025 x` with `x ≠ 0` is, up to squares,
+one of `1`, `-1`, `95`, `-95`. -/
+lemma leadT_xclass95 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 95 ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (95 * x) ∨ IsSquare (-(95 * x)) := by
+  have h' : y ^ 2 = x * (x ^ 2 + (-9025)) := by rw [h]; ring
+  obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -9025) (x := x) (z := y)
+    (by rw [h]; push_cast; ring) hx
+  have hN : a ∣ 95 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_95 hN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 5) (by norm_num) (by simpa using hsq)
+    exact leadT_q95x_5_n1805 v _
+      (leadR_quartic_point (a := 5) (B' := (-1805)) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (-5)) (by norm_num) (by simpa using hsq)
+    exact leadT_q95x_n5_1805 v _
+      (leadR_quartic_point (a := (-5)) (B' := 1805) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 19) (by norm_num) (by simpa using hsq)
+    exact leadT_q95x_19_n475 v _
+      (leadR_quartic_point (a := 19) (B' := (-475)) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (-19)) (by norm_num) (by simpa using hsq)
+    exact leadT_q95x_n19_475 v _
+      (leadR_quartic_point (a := (-19)) (B' := 475) (by norm_num) (by norm_num) h' hx hv)
+  · right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+
+/-- The quartic `w² = 2 u⁴ + 18050` has no rational point: `2` and `722` are not squares
+modulo `5`. -/
+lemma leadT_q95s_2_18050 (u w : ℚ) : w ^ 2 ≠ 2 * u ^ 4 + 18050 := by
+  have h := leadR_quartic_two (p := 5) (by norm_num) (A := 2) (B' := 722)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 10 u⁴ + 3610` has no rational point: `2 a⁴ + 722 b⁴` vanishes modulo `5`
+only for `a = b = 0`. -/
+lemma leadT_q95s_10_3610 (u w : ℚ) : w ^ 2 ≠ 10 * u ^ 4 + 3610 := by
+  have h := leadR_quartic_one (p := 5) (by norm_num) (A' := 2) (B' := 722)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 19 u⁴ + 1900` has no rational point: `1 a⁴ + 100 b⁴` vanishes modulo `19`
+only for `a = b = 0`. -/
+lemma leadT_q95s_19_1900 (u w : ℚ) : w ^ 2 ≠ 19 * u ^ 4 + 1900 := by
+  have h := leadR_quartic_one (p := 19) (by norm_num) (A' := 1) (B' := 100)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 38 u⁴ + 950` has no rational point: `38` and `38` are not squares
+modulo `5`. -/
+lemma leadT_q95s_38_950 (u w : ℚ) : w ^ 2 ≠ 38 * u ^ 4 + 950 := by
+  have h := leadR_quartic_two (p := 5) (by norm_num) (A := 38) (B' := 38)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 95 u⁴ + 380` has no rational point: `5 a⁴ + 20 b⁴` vanishes modulo `19`
+only for `a = b = 0`. -/
+lemma leadT_q95s_95_380 (u w : ℚ) : w ^ 2 ≠ 95 * u ^ 4 + 380 := by
+  have h := leadR_quartic_one (p := 19) (by norm_num) (A' := 5) (B' := 20)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 190 u⁴ + 190` has no rational point: `38 a⁴ + 38 b⁴` vanishes modulo `5`
+only for `a = b = 0`. -/
+lemma leadT_q95s_190_190 (u w : ℚ) : w ^ 2 ≠ 190 * u ^ 4 + 190 := by
+  have h := leadR_quartic_one (p := 5) (by norm_num) (A' := 38) (B' := 38)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- A rational number `s ≠ 0` such that `s (s² + 36100)` is a square is a square or `5` times a
+square. -/
+lemma leadT_sclass95 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * 95 ^ 2)) (hs : s ≠ 0) :
+    IsSquare s ∨ IsSquare (s * (2 * (5 / 2))) := by
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 36100) (by norm_num) (s := s)
+    (z := z) (by rw [h]; push_cast; ring) hs
+  have hM : a ∣ 190 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_pos_dvd_190 hpos hM with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact Or.inl ⟨r, by linear_combination hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) (by simpa using hsq)
+    exact leadT_q95s_2_18050 v _
+      (leadR_quartic_point (a := 2) (B' := 18050) (by norm_num) (by norm_num) h hs hv)
+  · right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 10) (by norm_num) (by simpa using hsq)
+    exact leadT_q95s_10_3610 v _
+      (leadR_quartic_point (a := 10) (B' := 3610) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 19) (by norm_num) (by simpa using hsq)
+    exact leadT_q95s_19_1900 v _
+      (leadR_quartic_point (a := 19) (B' := 1900) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 38) (by norm_num) (by simpa using hsq)
+    exact leadT_q95s_38_950 v _
+      (leadR_quartic_point (a := 38) (B' := 950) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 95) (by norm_num) (by simpa using hsq)
+    exact leadT_q95s_95_380 v _
+      (leadR_quartic_point (a := 95) (B' := 380) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 190) (by norm_num) (by simpa using hsq)
+    exact leadT_q95s_190_190 v _
+      (leadR_quartic_point (a := 190) (B' := 190) (by norm_num) (by norm_num) h hs hv)
+
+/-- The congruent number curve `C_95 : y² = x³ - 9025 x`. -/
+abbrev leadT_C95 : WeierstrassCurve.Affine ℚ := ⟨0, 0, 0, -9025, 0⟩
+
+/-- `C_95` is the congruent number curve of `n = 95`. -/
+lemma leadT_isCong95 : leadR_IsCong leadT_C95 95 :=
+  ⟨rfl, by change (-9025 : ℚ) = -95 ^ 2; norm_num, rfl, by norm_num⟩
+
+/-- The congruent number curve `C_95` is elliptic. -/
+theorem leadT_isElliptic_C95 :
+    (⟨0, 0, 0, -9025, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_isElliptic rfl rfl leadT_isCong95
+
+/-- The group of rational points of the congruent number curve `C_95 : y² = x³ - 9025 x` has rank
+`1`. -/
+theorem finrank_C95 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -9025, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  haveI : leadT_C95.IsElliptic := leadT_isElliptic_C95
+  haveI : (leadT_C95 : WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadR_finrank_one leadT_isCong95 (by norm_num) (by norm_num) leadT_xclass95
+    (x₀ := (7225 / 4)) (y₀ := (-613275 / 8)) (t₀ := (5 / 2))
+    (by norm_num) ⟨(85 / 2), by norm_num⟩
+    (by norm_num) (by norm_num) (by norm_num) leadT_sclass95
+
+/-- Weak BSD for the congruent number curve `C_95 : y² = x³ - 9025 x`. -/
+theorem weakBSD_C95 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -9025, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C95 finrank_C95
+
+end OMART
+
+namespace OMART
+
+/-! Part C35: the curve `C_35 : y² = x³ - 1225 x` has rank `0` (`35 = 5 · 7`).
+
+* `leadT_xclass35`: the `x`-coordinate of a rational point with `x ≠ 0` is, up to squares, one of
+  `1`, `-1`, `35`, `-35`: the other classes lead to rational points on quartics
+  `w² = a u⁴ - 1225 / a` without rational points, by congruences modulo
+  `5`.
+* `leadT_sclass35`: a rational number `s ≠ 0` such that `s (s² + 4900)` is a square is a square:
+  the other classes lead to rational points on quartics `w² = a u⁴ + 4900 / a` without
+  rational points, by congruences modulo `5`, `7`.
+-/
+
+open OMARK
+
+/-- The integer divisors of `35`. -/
+lemma leadT_int_dvd_35 {a : ℤ} (h : a ∣ 35) :
+    a = 1 ∨ a = -1 ∨ a = 5 ∨ a = -5 ∨ a = 7 ∨ a = -7 ∨ a = 35 ∨ a = -35 := by
+  have h1 : a ≤ 35 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 35 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -35 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The positive integer divisors of `70`. -/
+lemma leadT_pos_dvd_70 {a : ℤ} (ha : 0 < a) (h : a ∣ 70) :
+    a = 1 ∨ a = 2 ∨ a = 5 ∨ a = 7 ∨ a = 10 ∨ a = 14 ∨ a = 35 ∨ a = 70 := by
+  have h1 : a ≤ 70 := Int.le_of_dvd (by norm_num) h
+  interval_cases a <;> omega
+
+/-- The quartic `w² = 5 u⁴ - 245` has no rational point: `1 a⁴ - 49 b⁴` vanishes modulo `5`
+only for `a = b = 0`. -/
+lemma leadT_q35x_5_n245 (u w : ℚ) : w ^ 2 ≠ 5 * u ^ 4 + (-245) := by
+  have h := leadR_quartic_one (p := 5) (by norm_num) (A' := 1) (B' := -49)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -5 u⁴ + 245` has no rational point: `-1 a⁴ + 49 b⁴` vanishes modulo `5`
+only for `a = b = 0`. -/
+lemma leadT_q35x_n5_245 (u w : ℚ) : w ^ 2 ≠ (-5) * u ^ 4 + 245 := by
+  have h := leadR_quartic_one (p := 5) (by norm_num) (A' := -1) (B' := 49)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 7 u⁴ - 175` has no rational point: `7` and `-7` are not squares
+modulo `5`. -/
+lemma leadT_q35x_7_n175 (u w : ℚ) : w ^ 2 ≠ 7 * u ^ 4 + (-175) := by
+  have h := leadR_quartic_two (p := 5) (by norm_num) (A := 7) (B' := -7)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -7 u⁴ + 175` has no rational point: `-7` and `7` are not squares
+modulo `5`. -/
+lemma leadT_q35x_n7_175 (u w : ℚ) : w ^ 2 ≠ (-7) * u ^ 4 + 175 := by
+  have h := leadR_quartic_two (p := 5) (by norm_num) (A := -7) (B' := 7)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The `x`-coordinate of a rational point of `y² = x³ - 1225 x` with `x ≠ 0` is, up to squares,
+one of `1`, `-1`, `35`, `-35`. -/
+lemma leadT_xclass35 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 35 ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (35 * x) ∨ IsSquare (-(35 * x)) := by
+  have h' : y ^ 2 = x * (x ^ 2 + (-1225)) := by rw [h]; ring
+  obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -1225) (x := x) (z := y)
+    (by rw [h]; push_cast; ring) hx
+  have hN : a ∣ 35 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_35 hN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 5) (by norm_num) (by simpa using hsq)
+    exact leadT_q35x_5_n245 v _
+      (leadR_quartic_point (a := 5) (B' := (-245)) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (-5)) (by norm_num) (by simpa using hsq)
+    exact leadT_q35x_n5_245 v _
+      (leadR_quartic_point (a := (-5)) (B' := 245) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 7) (by norm_num) (by simpa using hsq)
+    exact leadT_q35x_7_n175 v _
+      (leadR_quartic_point (a := 7) (B' := (-175)) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (-7)) (by norm_num) (by simpa using hsq)
+    exact leadT_q35x_n7_175 v _
+      (leadR_quartic_point (a := (-7)) (B' := 175) (by norm_num) (by norm_num) h' hx hv)
+  · right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+
+/-- The quartic `w² = 2 u⁴ + 2450` has no rational point: `2` and `98` are not squares
+modulo `5`. -/
+lemma leadT_q35s_2_2450 (u w : ℚ) : w ^ 2 ≠ 2 * u ^ 4 + 2450 := by
+  have h := leadR_quartic_two (p := 5) (by norm_num) (A := 2) (B' := 98)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 5 u⁴ + 980` has no rational point: `1 a⁴ + 196 b⁴` vanishes modulo `5`
+only for `a = b = 0`. -/
+lemma leadT_q35s_5_980 (u w : ℚ) : w ^ 2 ≠ 5 * u ^ 4 + 980 := by
+  have h := leadR_quartic_one (p := 5) (by norm_num) (A' := 1) (B' := 196)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 7 u⁴ + 700` has no rational point: `7` and `28` are not squares
+modulo `5`. -/
+lemma leadT_q35s_7_700 (u w : ℚ) : w ^ 2 ≠ 7 * u ^ 4 + 700 := by
+  have h := leadR_quartic_two (p := 5) (by norm_num) (A := 7) (B' := 28)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 10 u⁴ + 490` has no rational point: `10` and `10` are not squares
+modulo `7`. -/
+lemma leadT_q35s_10_490 (u w : ℚ) : w ^ 2 ≠ 10 * u ^ 4 + 490 := by
+  have h := leadR_quartic_two (p := 7) (by norm_num) (A := 10) (B' := 10)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 14 u⁴ + 350` has no rational point: `2 a⁴ + 50 b⁴` vanishes modulo `7`
+only for `a = b = 0`. -/
+lemma leadT_q35s_14_350 (u w : ℚ) : w ^ 2 ≠ 14 * u ^ 4 + 350 := by
+  have h := leadR_quartic_one (p := 7) (by norm_num) (A' := 2) (B' := 50)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 35 u⁴ + 140` has no rational point: `5 a⁴ + 20 b⁴` vanishes modulo `7`
+only for `a = b = 0`. -/
+lemma leadT_q35s_35_140 (u w : ℚ) : w ^ 2 ≠ 35 * u ^ 4 + 140 := by
+  have h := leadR_quartic_one (p := 7) (by norm_num) (A' := 5) (B' := 20)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 70 u⁴ + 70` has no rational point: `14 a⁴ + 14 b⁴` vanishes modulo `5`
+only for `a = b = 0`. -/
+lemma leadT_q35s_70_70 (u w : ℚ) : w ^ 2 ≠ 70 * u ^ 4 + 70 := by
+  have h := leadR_quartic_one (p := 5) (by norm_num) (A' := 14) (B' := 14)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- A rational number `s ≠ 0` such that `s (s² + 4900)` is a square is a square. -/
+lemma leadT_sclass35 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * 35 ^ 2)) (hs : s ≠ 0) :
+    IsSquare s := by
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 4900) (by norm_num) (s := s)
+    (z := z) (by rw [h]; push_cast; ring) hs
+  have hM : a ∣ 70 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_pos_dvd_70 hpos hM with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨r, by linear_combination hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) (by simpa using hsq)
+    exact leadT_q35s_2_2450 v _
+      (leadR_quartic_point (a := 2) (B' := 2450) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 5) (by norm_num) (by simpa using hsq)
+    exact leadT_q35s_5_980 v _
+      (leadR_quartic_point (a := 5) (B' := 980) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 7) (by norm_num) (by simpa using hsq)
+    exact leadT_q35s_7_700 v _
+      (leadR_quartic_point (a := 7) (B' := 700) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 10) (by norm_num) (by simpa using hsq)
+    exact leadT_q35s_10_490 v _
+      (leadR_quartic_point (a := 10) (B' := 490) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 14) (by norm_num) (by simpa using hsq)
+    exact leadT_q35s_14_350 v _
+      (leadR_quartic_point (a := 14) (B' := 350) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 35) (by norm_num) (by simpa using hsq)
+    exact leadT_q35s_35_140 v _
+      (leadR_quartic_point (a := 35) (B' := 140) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 70) (by norm_num) (by simpa using hsq)
+    exact leadT_q35s_70_70 v _
+      (leadR_quartic_point (a := 70) (B' := 70) (by norm_num) (by norm_num) h hs hv)
+
+/-- The congruent number curve `C_35 : y² = x³ - 1225 x`. -/
+abbrev leadT_C35 : WeierstrassCurve.Affine ℚ := ⟨0, 0, 0, -1225, 0⟩
+
+/-- `C_35` is the congruent number curve of `n = 35`. -/
+lemma leadT_isCong35 : leadR_IsCong leadT_C35 35 :=
+  ⟨rfl, by change (-1225 : ℚ) = -35 ^ 2; norm_num, rfl, by norm_num⟩
+
+/-- The congruent number curve `C_35` is elliptic. -/
+theorem leadT_isElliptic_C35 :
+    (⟨0, 0, 0, -1225, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_isElliptic rfl rfl leadT_isCong35
+
+/-- The group of rational points of the congruent number curve `C_35 : y² = x³ - 1225 x` has rank
+`0`. -/
+theorem finrank_C35 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -1225, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  haveI : leadT_C35.IsElliptic := leadT_isElliptic_C35
+  haveI : (leadT_C35 : WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadR_finrank_zero leadT_isCong35 (by norm_num) (by norm_num) leadT_xclass35
+    leadT_sclass35
+
+/-- Weak BSD for the congruent number curve `C_35 : y² = x³ - 1225 x`. -/
+theorem weakBSD_C35 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -1225, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C35 finrank_C35
+
+end OMART
+
+namespace OMART
+
+/-! Part C51: the curve `C_51 : y² = x³ - 2601 x` has rank `0` (`51 = 3 · 17`).
+
+* `leadT_xclass51`: the `x`-coordinate of a rational point with `x ≠ 0` is, up to squares, one of
+  `1`, `-1`, `51`, `-51`: the other classes lead to rational points on quartics
+  `w² = a u⁴ - 2601 / a` without rational points, by congruences modulo
+  `17`.
+* `leadT_sclass51`: a rational number `s ≠ 0` such that `s (s² + 10404)` is a square is a square:
+  the other classes lead to rational points on quartics `w² = a u⁴ + 10404 / a` without
+  rational points, by congruences modulo `3`, `17`.
+-/
+
+open OMARK
+
+/-- The integer divisors of `51`. -/
+lemma leadT_int_dvd_51 {a : ℤ} (h : a ∣ 51) :
+    a = 1 ∨ a = -1 ∨ a = 3 ∨ a = -3 ∨ a = 17 ∨ a = -17 ∨ a = 51 ∨ a = -51 := by
+  have h1 : a ≤ 51 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 51 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -51 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The positive integer divisors of `102`. -/
+lemma leadT_pos_dvd_102 {a : ℤ} (ha : 0 < a) (h : a ∣ 102) :
+    a = 1 ∨ a = 2 ∨ a = 3 ∨ a = 6 ∨ a = 17 ∨ a = 34 ∨ a = 51 ∨ a = 102 := by
+  have h1 : a ≤ 102 := Int.le_of_dvd (by norm_num) h
+  interval_cases a <;> omega
+
+/-- The quartic `w² = 3 u⁴ - 867` has no rational point: `3` and `-3` are not squares
+modulo `17`. -/
+lemma leadT_q51x_3_n867 (u w : ℚ) : w ^ 2 ≠ 3 * u ^ 4 + (-867) := by
+  have h := leadR_quartic_two (p := 17) (by norm_num) (A := 3) (B' := -3)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -3 u⁴ + 867` has no rational point: `-3` and `3` are not squares
+modulo `17`. -/
+lemma leadT_q51x_n3_867 (u w : ℚ) : w ^ 2 ≠ (-3) * u ^ 4 + 867 := by
+  have h := leadR_quartic_two (p := 17) (by norm_num) (A := -3) (B' := 3)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 17 u⁴ - 153` has no rational point: `1 a⁴ - 9 b⁴` vanishes modulo `17`
+only for `a = b = 0`. -/
+lemma leadT_q51x_17_n153 (u w : ℚ) : w ^ 2 ≠ 17 * u ^ 4 + (-153) := by
+  have h := leadR_quartic_one (p := 17) (by norm_num) (A' := 1) (B' := -9)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -17 u⁴ + 153` has no rational point: `-1 a⁴ + 9 b⁴` vanishes modulo `17`
+only for `a = b = 0`. -/
+lemma leadT_q51x_n17_153 (u w : ℚ) : w ^ 2 ≠ (-17) * u ^ 4 + 153 := by
+  have h := leadR_quartic_one (p := 17) (by norm_num) (A' := -1) (B' := 9)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The `x`-coordinate of a rational point of `y² = x³ - 2601 x` with `x ≠ 0` is, up to squares,
+one of `1`, `-1`, `51`, `-51`. -/
+lemma leadT_xclass51 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 51 ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (51 * x) ∨ IsSquare (-(51 * x)) := by
+  have h' : y ^ 2 = x * (x ^ 2 + (-2601)) := by rw [h]; ring
+  obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -2601) (x := x) (z := y)
+    (by rw [h]; push_cast; ring) hx
+  have hN : a ∣ 51 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_51 hN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 3) (by norm_num) (by simpa using hsq)
+    exact leadT_q51x_3_n867 v _
+      (leadR_quartic_point (a := 3) (B' := (-867)) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (-3)) (by norm_num) (by simpa using hsq)
+    exact leadT_q51x_n3_867 v _
+      (leadR_quartic_point (a := (-3)) (B' := 867) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 17) (by norm_num) (by simpa using hsq)
+    exact leadT_q51x_17_n153 v _
+      (leadR_quartic_point (a := 17) (B' := (-153)) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (-17)) (by norm_num) (by simpa using hsq)
+    exact leadT_q51x_n17_153 v _
+      (leadR_quartic_point (a := (-17)) (B' := 153) (by norm_num) (by norm_num) h' hx hv)
+  · right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+
+/-- The quartic `w² = 2 u⁴ + 5202` has no rational point: `2` and `578` are not squares
+modulo `3`. -/
+lemma leadT_q51s_2_5202 (u w : ℚ) : w ^ 2 ≠ 2 * u ^ 4 + 5202 := by
+  have h := leadR_quartic_two (p := 3) (by norm_num) (A := 2) (B' := 578)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 3 u⁴ + 3468` has no rational point: `1 a⁴ + 1156 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q51s_3_3468 (u w : ℚ) : w ^ 2 ≠ 3 * u ^ 4 + 3468 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 1) (B' := 1156)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 6 u⁴ + 1734` has no rational point: `2 a⁴ + 578 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q51s_6_1734 (u w : ℚ) : w ^ 2 ≠ 6 * u ^ 4 + 1734 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 2) (B' := 578)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 17 u⁴ + 612` has no rational point: `17` and `68` are not squares
+modulo `3`. -/
+lemma leadT_q51s_17_612 (u w : ℚ) : w ^ 2 ≠ 17 * u ^ 4 + 612 := by
+  have h := leadR_quartic_two (p := 3) (by norm_num) (A := 17) (B' := 68)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 34 u⁴ + 306` has no rational point: `2 a⁴ + 18 b⁴` vanishes modulo `17`
+only for `a = b = 0`. -/
+lemma leadT_q51s_34_306 (u w : ℚ) : w ^ 2 ≠ 34 * u ^ 4 + 306 := by
+  have h := leadR_quartic_one (p := 17) (by norm_num) (A' := 2) (B' := 18)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 51 u⁴ + 204` has no rational point: `17 a⁴ + 68 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q51s_51_204 (u w : ℚ) : w ^ 2 ≠ 51 * u ^ 4 + 204 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 17) (B' := 68)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 102 u⁴ + 102` has no rational point: `34 a⁴ + 34 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q51s_102_102 (u w : ℚ) : w ^ 2 ≠ 102 * u ^ 4 + 102 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 34) (B' := 34)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- A rational number `s ≠ 0` such that `s (s² + 10404)` is a square is a square. -/
+lemma leadT_sclass51 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * 51 ^ 2)) (hs : s ≠ 0) :
+    IsSquare s := by
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 10404) (by norm_num) (s := s)
+    (z := z) (by rw [h]; push_cast; ring) hs
+  have hM : a ∣ 102 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_pos_dvd_102 hpos hM with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨r, by linear_combination hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) (by simpa using hsq)
+    exact leadT_q51s_2_5202 v _
+      (leadR_quartic_point (a := 2) (B' := 5202) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 3) (by norm_num) (by simpa using hsq)
+    exact leadT_q51s_3_3468 v _
+      (leadR_quartic_point (a := 3) (B' := 3468) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 6) (by norm_num) (by simpa using hsq)
+    exact leadT_q51s_6_1734 v _
+      (leadR_quartic_point (a := 6) (B' := 1734) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 17) (by norm_num) (by simpa using hsq)
+    exact leadT_q51s_17_612 v _
+      (leadR_quartic_point (a := 17) (B' := 612) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 34) (by norm_num) (by simpa using hsq)
+    exact leadT_q51s_34_306 v _
+      (leadR_quartic_point (a := 34) (B' := 306) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 51) (by norm_num) (by simpa using hsq)
+    exact leadT_q51s_51_204 v _
+      (leadR_quartic_point (a := 51) (B' := 204) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 102) (by norm_num) (by simpa using hsq)
+    exact leadT_q51s_102_102 v _
+      (leadR_quartic_point (a := 102) (B' := 102) (by norm_num) (by norm_num) h hs hv)
+
+/-- The congruent number curve `C_51 : y² = x³ - 2601 x`. -/
+abbrev leadT_C51 : WeierstrassCurve.Affine ℚ := ⟨0, 0, 0, -2601, 0⟩
+
+/-- `C_51` is the congruent number curve of `n = 51`. -/
+lemma leadT_isCong51 : leadR_IsCong leadT_C51 51 :=
+  ⟨rfl, by change (-2601 : ℚ) = -51 ^ 2; norm_num, rfl, by norm_num⟩
+
+/-- The congruent number curve `C_51` is elliptic. -/
+theorem leadT_isElliptic_C51 :
+    (⟨0, 0, 0, -2601, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_isElliptic rfl rfl leadT_isCong51
+
+/-- The group of rational points of the congruent number curve `C_51 : y² = x³ - 2601 x` has rank
+`0`. -/
+theorem finrank_C51 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -2601, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  haveI : leadT_C51.IsElliptic := leadT_isElliptic_C51
+  haveI : (leadT_C51 : WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadR_finrank_zero leadT_isCong51 (by norm_num) (by norm_num) leadT_xclass51
+    leadT_sclass51
+
+/-- Weak BSD for the congruent number curve `C_51 : y² = x³ - 2601 x`. -/
+theorem weakBSD_C51 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -2601, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C51 finrank_C51
+
+end OMART
+
+namespace OMART
+
+/-! Part C91: the curve `C_91 : y² = x³ - 8281 x` has rank `0` (`91 = 7 · 13`).
+
+* `leadT_xclass91`: the `x`-coordinate of a rational point with `x ≠ 0` is, up to squares, one of
+  `1`, `-1`, `91`, `-91`: the other classes lead to rational points on quartics
+  `w² = a u⁴ - 8281 / a` without rational points, by congruences modulo
+  `13`.
+* `leadT_sclass91`: a rational number `s ≠ 0` such that `s (s² + 33124)` is a square is a square:
+  the other classes lead to rational points on quartics `w² = a u⁴ + 33124 / a` without
+  rational points, by congruences modulo `7`, `13`.
+-/
+
+open OMARK
+
+/-- The integer divisors of `91`. -/
+lemma leadT_int_dvd_91 {a : ℤ} (h : a ∣ 91) :
+    a = 1 ∨ a = -1 ∨ a = 7 ∨ a = -7 ∨ a = 13 ∨ a = -13 ∨ a = 91 ∨ a = -91 := by
+  have h1 : a ≤ 91 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 91 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -91 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The positive integer divisors of `182`. -/
+lemma leadT_pos_dvd_182 {a : ℤ} (ha : 0 < a) (h : a ∣ 182) :
+    a = 1 ∨ a = 2 ∨ a = 7 ∨ a = 13 ∨ a = 14 ∨ a = 26 ∨ a = 91 ∨ a = 182 := by
+  have h1 : a ≤ 182 := Int.le_of_dvd (by norm_num) h
+  interval_cases a <;> omega
+
+/-- The quartic `w² = 7 u⁴ - 1183` has no rational point: `7` and `-7` are not squares
+modulo `13`. -/
+lemma leadT_q91x_7_n1183 (u w : ℚ) : w ^ 2 ≠ 7 * u ^ 4 + (-1183) := by
+  have h := leadR_quartic_two (p := 13) (by norm_num) (A := 7) (B' := -7)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -7 u⁴ + 1183` has no rational point: `-7` and `7` are not squares
+modulo `13`. -/
+lemma leadT_q91x_n7_1183 (u w : ℚ) : w ^ 2 ≠ (-7) * u ^ 4 + 1183 := by
+  have h := leadR_quartic_two (p := 13) (by norm_num) (A := -7) (B' := 7)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 13 u⁴ - 637` has no rational point: `1 a⁴ - 49 b⁴` vanishes modulo `13`
+only for `a = b = 0`. -/
+lemma leadT_q91x_13_n637 (u w : ℚ) : w ^ 2 ≠ 13 * u ^ 4 + (-637) := by
+  have h := leadR_quartic_one (p := 13) (by norm_num) (A' := 1) (B' := -49)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -13 u⁴ + 637` has no rational point: `-1 a⁴ + 49 b⁴` vanishes modulo `13`
+only for `a = b = 0`. -/
+lemma leadT_q91x_n13_637 (u w : ℚ) : w ^ 2 ≠ (-13) * u ^ 4 + 637 := by
+  have h := leadR_quartic_one (p := 13) (by norm_num) (A' := -1) (B' := 49)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The `x`-coordinate of a rational point of `y² = x³ - 8281 x` with `x ≠ 0` is, up to squares,
+one of `1`, `-1`, `91`, `-91`. -/
+lemma leadT_xclass91 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 91 ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (91 * x) ∨ IsSquare (-(91 * x)) := by
+  have h' : y ^ 2 = x * (x ^ 2 + (-8281)) := by rw [h]; ring
+  obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -8281) (x := x) (z := y)
+    (by rw [h]; push_cast; ring) hx
+  have hN : a ∣ 91 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_91 hN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 7) (by norm_num) (by simpa using hsq)
+    exact leadT_q91x_7_n1183 v _
+      (leadR_quartic_point (a := 7) (B' := (-1183)) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (-7)) (by norm_num) (by simpa using hsq)
+    exact leadT_q91x_n7_1183 v _
+      (leadR_quartic_point (a := (-7)) (B' := 1183) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 13) (by norm_num) (by simpa using hsq)
+    exact leadT_q91x_13_n637 v _
+      (leadR_quartic_point (a := 13) (B' := (-637)) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (-13)) (by norm_num) (by simpa using hsq)
+    exact leadT_q91x_n13_637 v _
+      (leadR_quartic_point (a := (-13)) (B' := 637) (by norm_num) (by norm_num) h' hx hv)
+  · right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+
+/-- The quartic `w² = 2 u⁴ + 16562` has no rational point: `2` and `98` are not squares
+modulo `13`. -/
+lemma leadT_q91s_2_16562 (u w : ℚ) : w ^ 2 ≠ 2 * u ^ 4 + 16562 := by
+  have h := leadR_quartic_two (p := 13) (by norm_num) (A := 2) (B' := 98)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 7 u⁴ + 4732` has no rational point: `1 a⁴ + 676 b⁴` vanishes modulo `7`
+only for `a = b = 0`. -/
+lemma leadT_q91s_7_4732 (u w : ℚ) : w ^ 2 ≠ 7 * u ^ 4 + 4732 := by
+  have h := leadR_quartic_one (p := 7) (by norm_num) (A' := 1) (B' := 676)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 13 u⁴ + 2548` has no rational point: `13` and `52` are not squares
+modulo `7`. -/
+lemma leadT_q91s_13_2548 (u w : ℚ) : w ^ 2 ≠ 13 * u ^ 4 + 2548 := by
+  have h := leadR_quartic_two (p := 7) (by norm_num) (A := 13) (B' := 52)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 14 u⁴ + 2366` has no rational point: `2 a⁴ + 338 b⁴` vanishes modulo `7`
+only for `a = b = 0`. -/
+lemma leadT_q91s_14_2366 (u w : ℚ) : w ^ 2 ≠ 14 * u ^ 4 + 2366 := by
+  have h := leadR_quartic_one (p := 7) (by norm_num) (A' := 2) (B' := 338)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 26 u⁴ + 1274` has no rational point: `26` and `26` are not squares
+modulo `7`. -/
+lemma leadT_q91s_26_1274 (u w : ℚ) : w ^ 2 ≠ 26 * u ^ 4 + 1274 := by
+  have h := leadR_quartic_two (p := 7) (by norm_num) (A := 26) (B' := 26)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 91 u⁴ + 364` has no rational point: `13 a⁴ + 52 b⁴` vanishes modulo `7`
+only for `a = b = 0`. -/
+lemma leadT_q91s_91_364 (u w : ℚ) : w ^ 2 ≠ 91 * u ^ 4 + 364 := by
+  have h := leadR_quartic_one (p := 7) (by norm_num) (A' := 13) (B' := 52)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 182 u⁴ + 182` has no rational point: `26 a⁴ + 26 b⁴` vanishes modulo `7`
+only for `a = b = 0`. -/
+lemma leadT_q91s_182_182 (u w : ℚ) : w ^ 2 ≠ 182 * u ^ 4 + 182 := by
+  have h := leadR_quartic_one (p := 7) (by norm_num) (A' := 26) (B' := 26)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- A rational number `s ≠ 0` such that `s (s² + 33124)` is a square is a square. -/
+lemma leadT_sclass91 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * 91 ^ 2)) (hs : s ≠ 0) :
+    IsSquare s := by
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 33124) (by norm_num) (s := s)
+    (z := z) (by rw [h]; push_cast; ring) hs
+  have hM : a ∣ 182 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_pos_dvd_182 hpos hM with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨r, by linear_combination hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) (by simpa using hsq)
+    exact leadT_q91s_2_16562 v _
+      (leadR_quartic_point (a := 2) (B' := 16562) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 7) (by norm_num) (by simpa using hsq)
+    exact leadT_q91s_7_4732 v _
+      (leadR_quartic_point (a := 7) (B' := 4732) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 13) (by norm_num) (by simpa using hsq)
+    exact leadT_q91s_13_2548 v _
+      (leadR_quartic_point (a := 13) (B' := 2548) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 14) (by norm_num) (by simpa using hsq)
+    exact leadT_q91s_14_2366 v _
+      (leadR_quartic_point (a := 14) (B' := 2366) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 26) (by norm_num) (by simpa using hsq)
+    exact leadT_q91s_26_1274 v _
+      (leadR_quartic_point (a := 26) (B' := 1274) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 91) (by norm_num) (by simpa using hsq)
+    exact leadT_q91s_91_364 v _
+      (leadR_quartic_point (a := 91) (B' := 364) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 182) (by norm_num) (by simpa using hsq)
+    exact leadT_q91s_182_182 v _
+      (leadR_quartic_point (a := 182) (B' := 182) (by norm_num) (by norm_num) h hs hv)
+
+/-- The congruent number curve `C_91 : y² = x³ - 8281 x`. -/
+abbrev leadT_C91 : WeierstrassCurve.Affine ℚ := ⟨0, 0, 0, -8281, 0⟩
+
+/-- `C_91` is the congruent number curve of `n = 91`. -/
+lemma leadT_isCong91 : leadR_IsCong leadT_C91 91 :=
+  ⟨rfl, by change (-8281 : ℚ) = -91 ^ 2; norm_num, rfl, by norm_num⟩
+
+/-- The congruent number curve `C_91` is elliptic. -/
+theorem leadT_isElliptic_C91 :
+    (⟨0, 0, 0, -8281, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_isElliptic rfl rfl leadT_isCong91
+
+/-- The group of rational points of the congruent number curve `C_91 : y² = x³ - 8281 x` has rank
+`0`. -/
+theorem finrank_C91 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -8281, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  haveI : leadT_C91.IsElliptic := leadT_isElliptic_C91
+  haveI : (leadT_C91 : WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadR_finrank_zero leadT_isCong91 (by norm_num) (by norm_num) leadT_xclass91
+    leadT_sclass91
+
+/-- Weak BSD for the congruent number curve `C_91 : y² = x³ - 8281 x`. -/
+theorem weakBSD_C91 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -8281, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C91 finrank_C91
+
+end OMART
+
+namespace OMART
+
+/-! Part C30: the curve `C_30 : y² = x³ - 900 x` has rank `1` (`30 = 2 · 3 · 5`).
+
+* `leadT_xclass30`: the `x`-coordinate of a rational point with `x ≠ 0` is, up to squares, one of
+  `1`, `-1`, `5`, `-5`, `6`, `-6`, `30`, `-30`: these are the classes of the eight points `T`,
+  `G + T`,
+  where `T` is killed by `2` and `G = (-6, -72)`. The other classes lead to rational
+  points on quartics `w² = a u⁴ - 900 / a` without rational points, by congruences modulo
+  `5`.
+* `leadT_sclass30`: a rational number `s ≠ 0` such that `s (s² + 3600)` is a square is a square:
+  the other classes lead to rational points on quartics `w² = a u⁴ + 3600 / a` without
+  rational points, by congruences modulo `3`, `5`.
+-/
+
+open OMARK
+
+/-- The integer divisors of `30`. -/
+lemma leadT_int_dvd_30 {a : ℤ} (h : a ∣ 30) :
+    a = 1 ∨ a = -1 ∨ a = 2 ∨ a = -2 ∨ a = 3 ∨ a = -3 ∨ a = 5 ∨ a = -5 ∨ a = 6 ∨ a = -6 ∨ a = 10 ∨
+      a = -10 ∨ a = 15 ∨ a = -15 ∨ a = 30 ∨ a = -30 := by
+  have h1 : a ≤ 30 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 30 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -30 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The quartic `w² = 2 u⁴ - 450` has no rational point: `2` and `-18` are not squares
+modulo `5`. -/
+lemma leadT_q30x_2_n450 (u w : ℚ) : w ^ 2 ≠ 2 * u ^ 4 + (-450) := by
+  have h := leadR_quartic_two (p := 5) (by norm_num) (A := 2) (B' := -18)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -2 u⁴ + 450` has no rational point: `-2` and `18` are not squares
+modulo `5`. -/
+lemma leadT_q30x_n2_450 (u w : ℚ) : w ^ 2 ≠ (-2) * u ^ 4 + 450 := by
+  have h := leadR_quartic_two (p := 5) (by norm_num) (A := -2) (B' := 18)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 3 u⁴ - 300` has no rational point: `3` and `-12` are not squares
+modulo `5`. -/
+lemma leadT_q30x_3_n300 (u w : ℚ) : w ^ 2 ≠ 3 * u ^ 4 + (-300) := by
+  have h := leadR_quartic_two (p := 5) (by norm_num) (A := 3) (B' := -12)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -3 u⁴ + 300` has no rational point: `-3` and `12` are not squares
+modulo `5`. -/
+lemma leadT_q30x_n3_300 (u w : ℚ) : w ^ 2 ≠ (-3) * u ^ 4 + 300 := by
+  have h := leadR_quartic_two (p := 5) (by norm_num) (A := -3) (B' := 12)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 10 u⁴ - 90` has no rational point: `2 a⁴ - 18 b⁴` vanishes modulo `5`
+only for `a = b = 0`. -/
+lemma leadT_q30x_10_n90 (u w : ℚ) : w ^ 2 ≠ 10 * u ^ 4 + (-90) := by
+  have h := leadR_quartic_one (p := 5) (by norm_num) (A' := 2) (B' := -18)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -10 u⁴ + 90` has no rational point: `-2 a⁴ + 18 b⁴` vanishes modulo `5`
+only for `a = b = 0`. -/
+lemma leadT_q30x_n10_90 (u w : ℚ) : w ^ 2 ≠ (-10) * u ^ 4 + 90 := by
+  have h := leadR_quartic_one (p := 5) (by norm_num) (A' := -2) (B' := 18)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 15 u⁴ - 60` has no rational point: `3 a⁴ - 12 b⁴` vanishes modulo `5`
+only for `a = b = 0`. -/
+lemma leadT_q30x_15_n60 (u w : ℚ) : w ^ 2 ≠ 15 * u ^ 4 + (-60) := by
+  have h := leadR_quartic_one (p := 5) (by norm_num) (A' := 3) (B' := -12)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -15 u⁴ + 60` has no rational point: `-3 a⁴ + 12 b⁴` vanishes modulo `5`
+only for `a = b = 0`. -/
+lemma leadT_q30x_n15_60 (u w : ℚ) : w ^ 2 ≠ (-15) * u ^ 4 + 60 := by
+  have h := leadR_quartic_one (p := 5) (by norm_num) (A' := -3) (B' := 12)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The `x`-coordinate of a rational point of `y² = x³ - 900 x` with `x ≠ 0` is, up to squares,
+one of `±1`, `±30`, `±x₀`, `±30 x₀`, where `x₀ = -6`. -/
+lemma leadT_xclass30 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 30 ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (30 * x) ∨ IsSquare (-(30 * x)) ∨
+      IsSquare ((-6 : ℚ) * x) ∨ IsSquare (-((-6 : ℚ) * x)) ∨
+      IsSquare (30 * (-6 : ℚ) * x) ∨ IsSquare (-(30 * (-6 : ℚ) * x)) := by
+  have h' : y ^ 2 = x * (x ^ 2 + (-900)) := by rw [h]; ring
+  obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -900) (x := x) (z := y)
+    (by rw [h]; push_cast; ring) hx
+  have hN : a ∣ 30 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_30 hN with
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) (by simpa using hsq)
+    exact leadT_q30x_2_n450 v _
+      (leadR_quartic_point (a := 2) (B' := (-450)) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (-2)) (by norm_num) (by simpa using hsq)
+    exact leadT_q30x_n2_450 v _
+      (leadR_quartic_point (a := (-2)) (B' := 450) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 3) (by norm_num) (by simpa using hsq)
+    exact leadT_q30x_3_n300 v _
+      (leadR_quartic_point (a := 3) (B' := (-300)) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (-3)) (by norm_num) (by simpa using hsq)
+    exact leadT_q30x_n3_300 v _
+      (leadR_quartic_point (a := (-3)) (B' := 300) (by norm_num) (by norm_num) h' hx hv)
+  · right; right; right; right; right; right; right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨6 * r, by linear_combination 6 ^ 2 * hr⟩
+  · right; right; right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨6 * r, by linear_combination 6 ^ 2 * hr⟩
+  · right; right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 10) (by norm_num) (by simpa using hsq)
+    exact leadT_q30x_10_n90 v _
+      (leadR_quartic_point (a := 10) (B' := (-90)) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (-10)) (by norm_num) (by simpa using hsq)
+    exact leadT_q30x_n10_90 v _
+      (leadR_quartic_point (a := (-10)) (B' := 90) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 15) (by norm_num) (by simpa using hsq)
+    exact leadT_q30x_15_n60 v _
+      (leadR_quartic_point (a := 15) (B' := (-60)) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (-15)) (by norm_num) (by simpa using hsq)
+    exact leadT_q30x_n15_60 v _
+      (leadR_quartic_point (a := (-15)) (B' := 60) (by norm_num) (by norm_num) h' hx hv)
+  · right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+
+/-- The quartic `w² = 2 u⁴ + 1800` has no rational point: `2` and `200` are not squares
+modulo `3`. -/
+lemma leadT_q30s_2_1800 (u w : ℚ) : w ^ 2 ≠ 2 * u ^ 4 + 1800 := by
+  have h := leadR_quartic_two (p := 3) (by norm_num) (A := 2) (B' := 200)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 3 u⁴ + 1200` has no rational point: `1 a⁴ + 400 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q30s_3_1200 (u w : ℚ) : w ^ 2 ≠ 3 * u ^ 4 + 1200 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 1) (B' := 400)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 5 u⁴ + 720` has no rational point: `5` and `80` are not squares
+modulo `3`. -/
+lemma leadT_q30s_5_720 (u w : ℚ) : w ^ 2 ≠ 5 * u ^ 4 + 720 := by
+  have h := leadR_quartic_two (p := 3) (by norm_num) (A := 5) (B' := 80)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 6 u⁴ + 600` has no rational point: `2 a⁴ + 200 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q30s_6_600 (u w : ℚ) : w ^ 2 ≠ 6 * u ^ 4 + 600 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 2) (B' := 200)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 10 u⁴ + 360` has no rational point: `2 a⁴ + 72 b⁴` vanishes modulo `5`
+only for `a = b = 0`. -/
+lemma leadT_q30s_10_360 (u w : ℚ) : w ^ 2 ≠ 10 * u ^ 4 + 360 := by
+  have h := leadR_quartic_one (p := 5) (by norm_num) (A' := 2) (B' := 72)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 15 u⁴ + 240` has no rational point: `5 a⁴ + 80 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q30s_15_240 (u w : ℚ) : w ^ 2 ≠ 15 * u ^ 4 + 240 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 5) (B' := 80)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 30 u⁴ + 120` has no rational point: `10 a⁴ + 40 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q30s_30_120 (u w : ℚ) : w ^ 2 ≠ 30 * u ^ 4 + 120 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 10) (B' := 40)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- A rational number `s ≠ 0` such that `s (s² + 3600)` is a square is a square. -/
+lemma leadT_sclass30 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * 30 ^ 2)) (hs : s ≠ 0) :
+    IsSquare s := by
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 3600) (by norm_num) (s := s)
+    (z := z) (by rw [h]; push_cast; ring) hs
+  have hM : a ∣ 30 :=
+    (ha.dvd_pow_iff_dvd (n := 4) (by norm_num)).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_30 hM with
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨r, by linear_combination hr⟩
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) (by simpa using hsq)
+    exact leadT_q30s_2_1800 v _
+      (leadR_quartic_point (a := 2) (B' := 1800) (by norm_num) (by norm_num) h hs hv)
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 3) (by norm_num) (by simpa using hsq)
+    exact leadT_q30s_3_1200 v _
+      (leadR_quartic_point (a := 3) (B' := 1200) (by norm_num) (by norm_num) h hs hv)
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 5) (by norm_num) (by simpa using hsq)
+    exact leadT_q30s_5_720 v _
+      (leadR_quartic_point (a := 5) (B' := 720) (by norm_num) (by norm_num) h hs hv)
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 6) (by norm_num) (by simpa using hsq)
+    exact leadT_q30s_6_600 v _
+      (leadR_quartic_point (a := 6) (B' := 600) (by norm_num) (by norm_num) h hs hv)
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 10) (by norm_num) (by simpa using hsq)
+    exact leadT_q30s_10_360 v _
+      (leadR_quartic_point (a := 10) (B' := 360) (by norm_num) (by norm_num) h hs hv)
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 15) (by norm_num) (by simpa using hsq)
+    exact leadT_q30s_15_240 v _
+      (leadR_quartic_point (a := 15) (B' := 240) (by norm_num) (by norm_num) h hs hv)
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 30) (by norm_num) (by simpa using hsq)
+    exact leadT_q30s_30_120 v _
+      (leadR_quartic_point (a := 30) (B' := 120) (by norm_num) (by norm_num) h hs hv)
+  · omega
+
+/-- The congruent number curve `C_30 : y² = x³ - 900 x`. -/
+abbrev leadT_C30 : WeierstrassCurve.Affine ℚ := ⟨0, 0, 0, -900, 0⟩
+
+/-- `C_30` is the congruent number curve of `n = 30`. -/
+lemma leadT_isCong30 : leadR_IsCong leadT_C30 30 :=
+  ⟨rfl, by change (-900 : ℚ) = -30 ^ 2; norm_num, rfl, by norm_num⟩
+
+/-- The congruent number curve `C_30` is elliptic. -/
+theorem leadT_isElliptic_C30 :
+    (⟨0, 0, 0, -900, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_isElliptic rfl rfl leadT_isCong30
+
+/-- The group of rational points of the congruent number curve `C_30 : y² = x³ - 900 x` has rank
+`1`. -/
+theorem finrank_C30 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -900, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  haveI : leadT_C30.IsElliptic := leadT_isElliptic_C30
+  haveI : (leadT_C30 : WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadT_finrank_one_x leadT_isCong30 (by norm_num) (by norm_num)
+    (x₀ := (-6 : ℚ)) (y₀ := (-72 : ℚ))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    leadT_xclass30 leadT_sclass30
+
+/-- Weak BSD for the congruent number curve `C_30 : y² = x³ - 900 x`. -/
+theorem weakBSD_C30 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -900, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C30 finrank_C30
+
+end OMART
+
+namespace OMART
+
+/-! Part C70: the curve `C_70 : y² = x³ - 4900 x` has rank `1` (`70 = 2 · 5 · 7`).
+
+* `leadT_xclass70`: the `x`-coordinate of a rational point with `x ≠ 0` is, up to squares, one of
+  `1`, `-1`, `5`, `-5`, `14`, `-14`, `70`, `-70`: these are the classes of the eight points `T`,
+  `G + T`,
+  where `T` is killed by `2` and `G = (-20, -300)`. The other classes lead to rational
+  points on quartics `w² = a u⁴ - 4900 / a` without rational points, by congruences modulo
+  `5`.
+* `leadT_sclass70`: a rational number `s ≠ 0` such that `s (s² + 19600)` is a square is a square:
+  the other classes lead to rational points on quartics `w² = a u⁴ + 19600 / a` without
+  rational points, by congruences modulo `5`, `7`.
+-/
+
+open OMARK
+
+/-- The integer divisors of `70`. -/
+lemma leadT_int_dvd_70 {a : ℤ} (h : a ∣ 70) :
+    a = 1 ∨ a = -1 ∨ a = 2 ∨ a = -2 ∨ a = 5 ∨ a = -5 ∨ a = 7 ∨ a = -7 ∨ a = 10 ∨ a = -10 ∨ a = 14 ∨
+      a = -14 ∨ a = 35 ∨ a = -35 ∨ a = 70 ∨ a = -70 := by
+  have h1 : a ≤ 70 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 70 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -70 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The quartic `w² = 2 u⁴ - 2450` has no rational point: `2` and `-98` are not squares
+modulo `5`. -/
+lemma leadT_q70x_2_n2450 (u w : ℚ) : w ^ 2 ≠ 2 * u ^ 4 + (-2450) := by
+  have h := leadR_quartic_two (p := 5) (by norm_num) (A := 2) (B' := -98)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -2 u⁴ + 2450` has no rational point: `-2` and `98` are not squares
+modulo `5`. -/
+lemma leadT_q70x_n2_2450 (u w : ℚ) : w ^ 2 ≠ (-2) * u ^ 4 + 2450 := by
+  have h := leadR_quartic_two (p := 5) (by norm_num) (A := -2) (B' := 98)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 7 u⁴ - 700` has no rational point: `7` and `-28` are not squares
+modulo `5`. -/
+lemma leadT_q70x_7_n700 (u w : ℚ) : w ^ 2 ≠ 7 * u ^ 4 + (-700) := by
+  have h := leadR_quartic_two (p := 5) (by norm_num) (A := 7) (B' := -28)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -7 u⁴ + 700` has no rational point: `-7` and `28` are not squares
+modulo `5`. -/
+lemma leadT_q70x_n7_700 (u w : ℚ) : w ^ 2 ≠ (-7) * u ^ 4 + 700 := by
+  have h := leadR_quartic_two (p := 5) (by norm_num) (A := -7) (B' := 28)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 10 u⁴ - 490` has no rational point: `2 a⁴ - 98 b⁴` vanishes modulo `5`
+only for `a = b = 0`. -/
+lemma leadT_q70x_10_n490 (u w : ℚ) : w ^ 2 ≠ 10 * u ^ 4 + (-490) := by
+  have h := leadR_quartic_one (p := 5) (by norm_num) (A' := 2) (B' := -98)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -10 u⁴ + 490` has no rational point: `-2 a⁴ + 98 b⁴` vanishes modulo `5`
+only for `a = b = 0`. -/
+lemma leadT_q70x_n10_490 (u w : ℚ) : w ^ 2 ≠ (-10) * u ^ 4 + 490 := by
+  have h := leadR_quartic_one (p := 5) (by norm_num) (A' := -2) (B' := 98)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 35 u⁴ - 140` has no rational point: `7 a⁴ - 28 b⁴` vanishes modulo `5`
+only for `a = b = 0`. -/
+lemma leadT_q70x_35_n140 (u w : ℚ) : w ^ 2 ≠ 35 * u ^ 4 + (-140) := by
+  have h := leadR_quartic_one (p := 5) (by norm_num) (A' := 7) (B' := -28)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -35 u⁴ + 140` has no rational point: `-7 a⁴ + 28 b⁴` vanishes modulo `5`
+only for `a = b = 0`. -/
+lemma leadT_q70x_n35_140 (u w : ℚ) : w ^ 2 ≠ (-35) * u ^ 4 + 140 := by
+  have h := leadR_quartic_one (p := 5) (by norm_num) (A' := -7) (B' := 28)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The `x`-coordinate of a rational point of `y² = x³ - 4900 x` with `x ≠ 0` is, up to squares,
+one of `±1`, `±70`, `±x₀`, `±70 x₀`, where `x₀ = -20`. -/
+lemma leadT_xclass70 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 70 ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (70 * x) ∨ IsSquare (-(70 * x)) ∨
+      IsSquare ((-20 : ℚ) * x) ∨ IsSquare (-((-20 : ℚ) * x)) ∨
+      IsSquare (70 * (-20 : ℚ) * x) ∨ IsSquare (-(70 * (-20 : ℚ) * x)) := by
+  have h' : y ^ 2 = x * (x ^ 2 + (-4900)) := by rw [h]; ring
+  obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -4900) (x := x) (z := y)
+    (by rw [h]; push_cast; ring) hx
+  have hN : a ∣ 70 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_70 hN with
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) (by simpa using hsq)
+    exact leadT_q70x_2_n2450 v _
+      (leadR_quartic_point (a := 2) (B' := (-2450)) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (-2)) (by norm_num) (by simpa using hsq)
+    exact leadT_q70x_n2_2450 v _
+      (leadR_quartic_point (a := (-2)) (B' := 2450) (by norm_num) (by norm_num) h' hx hv)
+  · right; right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨2 * r, by linear_combination 2 ^ 2 * hr⟩
+  · right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨2 * r, by linear_combination 2 ^ 2 * hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 7) (by norm_num) (by simpa using hsq)
+    exact leadT_q70x_7_n700 v _
+      (leadR_quartic_point (a := 7) (B' := (-700)) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (-7)) (by norm_num) (by simpa using hsq)
+    exact leadT_q70x_n7_700 v _
+      (leadR_quartic_point (a := (-7)) (B' := 700) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 10) (by norm_num) (by simpa using hsq)
+    exact leadT_q70x_10_n490 v _
+      (leadR_quartic_point (a := 10) (B' := (-490)) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (-10)) (by norm_num) (by simpa using hsq)
+    exact leadT_q70x_n10_490 v _
+      (leadR_quartic_point (a := (-10)) (B' := 490) (by norm_num) (by norm_num) h' hx hv)
+  · right; right; right; right; right; right; right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨10 * r, by linear_combination 10 ^ 2 * hr⟩
+  · right; right; right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨10 * r, by linear_combination 10 ^ 2 * hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 35) (by norm_num) (by simpa using hsq)
+    exact leadT_q70x_35_n140 v _
+      (leadR_quartic_point (a := 35) (B' := (-140)) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (-35)) (by norm_num) (by simpa using hsq)
+    exact leadT_q70x_n35_140 v _
+      (leadR_quartic_point (a := (-35)) (B' := 140) (by norm_num) (by norm_num) h' hx hv)
+  · right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+
+/-- The quartic `w² = 2 u⁴ + 9800` has no rational point: `2` and `392` are not squares
+modulo `5`. -/
+lemma leadT_q70s_2_9800 (u w : ℚ) : w ^ 2 ≠ 2 * u ^ 4 + 9800 := by
+  have h := leadR_quartic_two (p := 5) (by norm_num) (A := 2) (B' := 392)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 5 u⁴ + 3920` has no rational point: `5` and `80` are not squares
+modulo `7`. -/
+lemma leadT_q70s_5_3920 (u w : ℚ) : w ^ 2 ≠ 5 * u ^ 4 + 3920 := by
+  have h := leadR_quartic_two (p := 7) (by norm_num) (A := 5) (B' := 80)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 7 u⁴ + 2800` has no rational point: `7` and `112` are not squares
+modulo `5`. -/
+lemma leadT_q70s_7_2800 (u w : ℚ) : w ^ 2 ≠ 7 * u ^ 4 + 2800 := by
+  have h := leadR_quartic_two (p := 5) (by norm_num) (A := 7) (B' := 112)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 10 u⁴ + 1960` has no rational point: `2 a⁴ + 392 b⁴` vanishes modulo `5`
+only for `a = b = 0`. -/
+lemma leadT_q70s_10_1960 (u w : ℚ) : w ^ 2 ≠ 10 * u ^ 4 + 1960 := by
+  have h := leadR_quartic_one (p := 5) (by norm_num) (A' := 2) (B' := 392)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 14 u⁴ + 1400` has no rational point: `2 a⁴ + 200 b⁴` vanishes modulo `7`
+only for `a = b = 0`. -/
+lemma leadT_q70s_14_1400 (u w : ℚ) : w ^ 2 ≠ 14 * u ^ 4 + 1400 := by
+  have h := leadR_quartic_one (p := 7) (by norm_num) (A' := 2) (B' := 200)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 35 u⁴ + 560` has no rational point: `7 a⁴ + 112 b⁴` vanishes modulo `5`
+only for `a = b = 0`. -/
+lemma leadT_q70s_35_560 (u w : ℚ) : w ^ 2 ≠ 35 * u ^ 4 + 560 := by
+  have h := leadR_quartic_one (p := 5) (by norm_num) (A' := 7) (B' := 112)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 70 u⁴ + 280` has no rational point: `10 a⁴ + 40 b⁴` vanishes modulo `7`
+only for `a = b = 0`. -/
+lemma leadT_q70s_70_280 (u w : ℚ) : w ^ 2 ≠ 70 * u ^ 4 + 280 := by
+  have h := leadR_quartic_one (p := 7) (by norm_num) (A' := 10) (B' := 40)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- A rational number `s ≠ 0` such that `s (s² + 19600)` is a square is a square. -/
+lemma leadT_sclass70 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * 70 ^ 2)) (hs : s ≠ 0) :
+    IsSquare s := by
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 19600) (by norm_num) (s := s)
+    (z := z) (by rw [h]; push_cast; ring) hs
+  have hM : a ∣ 70 :=
+    (ha.dvd_pow_iff_dvd (n := 4) (by norm_num)).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_70 hM with
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨r, by linear_combination hr⟩
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) (by simpa using hsq)
+    exact leadT_q70s_2_9800 v _
+      (leadR_quartic_point (a := 2) (B' := 9800) (by norm_num) (by norm_num) h hs hv)
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 5) (by norm_num) (by simpa using hsq)
+    exact leadT_q70s_5_3920 v _
+      (leadR_quartic_point (a := 5) (B' := 3920) (by norm_num) (by norm_num) h hs hv)
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 7) (by norm_num) (by simpa using hsq)
+    exact leadT_q70s_7_2800 v _
+      (leadR_quartic_point (a := 7) (B' := 2800) (by norm_num) (by norm_num) h hs hv)
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 10) (by norm_num) (by simpa using hsq)
+    exact leadT_q70s_10_1960 v _
+      (leadR_quartic_point (a := 10) (B' := 1960) (by norm_num) (by norm_num) h hs hv)
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 14) (by norm_num) (by simpa using hsq)
+    exact leadT_q70s_14_1400 v _
+      (leadR_quartic_point (a := 14) (B' := 1400) (by norm_num) (by norm_num) h hs hv)
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 35) (by norm_num) (by simpa using hsq)
+    exact leadT_q70s_35_560 v _
+      (leadR_quartic_point (a := 35) (B' := 560) (by norm_num) (by norm_num) h hs hv)
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 70) (by norm_num) (by simpa using hsq)
+    exact leadT_q70s_70_280 v _
+      (leadR_quartic_point (a := 70) (B' := 280) (by norm_num) (by norm_num) h hs hv)
+  · omega
+
+/-- The congruent number curve `C_70 : y² = x³ - 4900 x`. -/
+abbrev leadT_C70 : WeierstrassCurve.Affine ℚ := ⟨0, 0, 0, -4900, 0⟩
+
+/-- `C_70` is the congruent number curve of `n = 70`. -/
+lemma leadT_isCong70 : leadR_IsCong leadT_C70 70 :=
+  ⟨rfl, by change (-4900 : ℚ) = -70 ^ 2; norm_num, rfl, by norm_num⟩
+
+/-- The congruent number curve `C_70` is elliptic. -/
+theorem leadT_isElliptic_C70 :
+    (⟨0, 0, 0, -4900, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_isElliptic rfl rfl leadT_isCong70
+
+/-- The group of rational points of the congruent number curve `C_70 : y² = x³ - 4900 x` has rank
+`1`. -/
+theorem finrank_C70 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -4900, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  haveI : leadT_C70.IsElliptic := leadT_isElliptic_C70
+  haveI : (leadT_C70 : WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadT_finrank_one_x leadT_isCong70 (by norm_num) (by norm_num)
+    (x₀ := (-20 : ℚ)) (y₀ := (-300 : ℚ))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    leadT_xclass70 leadT_sclass70
+
+/-- Weak BSD for the congruent number curve `C_70 : y² = x³ - 4900 x`. -/
+theorem weakBSD_C70 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -4900, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C70 finrank_C70
+
+end OMART
+
+namespace OMART
+
+/-! Part C78: the curve `C_78 : y² = x³ - 6084 x` has rank `1` (`78 = 2 · 3 · 13`).
+
+* `leadT_xclass78`: the `x`-coordinate of a rational point with `x ≠ 0` is, up to squares, one of
+  `1`, `-1`, `3`, `-3`, `26`, `-26`, `78`, `-78`: these are the classes of the eight points `T`,
+  `G + T`,
+  where `T` is killed by `2` and `G = (-3, -135)`. The other classes lead to rational
+  points on quartics `w² = a u⁴ - 6084 / a` without rational points, by congruences modulo
+  `13`.
+* `leadT_sclass78`: a rational number `s ≠ 0` such that `s (s² + 24336)` is a square is a square:
+  the other classes lead to rational points on quartics `w² = a u⁴ + 24336 / a` without
+  rational points, by congruences modulo `3`, `13`.
+-/
+
+open OMARK
+
+/-- The integer divisors of `78`. -/
+lemma leadT_int_dvd_78 {a : ℤ} (h : a ∣ 78) :
+    a = 1 ∨ a = -1 ∨ a = 2 ∨ a = -2 ∨ a = 3 ∨ a = -3 ∨ a = 6 ∨ a = -6 ∨ a = 13 ∨ a = -13 ∨ a = 26 ∨
+      a = -26 ∨ a = 39 ∨ a = -39 ∨ a = 78 ∨ a = -78 := by
+  have h1 : a ≤ 78 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 78 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -78 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The quartic `w² = 2 u⁴ - 3042` has no rational point: `2` and `-18` are not squares
+modulo `13`. -/
+lemma leadT_q78x_2_n3042 (u w : ℚ) : w ^ 2 ≠ 2 * u ^ 4 + (-3042) := by
+  have h := leadR_quartic_two (p := 13) (by norm_num) (A := 2) (B' := -18)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -2 u⁴ + 3042` has no rational point: `-2` and `18` are not squares
+modulo `13`. -/
+lemma leadT_q78x_n2_3042 (u w : ℚ) : w ^ 2 ≠ (-2) * u ^ 4 + 3042 := by
+  have h := leadR_quartic_two (p := 13) (by norm_num) (A := -2) (B' := 18)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 6 u⁴ - 1014` has no rational point: `6` and `-6` are not squares
+modulo `13`. -/
+lemma leadT_q78x_6_n1014 (u w : ℚ) : w ^ 2 ≠ 6 * u ^ 4 + (-1014) := by
+  have h := leadR_quartic_two (p := 13) (by norm_num) (A := 6) (B' := -6)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -6 u⁴ + 1014` has no rational point: `-6` and `6` are not squares
+modulo `13`. -/
+lemma leadT_q78x_n6_1014 (u w : ℚ) : w ^ 2 ≠ (-6) * u ^ 4 + 1014 := by
+  have h := leadR_quartic_two (p := 13) (by norm_num) (A := -6) (B' := 6)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 13 u⁴ - 468` has no rational point: `1 a⁴ - 36 b⁴` vanishes modulo `13`
+only for `a = b = 0`. -/
+lemma leadT_q78x_13_n468 (u w : ℚ) : w ^ 2 ≠ 13 * u ^ 4 + (-468) := by
+  have h := leadR_quartic_one (p := 13) (by norm_num) (A' := 1) (B' := -36)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -13 u⁴ + 468` has no rational point: `-1 a⁴ + 36 b⁴` vanishes modulo `13`
+only for `a = b = 0`. -/
+lemma leadT_q78x_n13_468 (u w : ℚ) : w ^ 2 ≠ (-13) * u ^ 4 + 468 := by
+  have h := leadR_quartic_one (p := 13) (by norm_num) (A' := -1) (B' := 36)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 39 u⁴ - 156` has no rational point: `3 a⁴ - 12 b⁴` vanishes modulo `13`
+only for `a = b = 0`. -/
+lemma leadT_q78x_39_n156 (u w : ℚ) : w ^ 2 ≠ 39 * u ^ 4 + (-156) := by
+  have h := leadR_quartic_one (p := 13) (by norm_num) (A' := 3) (B' := -12)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -39 u⁴ + 156` has no rational point: `-3 a⁴ + 12 b⁴` vanishes modulo `13`
+only for `a = b = 0`. -/
+lemma leadT_q78x_n39_156 (u w : ℚ) : w ^ 2 ≠ (-39) * u ^ 4 + 156 := by
+  have h := leadR_quartic_one (p := 13) (by norm_num) (A' := -3) (B' := 12)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The `x`-coordinate of a rational point of `y² = x³ - 6084 x` with `x ≠ 0` is, up to squares,
+one of `±1`, `±78`, `±x₀`, `±78 x₀`, where `x₀ = -3`. -/
+lemma leadT_xclass78 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 78 ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (78 * x) ∨ IsSquare (-(78 * x)) ∨
+      IsSquare ((-3 : ℚ) * x) ∨ IsSquare (-((-3 : ℚ) * x)) ∨
+      IsSquare (78 * (-3 : ℚ) * x) ∨ IsSquare (-(78 * (-3 : ℚ) * x)) := by
+  have h' : y ^ 2 = x * (x ^ 2 + (-6084)) := by rw [h]; ring
+  obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -6084) (x := x) (z := y)
+    (by rw [h]; push_cast; ring) hx
+  have hN : a ∣ 78 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_78 hN with
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) (by simpa using hsq)
+    exact leadT_q78x_2_n3042 v _
+      (leadR_quartic_point (a := 2) (B' := (-3042)) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (-2)) (by norm_num) (by simpa using hsq)
+    exact leadT_q78x_n2_3042 v _
+      (leadR_quartic_point (a := (-2)) (B' := 3042) (by norm_num) (by norm_num) h' hx hv)
+  · right; right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 6) (by norm_num) (by simpa using hsq)
+    exact leadT_q78x_6_n1014 v _
+      (leadR_quartic_point (a := 6) (B' := (-1014)) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (-6)) (by norm_num) (by simpa using hsq)
+    exact leadT_q78x_n6_1014 v _
+      (leadR_quartic_point (a := (-6)) (B' := 1014) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 13) (by norm_num) (by simpa using hsq)
+    exact leadT_q78x_13_n468 v _
+      (leadR_quartic_point (a := 13) (B' := (-468)) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (-13)) (by norm_num) (by simpa using hsq)
+    exact leadT_q78x_n13_468 v _
+      (leadR_quartic_point (a := (-13)) (B' := 468) (by norm_num) (by norm_num) h' hx hv)
+  · right; right; right; right; right; right; right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨3 * r, by linear_combination 3 ^ 2 * hr⟩
+  · right; right; right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨3 * r, by linear_combination 3 ^ 2 * hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 39) (by norm_num) (by simpa using hsq)
+    exact leadT_q78x_39_n156 v _
+      (leadR_quartic_point (a := 39) (B' := (-156)) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (-39)) (by norm_num) (by simpa using hsq)
+    exact leadT_q78x_n39_156 v _
+      (leadR_quartic_point (a := (-39)) (B' := 156) (by norm_num) (by norm_num) h' hx hv)
+  · right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+
+/-- The quartic `w² = 2 u⁴ + 12168` has no rational point: `2` and `1352` are not squares
+modulo `3`. -/
+lemma leadT_q78s_2_12168 (u w : ℚ) : w ^ 2 ≠ 2 * u ^ 4 + 12168 := by
+  have h := leadR_quartic_two (p := 3) (by norm_num) (A := 2) (B' := 1352)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 3 u⁴ + 8112` has no rational point: `1 a⁴ + 2704 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q78s_3_8112 (u w : ℚ) : w ^ 2 ≠ 3 * u ^ 4 + 8112 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 1) (B' := 2704)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 6 u⁴ + 4056` has no rational point: `2 a⁴ + 1352 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q78s_6_4056 (u w : ℚ) : w ^ 2 ≠ 6 * u ^ 4 + 4056 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 2) (B' := 1352)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 13 u⁴ + 1872` has no rational point: `1 a⁴ + 144 b⁴` vanishes modulo `13`
+only for `a = b = 0`. -/
+lemma leadT_q78s_13_1872 (u w : ℚ) : w ^ 2 ≠ 13 * u ^ 4 + 1872 := by
+  have h := leadR_quartic_one (p := 13) (by norm_num) (A' := 1) (B' := 144)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 26 u⁴ + 936` has no rational point: `26` and `104` are not squares
+modulo `3`. -/
+lemma leadT_q78s_26_936 (u w : ℚ) : w ^ 2 ≠ 26 * u ^ 4 + 936 := by
+  have h := leadR_quartic_two (p := 3) (by norm_num) (A := 26) (B' := 104)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 39 u⁴ + 624` has no rational point: `13 a⁴ + 208 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q78s_39_624 (u w : ℚ) : w ^ 2 ≠ 39 * u ^ 4 + 624 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 13) (B' := 208)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 78 u⁴ + 312` has no rational point: `26 a⁴ + 104 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q78s_78_312 (u w : ℚ) : w ^ 2 ≠ 78 * u ^ 4 + 312 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 26) (B' := 104)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- A rational number `s ≠ 0` such that `s (s² + 24336)` is a square is a square. -/
+lemma leadT_sclass78 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * 78 ^ 2)) (hs : s ≠ 0) :
+    IsSquare s := by
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 24336) (by norm_num) (s := s)
+    (z := z) (by rw [h]; push_cast; ring) hs
+  have hM : a ∣ 78 :=
+    (ha.dvd_pow_iff_dvd (n := 4) (by norm_num)).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_78 hM with
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨r, by linear_combination hr⟩
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) (by simpa using hsq)
+    exact leadT_q78s_2_12168 v _
+      (leadR_quartic_point (a := 2) (B' := 12168) (by norm_num) (by norm_num) h hs hv)
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 3) (by norm_num) (by simpa using hsq)
+    exact leadT_q78s_3_8112 v _
+      (leadR_quartic_point (a := 3) (B' := 8112) (by norm_num) (by norm_num) h hs hv)
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 6) (by norm_num) (by simpa using hsq)
+    exact leadT_q78s_6_4056 v _
+      (leadR_quartic_point (a := 6) (B' := 4056) (by norm_num) (by norm_num) h hs hv)
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 13) (by norm_num) (by simpa using hsq)
+    exact leadT_q78s_13_1872 v _
+      (leadR_quartic_point (a := 13) (B' := 1872) (by norm_num) (by norm_num) h hs hv)
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 26) (by norm_num) (by simpa using hsq)
+    exact leadT_q78s_26_936 v _
+      (leadR_quartic_point (a := 26) (B' := 936) (by norm_num) (by norm_num) h hs hv)
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 39) (by norm_num) (by simpa using hsq)
+    exact leadT_q78s_39_624 v _
+      (leadR_quartic_point (a := 39) (B' := 624) (by norm_num) (by norm_num) h hs hv)
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 78) (by norm_num) (by simpa using hsq)
+    exact leadT_q78s_78_312 v _
+      (leadR_quartic_point (a := 78) (B' := 312) (by norm_num) (by norm_num) h hs hv)
+  · omega
+
+/-- The congruent number curve `C_78 : y² = x³ - 6084 x`. -/
+abbrev leadT_C78 : WeierstrassCurve.Affine ℚ := ⟨0, 0, 0, -6084, 0⟩
+
+/-- `C_78` is the congruent number curve of `n = 78`. -/
+lemma leadT_isCong78 : leadR_IsCong leadT_C78 78 :=
+  ⟨rfl, by change (-6084 : ℚ) = -78 ^ 2; norm_num, rfl, by norm_num⟩
+
+/-- The congruent number curve `C_78` is elliptic. -/
+theorem leadT_isElliptic_C78 :
+    (⟨0, 0, 0, -6084, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_isElliptic rfl rfl leadT_isCong78
+
+/-- The group of rational points of the congruent number curve `C_78 : y² = x³ - 6084 x` has rank
+`1`. -/
+theorem finrank_C78 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -6084, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  haveI : leadT_C78.IsElliptic := leadT_isElliptic_C78
+  haveI : (leadT_C78 : WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadT_finrank_one_x leadT_isCong78 (by norm_num) (by norm_num)
+    (x₀ := (-3 : ℚ)) (y₀ := (-135 : ℚ))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    leadT_xclass78 leadT_sclass78
+
+/-- Weak BSD for the congruent number curve `C_78 : y² = x³ - 6084 x`. -/
+theorem weakBSD_C78 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -6084, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C78 finrank_C78
+
+end OMART
+
+namespace OMART
+
+/-! Part C42: the curve `C_42 : y² = x³ - 1764 x` has rank `0` (`42 = 2 · 3 · 7`).
+
+Here the quartics of the descent by 2-isogeny do not bound the classes of `x` (they all have
+rational points everywhere locally), and the complete 2-descent is used: at a rational point
+with `y ≠ 0`, `x = d₁ a²`, `x - 42 = d₂ b²`, `x + 42 = d₃ c²` with squarefree integers `d₁`, `d₂`
+dividing `42`, of the same sign, and `d₃` the squarefree part of `d₁ d₂`.
+
+* `leadT_pair42_d₁_d₂`: for each `d₁` other than `±1`, `±42` and each `d₂`, there is no such point:
+  one of the three conics `d₁ a² - d₂ b² = N`, `d₁ a² - d₃ c² = -N`, `d₂ b² - d₃ c² = -2 N` has no
+  rational point, by a congruence modulo an odd prime dividing `42` (`leadT_conic`), or, for four
+  pairs, two of them have no common rational point, by a congruence modulo `16`
+  (`leadT_two_system`).
+* `leadT_xclass42`: the `x`-coordinate of a rational point with `x ≠ 0` is, up to squares, one of
+  `1`, `-1`, `42`, `-42`.
+* `leadT_sclass42`: a rational number `s ≠ 0` such that `s (s² + 7056)` is a square is a square:
+  the other classes lead to rational points on quartics `w² = a u⁴ + 7056 / a` without
+  rational points, by congruences modulo `3`, `7`.
+-/
+
+open OMARK
+
+/-- The integer divisors of `42`. -/
+lemma leadT_int_dvd_42 {a : ℤ} (h : a ∣ 42) :
+    a = 1 ∨ a = -1 ∨ a = 2 ∨ a = -2 ∨ a = 3 ∨ a = -3 ∨ a = 6 ∨ a = -6 ∨ a = 7 ∨ a = -7 ∨ a = 14 ∨
+      a = -14 ∨ a = 21 ∨ a = -21 ∨ a = 42 ∨ a = -42 := by
+  have h1 : a ≤ 42 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 42 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -42 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The positive integer divisors of `42`. -/
+lemma leadT_posdvd_42 {a : ℤ} (ha : 0 < a) (h : a ∣ 42) :
+    a = 1 ∨ a = 2 ∨ a = 3 ∨ a = 6 ∨ a = 7 ∨ a = 14 ∨ a = 21 ∨ a = 42 := by
+  have h1 : a ≤ 42 := Int.le_of_dvd (by norm_num) h
+  interval_cases a <;> omega
+
+/-- No rational point with `x = 2 a²`, `x - 42 = 1 b²`: the conic `2 a² - (1) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_2_1 (x : ℚ)
+    (h1 : IsSquare (((2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((1 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((1 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 2) (β := -1) (γ := -14)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = 2 a²`, `x - 42 = 2 b²`: the conic `2 a² - (1) c² = -42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_2_2 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((2 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 1) (g := 2) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := 2) (β := -1) (γ := 14)
+    (by decide) (by decide) (a) (c) (1)
+    (by push_cast; linear_combination (-1) * ha + hc)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = 2 a²`, `x - 42 = 3 b²`: the conic `2 a² - (3) b² = 42` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_2_3 (x : ℚ)
+    (h1 : IsSquare (((2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((3 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((3 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 7) (by norm_num) (α := 2) (β := -3) (γ := -6)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = 2 a²`, `x - 42 = 6 b²`: the conic `2 a² - (6) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_2_6 (x : ℚ)
+    (h1 : IsSquare (((2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((6 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((6 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -2) (β := -14) (γ := 2)
+    (by decide) (by decide) (3 * b) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 2 a²`, `x - 42 = 7 b²`: the conic `2 a² - (7) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_2_7 (x : ℚ)
+    (h1 : IsSquare (((2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((7 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((7 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 2) (β := -7) (γ := -14)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = 2 a²`, `x - 42 = 14 b²`: the conic `2 a² - (7) c² = -42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_2_14 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((14 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((14 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 7) (g := 2) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := 2) (β := -7) (γ := 14)
+    (by decide) (by decide) (a) (c) (1)
+    (by push_cast; linear_combination (-1) * ha + hc)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = 2 a²`, `x - 42 = 21 b²`: the conic `2 a² - (21) b² = 42` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_2_21 (x : ℚ)
+    (h1 : IsSquare (((2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((21 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((21 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 7) (by norm_num) (α := -3) (β := -6) (γ := 2)
+    (by decide) (by decide) (7 * b) (7) (a)
+    (by push_cast; linear_combination 7 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 2 a²`, `x - 42 = 42 b²`: the conic `2 a² - (42) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_2_42 (x : ℚ)
+    (h1 : IsSquare (((2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((42 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((42 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -14) (β := -14) (γ := 2)
+    (by decide) (by decide) (3 * b) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -2 a²`, `x - 42 = -1 b²`: the conic `-2 a² - (-1) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_n2_n1 (x : ℚ)
+    (h1 : IsSquare (((-2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-1 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-1 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -2) (β := 1) (γ := -14)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = -2 a²`, `x - 42 = -2 b²`: the conic `-2 a² - (1) c² = -42` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_n2_n2 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-2 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 1) (g := 2) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 7) (by norm_num) (α := -2) (β := -1) (γ := 6)
+    (by decide) (by decide) (a) (c) (1)
+    (by push_cast; linear_combination (-1) * ha + hc)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = -2 a²`, `x - 42 = -3 b²`: the conic `-2 a² - (-3) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_n2_n3 (x : ℚ)
+    (h1 : IsSquare (((-2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-3 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-3 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 1) (β := -14) (γ := -2)
+    (by decide) (by decide) (3 * b) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -2 a²`, `x - 42 = -6 b²`: the conic `-2 a² - (-6) b² = 42` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_n2_n6 (x : ℚ)
+    (h1 : IsSquare (((-2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-6 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-6 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 7) (by norm_num) (α := -2) (β := 6) (γ := -6)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = -2 a²`, `x - 42 = -7 b²`: the conic `-2 a² - (-7) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_n2_n7 (x : ℚ)
+    (h1 : IsSquare (((-2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-7 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-7 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -2) (β := 7) (γ := -14)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = -2 a²`, `x - 42 = -14 b²`: the conic `-2 a² - (-14) b² = 42` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_n2_n14 (x : ℚ)
+    (h1 : IsSquare (((-2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-14 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-14 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 7) (by norm_num) (α := 2) (β := -6) (γ := -2)
+    (by decide) (by decide) (7 * b) (7) (a)
+    (by push_cast; linear_combination 7 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -2 a²`, `x - 42 = -21 b²`: the conic `-2 a² - (-21) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_n2_n21 (x : ℚ)
+    (h1 : IsSquare (((-2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-21 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-21 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 7) (β := -14) (γ := -2)
+    (by decide) (by decide) (3 * b) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -2 a²`, `x - 42 = -42 b²`: the conic `-2 a² - (21) c² = -42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_n2_n42 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-42 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-42 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 21) (g := 2) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -7) (β := 14) (γ := -2)
+    (by decide) (by decide) (3 * c) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 3 a²`, `x - 42 = 1 b²`: the conic `3 a² - (1) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_3_1 (x : ℚ)
+    (h1 : IsSquare (((3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((1 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((1 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 1) (β := -14) (γ := -1)
+    (by decide) (by decide) (3 * a) (3) (b)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 3 a²`, `x - 42 = 2 b²`: the conic `3 a² - (2) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_3_2 (x : ℚ)
+    (h1 : IsSquare (((3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((2 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 1) (β := -14) (γ := -2)
+    (by decide) (by decide) (3 * a) (3) (b)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 3 a²`, `x - 42 = 3 b²`: the conic `3 b² - (1) c² = -84` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_3_3 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((3 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((3 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 1) (g := 3) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := 1) (β := 28) (γ := -1)
+    (by decide) (by decide) (3 * b) (3) (c)
+    (by push_cast; linear_combination 3 * ((-1) * hb + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 3 a²`, `x - 42 = 6 b²`: the conic `3 a² - (2) c² = -42` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_3_6 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((6 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((6 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 2) (g := 3) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 7) (by norm_num) (α := 3) (β := -2) (γ := 6)
+    (by decide) (by decide) (a) (c) (1)
+    (by push_cast; linear_combination (-1) * ha + hc)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = 3 a²`, `x - 42 = 7 b²`: the conic `3 a² - (7) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_3_7 (x : ℚ)
+    (h1 : IsSquare (((3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((7 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((7 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 1) (β := -14) (γ := -7)
+    (by decide) (by decide) (3 * a) (3) (b)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 3 a²`, `x - 42 = 14 b²`: the conic `3 a² - (14) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_3_14 (x : ℚ)
+    (h1 : IsSquare (((3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((14 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((14 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 1) (β := -14) (γ := -14)
+    (by decide) (by decide) (3 * a) (3) (b)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 3 a²`, `x - 42 = 21 b²`: the conic `3 a² - (21) b² = 42` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_3_21 (x : ℚ)
+    (h1 : IsSquare (((3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((21 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((21 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 7) (by norm_num) (α := -3) (β := -6) (γ := 3)
+    (by decide) (by decide) (7 * b) (7) (a)
+    (by push_cast; linear_combination 7 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 3 a²`, `x - 42 = 42 b²`: the conic `3 a² - (42) b² = 42` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_3_42 (x : ℚ)
+    (h1 : IsSquare (((3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((42 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((42 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 7) (by norm_num) (α := -6) (β := -6) (γ := 3)
+    (by decide) (by decide) (7 * b) (7) (a)
+    (by push_cast; linear_combination 7 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -3 a²`, `x - 42 = -1 b²`: the conic `-3 a² - (-1) b² = 42` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_n3_n1 (x : ℚ)
+    (h1 : IsSquare (((-3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-1 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-1 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 7) (by norm_num) (α := -3) (β := 1) (γ := -6)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = -3 a²`, `x - 42 = -2 b²`: the conic `-3 a² - (-2) b² = 42` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_n3_n2 (x : ℚ)
+    (h1 : IsSquare (((-3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-2 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 7) (by norm_num) (α := -3) (β := 2) (γ := -6)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = -3 a²`, `x - 42 = -3 b²`: the conic `-3 a² - (1) c² = -42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_n3_n3 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-3 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-3 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 1) (g := 3) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -1) (β := 14) (γ := -1)
+    (by decide) (by decide) (3 * a) (3) (c)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -3 a²`, `x - 42 = -6 b²`: the conic `-3 a² - (2) c² = -42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_n3_n6 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-6 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-6 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 2) (g := 3) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -1) (β := 14) (γ := -2)
+    (by decide) (by decide) (3 * a) (3) (c)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -3 a²`, `x - 42 = -7 b²`: the conic `-3 a² - (-7) b² = 42` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_n3_n7 (x : ℚ)
+    (h1 : IsSquare (((-3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-7 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-7 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 7) (by norm_num) (α := 1) (β := -6) (γ := -3)
+    (by decide) (by decide) (7 * b) (7) (a)
+    (by push_cast; linear_combination 7 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -3 a²`, `x - 42 = -14 b²`: the conic `-3 a² - (-14) b² = 42` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_n3_n14 (x : ℚ)
+    (h1 : IsSquare (((-3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-14 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-14 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 7) (by norm_num) (α := 2) (β := -6) (γ := -3)
+    (by decide) (by decide) (7 * b) (7) (a)
+    (by push_cast; linear_combination 7 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -3 a²`, `x - 42 = -21 b²`: the conic `-3 a² - (7) c² = -42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_n3_n21 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-21 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-21 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 7) (g := 3) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -1) (β := 14) (γ := -7)
+    (by decide) (by decide) (3 * a) (3) (c)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -3 a²`, `x - 42 = -42 b²`: the conic `-3 a² - (14) c² = -42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_n3_n42 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-42 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-42 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 14) (g := 3) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -1) (β := 14) (γ := -14)
+    (by decide) (by decide) (3 * a) (3) (c)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 6 a²`, `x - 42 = 1 b²`: the conic `6 a² - (1) b² = 42` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_6_1 (x : ℚ)
+    (h1 : IsSquare (((6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((1 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((1 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 7) (by norm_num) (α := 6) (β := -1) (γ := -6)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = 6 a²`, `x - 42 = 2 b²`: the conic `6 a² - (2) b² = 42` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_6_2 (x : ℚ)
+    (h1 : IsSquare (((6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((2 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 7) (by norm_num) (α := 6) (β := -2) (γ := -6)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = 6 a²`, `x - 42 = 3 b²`: the conic `6 a² - (2) c² = -42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_6_3 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((3 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((3 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 2) (g := 3) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := 2) (β := 14) (γ := -2)
+    (by decide) (by decide) (3 * a) (3) (c)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 6 a²`, `x - 42 = 6 b²`: the conic `6 a² - (1) c² = -42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_6_6 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((6 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((6 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 1) (g := 6) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := 2) (β := 14) (γ := -1)
+    (by decide) (by decide) (3 * a) (3) (c)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 6 a²`, `x - 42 = 7 b²`: the conic `7 b² - (42) c² = -84` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_6_7 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((7 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((7 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 42) (g := 1) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -14) (β := 28) (γ := 7)
+    (by decide) (by decide) (3 * c) (3) (b)
+    (by push_cast; linear_combination 3 * ((-1) * hb + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 6 a²`, `x - 42 = 14 b²`, `x + 42 = 21 c²`: two conics in
+the variable `a` without a common rational point, by a congruence modulo `16`. -/
+lemma leadT_pair42_6_14 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((14 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((14 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 21) (g := 2) h hy ha hb (by norm_num)
+  exact leadT_two_system (α := 84) (β := -588) (γ := 126) (δ := 882) (by decide)
+    a (14 * b) (21 * c)
+    (by push_cast; linear_combination (-14) * hb + 14 * ha)
+    (by push_cast; linear_combination (-21) * hc + 21 * ha)
+
+/-- No rational point with `x = 6 a²`, `x - 42 = 21 b²`: the conic `6 a² - (21) b² = 42` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_6_21 (x : ℚ)
+    (h1 : IsSquare (((6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((21 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((21 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 7) (by norm_num) (α := -3) (β := -6) (γ := 6)
+    (by decide) (by decide) (7 * b) (7) (a)
+    (by push_cast; linear_combination 7 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 6 a²`, `x - 42 = 42 b²`: the conic `6 a² - (42) b² = 42` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_6_42 (x : ℚ)
+    (h1 : IsSquare (((6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((42 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((42 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 7) (by norm_num) (α := -6) (β := -6) (γ := 6)
+    (by decide) (by decide) (7 * b) (7) (a)
+    (by push_cast; linear_combination 7 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -6 a²`, `x - 42 = -1 b²`: the conic `-6 a² - (-1) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_n6_n1 (x : ℚ)
+    (h1 : IsSquare (((-6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-1 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-1 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -2) (β := -14) (γ := 1)
+    (by decide) (by decide) (3 * a) (3) (b)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -6 a²`, `x - 42 = -2 b²`: the conic `-6 a² - (-2) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_n6_n2 (x : ℚ)
+    (h1 : IsSquare (((-6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-2 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -2) (β := -14) (γ := 2)
+    (by decide) (by decide) (3 * a) (3) (b)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -6 a²`, `x - 42 = -3 b²`, `x + 42 = 2 c²`: two conics in
+the variable `a` without a common rational point, by a congruence modulo `16`. -/
+lemma leadT_pair42_n6_n3 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-3 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-3 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 2) (g := 3) h hy ha hb (by norm_num)
+  exact leadT_two_system (α := 18) (β := 126) (γ := -12) (δ := 84) (by decide)
+    a ((-3) * b) (2 * c)
+    (by push_cast; linear_combination (3) * hb + (-3) * ha)
+    (by push_cast; linear_combination (-2) * hc + 2 * ha)
+
+/-- No rational point with `x = -6 a²`, `x - 42 = -6 b²`: the conic `-6 b² - (1) c² = -84` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_n6_n6 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-6 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-6 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 1) (g := 6) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -2) (β := 28) (γ := -1)
+    (by decide) (by decide) (3 * b) (3) (c)
+    (by push_cast; linear_combination 3 * ((-1) * hb + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -6 a²`, `x - 42 = -7 b²`: the conic `-6 a² - (-7) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_n6_n7 (x : ℚ)
+    (h1 : IsSquare (((-6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-7 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-7 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -2) (β := -14) (γ := 7)
+    (by decide) (by decide) (3 * a) (3) (b)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -6 a²`, `x - 42 = -14 b²`: the conic `-6 a² - (-14) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_n6_n14 (x : ℚ)
+    (h1 : IsSquare (((-6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-14 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-14 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -2) (β := -14) (γ := 14)
+    (by decide) (by decide) (3 * a) (3) (b)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -6 a²`, `x - 42 = -21 b²`: the conic `-6 a² - (14) c² = -42` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_n6_n21 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-21 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-21 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 14) (g := 3) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 7) (by norm_num) (α := -2) (β := 6) (γ := -6)
+    (by decide) (by decide) (7 * c) (7) (a)
+    (by push_cast; linear_combination 7 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -6 a²`, `x - 42 = -42 b²`: the conic `-42 b² - (7) c² = -84` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_n6_n42 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-42 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-42 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 7) (g := 6) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -14) (β := 28) (γ := -7)
+    (by decide) (by decide) (3 * b) (3) (c)
+    (by push_cast; linear_combination 3 * ((-1) * hb + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 7 a²`, `x - 42 = 1 b²`: the conic `7 a² - (1) b² = 42` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_7_1 (x : ℚ)
+    (h1 : IsSquare (((7 : ℤ) : ℚ) * x)) (h2 : IsSquare (((1 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((7 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((1 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 7) (by norm_num) (α := 1) (β := -6) (γ := -1)
+    (by decide) (by decide) (7 * a) (7) (b)
+    (by push_cast; linear_combination 7 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 7 a²`, `x - 42 = 2 b²`: the conic `7 a² - (2) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_7_2 (x : ℚ)
+    (h1 : IsSquare (((7 : ℤ) : ℚ) * x)) (h2 : IsSquare (((2 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((7 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 7) (β := -2) (γ := -14)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = 7 a²`, `x - 42 = 3 b²`: the conic `7 a² - (3) b² = 42` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_7_3 (x : ℚ)
+    (h1 : IsSquare (((7 : ℤ) : ℚ) * x)) (h2 : IsSquare (((3 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((7 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((3 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 7) (by norm_num) (α := 1) (β := -6) (γ := -3)
+    (by decide) (by decide) (7 * a) (7) (b)
+    (by push_cast; linear_combination 7 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 7 a²`, `x - 42 = 6 b²`: the conic `7 a² - (6) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_7_6 (x : ℚ)
+    (h1 : IsSquare (((7 : ℤ) : ℚ) * x)) (h2 : IsSquare (((6 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((7 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((6 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -2) (β := -14) (γ := 7)
+    (by decide) (by decide) (3 * b) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 7 a²`, `x - 42 = 7 b²`, `x + 42 = 1 c²`: two conics in
+the variable `a` without a common rational point, by a congruence modulo `16`. -/
+lemma leadT_pair42_7_7 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((7 : ℤ) : ℚ) * x)) (h2 : IsSquare (((7 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((7 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((7 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 1) (g := 7) h hy ha hb (by norm_num)
+  exact leadT_two_system (α := 49) (β := -294) (γ := 7) (δ := 42) (by decide)
+    a (7 * b) (1 * c)
+    (by push_cast; linear_combination (-7) * hb + 7 * ha)
+    (by push_cast; linear_combination (-1) * hc + 1 * ha)
+
+/-- No rational point with `x = 7 a²`, `x - 42 = 14 b²`: the conic `7 a² - (14) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_7_14 (x : ℚ)
+    (h1 : IsSquare (((7 : ℤ) : ℚ) * x)) (h2 : IsSquare (((14 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((7 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((14 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 7) (β := -14) (γ := -14)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = 7 a²`, `x - 42 = 21 b²`: the conic `7 a² - (3) c² = -42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_7_21 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((7 : ℤ) : ℚ) * x)) (h2 : IsSquare (((21 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((7 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((21 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 3) (g := 7) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -1) (β := 14) (γ := 7)
+    (by decide) (by decide) (3 * c) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 7 a²`, `x - 42 = 42 b²`: the conic `7 a² - (42) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_7_42 (x : ℚ)
+    (h1 : IsSquare (((7 : ℤ) : ℚ) * x)) (h2 : IsSquare (((42 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((7 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((42 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -14) (β := -14) (γ := 7)
+    (by decide) (by decide) (3 * b) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -7 a²`, `x - 42 = -1 b²`: the conic `-7 a² - (7) c² = -42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_n7_n1 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-7 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-1 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-7 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-1 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 7) (g := 1) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -7) (β := -7) (γ := 14)
+    (by decide) (by decide) (a) (c) (1)
+    (by push_cast; linear_combination (-1) * ha + hc)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = -7 a²`, `x - 42 = -2 b²`: the conic `-7 a² - (-2) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_n7_n2 (x : ℚ)
+    (h1 : IsSquare (((-7 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-2 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-7 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -7) (β := 2) (γ := -14)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = -7 a²`, `x - 42 = -3 b²`: the conic `-7 a² - (-3) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_n7_n3 (x : ℚ)
+    (h1 : IsSquare (((-7 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-3 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-7 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-3 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 1) (β := -14) (γ := -7)
+    (by decide) (by decide) (3 * b) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -7 a²`, `x - 42 = -6 b²`, `x + 42 = 42 c²`: two conics in
+the variable `a` without a common rational point, by a congruence modulo `16`. -/
+lemma leadT_pair42_n7_n6 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-7 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-6 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-7 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-6 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 42) (g := 1) h hy ha hb (by norm_num)
+  exact leadT_two_system (α := 42) (β := 252) (γ := -294) (δ := 1764) (by decide)
+    a ((-6) * b) (42 * c)
+    (by push_cast; linear_combination (6) * hb + (-6) * ha)
+    (by push_cast; linear_combination (-42) * hc + 42 * ha)
+
+/-- No rational point with `x = -7 a²`, `x - 42 = -7 b²`: the conic `-7 a² - (1) c² = -42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_n7_n7 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-7 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-7 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-7 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-7 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 1) (g := 7) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -7) (β := -1) (γ := 14)
+    (by decide) (by decide) (a) (c) (1)
+    (by push_cast; linear_combination (-1) * ha + hc)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = -7 a²`, `x - 42 = -14 b²`: the conic `-7 a² - (-14) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_n7_n14 (x : ℚ)
+    (h1 : IsSquare (((-7 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-14 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-7 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-14 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -7) (β := 14) (γ := -14)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = -7 a²`, `x - 42 = -21 b²`: the conic `-7 a² - (-21) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_n7_n21 (x : ℚ)
+    (h1 : IsSquare (((-7 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-21 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-7 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-21 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 7) (β := -14) (γ := -7)
+    (by decide) (by decide) (3 * b) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -7 a²`, `x - 42 = -42 b²`: the conic `-7 a² - (6) c² = -42` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_n7_n42 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-7 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-42 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-7 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-42 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 6) (g := 7) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 7) (by norm_num) (α := -1) (β := 6) (γ := -6)
+    (by decide) (by decide) (7 * a) (7) (c)
+    (by push_cast; linear_combination 7 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 14 a²`, `x - 42 = 1 b²`: the conic `14 a² - (1) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_14_1 (x : ℚ)
+    (h1 : IsSquare (((14 : ℤ) : ℚ) * x)) (h2 : IsSquare (((1 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((14 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((1 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 14) (β := -1) (γ := -14)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = 14 a²`, `x - 42 = 2 b²`: the conic `14 a² - (2) b² = 42` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_14_2 (x : ℚ)
+    (h1 : IsSquare (((14 : ℤ) : ℚ) * x)) (h2 : IsSquare (((2 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((14 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 7) (by norm_num) (α := 2) (β := -6) (γ := -2)
+    (by decide) (by decide) (7 * a) (7) (b)
+    (by push_cast; linear_combination 7 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 14 a²`, `x - 42 = 3 b²`: the conic `14 a² - (3) b² = 42` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_14_3 (x : ℚ)
+    (h1 : IsSquare (((14 : ℤ) : ℚ) * x)) (h2 : IsSquare (((3 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((14 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((3 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 7) (by norm_num) (α := 2) (β := -6) (γ := -3)
+    (by decide) (by decide) (7 * a) (7) (b)
+    (by push_cast; linear_combination 7 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 14 a²`, `x - 42 = 6 b²`: the conic `14 a² - (6) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_14_6 (x : ℚ)
+    (h1 : IsSquare (((14 : ℤ) : ℚ) * x)) (h2 : IsSquare (((6 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((14 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((6 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -2) (β := -14) (γ := 14)
+    (by decide) (by decide) (3 * b) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 14 a²`, `x - 42 = 7 b²`: the conic `14 a² - (7) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_14_7 (x : ℚ)
+    (h1 : IsSquare (((14 : ℤ) : ℚ) * x)) (h2 : IsSquare (((7 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((14 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((7 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 14) (β := -7) (γ := -14)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = 14 a²`, `x - 42 = 14 b²`: the conic `14 a² - (1) c² = -42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_14_14 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((14 : ℤ) : ℚ) * x)) (h2 : IsSquare (((14 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((14 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((14 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 1) (g := 14) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := 14) (β := -1) (γ := 14)
+    (by decide) (by decide) (a) (c) (1)
+    (by push_cast; linear_combination (-1) * ha + hc)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = 14 a²`, `x - 42 = 21 b²`: the conic `21 b² - (6) c² = -84` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_14_21 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((14 : ℤ) : ℚ) * x)) (h2 : IsSquare (((21 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((14 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((21 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 6) (g := 7) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 7) (by norm_num) (α := 3) (β := 12) (γ := -6)
+    (by decide) (by decide) (7 * b) (7) (c)
+    (by push_cast; linear_combination 7 * ((-1) * hb + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 14 a²`, `x - 42 = 42 b²`: the conic `14 a² - (42) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_14_42 (x : ℚ)
+    (h1 : IsSquare (((14 : ℤ) : ℚ) * x)) (h2 : IsSquare (((42 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((14 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((42 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -14) (β := -14) (γ := 14)
+    (by decide) (by decide) (3 * b) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -14 a²`, `x - 42 = -1 b²`: the conic `-14 a² - (-1) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_n14_n1 (x : ℚ)
+    (h1 : IsSquare (((-14 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-1 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-14 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-1 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -14) (β := 1) (γ := -14)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = -14 a²`, `x - 42 = -2 b²`: the conic `-2 b² - (7) c² = -84` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_n14_n2 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-14 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-2 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-14 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 7) (g := 2) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 7) (by norm_num) (α := -1) (β := 12) (γ := -2)
+    (by decide) (by decide) (7 * c) (7) (b)
+    (by push_cast; linear_combination 7 * ((-1) * hb + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -14 a²`, `x - 42 = -3 b²`: the conic `-14 a² - (-3) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_n14_n3 (x : ℚ)
+    (h1 : IsSquare (((-14 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-3 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-14 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-3 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 1) (β := -14) (γ := -14)
+    (by decide) (by decide) (3 * b) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -14 a²`, `x - 42 = -6 b²`: the conic `-14 a² - (21) c² = -42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_n14_n6 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-14 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-6 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-14 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-6 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 21) (g := 2) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -7) (β := 14) (γ := -14)
+    (by decide) (by decide) (3 * c) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -14 a²`, `x - 42 = -7 b²`: the conic `-14 a² - (-7) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_n14_n7 (x : ℚ)
+    (h1 : IsSquare (((-14 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-7 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-14 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-7 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -14) (β := 7) (γ := -14)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = -14 a²`, `x - 42 = -14 b²`: the conic `-14 a² - (1) c² = -42` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_n14_n14 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-14 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-14 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-14 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-14 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 1) (g := 14) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 7) (by norm_num) (α := -2) (β := 6) (γ := -1)
+    (by decide) (by decide) (7 * a) (7) (c)
+    (by push_cast; linear_combination 7 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -14 a²`, `x - 42 = -21 b²`: the conic `-14 a² - (-21) b² = 42` has
+no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_n14_n21 (x : ℚ)
+    (h1 : IsSquare (((-14 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-21 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-14 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-21 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 7) (β := -14) (γ := -14)
+    (by decide) (by decide) (3 * b) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -14 a²`, `x - 42 = -42 b²`: the conic `-14 a² - (3) c² = -42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_n14_n42 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-14 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-42 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-14 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-42 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 3) (g := 14) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -1) (β := 14) (γ := -14)
+    (by decide) (by decide) (3 * c) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 21 a²`, `x - 42 = 1 b²`: the conic `21 a² - (1) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_21_1 (x : ℚ)
+    (h1 : IsSquare (((21 : ℤ) : ℚ) * x)) (h2 : IsSquare (((1 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((21 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((1 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 7) (β := -14) (γ := -1)
+    (by decide) (by decide) (3 * a) (3) (b)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 21 a²`, `x - 42 = 2 b²`: the conic `21 a² - (2) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_21_2 (x : ℚ)
+    (h1 : IsSquare (((21 : ℤ) : ℚ) * x)) (h2 : IsSquare (((2 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((21 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 7) (β := -14) (γ := -2)
+    (by decide) (by decide) (3 * a) (3) (b)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 21 a²`, `x - 42 = 3 b²`: the conic `3 b² - (7) c² = -84` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_21_3 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((21 : ℤ) : ℚ) * x)) (h2 : IsSquare (((3 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((21 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((3 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 7) (g := 3) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := 1) (β := 28) (γ := -7)
+    (by decide) (by decide) (3 * b) (3) (c)
+    (by push_cast; linear_combination 3 * ((-1) * hb + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 21 a²`, `x - 42 = 6 b²`: the conic `6 b² - (14) c² = -84` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_21_6 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((21 : ℤ) : ℚ) * x)) (h2 : IsSquare (((6 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((21 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((6 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 14) (g := 3) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 7) (by norm_num) (α := -2) (β := 12) (γ := 6)
+    (by decide) (by decide) (7 * c) (7) (b)
+    (by push_cast; linear_combination 7 * ((-1) * hb + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 21 a²`, `x - 42 = 7 b²`: the conic `21 a² - (7) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_21_7 (x : ℚ)
+    (h1 : IsSquare (((21 : ℤ) : ℚ) * x)) (h2 : IsSquare (((7 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((21 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((7 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 7) (β := -14) (γ := -7)
+    (by decide) (by decide) (3 * a) (3) (b)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 21 a²`, `x - 42 = 14 b²`: the conic `21 a² - (14) b² = 42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_21_14 (x : ℚ)
+    (h1 : IsSquare (((21 : ℤ) : ℚ) * x)) (h2 : IsSquare (((14 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((21 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((14 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 7) (β := -14) (γ := -14)
+    (by decide) (by decide) (3 * a) (3) (b)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 21 a²`, `x - 42 = 21 b²`: the conic `21 b² - (1) c² = -84` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_21_21 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((21 : ℤ) : ℚ) * x)) (h2 : IsSquare (((21 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((21 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((21 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 1) (g := 21) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := 7) (β := 28) (γ := -1)
+    (by decide) (by decide) (3 * b) (3) (c)
+    (by push_cast; linear_combination 3 * ((-1) * hb + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 21 a²`, `x - 42 = 42 b²`: the conic `21 a² - (2) c² = -42` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_21_42 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((21 : ℤ) : ℚ) * x)) (h2 : IsSquare (((42 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((21 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((42 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 2) (g := 21) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 7) (by norm_num) (α := 3) (β := 6) (γ := -2)
+    (by decide) (by decide) (7 * a) (7) (c)
+    (by push_cast; linear_combination 7 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -21 a²`, `x - 42 = -1 b²`: the conic `-21 a² - (-1) b² = 42` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_n21_n1 (x : ℚ)
+    (h1 : IsSquare (((-21 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-1 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-21 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-1 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 7) (by norm_num) (α := -3) (β := -6) (γ := 1)
+    (by decide) (by decide) (7 * a) (7) (b)
+    (by push_cast; linear_combination 7 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -21 a²`, `x - 42 = -2 b²`: the conic `-21 a² - (-2) b² = 42` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_n21_n2 (x : ℚ)
+    (h1 : IsSquare (((-21 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-2 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-21 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 7) (by norm_num) (α := -3) (β := -6) (γ := 2)
+    (by decide) (by decide) (7 * a) (7) (b)
+    (by push_cast; linear_combination 7 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -21 a²`, `x - 42 = -3 b²`: the conic `-21 a² - (-3) b² = 42` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_n21_n3 (x : ℚ)
+    (h1 : IsSquare (((-21 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-3 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-21 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-3 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 7) (by norm_num) (α := -3) (β := -6) (γ := 3)
+    (by decide) (by decide) (7 * a) (7) (b)
+    (by push_cast; linear_combination 7 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -21 a²`, `x - 42 = -6 b²`: the conic `-21 a² - (-6) b² = 42` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_n21_n6 (x : ℚ)
+    (h1 : IsSquare (((-21 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-6 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-21 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-6 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 7) (by norm_num) (α := -3) (β := -6) (γ := 6)
+    (by decide) (by decide) (7 * a) (7) (b)
+    (by push_cast; linear_combination 7 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -21 a²`, `x - 42 = -7 b²`: the conic `-7 b² - (3) c² = -84` has no
+rational point, by a congruence modulo `7`. -/
+lemma leadT_pair42_n21_n7 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-21 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-7 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-21 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-7 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 3) (g := 7) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 7) (by norm_num) (α := -1) (β := 12) (γ := -3)
+    (by decide) (by decide) (7 * b) (7) (c)
+    (by push_cast; linear_combination 7 * ((-1) * hb + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -21 a²`, `x - 42 = -14 b²`: the conic `-14 b² - (6) c² = -84` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_n21_n14 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-21 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-14 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-21 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-14 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 6) (g := 7) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -2) (β := 28) (γ := -14)
+    (by decide) (by decide) (3 * c) (3) (b)
+    (by push_cast; linear_combination 3 * ((-1) * hb + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -21 a²`, `x - 42 = -21 b²`: the conic `-21 a² - (1) c² = -42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_n21_n21 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-21 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-21 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-21 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-21 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 1) (g := 21) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -7) (β := 14) (γ := -1)
+    (by decide) (by decide) (3 * a) (3) (c)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -21 a²`, `x - 42 = -42 b²`: the conic `-21 a² - (2) c² = -42` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair42_n21_n42 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-21 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-42 : ℤ) : ℚ) * (x - 42))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-21 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-42 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 2) (g := 21) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -7) (β := 14) (γ := -2)
+    (by decide) (by decide) (3 * a) (3) (c)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- The `x`-coordinate of a rational point of `y² = x³ - 1764 x` with `x ≠ 0` is, up to squares,
+one of `1`, `-1`, `42`, `-42`. -/
+lemma leadT_xclass42 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 42 ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (42 * x) ∨ IsSquare (-(42 * x)) := by
+  by_cases hy : y = 0
+  · have h0 : x * ((x - 42) * (x + 42)) = 0 := by
+      rw [hy] at h
+      linear_combination -h
+    rcases mul_eq_zero.mp h0 with h1 | h1
+    · exact absurd h1 hx
+    · rcases mul_eq_zero.mp h1 with h2 | h2
+      · right; right; left
+        exact ⟨42, by linear_combination 42 * h2⟩
+      · right; right; right
+        exact ⟨42, by linear_combination (-42) * h2⟩
+  · have hxN : x - 42 ≠ 0 := by
+      intro h0
+      refine hy (pow_eq_zero_iff two_ne_zero |>.mp ?_)
+      rw [h]
+      linear_combination (x * (x + 42)) * h0
+    obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -1764) (x := x) (z := y)
+      (by rw [h]; push_cast; ring) hx
+    have hN : a ∣ 42 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+    obtain ⟨b, hb, hbdvd, hbsq⟩ := leadT_rat_class (α := 1) (β := 3528) (γ := 126)
+      (q := x - 42) (z := y) (by rw [h]; push_cast; ring) hxN
+    have hbN : b ∣ 42 :=
+      (hb.dvd_pow_iff_dvd (n := 3) (by norm_num)).mp (hbdvd.trans (by norm_num))
+    have hsgn := leadT_sign (N := 42) (by norm_num) h hy ha.ne_zero hb.ne_zero hsq hbsq
+    rcases leadT_int_dvd_42 hN with
+      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · left
+      obtain ⟨r, hr⟩ := hsq
+      push_cast at hr
+      exact ⟨r, by linear_combination hr⟩
+    · right; left
+      obtain ⟨r, hr⟩ := hsq
+      push_cast at hr
+      exact ⟨r, by linear_combination hr⟩
+    · exfalso
+      have hbpos : 0 < b := by omega
+      rcases leadT_posdvd_42 hbpos hbN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      · exact leadT_pair42_2_1 x hsq hbsq
+      · exact leadT_pair42_2_2 x y h hy hsq hbsq
+      · exact leadT_pair42_2_3 x hsq hbsq
+      · exact leadT_pair42_2_6 x hsq hbsq
+      · exact leadT_pair42_2_7 x hsq hbsq
+      · exact leadT_pair42_2_14 x y h hy hsq hbsq
+      · exact leadT_pair42_2_21 x hsq hbsq
+      · exact leadT_pair42_2_42 x hsq hbsq
+    · exfalso
+      have hbneg : 0 < -b := by omega
+      rcases leadT_posdvd_42 hbneg ((neg_dvd).mpr hbN) with
+        hb' | hb' | hb' | hb' | hb' | hb' | hb' | hb'
+      · obtain rfl : b = -1 := by omega
+        exact leadT_pair42_n2_n1 x hsq hbsq
+      · obtain rfl : b = -2 := by omega
+        exact leadT_pair42_n2_n2 x y h hy hsq hbsq
+      · obtain rfl : b = -3 := by omega
+        exact leadT_pair42_n2_n3 x hsq hbsq
+      · obtain rfl : b = -6 := by omega
+        exact leadT_pair42_n2_n6 x hsq hbsq
+      · obtain rfl : b = -7 := by omega
+        exact leadT_pair42_n2_n7 x hsq hbsq
+      · obtain rfl : b = -14 := by omega
+        exact leadT_pair42_n2_n14 x hsq hbsq
+      · obtain rfl : b = -21 := by omega
+        exact leadT_pair42_n2_n21 x hsq hbsq
+      · obtain rfl : b = -42 := by omega
+        exact leadT_pair42_n2_n42 x y h hy hsq hbsq
+    · exfalso
+      have hbpos : 0 < b := by omega
+      rcases leadT_posdvd_42 hbpos hbN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      · exact leadT_pair42_3_1 x hsq hbsq
+      · exact leadT_pair42_3_2 x hsq hbsq
+      · exact leadT_pair42_3_3 x y h hy hsq hbsq
+      · exact leadT_pair42_3_6 x y h hy hsq hbsq
+      · exact leadT_pair42_3_7 x hsq hbsq
+      · exact leadT_pair42_3_14 x hsq hbsq
+      · exact leadT_pair42_3_21 x hsq hbsq
+      · exact leadT_pair42_3_42 x hsq hbsq
+    · exfalso
+      have hbneg : 0 < -b := by omega
+      rcases leadT_posdvd_42 hbneg ((neg_dvd).mpr hbN) with
+        hb' | hb' | hb' | hb' | hb' | hb' | hb' | hb'
+      · obtain rfl : b = -1 := by omega
+        exact leadT_pair42_n3_n1 x hsq hbsq
+      · obtain rfl : b = -2 := by omega
+        exact leadT_pair42_n3_n2 x hsq hbsq
+      · obtain rfl : b = -3 := by omega
+        exact leadT_pair42_n3_n3 x y h hy hsq hbsq
+      · obtain rfl : b = -6 := by omega
+        exact leadT_pair42_n3_n6 x y h hy hsq hbsq
+      · obtain rfl : b = -7 := by omega
+        exact leadT_pair42_n3_n7 x hsq hbsq
+      · obtain rfl : b = -14 := by omega
+        exact leadT_pair42_n3_n14 x hsq hbsq
+      · obtain rfl : b = -21 := by omega
+        exact leadT_pair42_n3_n21 x y h hy hsq hbsq
+      · obtain rfl : b = -42 := by omega
+        exact leadT_pair42_n3_n42 x y h hy hsq hbsq
+    · exfalso
+      have hbpos : 0 < b := by omega
+      rcases leadT_posdvd_42 hbpos hbN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      · exact leadT_pair42_6_1 x hsq hbsq
+      · exact leadT_pair42_6_2 x hsq hbsq
+      · exact leadT_pair42_6_3 x y h hy hsq hbsq
+      · exact leadT_pair42_6_6 x y h hy hsq hbsq
+      · exact leadT_pair42_6_7 x y h hy hsq hbsq
+      · exact leadT_pair42_6_14 x y h hy hsq hbsq
+      · exact leadT_pair42_6_21 x hsq hbsq
+      · exact leadT_pair42_6_42 x hsq hbsq
+    · exfalso
+      have hbneg : 0 < -b := by omega
+      rcases leadT_posdvd_42 hbneg ((neg_dvd).mpr hbN) with
+        hb' | hb' | hb' | hb' | hb' | hb' | hb' | hb'
+      · obtain rfl : b = -1 := by omega
+        exact leadT_pair42_n6_n1 x hsq hbsq
+      · obtain rfl : b = -2 := by omega
+        exact leadT_pair42_n6_n2 x hsq hbsq
+      · obtain rfl : b = -3 := by omega
+        exact leadT_pair42_n6_n3 x y h hy hsq hbsq
+      · obtain rfl : b = -6 := by omega
+        exact leadT_pair42_n6_n6 x y h hy hsq hbsq
+      · obtain rfl : b = -7 := by omega
+        exact leadT_pair42_n6_n7 x hsq hbsq
+      · obtain rfl : b = -14 := by omega
+        exact leadT_pair42_n6_n14 x hsq hbsq
+      · obtain rfl : b = -21 := by omega
+        exact leadT_pair42_n6_n21 x y h hy hsq hbsq
+      · obtain rfl : b = -42 := by omega
+        exact leadT_pair42_n6_n42 x y h hy hsq hbsq
+    · exfalso
+      have hbpos : 0 < b := by omega
+      rcases leadT_posdvd_42 hbpos hbN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      · exact leadT_pair42_7_1 x hsq hbsq
+      · exact leadT_pair42_7_2 x hsq hbsq
+      · exact leadT_pair42_7_3 x hsq hbsq
+      · exact leadT_pair42_7_6 x hsq hbsq
+      · exact leadT_pair42_7_7 x y h hy hsq hbsq
+      · exact leadT_pair42_7_14 x hsq hbsq
+      · exact leadT_pair42_7_21 x y h hy hsq hbsq
+      · exact leadT_pair42_7_42 x hsq hbsq
+    · exfalso
+      have hbneg : 0 < -b := by omega
+      rcases leadT_posdvd_42 hbneg ((neg_dvd).mpr hbN) with
+        hb' | hb' | hb' | hb' | hb' | hb' | hb' | hb'
+      · obtain rfl : b = -1 := by omega
+        exact leadT_pair42_n7_n1 x y h hy hsq hbsq
+      · obtain rfl : b = -2 := by omega
+        exact leadT_pair42_n7_n2 x hsq hbsq
+      · obtain rfl : b = -3 := by omega
+        exact leadT_pair42_n7_n3 x hsq hbsq
+      · obtain rfl : b = -6 := by omega
+        exact leadT_pair42_n7_n6 x y h hy hsq hbsq
+      · obtain rfl : b = -7 := by omega
+        exact leadT_pair42_n7_n7 x y h hy hsq hbsq
+      · obtain rfl : b = -14 := by omega
+        exact leadT_pair42_n7_n14 x hsq hbsq
+      · obtain rfl : b = -21 := by omega
+        exact leadT_pair42_n7_n21 x hsq hbsq
+      · obtain rfl : b = -42 := by omega
+        exact leadT_pair42_n7_n42 x y h hy hsq hbsq
+    · exfalso
+      have hbpos : 0 < b := by omega
+      rcases leadT_posdvd_42 hbpos hbN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      · exact leadT_pair42_14_1 x hsq hbsq
+      · exact leadT_pair42_14_2 x hsq hbsq
+      · exact leadT_pair42_14_3 x hsq hbsq
+      · exact leadT_pair42_14_6 x hsq hbsq
+      · exact leadT_pair42_14_7 x hsq hbsq
+      · exact leadT_pair42_14_14 x y h hy hsq hbsq
+      · exact leadT_pair42_14_21 x y h hy hsq hbsq
+      · exact leadT_pair42_14_42 x hsq hbsq
+    · exfalso
+      have hbneg : 0 < -b := by omega
+      rcases leadT_posdvd_42 hbneg ((neg_dvd).mpr hbN) with
+        hb' | hb' | hb' | hb' | hb' | hb' | hb' | hb'
+      · obtain rfl : b = -1 := by omega
+        exact leadT_pair42_n14_n1 x hsq hbsq
+      · obtain rfl : b = -2 := by omega
+        exact leadT_pair42_n14_n2 x y h hy hsq hbsq
+      · obtain rfl : b = -3 := by omega
+        exact leadT_pair42_n14_n3 x hsq hbsq
+      · obtain rfl : b = -6 := by omega
+        exact leadT_pair42_n14_n6 x y h hy hsq hbsq
+      · obtain rfl : b = -7 := by omega
+        exact leadT_pair42_n14_n7 x hsq hbsq
+      · obtain rfl : b = -14 := by omega
+        exact leadT_pair42_n14_n14 x y h hy hsq hbsq
+      · obtain rfl : b = -21 := by omega
+        exact leadT_pair42_n14_n21 x hsq hbsq
+      · obtain rfl : b = -42 := by omega
+        exact leadT_pair42_n14_n42 x y h hy hsq hbsq
+    · exfalso
+      have hbpos : 0 < b := by omega
+      rcases leadT_posdvd_42 hbpos hbN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      · exact leadT_pair42_21_1 x hsq hbsq
+      · exact leadT_pair42_21_2 x hsq hbsq
+      · exact leadT_pair42_21_3 x y h hy hsq hbsq
+      · exact leadT_pair42_21_6 x y h hy hsq hbsq
+      · exact leadT_pair42_21_7 x hsq hbsq
+      · exact leadT_pair42_21_14 x hsq hbsq
+      · exact leadT_pair42_21_21 x y h hy hsq hbsq
+      · exact leadT_pair42_21_42 x y h hy hsq hbsq
+    · exfalso
+      have hbneg : 0 < -b := by omega
+      rcases leadT_posdvd_42 hbneg ((neg_dvd).mpr hbN) with
+        hb' | hb' | hb' | hb' | hb' | hb' | hb' | hb'
+      · obtain rfl : b = -1 := by omega
+        exact leadT_pair42_n21_n1 x hsq hbsq
+      · obtain rfl : b = -2 := by omega
+        exact leadT_pair42_n21_n2 x hsq hbsq
+      · obtain rfl : b = -3 := by omega
+        exact leadT_pair42_n21_n3 x hsq hbsq
+      · obtain rfl : b = -6 := by omega
+        exact leadT_pair42_n21_n6 x hsq hbsq
+      · obtain rfl : b = -7 := by omega
+        exact leadT_pair42_n21_n7 x y h hy hsq hbsq
+      · obtain rfl : b = -14 := by omega
+        exact leadT_pair42_n21_n14 x y h hy hsq hbsq
+      · obtain rfl : b = -21 := by omega
+        exact leadT_pair42_n21_n21 x y h hy hsq hbsq
+      · obtain rfl : b = -42 := by omega
+        exact leadT_pair42_n21_n42 x y h hy hsq hbsq
+    · right; right; left
+      obtain ⟨r, hr⟩ := hsq
+      push_cast at hr
+      exact ⟨r, by linear_combination hr⟩
+    · right; right; right
+      obtain ⟨r, hr⟩ := hsq
+      push_cast at hr
+      exact ⟨r, by linear_combination hr⟩
+
+/-- The quartic `w² = 2 u⁴ + 3528` has no rational point: `2` and `392` are not squares
+modulo `3`. -/
+lemma leadT_q42s_2_3528 (u w : ℚ) : w ^ 2 ≠ 2 * u ^ 4 + 3528 := by
+  have h := leadR_quartic_two (p := 3) (by norm_num) (A := 2) (B' := 392)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 3 u⁴ + 2352` has no rational point: `1 a⁴ + 784 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q42s_3_2352 (u w : ℚ) : w ^ 2 ≠ 3 * u ^ 4 + 2352 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 1) (B' := 784)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 6 u⁴ + 1176` has no rational point: `2 a⁴ + 392 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q42s_6_1176 (u w : ℚ) : w ^ 2 ≠ 6 * u ^ 4 + 1176 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 2) (B' := 392)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 7 u⁴ + 1008` has no rational point: `1 a⁴ + 144 b⁴` vanishes modulo `7`
+only for `a = b = 0`. -/
+lemma leadT_q42s_7_1008 (u w : ℚ) : w ^ 2 ≠ 7 * u ^ 4 + 1008 := by
+  have h := leadR_quartic_one (p := 7) (by norm_num) (A' := 1) (B' := 144)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 14 u⁴ + 504` has no rational point: `14` and `56` are not squares
+modulo `3`. -/
+lemma leadT_q42s_14_504 (u w : ℚ) : w ^ 2 ≠ 14 * u ^ 4 + 504 := by
+  have h := leadR_quartic_two (p := 3) (by norm_num) (A := 14) (B' := 56)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 21 u⁴ + 336` has no rational point: `7 a⁴ + 112 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q42s_21_336 (u w : ℚ) : w ^ 2 ≠ 21 * u ^ 4 + 336 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 7) (B' := 112)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 42 u⁴ + 168` has no rational point: `14 a⁴ + 56 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q42s_42_168 (u w : ℚ) : w ^ 2 ≠ 42 * u ^ 4 + 168 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 14) (B' := 56)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- A rational number `s ≠ 0` such that `s (s² + 7056)` is a square is a square. -/
+lemma leadT_sclass42 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * 42 ^ 2)) (hs : s ≠ 0) :
+    IsSquare s := by
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 7056) (by norm_num) (s := s)
+    (z := z) (by rw [h]; push_cast; ring) hs
+  have hM : a ∣ 42 :=
+    (ha.dvd_pow_iff_dvd (n := 4) (by norm_num)).mp (hdvd.trans (by norm_num))
+  rcases leadT_posdvd_42 hpos hM with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨r, by linear_combination hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) (by simpa using hsq)
+    exact leadT_q42s_2_3528 v _
+      (leadR_quartic_point (a := 2) (B' := 3528) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 3) (by norm_num) (by simpa using hsq)
+    exact leadT_q42s_3_2352 v _
+      (leadR_quartic_point (a := 3) (B' := 2352) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 6) (by norm_num) (by simpa using hsq)
+    exact leadT_q42s_6_1176 v _
+      (leadR_quartic_point (a := 6) (B' := 1176) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 7) (by norm_num) (by simpa using hsq)
+    exact leadT_q42s_7_1008 v _
+      (leadR_quartic_point (a := 7) (B' := 1008) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 14) (by norm_num) (by simpa using hsq)
+    exact leadT_q42s_14_504 v _
+      (leadR_quartic_point (a := 14) (B' := 504) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 21) (by norm_num) (by simpa using hsq)
+    exact leadT_q42s_21_336 v _
+      (leadR_quartic_point (a := 21) (B' := 336) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 42) (by norm_num) (by simpa using hsq)
+    exact leadT_q42s_42_168 v _
+      (leadR_quartic_point (a := 42) (B' := 168) (by norm_num) (by norm_num) h hs hv)
+
+/-- The congruent number curve `C_42 : y² = x³ - 1764 x`. -/
+abbrev leadT_C42 : WeierstrassCurve.Affine ℚ := ⟨0, 0, 0, -1764, 0⟩
+
+/-- `C_42` is the congruent number curve of `n = 42`. -/
+lemma leadT_isCong42 : leadR_IsCong leadT_C42 42 :=
+  ⟨rfl, by change (-1764 : ℚ) = -42 ^ 2; norm_num, rfl, by norm_num⟩
+
+/-- The congruent number curve `C_42` is elliptic. -/
+theorem leadT_isElliptic_C42 :
+    (⟨0, 0, 0, -1764, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_isElliptic rfl rfl leadT_isCong42
+
+/-- The group of rational points of the congruent number curve `C_42 : y² = x³ - 1764 x` has rank
+`0`. -/
+theorem finrank_C42 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -1764, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  haveI : leadT_C42.IsElliptic := leadT_isElliptic_C42
+  haveI : (leadT_C42 : WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadR_finrank_zero leadT_isCong42 (by norm_num) (by norm_num) leadT_xclass42
+    leadT_sclass42
+
+/-- Weak BSD for the congruent number curve `C_42 : y² = x³ - 1764 x`. -/
+theorem weakBSD_C42 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -1764, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C42 finrank_C42
+
+end OMART
+
+namespace OMART
+
+/-! Part C66: the curve `C_66 : y² = x³ - 4356 x` has rank `0` (`66 = 2 · 3 · 11`).
+
+Here the quartics of the descent by 2-isogeny do not bound the classes of `x` (they all have
+rational points everywhere locally), and the complete 2-descent is used: at a rational point
+with `y ≠ 0`, `x = d₁ a²`, `x - 66 = d₂ b²`, `x + 66 = d₃ c²` with squarefree integers `d₁`, `d₂`
+dividing `66`, of the same sign, and `d₃` the squarefree part of `d₁ d₂`.
+
+* `leadT_pair66_d₁_d₂`: for each `d₁` other than `±1`, `±66` and each `d₂`, there is no such point:
+  one of the three conics `d₁ a² - d₂ b² = N`, `d₁ a² - d₃ c² = -N`, `d₂ b² - d₃ c² = -2 N` has no
+  rational point, by a congruence modulo an odd prime dividing `66` (`leadT_conic`), or, for four
+  pairs, two of them have no common rational point, by a congruence modulo `16`
+  (`leadT_two_system`).
+* `leadT_xclass66`: the `x`-coordinate of a rational point with `x ≠ 0` is, up to squares, one of
+  `1`, `-1`, `66`, `-66`.
+* `leadT_sclass66`: a rational number `s ≠ 0` such that `s (s² + 17424)` is a square is a square:
+  the other classes lead to rational points on quartics `w² = a u⁴ + 17424 / a` without
+  rational points, by congruences modulo `3`, `11`.
+-/
+
+open OMARK
+
+/-- The integer divisors of `66`. -/
+lemma leadT_int_dvd_66 {a : ℤ} (h : a ∣ 66) :
+    a = 1 ∨ a = -1 ∨ a = 2 ∨ a = -2 ∨ a = 3 ∨ a = -3 ∨ a = 6 ∨ a = -6 ∨ a = 11 ∨ a = -11 ∨ a = 22 ∨
+      a = -22 ∨ a = 33 ∨ a = -33 ∨ a = 66 ∨ a = -66 := by
+  have h1 : a ≤ 66 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 66 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -66 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The positive integer divisors of `66`. -/
+lemma leadT_posdvd_66 {a : ℤ} (ha : 0 < a) (h : a ∣ 66) :
+    a = 1 ∨ a = 2 ∨ a = 3 ∨ a = 6 ∨ a = 11 ∨ a = 22 ∨ a = 33 ∨ a = 66 := by
+  have h1 : a ≤ 66 := Int.le_of_dvd (by norm_num) h
+  interval_cases a <;> omega
+
+/-- No rational point with `x = 2 a²`, `x - 66 = 1 b²`: the conic `2 a² - (1) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_2_1 (x : ℚ)
+    (h1 : IsSquare (((2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((1 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((1 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 2) (β := -1) (γ := -22)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = 2 a²`, `x - 66 = 2 b²`: the conic `2 a² - (1) c² = -66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_2_2 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((2 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 1) (g := 2) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := 2) (β := -1) (γ := 22)
+    (by decide) (by decide) (a) (c) (1)
+    (by push_cast; linear_combination (-1) * ha + hc)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = 2 a²`, `x - 66 = 3 b²`: the conic `2 a² - (3) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_2_3 (x : ℚ)
+    (h1 : IsSquare (((2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((3 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((3 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -1) (β := -22) (γ := 2)
+    (by decide) (by decide) (3 * b) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 2 a²`, `x - 66 = 6 b²`: the conic `2 a² - (3) c² = -66` has no
+rational point, by a congruence modulo `11`. -/
+lemma leadT_pair66_2_6 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((6 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((6 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 3) (g := 2) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 11) (by norm_num) (α := 2) (β := -3) (γ := 6)
+    (by decide) (by decide) (a) (c) (1)
+    (by push_cast; linear_combination (-1) * ha + hc)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = 2 a²`, `x - 66 = 11 b²`: the conic `2 a² - (22) c² = -66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_2_11 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((11 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((11 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 22) (g := 1) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := 2) (β := -22) (γ := 22)
+    (by decide) (by decide) (a) (c) (1)
+    (by push_cast; linear_combination (-1) * ha + hc)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = 2 a²`, `x - 66 = 22 b²`: the conic `2 a² - (22) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_2_22 (x : ℚ)
+    (h1 : IsSquare (((2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((22 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((22 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 2) (β := -22) (γ := -22)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = 2 a²`, `x - 66 = 33 b²`, `x + 66 = 66 c²`: two conics in
+the variable `a` without a common rational point, by a congruence modulo `16`. -/
+lemma leadT_pair66_2_33 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((33 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((33 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 66) (g := 1) h hy ha hb (by norm_num)
+  exact leadT_two_system (α := 66) (β := -2178) (γ := 132) (δ := 4356) (by decide)
+    a (33 * b) (66 * c)
+    (by push_cast; linear_combination (-33) * hb + 33 * ha)
+    (by push_cast; linear_combination (-66) * hc + 66 * ha)
+
+/-- No rational point with `x = 2 a²`, `x - 66 = 66 b²`: the conic `2 a² - (66) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_2_66 (x : ℚ)
+    (h1 : IsSquare (((2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((66 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((66 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -22) (β := -22) (γ := 2)
+    (by decide) (by decide) (3 * b) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -2 a²`, `x - 66 = -1 b²`: the conic `-2 a² - (-1) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n2_n1 (x : ℚ)
+    (h1 : IsSquare (((-2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-1 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-1 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -2) (β := 1) (γ := -22)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = -2 a²`, `x - 66 = -2 b²`, `x + 66 = 1 c²`: two conics in
+the variable `a` without a common rational point, by a congruence modulo `16`. -/
+lemma leadT_pair66_n2_n2 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-2 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 1) (g := 2) h hy ha hb (by norm_num)
+  exact leadT_two_system (α := 4) (β := 132) (γ := -2) (δ := 66) (by decide)
+    a ((-2) * b) (1 * c)
+    (by push_cast; linear_combination (2) * hb + (-2) * ha)
+    (by push_cast; linear_combination (-1) * hc + 1 * ha)
+
+/-- No rational point with `x = -2 a²`, `x - 66 = -3 b²`: the conic `-2 a² - (-3) b² = 66` has no
+rational point, by a congruence modulo `11`. -/
+lemma leadT_pair66_n2_n3 (x : ℚ)
+    (h1 : IsSquare (((-2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-3 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-3 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 11) (by norm_num) (α := -2) (β := 3) (γ := -6)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = -2 a²`, `x - 66 = -6 b²`: the conic `-2 a² - (-6) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n2_n6 (x : ℚ)
+    (h1 : IsSquare (((-2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-6 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-6 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 2) (β := -22) (γ := -2)
+    (by decide) (by decide) (3 * b) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -2 a²`, `x - 66 = -11 b²`: the conic `-2 a² - (-11) b² = 66` has no
+rational point, by a congruence modulo `11`. -/
+lemma leadT_pair66_n2_n11 (x : ℚ)
+    (h1 : IsSquare (((-2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-11 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-11 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 11) (by norm_num) (α := 1) (β := -6) (γ := -2)
+    (by decide) (by decide) (11 * b) (11) (a)
+    (by push_cast; linear_combination 11 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -2 a²`, `x - 66 = -22 b²`: the conic `-2 a² - (-22) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n2_n22 (x : ℚ)
+    (h1 : IsSquare (((-2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-22 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-22 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -2) (β := 22) (γ := -22)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = -2 a²`, `x - 66 = -33 b²`: the conic `-2 a² - (-33) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n2_n33 (x : ℚ)
+    (h1 : IsSquare (((-2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-33 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-33 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 11) (β := -22) (γ := -2)
+    (by decide) (by decide) (3 * b) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -2 a²`, `x - 66 = -66 b²`: the conic `-2 a² - (33) c² = -66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n2_n66 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-66 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-66 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 33) (g := 2) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -11) (β := 22) (γ := -2)
+    (by decide) (by decide) (3 * c) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 3 a²`, `x - 66 = 1 b²`: the conic `1 b² - (3) c² = -132` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_3_1 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((1 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((1 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 3) (g := 1) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -1) (β := 44) (γ := 1)
+    (by decide) (by decide) (3 * c) (3) (b)
+    (by push_cast; linear_combination 3 * ((-1) * hb + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 3 a²`, `x - 66 = 2 b²`: the conic `3 a² - (2) b² = 66` has no
+rational point, by a congruence modulo `11`. -/
+lemma leadT_pair66_3_2 (x : ℚ)
+    (h1 : IsSquare (((3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((2 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 11) (by norm_num) (α := 3) (β := -2) (γ := -6)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = 3 a²`, `x - 66 = 3 b²`: the conic `3 a² - (1) c² = -66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_3_3 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((3 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((3 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 1) (g := 3) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := 1) (β := 22) (γ := -1)
+    (by decide) (by decide) (3 * a) (3) (c)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 3 a²`, `x - 66 = 6 b²`: the conic `3 a² - (6) b² = 66` has no
+rational point, by a congruence modulo `11`. -/
+lemma leadT_pair66_3_6 (x : ℚ)
+    (h1 : IsSquare (((3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((6 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((6 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 11) (by norm_num) (α := 3) (β := -6) (γ := -6)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = 3 a²`, `x - 66 = 11 b²`: the conic `3 a² - (33) c² = -66` has no
+rational point, by a congruence modulo `11`. -/
+lemma leadT_pair66_3_11 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((11 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((11 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 33) (g := 1) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 11) (by norm_num) (α := -3) (β := 6) (γ := 3)
+    (by decide) (by decide) (11 * c) (11) (a)
+    (by push_cast; linear_combination 11 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 3 a²`, `x - 66 = 22 b²`: the conic `3 a² - (22) b² = 66` has no
+rational point, by a congruence modulo `11`. -/
+lemma leadT_pair66_3_22 (x : ℚ)
+    (h1 : IsSquare (((3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((22 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((22 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 11) (by norm_num) (α := -2) (β := -6) (γ := 3)
+    (by decide) (by decide) (11 * b) (11) (a)
+    (by push_cast; linear_combination 11 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 3 a²`, `x - 66 = 33 b²`: the conic `3 a² - (11) c² = -66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_3_33 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((33 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((33 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 11) (g := 3) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := 1) (β := 22) (γ := -11)
+    (by decide) (by decide) (3 * a) (3) (c)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 3 a²`, `x - 66 = 66 b²`: the conic `3 a² - (66) b² = 66` has no
+rational point, by a congruence modulo `11`. -/
+lemma leadT_pair66_3_66 (x : ℚ)
+    (h1 : IsSquare (((3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((66 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((66 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 11) (by norm_num) (α := -6) (β := -6) (γ := 3)
+    (by decide) (by decide) (11 * b) (11) (a)
+    (by push_cast; linear_combination 11 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -3 a²`, `x - 66 = -1 b²`: the conic `-3 a² - (-1) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n3_n1 (x : ℚ)
+    (h1 : IsSquare (((-3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-1 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-1 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -1) (β := -22) (γ := 1)
+    (by decide) (by decide) (3 * a) (3) (b)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -3 a²`, `x - 66 = -2 b²`: the conic `-3 a² - (-2) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n3_n2 (x : ℚ)
+    (h1 : IsSquare (((-3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-2 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -1) (β := -22) (γ := 2)
+    (by decide) (by decide) (3 * a) (3) (b)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -3 a²`, `x - 66 = -3 b²`: the conic `-3 b² - (1) c² = -132` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n3_n3 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-3 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-3 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 1) (g := 3) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -1) (β := 44) (γ := -1)
+    (by decide) (by decide) (3 * b) (3) (c)
+    (by push_cast; linear_combination 3 * ((-1) * hb + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -3 a²`, `x - 66 = -6 b²`: the conic `-3 a² - (-6) b² = 66` has no
+rational point, by a congruence modulo `11`. -/
+lemma leadT_pair66_n3_n6 (x : ℚ)
+    (h1 : IsSquare (((-3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-6 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-6 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 11) (by norm_num) (α := -3) (β := 6) (γ := -6)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = -3 a²`, `x - 66 = -11 b²`: the conic `-3 a² - (-11) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n3_n11 (x : ℚ)
+    (h1 : IsSquare (((-3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-11 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-11 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -1) (β := -22) (γ := 11)
+    (by decide) (by decide) (3 * a) (3) (b)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -3 a²`, `x - 66 = -22 b²`: the conic `-3 a² - (-22) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n3_n22 (x : ℚ)
+    (h1 : IsSquare (((-3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-22 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-22 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -1) (β := -22) (γ := 22)
+    (by decide) (by decide) (3 * a) (3) (b)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -3 a²`, `x - 66 = -33 b²`: the conic `-3 a² - (-33) b² = 66` has no
+rational point, by a congruence modulo `11`. -/
+lemma leadT_pair66_n3_n33 (x : ℚ)
+    (h1 : IsSquare (((-3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-33 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-33 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 11) (by norm_num) (α := 3) (β := -6) (γ := -3)
+    (by decide) (by decide) (11 * b) (11) (a)
+    (by push_cast; linear_combination 11 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -3 a²`, `x - 66 = -66 b²`: the conic `-66 b² - (22) c² = -132` has
+no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n3_n66 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-3 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-66 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-3 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-66 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 22) (g := 3) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -22) (β := 44) (γ := -22)
+    (by decide) (by decide) (3 * b) (3) (c)
+    (by push_cast; linear_combination 3 * ((-1) * hb + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 6 a²`, `x - 66 = 1 b²`: the conic `6 a² - (1) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_6_1 (x : ℚ)
+    (h1 : IsSquare (((6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((1 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((1 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 2) (β := -22) (γ := -1)
+    (by decide) (by decide) (3 * a) (3) (b)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 6 a²`, `x - 66 = 2 b²`: the conic `6 a² - (2) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_6_2 (x : ℚ)
+    (h1 : IsSquare (((6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((2 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 2) (β := -22) (γ := -2)
+    (by decide) (by decide) (3 * a) (3) (b)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 6 a²`, `x - 66 = 3 b²`: the conic `6 a² - (3) b² = 66` has no
+rational point, by a congruence modulo `11`. -/
+lemma leadT_pair66_6_3 (x : ℚ)
+    (h1 : IsSquare (((6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((3 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((3 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 11) (by norm_num) (α := 6) (β := -3) (γ := -6)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = 6 a²`, `x - 66 = 6 b²`: the conic `6 b² - (1) c² = -132` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_6_6 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((6 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((6 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 1) (g := 6) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := 2) (β := 44) (γ := -1)
+    (by decide) (by decide) (3 * b) (3) (c)
+    (by push_cast; linear_combination 3 * ((-1) * hb + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 6 a²`, `x - 66 = 11 b²`: the conic `6 a² - (11) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_6_11 (x : ℚ)
+    (h1 : IsSquare (((6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((11 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((11 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 2) (β := -22) (γ := -11)
+    (by decide) (by decide) (3 * a) (3) (b)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 6 a²`, `x - 66 = 22 b²`: the conic `6 a² - (22) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_6_22 (x : ℚ)
+    (h1 : IsSquare (((6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((22 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((22 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 2) (β := -22) (γ := -22)
+    (by decide) (by decide) (3 * a) (3) (b)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 6 a²`, `x - 66 = 33 b²`: the conic `33 b² - (22) c² = -132` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_6_33 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((33 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((33 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 22) (g := 3) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := 11) (β := 44) (γ := -22)
+    (by decide) (by decide) (3 * b) (3) (c)
+    (by push_cast; linear_combination 3 * ((-1) * hb + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 6 a²`, `x - 66 = 66 b²`: the conic `6 a² - (66) b² = 66` has no
+rational point, by a congruence modulo `11`. -/
+lemma leadT_pair66_6_66 (x : ℚ)
+    (h1 : IsSquare (((6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((66 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((66 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 11) (by norm_num) (α := -6) (β := -6) (γ := 6)
+    (by decide) (by decide) (11 * b) (11) (a)
+    (by push_cast; linear_combination 11 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -6 a²`, `x - 66 = -1 b²`: the conic `-6 a² - (-1) b² = 66` has no
+rational point, by a congruence modulo `11`. -/
+lemma leadT_pair66_n6_n1 (x : ℚ)
+    (h1 : IsSquare (((-6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-1 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-1 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 11) (by norm_num) (α := -6) (β := 1) (γ := -6)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = -6 a²`, `x - 66 = -2 b²`: the conic `-2 b² - (3) c² = -132` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n6_n2 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-2 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 3) (g := 2) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -1) (β := 44) (γ := -2)
+    (by decide) (by decide) (3 * c) (3) (b)
+    (by push_cast; linear_combination 3 * ((-1) * hb + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -6 a²`, `x - 66 = -3 b²`: the conic `-6 a² - (-3) b² = 66` has no
+rational point, by a congruence modulo `11`. -/
+lemma leadT_pair66_n6_n3 (x : ℚ)
+    (h1 : IsSquare (((-6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-3 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-3 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 11) (by norm_num) (α := -6) (β := 3) (γ := -6)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = -6 a²`, `x - 66 = -6 b²`: the conic `-6 a² - (1) c² = -66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n6_n6 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-6 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-6 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 1) (g := 6) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -2) (β := 22) (γ := -1)
+    (by decide) (by decide) (3 * a) (3) (c)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -6 a²`, `x - 66 = -11 b²`: the conic `-6 a² - (-11) b² = 66` has no
+rational point, by a congruence modulo `11`. -/
+lemma leadT_pair66_n6_n11 (x : ℚ)
+    (h1 : IsSquare (((-6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-11 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-11 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 11) (by norm_num) (α := 1) (β := -6) (γ := -6)
+    (by decide) (by decide) (11 * b) (11) (a)
+    (by push_cast; linear_combination 11 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -6 a²`, `x - 66 = -22 b²`: the conic `-6 a² - (33) c² = -66` has no
+rational point, by a congruence modulo `11`. -/
+lemma leadT_pair66_n6_n22 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-22 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-22 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 33) (g := 2) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 11) (by norm_num) (α := -3) (β := 6) (γ := -6)
+    (by decide) (by decide) (11 * c) (11) (a)
+    (by push_cast; linear_combination 11 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -6 a²`, `x - 66 = -33 b²`: the conic `-6 a² - (-33) b² = 66` has no
+rational point, by a congruence modulo `11`. -/
+lemma leadT_pair66_n6_n33 (x : ℚ)
+    (h1 : IsSquare (((-6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-33 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-33 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 11) (by norm_num) (α := 3) (β := -6) (γ := -6)
+    (by decide) (by decide) (11 * b) (11) (a)
+    (by push_cast; linear_combination 11 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -6 a²`, `x - 66 = -66 b²`: the conic `-6 a² - (11) c² = -66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n6_n66 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-6 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-66 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-6 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-66 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 11) (g := 6) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -2) (β := 22) (γ := -11)
+    (by decide) (by decide) (3 * a) (3) (c)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 11 a²`, `x - 66 = 1 b²`: the conic `11 a² - (1) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_11_1 (x : ℚ)
+    (h1 : IsSquare (((11 : ℤ) : ℚ) * x)) (h2 : IsSquare (((1 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((11 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((1 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 11) (β := -1) (γ := -22)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = 11 a²`, `x - 66 = 2 b²`: the conic `11 a² - (2) b² = 66` has no
+rational point, by a congruence modulo `11`. -/
+lemma leadT_pair66_11_2 (x : ℚ)
+    (h1 : IsSquare (((11 : ℤ) : ℚ) * x)) (h2 : IsSquare (((2 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((11 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 11) (by norm_num) (α := 1) (β := -6) (γ := -2)
+    (by decide) (by decide) (11 * a) (11) (b)
+    (by push_cast; linear_combination 11 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 11 a²`, `x - 66 = 3 b²`: the conic `11 a² - (3) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_11_3 (x : ℚ)
+    (h1 : IsSquare (((11 : ℤ) : ℚ) * x)) (h2 : IsSquare (((3 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((11 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((3 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -1) (β := -22) (γ := 11)
+    (by decide) (by decide) (3 * b) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 11 a²`, `x - 66 = 6 b²`: the conic `11 a² - (6) b² = 66` has no
+rational point, by a congruence modulo `11`. -/
+lemma leadT_pair66_11_6 (x : ℚ)
+    (h1 : IsSquare (((11 : ℤ) : ℚ) * x)) (h2 : IsSquare (((6 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((11 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((6 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 11) (by norm_num) (α := 1) (β := -6) (γ := -6)
+    (by decide) (by decide) (11 * a) (11) (b)
+    (by push_cast; linear_combination 11 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 11 a²`, `x - 66 = 11 b²`: the conic `11 a² - (1) c² = -66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_11_11 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((11 : ℤ) : ℚ) * x)) (h2 : IsSquare (((11 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((11 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((11 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 1) (g := 11) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := 11) (β := -1) (γ := 22)
+    (by decide) (by decide) (a) (c) (1)
+    (by push_cast; linear_combination (-1) * ha + hc)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = 11 a²`, `x - 66 = 22 b²`: the conic `11 a² - (22) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_11_22 (x : ℚ)
+    (h1 : IsSquare (((11 : ℤ) : ℚ) * x)) (h2 : IsSquare (((22 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((11 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((22 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 11) (β := -22) (γ := -22)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = 11 a²`, `x - 66 = 33 b²`: the conic `33 b² - (3) c² = -132` has no
+rational point, by a congruence modulo `11`. -/
+lemma leadT_pair66_11_33 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((11 : ℤ) : ℚ) * x)) (h2 : IsSquare (((33 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((11 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((33 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 3) (g := 11) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 11) (by norm_num) (α := 3) (β := 12) (γ := -3)
+    (by decide) (by decide) (11 * b) (11) (c)
+    (by push_cast; linear_combination 11 * ((-1) * hb + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 11 a²`, `x - 66 = 66 b²`: the conic `11 a² - (66) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_11_66 (x : ℚ)
+    (h1 : IsSquare (((11 : ℤ) : ℚ) * x)) (h2 : IsSquare (((66 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((11 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((66 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -22) (β := -22) (γ := 11)
+    (by decide) (by decide) (3 * b) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -11 a²`, `x - 66 = -1 b²`: the conic `-11 a² - (-1) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n11_n1 (x : ℚ)
+    (h1 : IsSquare (((-11 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-1 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-11 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-1 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -11) (β := 1) (γ := -22)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = -11 a²`, `x - 66 = -2 b²`: the conic `-2 b² - (22) c² = -132` has no
+rational point, by a congruence modulo `11`. -/
+lemma leadT_pair66_n11_n2 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-11 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-2 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-11 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 22) (g := 1) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 11) (by norm_num) (α := -2) (β := 12) (γ := -2)
+    (by decide) (by decide) (11 * c) (11) (b)
+    (by push_cast; linear_combination 11 * ((-1) * hb + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -11 a²`, `x - 66 = -3 b²`: the conic `-11 a² - (33) c² = -66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n11_n3 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-11 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-3 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-11 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-3 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 33) (g := 1) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -11) (β := 22) (γ := -11)
+    (by decide) (by decide) (3 * c) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -11 a²`, `x - 66 = -6 b²`: the conic `-11 a² - (-6) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n11_n6 (x : ℚ)
+    (h1 : IsSquare (((-11 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-6 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-11 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-6 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 2) (β := -22) (γ := -11)
+    (by decide) (by decide) (3 * b) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -11 a²`, `x - 66 = -11 b²`: the conic `-11 a² - (1) c² = -66` has no
+rational point, by a congruence modulo `11`. -/
+lemma leadT_pair66_n11_n11 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-11 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-11 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-11 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-11 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 1) (g := 11) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 11) (by norm_num) (α := -1) (β := 6) (γ := -1)
+    (by decide) (by decide) (11 * a) (11) (c)
+    (by push_cast; linear_combination 11 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -11 a²`, `x - 66 = -22 b²`: the conic `-11 a² - (-22) b² = 66` has
+no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n11_n22 (x : ℚ)
+    (h1 : IsSquare (((-11 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-22 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-11 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-22 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -11) (β := 22) (γ := -22)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = -11 a²`, `x - 66 = -33 b²`: the conic `-11 a² - (-33) b² = 66` has
+no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n11_n33 (x : ℚ)
+    (h1 : IsSquare (((-11 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-33 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-11 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-33 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 11) (β := -22) (γ := -11)
+    (by decide) (by decide) (3 * b) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -11 a²`, `x - 66 = -66 b²`: the conic `-11 a² - (6) c² = -66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n11_n66 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-11 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-66 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-11 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-66 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 6) (g := 11) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -2) (β := 22) (γ := -11)
+    (by decide) (by decide) (3 * c) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 22 a²`, `x - 66 = 1 b²`: the conic `1 b² - (22) c² = -132` has no
+rational point, by a congruence modulo `11`. -/
+lemma leadT_pair66_22_1 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((22 : ℤ) : ℚ) * x)) (h2 : IsSquare (((1 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((22 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((1 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 22) (g := 1) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 11) (by norm_num) (α := -2) (β := 12) (γ := 1)
+    (by decide) (by decide) (11 * c) (11) (b)
+    (by push_cast; linear_combination 11 * ((-1) * hb + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 22 a²`, `x - 66 = 2 b²`: the conic `22 a² - (2) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_22_2 (x : ℚ)
+    (h1 : IsSquare (((22 : ℤ) : ℚ) * x)) (h2 : IsSquare (((2 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((22 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 22) (β := -2) (γ := -22)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = 22 a²`, `x - 66 = 3 b²`: the conic `22 a² - (3) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_22_3 (x : ℚ)
+    (h1 : IsSquare (((22 : ℤ) : ℚ) * x)) (h2 : IsSquare (((3 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((22 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((3 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -1) (β := -22) (γ := 22)
+    (by decide) (by decide) (3 * b) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 22 a²`, `x - 66 = 6 b²`: the conic `22 a² - (33) c² = -66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_22_6 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((22 : ℤ) : ℚ) * x)) (h2 : IsSquare (((6 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((22 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((6 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 33) (g := 2) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -11) (β := 22) (γ := 22)
+    (by decide) (by decide) (3 * c) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 22 a²`, `x - 66 = 11 b²`: the conic `22 a² - (11) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_22_11 (x : ℚ)
+    (h1 : IsSquare (((22 : ℤ) : ℚ) * x)) (h2 : IsSquare (((11 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((22 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((11 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 22) (β := -11) (γ := -22)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = 22 a²`, `x - 66 = 22 b²`: the conic `22 a² - (1) c² = -66` has no
+rational point, by a congruence modulo `11`. -/
+lemma leadT_pair66_22_22 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((22 : ℤ) : ℚ) * x)) (h2 : IsSquare (((22 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((22 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((22 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 1) (g := 22) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 11) (by norm_num) (α := 2) (β := 6) (γ := -1)
+    (by decide) (by decide) (11 * a) (11) (c)
+    (by push_cast; linear_combination 11 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 22 a²`, `x - 66 = 33 b²`: the conic `22 a² - (6) c² = -66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_22_33 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((22 : ℤ) : ℚ) * x)) (h2 : IsSquare (((33 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((22 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((33 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 6) (g := 11) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -2) (β := 22) (γ := 22)
+    (by decide) (by decide) (3 * c) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 22 a²`, `x - 66 = 66 b²`: the conic `22 a² - (66) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_22_66 (x : ℚ)
+    (h1 : IsSquare (((22 : ℤ) : ℚ) * x)) (h2 : IsSquare (((66 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((22 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((66 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -22) (β := -22) (γ := 22)
+    (by decide) (by decide) (3 * b) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -22 a²`, `x - 66 = -1 b²`: the conic `-22 a² - (-1) b² = 66` has no
+rational point, by a congruence modulo `11`. -/
+lemma leadT_pair66_n22_n1 (x : ℚ)
+    (h1 : IsSquare (((-22 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-1 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-22 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-1 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 11) (by norm_num) (α := -2) (β := -6) (γ := 1)
+    (by decide) (by decide) (11 * a) (11) (b)
+    (by push_cast; linear_combination 11 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -22 a²`, `x - 66 = -2 b²`: the conic `-22 a² - (-2) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n22_n2 (x : ℚ)
+    (h1 : IsSquare (((-22 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-2 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-22 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -22) (β := 2) (γ := -22)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = -22 a²`, `x - 66 = -3 b²`: the conic `-22 a² - (-3) b² = 66` has no
+rational point, by a congruence modulo `11`. -/
+lemma leadT_pair66_n22_n3 (x : ℚ)
+    (h1 : IsSquare (((-22 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-3 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-22 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-3 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 11) (by norm_num) (α := -2) (β := -6) (γ := 3)
+    (by decide) (by decide) (11 * a) (11) (b)
+    (by push_cast; linear_combination 11 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -22 a²`, `x - 66 = -6 b²`: the conic `-22 a² - (-6) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n22_n6 (x : ℚ)
+    (h1 : IsSquare (((-22 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-6 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-22 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-6 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 2) (β := -22) (γ := -22)
+    (by decide) (by decide) (3 * b) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -22 a²`, `x - 66 = -11 b²`: the conic `-22 a² - (-11) b² = 66` has
+no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n22_n11 (x : ℚ)
+    (h1 : IsSquare (((-22 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-11 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-22 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-11 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := -22) (β := 11) (γ := -22)
+    (by decide) (by decide) (a) (b) (1)
+    (by push_cast; linear_combination (-1) * ha + hb)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = -22 a²`, `x - 66 = -22 b²`: the conic `-22 a² - (1) c² = -66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n22_n22 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-22 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-22 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-22 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-22 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 1) (g := 22) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -22) (β := -1) (γ := 22)
+    (by decide) (by decide) (a) (c) (1)
+    (by push_cast; linear_combination (-1) * ha + hc)
+  exact absurd key.2.2 (by norm_num)
+
+/-- No rational point with `x = -22 a²`, `x - 66 = -33 b²`: the conic `-22 a² - (-33) b² = 66` has
+no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n22_n33 (x : ℚ)
+    (h1 : IsSquare (((-22 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-33 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-22 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-33 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 11) (β := -22) (γ := -22)
+    (by decide) (by decide) (3 * b) (3) (a)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -22 a²`, `x - 66 = -66 b²`: the conic `-66 b² - (3) c² = -132` has
+no
+rational point, by a congruence modulo `11`. -/
+lemma leadT_pair66_n22_n66 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-22 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-66 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-22 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-66 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 3) (g := 22) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 11) (by norm_num) (α := -6) (β := 12) (γ := -3)
+    (by decide) (by decide) (11 * b) (11) (c)
+    (by push_cast; linear_combination 11 * ((-1) * hb + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 33 a²`, `x - 66 = 1 b²`: the conic `33 a² - (1) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_33_1 (x : ℚ)
+    (h1 : IsSquare (((33 : ℤ) : ℚ) * x)) (h2 : IsSquare (((1 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((33 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((1 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 11) (β := -22) (γ := -1)
+    (by decide) (by decide) (3 * a) (3) (b)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 33 a²`, `x - 66 = 2 b²`: the conic `33 a² - (2) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_33_2 (x : ℚ)
+    (h1 : IsSquare (((33 : ℤ) : ℚ) * x)) (h2 : IsSquare (((2 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((33 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 11) (β := -22) (γ := -2)
+    (by decide) (by decide) (3 * a) (3) (b)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 33 a²`, `x - 66 = 3 b²`: the conic `33 a² - (3) b² = 66` has no
+rational point, by a congruence modulo `11`. -/
+lemma leadT_pair66_33_3 (x : ℚ)
+    (h1 : IsSquare (((33 : ℤ) : ℚ) * x)) (h2 : IsSquare (((3 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((33 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((3 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 11) (by norm_num) (α := 3) (β := -6) (γ := -3)
+    (by decide) (by decide) (11 * a) (11) (b)
+    (by push_cast; linear_combination 11 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 33 a²`, `x - 66 = 6 b²`: the conic `33 a² - (6) b² = 66` has no
+rational point, by a congruence modulo `11`. -/
+lemma leadT_pair66_33_6 (x : ℚ)
+    (h1 : IsSquare (((33 : ℤ) : ℚ) * x)) (h2 : IsSquare (((6 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((33 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((6 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 11) (by norm_num) (α := 3) (β := -6) (γ := -6)
+    (by decide) (by decide) (11 * a) (11) (b)
+    (by push_cast; linear_combination 11 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 33 a²`, `x - 66 = 11 b²`: the conic `33 a² - (11) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_33_11 (x : ℚ)
+    (h1 : IsSquare (((33 : ℤ) : ℚ) * x)) (h2 : IsSquare (((11 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((33 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((11 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 11) (β := -22) (γ := -11)
+    (by decide) (by decide) (3 * a) (3) (b)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 33 a²`, `x - 66 = 22 b²`: the conic `33 a² - (22) b² = 66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_33_22 (x : ℚ)
+    (h1 : IsSquare (((33 : ℤ) : ℚ) * x)) (h2 : IsSquare (((22 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((33 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((22 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  have key := leadT_conic (p := 3) (by norm_num) (α := 11) (β := -22) (γ := -22)
+    (by decide) (by decide) (3 * a) (3) (b)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hb))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 33 a²`, `x - 66 = 33 b²`: the conic `33 b² - (1) c² = -132` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_33_33 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((33 : ℤ) : ℚ) * x)) (h2 : IsSquare (((33 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((33 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((33 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 1) (g := 33) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := 11) (β := 44) (γ := -1)
+    (by decide) (by decide) (3 * b) (3) (c)
+    (by push_cast; linear_combination 3 * ((-1) * hb + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = 33 a²`, `x - 66 = 66 b²`, `x + 66 = 2 c²`: two conics in
+the variable `a` without a common rational point, by a congruence modulo `16`. -/
+lemma leadT_pair66_33_66 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((33 : ℤ) : ℚ) * x)) (h2 : IsSquare (((66 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((33 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((66 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 2) (g := 33) h hy ha hb (by norm_num)
+  exact leadT_two_system (α := 2178) (β := -4356) (γ := 66) (δ := 132) (by decide)
+    a (66 * b) (2 * c)
+    (by push_cast; linear_combination (-66) * hb + 66 * ha)
+    (by push_cast; linear_combination (-2) * hc + 2 * ha)
+
+/-- No rational point with `x = -33 a²`, `x - 66 = -1 b²`, `x + 66 = 33 c²`: two conics in
+the variable `a` without a common rational point, by a congruence modulo `16`. -/
+lemma leadT_pair66_n33_n1 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-33 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-1 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-33 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-1 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 33) (g := 1) h hy ha hb (by norm_num)
+  exact leadT_two_system (α := 33) (β := 66) (γ := -1089) (δ := 2178) (by decide)
+    a ((-1) * b) (33 * c)
+    (by push_cast; linear_combination (1) * hb + (-1) * ha)
+    (by push_cast; linear_combination (-33) * hc + 33 * ha)
+
+/-- No rational point with `x = -33 a²`, `x - 66 = -2 b²`: the conic `-2 b² - (66) c² = -132` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n33_n2 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-33 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-2 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-33 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 66) (g := 1) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -22) (β := 44) (γ := -2)
+    (by decide) (by decide) (3 * c) (3) (b)
+    (by push_cast; linear_combination 3 * ((-1) * hb + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -33 a²`, `x - 66 = -3 b²`: the conic `-33 a² - (11) c² = -66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n33_n3 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-33 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-3 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-33 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-3 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 11) (g := 3) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -11) (β := 22) (γ := -11)
+    (by decide) (by decide) (3 * a) (3) (c)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -33 a²`, `x - 66 = -6 b²`: the conic `-33 a² - (22) c² = -66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n33_n6 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-33 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-6 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-33 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-6 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 22) (g := 3) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -11) (β := 22) (γ := -22)
+    (by decide) (by decide) (3 * a) (3) (c)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -33 a²`, `x - 66 = -11 b²`: the conic `-11 b² - (3) c² = -132` has
+no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n33_n11 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-33 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-11 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-33 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-11 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 3) (g := 11) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -1) (β := 44) (γ := -11)
+    (by decide) (by decide) (3 * c) (3) (b)
+    (by push_cast; linear_combination 3 * ((-1) * hb + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -33 a²`, `x - 66 = -22 b²`: the conic `-33 a² - (6) c² = -66` has no
+rational point, by a congruence modulo `11`. -/
+lemma leadT_pair66_n33_n22 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-33 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-22 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-33 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-22 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 6) (g := 11) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 11) (by norm_num) (α := -3) (β := 6) (γ := -6)
+    (by decide) (by decide) (11 * a) (11) (c)
+    (by push_cast; linear_combination 11 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -33 a²`, `x - 66 = -33 b²`: the conic `-33 a² - (1) c² = -66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n33_n33 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-33 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-33 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-33 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-33 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 1) (g := 33) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -11) (β := 22) (γ := -1)
+    (by decide) (by decide) (3 * a) (3) (c)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- No rational point with `x = -33 a²`, `x - 66 = -66 b²`: the conic `-33 a² - (2) c² = -66` has no
+rational point, by a congruence modulo `3`. -/
+lemma leadT_pair66_n33_n66 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-33 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-66 : ℤ) : ℚ) * (x - 66))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-33 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-66 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 2) (g := 33) h hy ha hb (by norm_num)
+  have key := leadT_conic (p := 3) (by norm_num) (α := -11) (β := 22) (γ := -2)
+    (by decide) (by decide) (3 * a) (3) (c)
+    (by push_cast; linear_combination 3 * ((-1) * ha + hc))
+  exact absurd key.2.1 (by norm_num)
+
+/-- The `x`-coordinate of a rational point of `y² = x³ - 4356 x` with `x ≠ 0` is, up to squares,
+one of `1`, `-1`, `66`, `-66`. -/
+lemma leadT_xclass66 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 66 ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (66 * x) ∨ IsSquare (-(66 * x)) := by
+  by_cases hy : y = 0
+  · have h0 : x * ((x - 66) * (x + 66)) = 0 := by
+      rw [hy] at h
+      linear_combination -h
+    rcases mul_eq_zero.mp h0 with h1 | h1
+    · exact absurd h1 hx
+    · rcases mul_eq_zero.mp h1 with h2 | h2
+      · right; right; left
+        exact ⟨66, by linear_combination 66 * h2⟩
+      · right; right; right
+        exact ⟨66, by linear_combination (-66) * h2⟩
+  · have hxN : x - 66 ≠ 0 := by
+      intro h0
+      refine hy (pow_eq_zero_iff two_ne_zero |>.mp ?_)
+      rw [h]
+      linear_combination (x * (x + 66)) * h0
+    obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -4356) (x := x) (z := y)
+      (by rw [h]; push_cast; ring) hx
+    have hN : a ∣ 66 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+    obtain ⟨b, hb, hbdvd, hbsq⟩ := leadT_rat_class (α := 1) (β := 8712) (γ := 198)
+      (q := x - 66) (z := y) (by rw [h]; push_cast; ring) hxN
+    have hbN : b ∣ 66 :=
+      (hb.dvd_pow_iff_dvd (n := 3) (by norm_num)).mp (hbdvd.trans (by norm_num))
+    have hsgn := leadT_sign (N := 66) (by norm_num) h hy ha.ne_zero hb.ne_zero hsq hbsq
+    rcases leadT_int_dvd_66 hN with
+      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · left
+      obtain ⟨r, hr⟩ := hsq
+      push_cast at hr
+      exact ⟨r, by linear_combination hr⟩
+    · right; left
+      obtain ⟨r, hr⟩ := hsq
+      push_cast at hr
+      exact ⟨r, by linear_combination hr⟩
+    · exfalso
+      have hbpos : 0 < b := by omega
+      rcases leadT_posdvd_66 hbpos hbN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      · exact leadT_pair66_2_1 x hsq hbsq
+      · exact leadT_pair66_2_2 x y h hy hsq hbsq
+      · exact leadT_pair66_2_3 x hsq hbsq
+      · exact leadT_pair66_2_6 x y h hy hsq hbsq
+      · exact leadT_pair66_2_11 x y h hy hsq hbsq
+      · exact leadT_pair66_2_22 x hsq hbsq
+      · exact leadT_pair66_2_33 x y h hy hsq hbsq
+      · exact leadT_pair66_2_66 x hsq hbsq
+    · exfalso
+      have hbneg : 0 < -b := by omega
+      rcases leadT_posdvd_66 hbneg ((neg_dvd).mpr hbN) with
+        hb' | hb' | hb' | hb' | hb' | hb' | hb' | hb'
+      · obtain rfl : b = -1 := by omega
+        exact leadT_pair66_n2_n1 x hsq hbsq
+      · obtain rfl : b = -2 := by omega
+        exact leadT_pair66_n2_n2 x y h hy hsq hbsq
+      · obtain rfl : b = -3 := by omega
+        exact leadT_pair66_n2_n3 x hsq hbsq
+      · obtain rfl : b = -6 := by omega
+        exact leadT_pair66_n2_n6 x hsq hbsq
+      · obtain rfl : b = -11 := by omega
+        exact leadT_pair66_n2_n11 x hsq hbsq
+      · obtain rfl : b = -22 := by omega
+        exact leadT_pair66_n2_n22 x hsq hbsq
+      · obtain rfl : b = -33 := by omega
+        exact leadT_pair66_n2_n33 x hsq hbsq
+      · obtain rfl : b = -66 := by omega
+        exact leadT_pair66_n2_n66 x y h hy hsq hbsq
+    · exfalso
+      have hbpos : 0 < b := by omega
+      rcases leadT_posdvd_66 hbpos hbN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      · exact leadT_pair66_3_1 x y h hy hsq hbsq
+      · exact leadT_pair66_3_2 x hsq hbsq
+      · exact leadT_pair66_3_3 x y h hy hsq hbsq
+      · exact leadT_pair66_3_6 x hsq hbsq
+      · exact leadT_pair66_3_11 x y h hy hsq hbsq
+      · exact leadT_pair66_3_22 x hsq hbsq
+      · exact leadT_pair66_3_33 x y h hy hsq hbsq
+      · exact leadT_pair66_3_66 x hsq hbsq
+    · exfalso
+      have hbneg : 0 < -b := by omega
+      rcases leadT_posdvd_66 hbneg ((neg_dvd).mpr hbN) with
+        hb' | hb' | hb' | hb' | hb' | hb' | hb' | hb'
+      · obtain rfl : b = -1 := by omega
+        exact leadT_pair66_n3_n1 x hsq hbsq
+      · obtain rfl : b = -2 := by omega
+        exact leadT_pair66_n3_n2 x hsq hbsq
+      · obtain rfl : b = -3 := by omega
+        exact leadT_pair66_n3_n3 x y h hy hsq hbsq
+      · obtain rfl : b = -6 := by omega
+        exact leadT_pair66_n3_n6 x hsq hbsq
+      · obtain rfl : b = -11 := by omega
+        exact leadT_pair66_n3_n11 x hsq hbsq
+      · obtain rfl : b = -22 := by omega
+        exact leadT_pair66_n3_n22 x hsq hbsq
+      · obtain rfl : b = -33 := by omega
+        exact leadT_pair66_n3_n33 x hsq hbsq
+      · obtain rfl : b = -66 := by omega
+        exact leadT_pair66_n3_n66 x y h hy hsq hbsq
+    · exfalso
+      have hbpos : 0 < b := by omega
+      rcases leadT_posdvd_66 hbpos hbN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      · exact leadT_pair66_6_1 x hsq hbsq
+      · exact leadT_pair66_6_2 x hsq hbsq
+      · exact leadT_pair66_6_3 x hsq hbsq
+      · exact leadT_pair66_6_6 x y h hy hsq hbsq
+      · exact leadT_pair66_6_11 x hsq hbsq
+      · exact leadT_pair66_6_22 x hsq hbsq
+      · exact leadT_pair66_6_33 x y h hy hsq hbsq
+      · exact leadT_pair66_6_66 x hsq hbsq
+    · exfalso
+      have hbneg : 0 < -b := by omega
+      rcases leadT_posdvd_66 hbneg ((neg_dvd).mpr hbN) with
+        hb' | hb' | hb' | hb' | hb' | hb' | hb' | hb'
+      · obtain rfl : b = -1 := by omega
+        exact leadT_pair66_n6_n1 x hsq hbsq
+      · obtain rfl : b = -2 := by omega
+        exact leadT_pair66_n6_n2 x y h hy hsq hbsq
+      · obtain rfl : b = -3 := by omega
+        exact leadT_pair66_n6_n3 x hsq hbsq
+      · obtain rfl : b = -6 := by omega
+        exact leadT_pair66_n6_n6 x y h hy hsq hbsq
+      · obtain rfl : b = -11 := by omega
+        exact leadT_pair66_n6_n11 x hsq hbsq
+      · obtain rfl : b = -22 := by omega
+        exact leadT_pair66_n6_n22 x y h hy hsq hbsq
+      · obtain rfl : b = -33 := by omega
+        exact leadT_pair66_n6_n33 x hsq hbsq
+      · obtain rfl : b = -66 := by omega
+        exact leadT_pair66_n6_n66 x y h hy hsq hbsq
+    · exfalso
+      have hbpos : 0 < b := by omega
+      rcases leadT_posdvd_66 hbpos hbN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      · exact leadT_pair66_11_1 x hsq hbsq
+      · exact leadT_pair66_11_2 x hsq hbsq
+      · exact leadT_pair66_11_3 x hsq hbsq
+      · exact leadT_pair66_11_6 x hsq hbsq
+      · exact leadT_pair66_11_11 x y h hy hsq hbsq
+      · exact leadT_pair66_11_22 x hsq hbsq
+      · exact leadT_pair66_11_33 x y h hy hsq hbsq
+      · exact leadT_pair66_11_66 x hsq hbsq
+    · exfalso
+      have hbneg : 0 < -b := by omega
+      rcases leadT_posdvd_66 hbneg ((neg_dvd).mpr hbN) with
+        hb' | hb' | hb' | hb' | hb' | hb' | hb' | hb'
+      · obtain rfl : b = -1 := by omega
+        exact leadT_pair66_n11_n1 x hsq hbsq
+      · obtain rfl : b = -2 := by omega
+        exact leadT_pair66_n11_n2 x y h hy hsq hbsq
+      · obtain rfl : b = -3 := by omega
+        exact leadT_pair66_n11_n3 x y h hy hsq hbsq
+      · obtain rfl : b = -6 := by omega
+        exact leadT_pair66_n11_n6 x hsq hbsq
+      · obtain rfl : b = -11 := by omega
+        exact leadT_pair66_n11_n11 x y h hy hsq hbsq
+      · obtain rfl : b = -22 := by omega
+        exact leadT_pair66_n11_n22 x hsq hbsq
+      · obtain rfl : b = -33 := by omega
+        exact leadT_pair66_n11_n33 x hsq hbsq
+      · obtain rfl : b = -66 := by omega
+        exact leadT_pair66_n11_n66 x y h hy hsq hbsq
+    · exfalso
+      have hbpos : 0 < b := by omega
+      rcases leadT_posdvd_66 hbpos hbN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      · exact leadT_pair66_22_1 x y h hy hsq hbsq
+      · exact leadT_pair66_22_2 x hsq hbsq
+      · exact leadT_pair66_22_3 x hsq hbsq
+      · exact leadT_pair66_22_6 x y h hy hsq hbsq
+      · exact leadT_pair66_22_11 x hsq hbsq
+      · exact leadT_pair66_22_22 x y h hy hsq hbsq
+      · exact leadT_pair66_22_33 x y h hy hsq hbsq
+      · exact leadT_pair66_22_66 x hsq hbsq
+    · exfalso
+      have hbneg : 0 < -b := by omega
+      rcases leadT_posdvd_66 hbneg ((neg_dvd).mpr hbN) with
+        hb' | hb' | hb' | hb' | hb' | hb' | hb' | hb'
+      · obtain rfl : b = -1 := by omega
+        exact leadT_pair66_n22_n1 x hsq hbsq
+      · obtain rfl : b = -2 := by omega
+        exact leadT_pair66_n22_n2 x hsq hbsq
+      · obtain rfl : b = -3 := by omega
+        exact leadT_pair66_n22_n3 x hsq hbsq
+      · obtain rfl : b = -6 := by omega
+        exact leadT_pair66_n22_n6 x hsq hbsq
+      · obtain rfl : b = -11 := by omega
+        exact leadT_pair66_n22_n11 x hsq hbsq
+      · obtain rfl : b = -22 := by omega
+        exact leadT_pair66_n22_n22 x y h hy hsq hbsq
+      · obtain rfl : b = -33 := by omega
+        exact leadT_pair66_n22_n33 x hsq hbsq
+      · obtain rfl : b = -66 := by omega
+        exact leadT_pair66_n22_n66 x y h hy hsq hbsq
+    · exfalso
+      have hbpos : 0 < b := by omega
+      rcases leadT_posdvd_66 hbpos hbN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      · exact leadT_pair66_33_1 x hsq hbsq
+      · exact leadT_pair66_33_2 x hsq hbsq
+      · exact leadT_pair66_33_3 x hsq hbsq
+      · exact leadT_pair66_33_6 x hsq hbsq
+      · exact leadT_pair66_33_11 x hsq hbsq
+      · exact leadT_pair66_33_22 x hsq hbsq
+      · exact leadT_pair66_33_33 x y h hy hsq hbsq
+      · exact leadT_pair66_33_66 x y h hy hsq hbsq
+    · exfalso
+      have hbneg : 0 < -b := by omega
+      rcases leadT_posdvd_66 hbneg ((neg_dvd).mpr hbN) with
+        hb' | hb' | hb' | hb' | hb' | hb' | hb' | hb'
+      · obtain rfl : b = -1 := by omega
+        exact leadT_pair66_n33_n1 x y h hy hsq hbsq
+      · obtain rfl : b = -2 := by omega
+        exact leadT_pair66_n33_n2 x y h hy hsq hbsq
+      · obtain rfl : b = -3 := by omega
+        exact leadT_pair66_n33_n3 x y h hy hsq hbsq
+      · obtain rfl : b = -6 := by omega
+        exact leadT_pair66_n33_n6 x y h hy hsq hbsq
+      · obtain rfl : b = -11 := by omega
+        exact leadT_pair66_n33_n11 x y h hy hsq hbsq
+      · obtain rfl : b = -22 := by omega
+        exact leadT_pair66_n33_n22 x y h hy hsq hbsq
+      · obtain rfl : b = -33 := by omega
+        exact leadT_pair66_n33_n33 x y h hy hsq hbsq
+      · obtain rfl : b = -66 := by omega
+        exact leadT_pair66_n33_n66 x y h hy hsq hbsq
+    · right; right; left
+      obtain ⟨r, hr⟩ := hsq
+      push_cast at hr
+      exact ⟨r, by linear_combination hr⟩
+    · right; right; right
+      obtain ⟨r, hr⟩ := hsq
+      push_cast at hr
+      exact ⟨r, by linear_combination hr⟩
+
+/-- The quartic `w² = 2 u⁴ + 8712` has no rational point: `2` and `968` are not squares
+modulo `3`. -/
+lemma leadT_q66s_2_8712 (u w : ℚ) : w ^ 2 ≠ 2 * u ^ 4 + 8712 := by
+  have h := leadR_quartic_two (p := 3) (by norm_num) (A := 2) (B' := 968)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 3 u⁴ + 5808` has no rational point: `1 a⁴ + 1936 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q66s_3_5808 (u w : ℚ) : w ^ 2 ≠ 3 * u ^ 4 + 5808 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 1) (B' := 1936)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 6 u⁴ + 2904` has no rational point: `2 a⁴ + 968 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q66s_6_2904 (u w : ℚ) : w ^ 2 ≠ 6 * u ^ 4 + 2904 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 2) (B' := 968)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 11 u⁴ + 1584` has no rational point: `11` and `176` are not squares
+modulo `3`. -/
+lemma leadT_q66s_11_1584 (u w : ℚ) : w ^ 2 ≠ 11 * u ^ 4 + 1584 := by
+  have h := leadR_quartic_two (p := 3) (by norm_num) (A := 11) (B' := 176)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 22 u⁴ + 792` has no rational point: `2 a⁴ + 72 b⁴` vanishes modulo `11`
+only for `a = b = 0`. -/
+lemma leadT_q66s_22_792 (u w : ℚ) : w ^ 2 ≠ 22 * u ^ 4 + 792 := by
+  have h := leadR_quartic_one (p := 11) (by norm_num) (A' := 2) (B' := 72)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 33 u⁴ + 528` has no rational point: `11 a⁴ + 176 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q66s_33_528 (u w : ℚ) : w ^ 2 ≠ 33 * u ^ 4 + 528 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 11) (B' := 176)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 66 u⁴ + 264` has no rational point: `22 a⁴ + 88 b⁴` vanishes modulo `3`
+only for `a = b = 0`. -/
+lemma leadT_q66s_66_264 (u w : ℚ) : w ^ 2 ≠ 66 * u ^ 4 + 264 := by
+  have h := leadR_quartic_one (p := 3) (by norm_num) (A' := 22) (B' := 88)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- A rational number `s ≠ 0` such that `s (s² + 17424)` is a square is a square. -/
+lemma leadT_sclass66 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * 66 ^ 2)) (hs : s ≠ 0) :
+    IsSquare s := by
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 17424) (by norm_num) (s := s)
+    (z := z) (by rw [h]; push_cast; ring) hs
+  have hM : a ∣ 66 :=
+    (ha.dvd_pow_iff_dvd (n := 4) (by norm_num)).mp (hdvd.trans (by norm_num))
+  rcases leadT_posdvd_66 hpos hM with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨r, by linear_combination hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) (by simpa using hsq)
+    exact leadT_q66s_2_8712 v _
+      (leadR_quartic_point (a := 2) (B' := 8712) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 3) (by norm_num) (by simpa using hsq)
+    exact leadT_q66s_3_5808 v _
+      (leadR_quartic_point (a := 3) (B' := 5808) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 6) (by norm_num) (by simpa using hsq)
+    exact leadT_q66s_6_2904 v _
+      (leadR_quartic_point (a := 6) (B' := 2904) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 11) (by norm_num) (by simpa using hsq)
+    exact leadT_q66s_11_1584 v _
+      (leadR_quartic_point (a := 11) (B' := 1584) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 22) (by norm_num) (by simpa using hsq)
+    exact leadT_q66s_22_792 v _
+      (leadR_quartic_point (a := 22) (B' := 792) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 33) (by norm_num) (by simpa using hsq)
+    exact leadT_q66s_33_528 v _
+      (leadR_quartic_point (a := 33) (B' := 528) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 66) (by norm_num) (by simpa using hsq)
+    exact leadT_q66s_66_264 v _
+      (leadR_quartic_point (a := 66) (B' := 264) (by norm_num) (by norm_num) h hs hv)
+
+/-- The congruent number curve `C_66 : y² = x³ - 4356 x`. -/
+abbrev leadT_C66 : WeierstrassCurve.Affine ℚ := ⟨0, 0, 0, -4356, 0⟩
+
+/-- `C_66` is the congruent number curve of `n = 66`. -/
+lemma leadT_isCong66 : leadR_IsCong leadT_C66 66 :=
+  ⟨rfl, by change (-4356 : ℚ) = -66 ^ 2; norm_num, rfl, by norm_num⟩
+
+/-- The congruent number curve `C_66` is elliptic. -/
+theorem leadT_isElliptic_C66 :
+    (⟨0, 0, 0, -4356, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_isElliptic rfl rfl leadT_isCong66
+
+/-- The group of rational points of the congruent number curve `C_66 : y² = x³ - 4356 x` has rank
+`0`. -/
+theorem finrank_C66 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -4356, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  haveI : leadT_C66.IsElliptic := leadT_isElliptic_C66
+  haveI : (leadT_C66 : WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadR_finrank_zero leadT_isCong66 (by norm_num) (by norm_num) leadT_xclass66
+    leadT_sclass66
+
+/-- Weak BSD for the congruent number curve `C_66 : y² = x³ - 4356 x`. -/
+theorem weakBSD_C66 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -4356, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C66 finrank_C66
+
+end OMART
+
+namespace OMART
+
+/-! Part D: tools for a second descent.
+
+When a quartic of the descent by 2-isogeny has rational points everywhere locally but no rational
+point, a second descent is needed. The quartic gives a rational point on a conic
+`X² + Y² = (α² + β²) W²` with `X` in a prescribed class modulo squares and `Y` a known constant.
+
+* `leadT_param_sum`: the rational points of the conic are `X = k q₁(r, s)`, `Y = k q₂(r, s)`
+  with the binary quadratic forms `q₁ = α (r² - s²) - 2 β r s`, `q₂ = β (r² - s²) + 2 α r s`
+  (from the identity `((α² + β²) W + α X + β Y) ((α² + β²) W - α X - β Y) = (α Y - β X)²`).
+* `leadT_coprime_scale`: a pair of rational numbers, not both zero, is a rational multiple of a
+  pair of coprime integers.
+* `leadT_second_sum`: hence coprime integers `m`, `n` such that `q₁(m, n) q₂(m, n)` is a fixed
+  integer `c` times a nonzero rational square.
+* `leadT_twist`: if `Q₁ Q₂ = c w²` for the values `Q₁`, `Q₂` at coprime integers `(m, n)` of two
+  forms whose resultant divides `R` (in the form: `R m ^ k` and `R n ^ k` are combinations of
+  `Q₁`, `Q₂`), then `e Q₁` and `c e Q₂` are squares of integers for a squarefree integer `e`
+  dividing `c R`.
+* `leadT_obs16`, `leadT_obs32`, `leadT_obs_prime`: two binary quadratic forms cannot both take
+  square values (resp. a value divisible by `p` and a square value) at coprime integers, by
+  congruences modulo `16`, `32`, or a prime `p`.
+* `leadT_dvd_of_isSquare_mul`, `leadT_isSquare_of_sq_mul`: auxiliary facts on squares of integers.
+-/
+
+open OMARK
+
+/-! ### The conic `X² + Y² = (α² + β²) W²` -/
+
+/-- Rational points of the conic `X² + Y² = (α² + β²) W²` with `Y ≠ 0`: there are rational numbers
+`k`, `r`, `s` such that `X = k (α (r² - s²) - 2 β r s)` and `Y = k (β (r² - s²) + 2 α r s)`. -/
+lemma leadT_param_sum {α β X Y W : ℚ} (h : X ^ 2 + Y ^ 2 = (α ^ 2 + β ^ 2) * W ^ 2)
+    (hY : Y ≠ 0) :
+    ∃ k r s : ℚ, X = k * (α * (r ^ 2 - s ^ 2) - 2 * β * r * s) ∧
+      Y = k * (β * (r ^ 2 - s ^ 2) + 2 * α * r * s) := by
+  have ha : α ^ 2 + β ^ 2 ≠ 0 := by
+    intro h0
+    rw [h0, zero_mul] at h
+    have hY2 : Y ^ 2 = 0 := by nlinarith [sq_nonneg X, sq_nonneg Y]
+    exact hY (pow_eq_zero_iff two_ne_zero |>.mp hY2)
+  obtain ⟨a, haa⟩ : ∃ a : ℚ, a = α ^ 2 + β ^ 2 := ⟨_, rfl⟩
+  rw [← haa] at h ha
+  obtain ⟨P, hP⟩ : ∃ P : ℚ, P = a * W + (α * X + β * Y) := ⟨_, rfl⟩
+  obtain ⟨Q, hQ⟩ : ∃ Q : ℚ, Q = a * W - (α * X + β * Y) := ⟨_, rfl⟩
+  obtain ⟨v, hv⟩ : ∃ v : ℚ, v = α * Y - β * X := ⟨_, rfl⟩
+  have hPQ : P * Q = v ^ 2 := by
+    rw [hP, hQ, hv]
+    linear_combination (-a) * h + (X ^ 2 + Y ^ 2) * haa
+  have hX : 2 * a * X = α * (P - Q) - 2 * β * v := by
+    rw [hP, hQ, hv]
+    linear_combination (2 * X) * haa
+  have hY' : 2 * a * Y = β * (P - Q) + 2 * α * v := by
+    rw [hP, hQ, hv]
+    linear_combination (2 * Y) * haa
+  by_cases hP0 : P = 0
+  · have hv0 : v = 0 := by
+      have hv2 : v ^ 2 = 0 := by rw [← hPQ, hP0, zero_mul]
+      exact pow_eq_zero_iff two_ne_zero |>.mp hv2
+    have hQ0 : Q ≠ 0 := by
+      intro h0
+      rw [hP0, h0, hv0] at hY'
+      have h2 : a * Y = 0 := by linear_combination hY' / 2
+      exact hY ((mul_eq_zero.mp h2).resolve_left ha)
+    refine ⟨1 / (2 * a * Q), v, Q, ?_, ?_⟩
+    · rw [eq_comm, one_div, inv_mul_eq_iff_eq_mul₀ (mul_ne_zero (mul_ne_zero two_ne_zero ha) hQ0)]
+      linear_combination (-Q) * hX - α * hPQ
+    · rw [eq_comm, one_div, inv_mul_eq_iff_eq_mul₀ (mul_ne_zero (mul_ne_zero two_ne_zero ha) hQ0)]
+      linear_combination (-Q) * hY' - β * hPQ
+  · refine ⟨1 / (2 * a * P), P, v, ?_, ?_⟩
+    · rw [eq_comm, one_div, inv_mul_eq_iff_eq_mul₀ (mul_ne_zero (mul_ne_zero two_ne_zero ha) hP0)]
+      linear_combination (-P) * hX + α * hPQ
+    · rw [eq_comm, one_div, inv_mul_eq_iff_eq_mul₀ (mul_ne_zero (mul_ne_zero two_ne_zero ha) hP0)]
+      linear_combination (-P) * hY' + β * hPQ
+
+/-! ### Coprime integers -/
+
+/-- A pair of rational numbers, not both zero, is a nonzero rational multiple of a pair of coprime
+integers. -/
+lemma leadT_coprime_scale {r s : ℚ} (h : r ≠ 0 ∨ s ≠ 0) :
+    ∃ (l : ℚ) (m n : ℤ), l ≠ 0 ∧ IsCoprime m n ∧ r = l * m ∧ s = l * n := by
+  have hrd : (r.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr r.den_ne_zero
+  have hsd : (s.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr s.den_ne_zero
+  have hg : 0 < Int.gcd (r.num * (s.den : ℤ)) (s.num * (r.den : ℤ)) := by
+    rw [Int.gcd_pos_iff]
+    rcases h with h | h
+    · exact Or.inl (mul_ne_zero (Rat.num_ne_zero.mpr h) (Int.natCast_ne_zero.mpr s.den_ne_zero))
+    · exact Or.inr (mul_ne_zero (Rat.num_ne_zero.mpr h) (Int.natCast_ne_zero.mpr r.den_ne_zero))
+  obtain ⟨m, n, hmn, hm, hn⟩ := Int.exists_gcd_one hg
+  obtain ⟨g, hgdef⟩ : ∃ g : ℕ, g = Int.gcd (r.num * (s.den : ℤ)) (s.num * (r.den : ℤ)) :=
+    ⟨_, rfl⟩
+  rw [← hgdef] at hg hm hn
+  have hg0 : (g : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hg.ne'
+  have em : (r.num : ℚ) * (s.den : ℚ) = (m : ℚ) * (g : ℚ) := by exact_mod_cast hm
+  have en : (s.num : ℚ) * (r.den : ℚ) = (n : ℚ) * (g : ℚ) := by exact_mod_cast hn
+  refine ⟨(g : ℚ) / ((r.den : ℚ) * (s.den : ℚ)), m, n, div_ne_zero hg0 (mul_ne_zero hrd hsd),
+    Int.isCoprime_iff_gcd_eq_one.mpr hmn, ?_, ?_⟩
+  · rw [div_mul_eq_mul_div, eq_div_iff (mul_ne_zero hrd hsd)]
+    linear_combination (s.den : ℚ) * Rat.mul_den_eq_num r + em
+  · rw [div_mul_eq_mul_div, eq_div_iff (mul_ne_zero hrd hsd)]
+    linear_combination (r.den : ℚ) * Rat.mul_den_eq_num s + en
+
+/-- Second descent on a conic `X² + Y² = (α² + β²) W²`: if `X = (α² + β²) v²` with `v ≠ 0`,
+`Y ≠ 0` and `(α² + β²) Y = c g²` with `g ≠ 0`, then there are coprime integers `m`, `n` such that
+the product of `α (m² - n²) - 2 β m n` and `β (m² - n²) + 2 α m n` is `c` times a nonzero rational
+square. -/
+lemma leadT_second_sum {α β c : ℤ} {X Y W v g : ℚ}
+    (h : X ^ 2 + Y ^ 2 = ((α : ℚ) ^ 2 + (β : ℚ) ^ 2) * W ^ 2) (hY : Y ≠ 0)
+    (hX : X = ((α : ℚ) ^ 2 + (β : ℚ) ^ 2) * v ^ 2) (hv : v ≠ 0)
+    (hc : ((α : ℚ) ^ 2 + (β : ℚ) ^ 2) * Y = (c : ℚ) * g ^ 2) (hg : g ≠ 0) :
+    ∃ (m n : ℤ) (w : ℚ), IsCoprime m n ∧ w ≠ 0 ∧
+      ((α * (m ^ 2 - n ^ 2) - 2 * β * m * n : ℤ) : ℚ) *
+        ((β * (m ^ 2 - n ^ 2) + 2 * α * m * n : ℤ) : ℚ) = (c : ℚ) * w ^ 2 := by
+  obtain ⟨k, r, s, hkX, hkY⟩ := leadT_param_sum h hY
+  have hk : k ≠ 0 := by
+    rintro rfl
+    exact hY (by rw [hkY, zero_mul])
+  have hrs : r ≠ 0 ∨ s ≠ 0 := by
+    by_contra hcon
+    have hr : r = 0 := by_contra fun h0 ↦ hcon (Or.inl h0)
+    have hs : s = 0 := by_contra fun h0 ↦ hcon (Or.inr h0)
+    exact hY (by rw [hkY, hr, hs]; ring)
+  obtain ⟨l, m, n, hl, hmn, rfl, rfl⟩ := leadT_coprime_scale hrs
+  refine ⟨m, n, g * v / (k * l ^ 2), hmn, div_ne_zero (mul_ne_zero hg hv)
+    (mul_ne_zero hk (pow_ne_zero 2 hl)), ?_⟩
+  have hkl : k * l ^ 2 ≠ 0 := mul_ne_zero hk (pow_ne_zero 2 hl)
+  have e1 : (k * l ^ 2) * ((α : ℚ) * ((m : ℚ) ^ 2 - (n : ℚ) ^ 2) - 2 * β * m * n) = X := by
+    rw [hkX]; ring
+  have e2 : (k * l ^ 2) * ((β : ℚ) * ((m : ℚ) ^ 2 - (n : ℚ) ^ 2) + 2 * α * m * n) = Y := by
+    rw [hkY]; ring
+  push_cast
+  rw [div_pow, mul_div_assoc', eq_div_iff (pow_ne_zero 2 hkl)]
+  have e3 : X * Y = (c : ℚ) * (g * v) ^ 2 := by
+    rw [hX]
+    linear_combination (v ^ 2) * hc
+  rw [← e3, ← e1, ← e2]
+  ring
+
+/-! ### Twists -/
+
+/-- If `Q₁ Q₂ = c w²` with `w ≠ 0` rational, where the integers `Q₁`, `Q₂` satisfy
+`A Q₁ + B Q₂ = R m ^ k` and `A' Q₁ + B' Q₂ = R n ^ k` for coprime integers `m`, `n`, then there is
+a squarefree integer `e` dividing `c R` such that `e Q₁` and `c e Q₂` are squares of integers. -/
+lemma leadT_twist {Q₁ Q₂ c R m n : ℤ} (k : ℕ) (hmn : IsCoprime m n)
+    (hid1 : ∃ A B : ℤ, A * Q₁ + B * Q₂ = R * m ^ k)
+    (hid2 : ∃ A B : ℤ, A * Q₁ + B * Q₂ = R * n ^ k) {w : ℚ} (hw : w ≠ 0) (hc : c ≠ 0)
+    (h : (Q₁ : ℚ) * (Q₂ : ℚ) = (c : ℚ) * w ^ 2) :
+    ∃ e : ℤ, Squarefree e ∧ e ∣ c * R ∧ IsSquare (e * Q₁) ∧ IsSquare (c * e * Q₂) := by
+  have hcQ : (c : ℚ) ≠ 0 := Int.cast_ne_zero.mpr hc
+  have key : ((c : ℚ) * w) ^ 2 = ((Q₁ * (c * Q₂) : ℤ) : ℚ) := by
+    push_cast
+    linear_combination (-(c : ℚ)) * h
+  obtain ⟨C, hC⟩ := OMACM8.cm8Rn8_rat_eq_int_of_sq_eq_int key
+  rw [hC] at key
+  have keyZ : Q₁ * (c * Q₂) = C ^ 2 := by exact_mod_cast key.symm
+  have hC0 : C ≠ 0 := by
+    intro h0
+    have : (c : ℚ) * w = 0 := by rw [hC, h0, Int.cast_zero]
+    exact mul_ne_zero hcQ hw this
+  have hQ₁ : Q₁ ≠ 0 := by
+    rintro rfl
+    rw [zero_mul] at keyZ
+    exact hC0 (pow_eq_zero_iff two_ne_zero |>.mp keyZ.symm)
+  obtain ⟨e, he, he1, he2, M, hM⟩ := leadR_int_class keyZ hQ₁
+  obtain ⟨A, B, hAB⟩ := hid1
+  obtain ⟨A', B', hAB'⟩ := hid2
+  have d1 : e ∣ c * R * m ^ k := by
+    have e1 : c * R * m ^ k = c * A * Q₁ + B * (c * Q₂) := by linear_combination (-c) * hAB
+    rw [e1]
+    exact dvd_add (Dvd.dvd.mul_left he1 _) (Dvd.dvd.mul_left he2 _)
+  have d2 : e ∣ c * R * n ^ k := by
+    have e1 : c * R * n ^ k = c * A' * Q₁ + B' * (c * Q₂) := by linear_combination (-c) * hAB'
+    rw [e1]
+    exact dvd_add (Dvd.dvd.mul_left he1 _) (Dvd.dvd.mul_left he2 _)
+  have hdvd : e ∣ c * R := by
+    obtain ⟨u, v, huv⟩ := hmn.pow (m := k) (n := k)
+    have e1 : c * R = u * (c * R * m ^ k) + v * (c * R * n ^ k) := by
+      linear_combination (-(c * R)) * huv
+    rw [e1]
+    exact dvd_add (Dvd.dvd.mul_left d1 _) (Dvd.dvd.mul_left d2 _)
+  refine ⟨e, he, hdvd, ⟨M, hM⟩, ?_⟩
+  -- `(c e Q₂) M² = (e C)²`
+  have hM0 : M ≠ 0 := by
+    rintro rfl
+    rw [mul_zero] at hM
+    exact mul_ne_zero he.ne_zero hQ₁ hM
+  have h1 : c * e * Q₂ * M ^ 2 = (e * C) ^ 2 := by
+    linear_combination (-(c * e * Q₂)) * hM + e ^ 2 * keyZ
+  have h2 : M ^ 2 ∣ (e * C) ^ 2 := ⟨c * e * Q₂, by linear_combination -h1⟩
+  obtain ⟨K, hK⟩ := (Int.pow_dvd_pow_iff two_ne_zero).mp h2
+  refine ⟨K, mul_left_cancel₀ (pow_ne_zero 2 hM0) ?_⟩
+  rw [hK] at h1
+  linear_combination h1
+
+/-! ### Squares of integers -/
+
+/-- If `p u x` is a square of integers, where the prime `p` does not divide `u`, then `p`
+divides `x`. -/
+lemma leadT_dvd_of_isSquare_mul {p : ℕ} (hp : p.Prime) {u x : ℤ} (hu : ¬ (p : ℤ) ∣ u)
+    (h : IsSquare ((p : ℤ) * u * x)) : (p : ℤ) ∣ x := by
+  have hpZ : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
+  obtain ⟨M, hM⟩ := h
+  have h1 : (p : ℤ) ∣ M ^ 2 := ⟨u * x, by rw [sq, ← hM]; ring⟩
+  obtain ⟨M', rfl⟩ := hpZ.dvd_of_dvd_pow h1
+  have h2 : u * x = (p : ℤ) * M' ^ 2 := by
+    refine mul_left_cancel₀ hpZ.ne_zero ?_
+    linear_combination hM
+  exact (hpZ.dvd_or_dvd ⟨M' ^ 2, h2⟩).resolve_left hu
+
+/-- If `p² x` is a square of integers and `p ≠ 0`, then `x` is a square. -/
+lemma leadT_isSquare_of_sq_mul {p x : ℤ} (hp : p ≠ 0) (h : IsSquare (p ^ 2 * x)) :
+    IsSquare x := by
+  obtain ⟨M, hM⟩ := h
+  have h1 : p ^ 2 ∣ M ^ 2 := ⟨x, by rw [sq M, ← hM]⟩
+  obtain ⟨M', rfl⟩ := (Int.pow_dvd_pow_iff two_ne_zero).mp h1
+  refine ⟨M', mul_left_cancel₀ (pow_ne_zero 2 hp) ?_⟩
+  linear_combination hM
+
+/-! ### Local obstructions for a pair of binary quadratic forms -/
+
+/-- Two binary quadratic forms do not both take square values at coprime integers if, modulo
+`16`, their values are both squares only at pairs of even residues. -/
+lemma leadT_obs16 {a₁ b₁ c₁ a₂ b₂ c₂ : ℤ}
+    (hmod : ∀ r s : ZMod 16,
+      (a₁ : ZMod 16) * r ^ 2 + (b₁ : ZMod 16) * r * s + (c₁ : ZMod 16) * s ^ 2 ∈
+        ([0, 1, 4, 9] : List (ZMod 16)) →
+      (a₂ : ZMod 16) * r ^ 2 + (b₂ : ZMod 16) * r * s + (c₂ : ZMod 16) * s ^ 2 ∈
+        ([0, 1, 4, 9] : List (ZMod 16)) → 8 * r = 0 ∧ 8 * s = 0)
+    {m n : ℤ} (hmn : IsCoprime m n) (h1 : IsSquare (a₁ * m ^ 2 + b₁ * m * n + c₁ * n ^ 2))
+    (h2 : IsSquare (a₂ * m ^ 2 + b₂ * m * n + c₂ * n ^ 2)) : False := by
+  have hsq : ∀ x : ZMod 16, x * x ∈ ([0, 1, 4, 9] : List (ZMod 16)) := by decide
+  obtain ⟨M, hM⟩ := h1
+  obtain ⟨N, hN⟩ := h2
+  have z1 : (a₁ : ZMod 16) * (m : ZMod 16) ^ 2 + (b₁ : ZMod 16) * (m : ZMod 16) * (n : ZMod 16) +
+      (c₁ : ZMod 16) * (n : ZMod 16) ^ 2 = (M : ZMod 16) * (M : ZMod 16) := by
+    exact_mod_cast congrArg (Int.cast : ℤ → ZMod 16) hM
+  have z2 : (a₂ : ZMod 16) * (m : ZMod 16) ^ 2 + (b₂ : ZMod 16) * (m : ZMod 16) * (n : ZMod 16) +
+      (c₂ : ZMod 16) * (n : ZMod 16) ^ 2 = (N : ZMod 16) * (N : ZMod 16) := by
+    exact_mod_cast congrArg (Int.cast : ℤ → ZMod 16) hN
+  obtain ⟨e1, e2⟩ := hmod _ _ (z1 ▸ hsq _) (z2 ▸ hsq _)
+  have e : ∀ x : ℤ, 8 * (x : ZMod 16) = 0 → 2 ∣ x := by
+    intro x hx
+    have h8 : ((8 * x : ℤ) : ZMod 16) = 0 := by
+      push_cast
+      exact hx
+    rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at h8
+    omega
+  exact Int.prime_two.not_isUnit (hmn.isUnit_of_dvd' (e _ e1) (e _ e2))
+
+/-- Two binary quadratic forms do not both take square values at coprime integers if, modulo
+`32`, their values are both squares only at pairs of even residues. -/
+lemma leadT_obs32 {a₁ b₁ c₁ a₂ b₂ c₂ : ℤ}
+    (hmod : ∀ r s : ZMod 32,
+      (a₁ : ZMod 32) * r ^ 2 + (b₁ : ZMod 32) * r * s + (c₁ : ZMod 32) * s ^ 2 ∈
+        ([0, 1, 4, 9, 16, 17, 25] : List (ZMod 32)) →
+      (a₂ : ZMod 32) * r ^ 2 + (b₂ : ZMod 32) * r * s + (c₂ : ZMod 32) * s ^ 2 ∈
+        ([0, 1, 4, 9, 16, 17, 25] : List (ZMod 32)) → 16 * r = 0 ∧ 16 * s = 0)
+    {m n : ℤ} (hmn : IsCoprime m n) (h1 : IsSquare (a₁ * m ^ 2 + b₁ * m * n + c₁ * n ^ 2))
+    (h2 : IsSquare (a₂ * m ^ 2 + b₂ * m * n + c₂ * n ^ 2)) : False := by
+  have hsq : ∀ x : ZMod 32, x * x ∈ ([0, 1, 4, 9, 16, 17, 25] : List (ZMod 32)) := by decide
+  obtain ⟨M, hM⟩ := h1
+  obtain ⟨N, hN⟩ := h2
+  have z1 : (a₁ : ZMod 32) * (m : ZMod 32) ^ 2 + (b₁ : ZMod 32) * (m : ZMod 32) * (n : ZMod 32) +
+      (c₁ : ZMod 32) * (n : ZMod 32) ^ 2 = (M : ZMod 32) * (M : ZMod 32) := by
+    exact_mod_cast congrArg (Int.cast : ℤ → ZMod 32) hM
+  have z2 : (a₂ : ZMod 32) * (m : ZMod 32) ^ 2 + (b₂ : ZMod 32) * (m : ZMod 32) * (n : ZMod 32) +
+      (c₂ : ZMod 32) * (n : ZMod 32) ^ 2 = (N : ZMod 32) * (N : ZMod 32) := by
+    exact_mod_cast congrArg (Int.cast : ℤ → ZMod 32) hN
+  obtain ⟨e1, e2⟩ := hmod _ _ (z1 ▸ hsq _) (z2 ▸ hsq _)
+  have e : ∀ x : ℤ, 16 * (x : ZMod 32) = 0 → 2 ∣ x := by
+    intro x hx
+    have h8 : ((16 * x : ℤ) : ZMod 32) = 0 := by
+      push_cast
+      exact hx
+    rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at h8
+    omega
+  exact Int.prime_two.not_isUnit (hmn.isUnit_of_dvd' (e _ e1) (e _ e2))
+
+/-- At coprime integers, a binary quadratic form `a₂ m² + b₂ m n + c₂ n²` is not divisible by the
+prime `p` while `a₁ m² + b₁ m n + c₁ n²` is a square, if modulo `p` the polynomial
+`a₁ t² + b₁ t + c₁` takes no square value at a root of `a₂ t² + b₂ t + c₂` (and `p` does not
+divide `a₂`). -/
+lemma leadT_obs_prime {p : ℕ} (hp : p.Prime) {a₁ b₁ c₁ a₂ b₂ c₂ : ℤ}
+    (hmod : ∀ t : ZMod p, (a₂ : ZMod p) * t ^ 2 + (b₂ : ZMod p) * t + (c₂ : ZMod p) = 0 →
+      ∀ M : ZMod p, (a₁ : ZMod p) * t ^ 2 + (b₁ : ZMod p) * t + (c₁ : ZMod p) ≠ M ^ 2)
+    (ha₂ : (a₂ : ZMod p) ≠ 0) {m n : ℤ} (hmn : IsCoprime m n)
+    (h1 : IsSquare (a₁ * m ^ 2 + b₁ * m * n + c₁ * n ^ 2))
+    (h2 : (p : ℤ) ∣ a₂ * m ^ 2 + b₂ * m * n + c₂ * n ^ 2) : False := by
+  haveI := Fact.mk hp
+  obtain ⟨M, hM⟩ := h1
+  have z1 : (a₁ : ZMod p) * (m : ZMod p) ^ 2 + (b₁ : ZMod p) * (m : ZMod p) * (n : ZMod p) +
+      (c₁ : ZMod p) * (n : ZMod p) ^ 2 = (M : ZMod p) * (M : ZMod p) := by
+    exact_mod_cast congrArg (Int.cast : ℤ → ZMod p) hM
+  have z2 : (a₂ : ZMod p) * (m : ZMod p) ^ 2 + (b₂ : ZMod p) * (m : ZMod p) * (n : ZMod p) +
+      (c₂ : ZMod p) * (n : ZMod p) ^ 2 = 0 := by
+    have h3 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mpr h2
+    push_cast at h3
+    exact h3
+  by_cases hn : (n : ZMod p) = 0
+  · rw [hn] at z2
+    have hm2 : (a₂ : ZMod p) * (m : ZMod p) ^ 2 = 0 := by linear_combination z2
+    have hm : (m : ZMod p) = 0 := by
+      rcases mul_eq_zero.mp hm2 with h0 | h0
+      · exact absurd h0 ha₂
+      · exact pow_eq_zero_iff two_ne_zero |>.mp h0
+    exact (Nat.prime_iff_prime_int.mp hp).not_isUnit (hmn.isUnit_of_dvd'
+      ((ZMod.intCast_zmod_eq_zero_iff_dvd m p).mp hm)
+      ((ZMod.intCast_zmod_eq_zero_iff_dvd n p).mp hn))
+  · refine hmod ((m : ZMod p) / (n : ZMod p)) ?_ ((M : ZMod p) / (n : ZMod p)) ?_
+    · field_simp
+      linear_combination z2
+    · field_simp
+      linear_combination z1
+
+/-! ### The rank of `C_p` from the classes of `s` -/
+
+/-- The rank of the congruent number curve `C_p : y² = x³ - p² x` of a prime number `p` is `0` as
+soon as every rational number `s ≠ 0` such that `s (s² + 4 p²)` is a square is a square. -/
+theorem leadT_finrank_prime_zero {p : ℕ} (hp : p.Prime)
+    (hS : ∀ s z : ℚ, z ^ 2 = s * (s ^ 2 + 4 * (p : ℚ) ^ 2) → s ≠ 0 → IsSquare s) {b : ℚ}
+    (hb : b = (p : ℚ) ^ 2) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -b, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  subst hb
+  haveI := leadR_isElliptic_prime hp
+  haveI : ((⟨0, 0, 0, -(p : ℚ) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ) :
+      WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadR_finrank_zero (leadR_isCong_prime hp) (leadR_not_isSquare_prime hp)
+    (leadR_not_isSquare_neg_prime hp) (leadR_xclass_prime hp) hS
+
+end OMART
+
+namespace OMART
+
+/-! Part S17: the curve `C_17 : y² = x³ - 289 x` has rank `0` (`17` is a prime congruent to `1`
+modulo
+`8`; the first descent is not enough: second descent).
+
+A rational number `s ≠ 0` such that `s (s² + 1156)` is a square is, up to squares, one of `1`, `2`,
+`17`, `34` (`OMARK.leadR_sclass_prime`), and the three nontrivial classes `a` lead to rational
+points
+`(v, w)` of the quartics `w² = 2 v⁴ + 578`, `w² = 17 v⁴ + 68`, `w² = 34 v⁴ + 34`, which have
+rational points everywhere locally. Second descent: such a point gives the point
+`(X, Y, W) = (a v², 34, w)` of the conic `X² + Y² = a W²`, where `a = α² + β²`:
+`2 = (1)² + (1)²`, `17 = (1)² + (4)²`, `34 = (5)² + (-3)²`.
+By `leadT_second_sum` and `leadT_twist` there are coprime integers `m`, `n` and a squarefree
+integer `e` dividing `34` such that `e (α (m² - n²) - 2 β m n)` and `c e (β (m² - n²) + 2 α m n)`
+are squares of integers (`c = 17, 2, 1` for `a = 2, 17, 34`). Each of the eight values of `e` is
+impossible, by a congruence modulo `16`, `32` or `17`:
+`leadT_no_two_17`, `leadT_no_p_17`, `leadT_no_twop_17`.
+-/
+
+open OMARK
+
+/-- The integer divisors of `34`. -/
+lemma leadT_int_dvd_34 {a : ℤ} (h : a ∣ 34) :
+    a = 1 ∨ a = -1 ∨ a = 2 ∨ a = -2 ∨ a = 17 ∨ a = -17 ∨ a = 34 ∨ a = -34 := by
+  have h1 : a ≤ 34 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 34 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -34 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The quartic `w² = 2 v⁴ + 578` has no rational point with `v ≠ 0`: second descent with
+`2 = (1)² + (1)²`; the eight twists are impossible modulo `16`, `17`. -/
+lemma leadT_no_two_17 (v w : ℚ) (hv : v ≠ 0)
+    (hw : w ^ 2 = 2 * v ^ 4 + 2 * ((17 : ℕ) : ℚ) ^ 2) : False := by
+  push_cast at hw
+  obtain ⟨m, n, w', hmn, hw', hprod⟩ := leadT_second_sum (α := 1) (β := 1) (c := 17)
+    (X := 2 * v ^ 2) (Y := 34) (W := w) (v := v) (g := 2)
+    (by push_cast; linear_combination (-2) * hw) (by norm_num) (by push_cast; ring) hv
+    (by norm_num) (by norm_num)
+  obtain ⟨e, he, hdvd, h1, h2⟩ := leadT_twist (R := 4) 4 hmn
+    ⟨2 * 1 * m ^ 2 - 1 * m * n, 2 * 1 * m ^ 2 + 1 * m * n, by ring⟩
+    ⟨-2 * 1 * n ^ 2 - 1 * m * n, -2 * 1 * n ^ 2 + 1 * m * n, by ring⟩
+    hw' (by norm_num) hprod
+  have h2p : e ∣ 34 := (he.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_34 h2p with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · have hd : (((17 : ℕ) : ℤ)) ∣ 1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n :=
+      leadT_dvd_of_isSquare_mul (p := 17) (by norm_num) (u := 1) (by norm_num)
+        (by rw [show (((17 : ℕ) : ℤ)) * 1 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) =
+          17 * 1 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by push_cast; ring]; exact h2)
+    exact leadT_obs_prime (p := 17) (by norm_num) (a₁ := 1) (b₁ := -2) (c₁ := -1)
+      (a₂ := 1) (b₂ := 2) (c₂ := -1) (by decide +kernel) (by decide) hmn
+      (by rw [show (1 * m ^ 2 + (-2) * m * n + (-1) * n ^ 2 : ℤ) =
+        1 * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by ring]; exact h1)
+      (by rw [show (1 * m ^ 2 + 2 * m * n + (-1) * n ^ 2 : ℤ) =
+        1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n by ring]; exact hd)
+  · have hd : (((17 : ℕ) : ℤ)) ∣ 1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n :=
+      leadT_dvd_of_isSquare_mul (p := 17) (by norm_num) (u := -1) (by norm_num)
+        (by rw [show (((17 : ℕ) : ℤ)) * (-1) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) =
+          17 * (-1) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by push_cast; ring]; exact h2)
+    exact leadT_obs_prime (p := 17) (by norm_num) (a₁ := -1) (b₁ := 2) (c₁ := 1)
+      (a₂ := 1) (b₂ := 2) (c₂ := -1) (by decide +kernel) (by decide) hmn
+      (by rw [show ((-1) * m ^ 2 + 2 * m * n + 1 * n ^ 2 : ℤ) =
+        (-1) * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by ring]; exact h1)
+      (by rw [show (1 * m ^ 2 + 2 * m * n + (-1) * n ^ 2 : ℤ) =
+        1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n by ring]; exact hd)
+  · exact leadT_obs16 (a₁ := 2) (b₁ := -4) (c₁ := -2) (a₂ := 34) (b₂ := 68) (c₂ := -34)
+      (by decide +kernel) hmn
+      (by rw [show (2 * m ^ 2 + (-4) * m * n + (-2) * n ^ 2 : ℤ) =
+        2 * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by ring]; exact h1)
+      (by rw [show (34 * m ^ 2 + 68 * m * n + (-34) * n ^ 2 : ℤ) =
+        17 * 2 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -2) (b₁ := 4) (c₁ := 2) (a₂ := -34) (b₂ := -68) (c₂ := 34)
+      (by decide +kernel) hmn
+      (by rw [show ((-2) * m ^ 2 + 4 * m * n + 2 * n ^ 2 : ℤ) =
+        (-2) * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by ring]; exact h1)
+      (by rw [show ((-34) * m ^ 2 + (-68) * m * n + 34 * n ^ 2 : ℤ) =
+        17 * (-2) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+  · have hd : (((17 : ℕ) : ℤ)) ∣ 1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n :=
+      leadT_dvd_of_isSquare_mul (p := 17) (by norm_num) (u := 1) (by norm_num)
+        (by rw [show (((17 : ℕ) : ℤ)) * 1 * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) =
+          17 * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by push_cast; ring]; exact h1)
+    have hs : IsSquare (1 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n)) :=
+      leadT_isSquare_of_sq_mul (p := 17) (by norm_num)
+        (by rw [show (17 : ℤ) ^ 2 * (1 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n)) =
+          17 * 17 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+    exact leadT_obs_prime (p := 17) (by norm_num) (a₁ := 1) (b₁ := 2) (c₁ := -1)
+      (a₂ := 1) (b₂ := -2) (c₂ := -1) (by decide +kernel) (by decide) hmn
+      (by rw [show (1 * m ^ 2 + 2 * m * n + (-1) * n ^ 2 : ℤ) =
+        1 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact hs)
+      (by rw [show (1 * m ^ 2 + (-2) * m * n + (-1) * n ^ 2 : ℤ) =
+        1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n by ring]; exact hd)
+  · have hd : (((17 : ℕ) : ℤ)) ∣ 1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n :=
+      leadT_dvd_of_isSquare_mul (p := 17) (by norm_num) (u := -1) (by norm_num)
+        (by rw [show (((17 : ℕ) : ℤ)) * (-1) * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) =
+          (-17) * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by push_cast; ring]; exact h1)
+    have hs : IsSquare ((-1) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n)) :=
+      leadT_isSquare_of_sq_mul (p := 17) (by norm_num)
+        (by rw [show (17 : ℤ) ^ 2 * ((-1) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n)) =
+          17 * (-17) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+    exact leadT_obs_prime (p := 17) (by norm_num) (a₁ := -1) (b₁ := -2) (c₁ := 1)
+      (a₂ := 1) (b₂ := -2) (c₂ := -1) (by decide +kernel) (by decide) hmn
+      (by rw [show ((-1) * m ^ 2 + (-2) * m * n + 1 * n ^ 2 : ℤ) =
+        (-1) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact hs)
+      (by rw [show (1 * m ^ 2 + (-2) * m * n + (-1) * n ^ 2 : ℤ) =
+        1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n by ring]; exact hd)
+  · exact leadT_obs16 (a₁ := 34) (b₁ := -68) (c₁ := -34) (a₂ := 578) (b₂ := 1156) (c₂ := -578)
+      (by decide +kernel) hmn
+      (by rw [show (34 * m ^ 2 + (-68) * m * n + (-34) * n ^ 2 : ℤ) =
+        34 * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by ring]; exact h1)
+      (by rw [show (578 * m ^ 2 + 1156 * m * n + (-578) * n ^ 2 : ℤ) =
+        17 * 34 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -34) (b₁ := 68) (c₁ := 34) (a₂ := -578) (b₂ := -1156) (c₂ := 578)
+      (by decide +kernel) hmn
+      (by rw [show ((-34) * m ^ 2 + 68 * m * n + 34 * n ^ 2 : ℤ) =
+        (-34) * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by ring]; exact h1)
+      (by rw [show ((-578) * m ^ 2 + (-1156) * m * n + 578 * n ^ 2 : ℤ) =
+        17 * (-34) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+
+/-- The quartic `w² = 17 v⁴ + 68` has no rational point with `v ≠ 0`: second descent with
+`17 = (1)² + (4)²`; the eight twists are impossible modulo `16`, `32`. -/
+lemma leadT_no_p_17 (v w : ℚ) (hv : v ≠ 0)
+    (hw : w ^ 2 = ((17 : ℕ) : ℚ) * v ^ 4 + 4 * ((17 : ℕ) : ℚ)) : False := by
+  push_cast at hw
+  obtain ⟨m, n, w', hmn, hw', hprod⟩ := leadT_second_sum (α := 1) (β := 4) (c := 2)
+    (X := 17 * v ^ 2) (Y := 34) (W := w) (v := v) (g := 17)
+    (by push_cast; linear_combination (-17) * hw) (by norm_num) (by push_cast; ring) hv
+    (by norm_num) (by norm_num)
+  obtain ⟨e, he, hdvd, h1, h2⟩ := leadT_twist (R := 34) 4 hmn
+    ⟨2 * 1 * m ^ 2 - 4 * m * n, 2 * 4 * m ^ 2 + 1 * m * n, by ring⟩
+    ⟨-2 * 1 * n ^ 2 - 4 * m * n, -2 * 4 * n ^ 2 + 1 * m * n, by ring⟩
+    hw' (by norm_num) hprod
+  have h2p : e ∣ 34 := (he.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_34 h2p with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact leadT_obs32 (a₁ := 1) (b₁ := -8) (c₁ := -1) (a₂ := 8) (b₂ := 4) (c₂ := -8)
+      (by decide +kernel) hmn
+      (by rw [show (1 * m ^ 2 + (-8) * m * n + (-1) * n ^ 2 : ℤ) =
+        1 * (1 * (m ^ 2 - n ^ 2) - 2 * 4 * m * n) by ring]; exact h1)
+      (by rw [show (8 * m ^ 2 + 4 * m * n + (-8) * n ^ 2 : ℤ) =
+        2 * 1 * (4 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+  · exact leadT_obs32 (a₁ := -1) (b₁ := 8) (c₁ := 1) (a₂ := -8) (b₂ := -4) (c₂ := 8)
+      (by decide +kernel) hmn
+      (by rw [show ((-1) * m ^ 2 + 8 * m * n + 1 * n ^ 2 : ℤ) =
+        (-1) * (1 * (m ^ 2 - n ^ 2) - 2 * 4 * m * n) by ring]; exact h1)
+      (by rw [show ((-8) * m ^ 2 + (-4) * m * n + 8 * n ^ 2 : ℤ) =
+        2 * (-1) * (4 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := 2) (b₁ := -16) (c₁ := -2) (a₂ := 16) (b₂ := 8) (c₂ := -16)
+      (by decide +kernel) hmn
+      (by rw [show (2 * m ^ 2 + (-16) * m * n + (-2) * n ^ 2 : ℤ) =
+        2 * (1 * (m ^ 2 - n ^ 2) - 2 * 4 * m * n) by ring]; exact h1)
+      (by rw [show (16 * m ^ 2 + 8 * m * n + (-16) * n ^ 2 : ℤ) =
+        2 * 2 * (4 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -2) (b₁ := 16) (c₁ := 2) (a₂ := -16) (b₂ := -8) (c₂ := 16)
+      (by decide +kernel) hmn
+      (by rw [show ((-2) * m ^ 2 + 16 * m * n + 2 * n ^ 2 : ℤ) =
+        (-2) * (1 * (m ^ 2 - n ^ 2) - 2 * 4 * m * n) by ring]; exact h1)
+      (by rw [show ((-16) * m ^ 2 + (-8) * m * n + 16 * n ^ 2 : ℤ) =
+        2 * (-2) * (4 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+  · exact leadT_obs32 (a₁ := 17) (b₁ := -136) (c₁ := -17) (a₂ := 136) (b₂ := 68) (c₂ := -136)
+      (by decide +kernel) hmn
+      (by rw [show (17 * m ^ 2 + (-136) * m * n + (-17) * n ^ 2 : ℤ) =
+        17 * (1 * (m ^ 2 - n ^ 2) - 2 * 4 * m * n) by ring]; exact h1)
+      (by rw [show (136 * m ^ 2 + 68 * m * n + (-136) * n ^ 2 : ℤ) =
+        2 * 17 * (4 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+  · exact leadT_obs32 (a₁ := -17) (b₁ := 136) (c₁ := 17) (a₂ := -136) (b₂ := -68) (c₂ := 136)
+      (by decide +kernel) hmn
+      (by rw [show ((-17) * m ^ 2 + 136 * m * n + 17 * n ^ 2 : ℤ) =
+        (-17) * (1 * (m ^ 2 - n ^ 2) - 2 * 4 * m * n) by ring]; exact h1)
+      (by rw [show ((-136) * m ^ 2 + (-68) * m * n + 136 * n ^ 2 : ℤ) =
+        2 * (-17) * (4 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := 34) (b₁ := -272) (c₁ := -34) (a₂ := 272) (b₂ := 136) (c₂ := -272)
+      (by decide +kernel) hmn
+      (by rw [show (34 * m ^ 2 + (-272) * m * n + (-34) * n ^ 2 : ℤ) =
+        34 * (1 * (m ^ 2 - n ^ 2) - 2 * 4 * m * n) by ring]; exact h1)
+      (by rw [show (272 * m ^ 2 + 136 * m * n + (-272) * n ^ 2 : ℤ) =
+        2 * 34 * (4 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -34) (b₁ := 272) (c₁ := 34) (a₂ := -272) (b₂ := -136) (c₂ := 272)
+      (by decide +kernel) hmn
+      (by rw [show ((-34) * m ^ 2 + 272 * m * n + 34 * n ^ 2 : ℤ) =
+        (-34) * (1 * (m ^ 2 - n ^ 2) - 2 * 4 * m * n) by ring]; exact h1)
+      (by rw [show ((-272) * m ^ 2 + (-136) * m * n + 272 * n ^ 2 : ℤ) =
+        2 * (-34) * (4 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+
+/-- The quartic `w² = 34 v⁴ + 34` has no rational point with `v ≠ 0`: second descent with
+`34 = (5)² + (-3)²`; the eight twists are impossible modulo `16`. -/
+lemma leadT_no_twop_17 (v w : ℚ) (hv : v ≠ 0)
+    (hw : w ^ 2 = 2 * ((17 : ℕ) : ℚ) * v ^ 4 + 2 * ((17 : ℕ) : ℚ)) : False := by
+  push_cast at hw
+  obtain ⟨m, n, w', hmn, hw', hprod⟩ := leadT_second_sum (α := 5) (β := -3) (c := 1)
+    (X := 34 * v ^ 2) (Y := 34) (W := w) (v := v) (g := 34)
+    (by push_cast; linear_combination (-34) * hw) (by norm_num) (by push_cast; ring) hv
+    (by norm_num) (by norm_num)
+  obtain ⟨e, he, hdvd, h1, h2⟩ := leadT_twist (R := 68) 4 hmn
+    ⟨2 * 5 * m ^ 2 - (-3) * m * n, 2 * (-3) * m ^ 2 + 5 * m * n, by ring⟩
+    ⟨-2 * 5 * n ^ 2 - (-3) * m * n, -2 * (-3) * n ^ 2 + 5 * m * n, by ring⟩
+    hw' (by norm_num) hprod
+  have h2p : e ∣ 34 := (he.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_34 h2p with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact leadT_obs16 (a₁ := 5) (b₁ := 6) (c₁ := -5) (a₂ := -3) (b₂ := 10) (c₂ := 3)
+      (by decide +kernel) hmn
+      (by rw [show (5 * m ^ 2 + 6 * m * n + (-5) * n ^ 2 : ℤ) =
+        1 * (5 * (m ^ 2 - n ^ 2) - 2 * (-3) * m * n) by ring]; exact h1)
+      (by rw [show ((-3) * m ^ 2 + 10 * m * n + 3 * n ^ 2 : ℤ) =
+        1 * 1 * ((-3) * (m ^ 2 - n ^ 2) + 2 * 5 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -5) (b₁ := -6) (c₁ := 5) (a₂ := 3) (b₂ := -10) (c₂ := -3)
+      (by decide +kernel) hmn
+      (by rw [show ((-5) * m ^ 2 + (-6) * m * n + 5 * n ^ 2 : ℤ) =
+        (-1) * (5 * (m ^ 2 - n ^ 2) - 2 * (-3) * m * n) by ring]; exact h1)
+      (by rw [show (3 * m ^ 2 + (-10) * m * n + (-3) * n ^ 2 : ℤ) =
+        1 * (-1) * ((-3) * (m ^ 2 - n ^ 2) + 2 * 5 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := 10) (b₁ := 12) (c₁ := -10) (a₂ := -6) (b₂ := 20) (c₂ := 6)
+      (by decide +kernel) hmn
+      (by rw [show (10 * m ^ 2 + 12 * m * n + (-10) * n ^ 2 : ℤ) =
+        2 * (5 * (m ^ 2 - n ^ 2) - 2 * (-3) * m * n) by ring]; exact h1)
+      (by rw [show ((-6) * m ^ 2 + 20 * m * n + 6 * n ^ 2 : ℤ) =
+        1 * 2 * ((-3) * (m ^ 2 - n ^ 2) + 2 * 5 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -10) (b₁ := -12) (c₁ := 10) (a₂ := 6) (b₂ := -20) (c₂ := -6)
+      (by decide +kernel) hmn
+      (by rw [show ((-10) * m ^ 2 + (-12) * m * n + 10 * n ^ 2 : ℤ) =
+        (-2) * (5 * (m ^ 2 - n ^ 2) - 2 * (-3) * m * n) by ring]; exact h1)
+      (by rw [show (6 * m ^ 2 + (-20) * m * n + (-6) * n ^ 2 : ℤ) =
+        1 * (-2) * ((-3) * (m ^ 2 - n ^ 2) + 2 * 5 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := 85) (b₁ := 102) (c₁ := -85) (a₂ := -51) (b₂ := 170) (c₂ := 51)
+      (by decide +kernel) hmn
+      (by rw [show (85 * m ^ 2 + 102 * m * n + (-85) * n ^ 2 : ℤ) =
+        17 * (5 * (m ^ 2 - n ^ 2) - 2 * (-3) * m * n) by ring]; exact h1)
+      (by rw [show ((-51) * m ^ 2 + 170 * m * n + 51 * n ^ 2 : ℤ) =
+        1 * 17 * ((-3) * (m ^ 2 - n ^ 2) + 2 * 5 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -85) (b₁ := -102) (c₁ := 85) (a₂ := 51) (b₂ := -170) (c₂ := -51)
+      (by decide +kernel) hmn
+      (by rw [show ((-85) * m ^ 2 + (-102) * m * n + 85 * n ^ 2 : ℤ) =
+        (-17) * (5 * (m ^ 2 - n ^ 2) - 2 * (-3) * m * n) by ring]; exact h1)
+      (by rw [show (51 * m ^ 2 + (-170) * m * n + (-51) * n ^ 2 : ℤ) =
+        1 * (-17) * ((-3) * (m ^ 2 - n ^ 2) + 2 * 5 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := 170) (b₁ := 204) (c₁ := -170) (a₂ := -102) (b₂ := 340) (c₂ := 102)
+      (by decide +kernel) hmn
+      (by rw [show (170 * m ^ 2 + 204 * m * n + (-170) * n ^ 2 : ℤ) =
+        34 * (5 * (m ^ 2 - n ^ 2) - 2 * (-3) * m * n) by ring]; exact h1)
+      (by rw [show ((-102) * m ^ 2 + 340 * m * n + 102 * n ^ 2 : ℤ) =
+        1 * 34 * ((-3) * (m ^ 2 - n ^ 2) + 2 * 5 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -170) (b₁ := -204) (c₁ := 170) (a₂ := 102) (b₂ := -340) (c₂ := -102)
+      (by decide +kernel) hmn
+      (by rw [show ((-170) * m ^ 2 + (-204) * m * n + 170 * n ^ 2 : ℤ) =
+        (-34) * (5 * (m ^ 2 - n ^ 2) - 2 * (-3) * m * n) by ring]; exact h1)
+      (by rw [show (102 * m ^ 2 + (-340) * m * n + (-102) * n ^ 2 : ℤ) =
+        1 * (-34) * ((-3) * (m ^ 2 - n ^ 2) + 2 * 5 * m * n) by ring]; exact h2)
+
+/-- A rational number `s ≠ 0` such that `s (s² + 1156)` is a square is a square. -/
+lemma leadT_sclass17 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * ((17 : ℕ) : ℚ) ^ 2)) (hs : s ≠ 0) :
+    IsSquare s := by
+  rcases leadR_sclass_prime (p := 17) (by norm_num) s z h hs with
+    hsq | ⟨v, w, hv, hw⟩ | ⟨v, w, hv, hw⟩ | ⟨v, w, hv, hw⟩
+  · exact hsq
+  · exact absurd hw (fun hw' ↦ leadT_no_two_17 v w (by rintro rfl; exact hs (by rw [hv]; ring)) hw')
+  · exact absurd hw (fun hw' ↦ leadT_no_p_17 v w (by rintro rfl; exact hs (by rw [hv]; ring)) hw')
+  · exact absurd hw (fun hw' ↦ leadT_no_twop_17 v w
+      (by rintro rfl; exact hs (by rw [hv]; ring)) hw')
+
+/-- The group of rational points of the congruent number curve `C_17 : y² = x³ - 289 x` has rank
+`0`. -/
+theorem finrank_C17 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -289, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 :=
+  leadT_finrank_prime_zero (p := 17) (by norm_num) leadT_sclass17 (by norm_num)
+
+/-- Weak BSD for the congruent number curve `C_17 : y² = x³ - 289 x`. -/
+theorem weakBSD_C17 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -289, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C17 finrank_C17
+
+end OMART
+
+namespace OMART
+
+/-! Part S73: the curve `C_73 : y² = x³ - 5329 x` has rank `0` (`73` is a prime congruent to `1`
+modulo
+`8`; the first descent is not enough: second descent).
+
+A rational number `s ≠ 0` such that `s (s² + 21316)` is a square is, up to squares, one of `1`, `2`,
+`73`, `146` (`OMARK.leadR_sclass_prime`), and the three nontrivial classes `a` lead to rational
+points
+`(v, w)` of the quartics `w² = 2 v⁴ + 10658`, `w² = 73 v⁴ + 292`, `w² = 146 v⁴ + 146`, which have
+rational points everywhere locally. Second descent: such a point gives the point
+`(X, Y, W) = (a v², 146, w)` of the conic `X² + Y² = a W²`, where `a = α² + β²`:
+`2 = (1)² + (1)²`, `73 = (3)² + (8)²`, `146 = (11)² + (-5)²`.
+By `leadT_second_sum` and `leadT_twist` there are coprime integers `m`, `n` and a squarefree
+integer `e` dividing `146` such that `e (α (m² - n²) - 2 β m n)` and `c e (β (m² - n²) + 2 α m n)`
+are squares of integers (`c = 73, 2, 1` for `a = 2, 73, 146`). Each of the eight values of `e` is
+impossible, by a congruence modulo `16`, `32` or `73`:
+`leadT_no_two_73`, `leadT_no_p_73`, `leadT_no_twop_73`.
+-/
+
+open OMARK
+
+/-- The integer divisors of `146`. -/
+lemma leadT_int_dvd_146 {a : ℤ} (h : a ∣ 146) :
+    a = 1 ∨ a = -1 ∨ a = 2 ∨ a = -2 ∨ a = 73 ∨ a = -73 ∨ a = 146 ∨ a = -146 := by
+  have h1 : a ≤ 146 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 146 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -146 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The quartic `w² = 2 v⁴ + 10658` has no rational point with `v ≠ 0`: second descent with
+`2 = (1)² + (1)²`; the eight twists are impossible modulo `16`, `73`. -/
+lemma leadT_no_two_73 (v w : ℚ) (hv : v ≠ 0)
+    (hw : w ^ 2 = 2 * v ^ 4 + 2 * ((73 : ℕ) : ℚ) ^ 2) : False := by
+  push_cast at hw
+  obtain ⟨m, n, w', hmn, hw', hprod⟩ := leadT_second_sum (α := 1) (β := 1) (c := 73)
+    (X := 2 * v ^ 2) (Y := 146) (W := w) (v := v) (g := 2)
+    (by push_cast; linear_combination (-2) * hw) (by norm_num) (by push_cast; ring) hv
+    (by norm_num) (by norm_num)
+  obtain ⟨e, he, hdvd, h1, h2⟩ := leadT_twist (R := 4) 4 hmn
+    ⟨2 * 1 * m ^ 2 - 1 * m * n, 2 * 1 * m ^ 2 + 1 * m * n, by ring⟩
+    ⟨-2 * 1 * n ^ 2 - 1 * m * n, -2 * 1 * n ^ 2 + 1 * m * n, by ring⟩
+    hw' (by norm_num) hprod
+  have h2p : e ∣ 146 := (he.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_146 h2p with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · have hd : (((73 : ℕ) : ℤ)) ∣ 1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n :=
+      leadT_dvd_of_isSquare_mul (p := 73) (by norm_num) (u := 1) (by norm_num)
+        (by rw [show (((73 : ℕ) : ℤ)) * 1 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) =
+          73 * 1 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by push_cast; ring]; exact h2)
+    exact leadT_obs_prime (p := 73) (by norm_num) (a₁ := 1) (b₁ := -2) (c₁ := -1)
+      (a₂ := 1) (b₂ := 2) (c₂ := -1) (by decide +kernel) (by decide) hmn
+      (by rw [show (1 * m ^ 2 + (-2) * m * n + (-1) * n ^ 2 : ℤ) =
+        1 * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by ring]; exact h1)
+      (by rw [show (1 * m ^ 2 + 2 * m * n + (-1) * n ^ 2 : ℤ) =
+        1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n by ring]; exact hd)
+  · have hd : (((73 : ℕ) : ℤ)) ∣ 1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n :=
+      leadT_dvd_of_isSquare_mul (p := 73) (by norm_num) (u := -1) (by norm_num)
+        (by rw [show (((73 : ℕ) : ℤ)) * (-1) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) =
+          73 * (-1) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by push_cast; ring]; exact h2)
+    exact leadT_obs_prime (p := 73) (by norm_num) (a₁ := -1) (b₁ := 2) (c₁ := 1)
+      (a₂ := 1) (b₂ := 2) (c₂ := -1) (by decide +kernel) (by decide) hmn
+      (by rw [show ((-1) * m ^ 2 + 2 * m * n + 1 * n ^ 2 : ℤ) =
+        (-1) * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by ring]; exact h1)
+      (by rw [show (1 * m ^ 2 + 2 * m * n + (-1) * n ^ 2 : ℤ) =
+        1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n by ring]; exact hd)
+  · exact leadT_obs16 (a₁ := 2) (b₁ := -4) (c₁ := -2) (a₂ := 146) (b₂ := 292) (c₂ := -146)
+      (by decide +kernel) hmn
+      (by rw [show (2 * m ^ 2 + (-4) * m * n + (-2) * n ^ 2 : ℤ) =
+        2 * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by ring]; exact h1)
+      (by rw [show (146 * m ^ 2 + 292 * m * n + (-146) * n ^ 2 : ℤ) =
+        73 * 2 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -2) (b₁ := 4) (c₁ := 2) (a₂ := -146) (b₂ := -292) (c₂ := 146)
+      (by decide +kernel) hmn
+      (by rw [show ((-2) * m ^ 2 + 4 * m * n + 2 * n ^ 2 : ℤ) =
+        (-2) * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by ring]; exact h1)
+      (by rw [show ((-146) * m ^ 2 + (-292) * m * n + 146 * n ^ 2 : ℤ) =
+        73 * (-2) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+  · have hd : (((73 : ℕ) : ℤ)) ∣ 1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n :=
+      leadT_dvd_of_isSquare_mul (p := 73) (by norm_num) (u := 1) (by norm_num)
+        (by rw [show (((73 : ℕ) : ℤ)) * 1 * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) =
+          73 * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by push_cast; ring]; exact h1)
+    have hs : IsSquare (1 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n)) :=
+      leadT_isSquare_of_sq_mul (p := 73) (by norm_num)
+        (by rw [show (73 : ℤ) ^ 2 * (1 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n)) =
+          73 * 73 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+    exact leadT_obs_prime (p := 73) (by norm_num) (a₁ := 1) (b₁ := 2) (c₁ := -1)
+      (a₂ := 1) (b₂ := -2) (c₂ := -1) (by decide +kernel) (by decide) hmn
+      (by rw [show (1 * m ^ 2 + 2 * m * n + (-1) * n ^ 2 : ℤ) =
+        1 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact hs)
+      (by rw [show (1 * m ^ 2 + (-2) * m * n + (-1) * n ^ 2 : ℤ) =
+        1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n by ring]; exact hd)
+  · have hd : (((73 : ℕ) : ℤ)) ∣ 1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n :=
+      leadT_dvd_of_isSquare_mul (p := 73) (by norm_num) (u := -1) (by norm_num)
+        (by rw [show (((73 : ℕ) : ℤ)) * (-1) * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) =
+          (-73) * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by push_cast; ring]; exact h1)
+    have hs : IsSquare ((-1) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n)) :=
+      leadT_isSquare_of_sq_mul (p := 73) (by norm_num)
+        (by rw [show (73 : ℤ) ^ 2 * ((-1) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n)) =
+          73 * (-73) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+    exact leadT_obs_prime (p := 73) (by norm_num) (a₁ := -1) (b₁ := -2) (c₁ := 1)
+      (a₂ := 1) (b₂ := -2) (c₂ := -1) (by decide +kernel) (by decide) hmn
+      (by rw [show ((-1) * m ^ 2 + (-2) * m * n + 1 * n ^ 2 : ℤ) =
+        (-1) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact hs)
+      (by rw [show (1 * m ^ 2 + (-2) * m * n + (-1) * n ^ 2 : ℤ) =
+        1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n by ring]; exact hd)
+  · exact leadT_obs16 (a₁ := 146) (b₁ := -292) (c₁ := -146)
+      (a₂ := 10658) (b₂ := 21316) (c₂ := -10658)
+      (by decide +kernel) hmn
+      (by rw [show (146 * m ^ 2 + (-292) * m * n + (-146) * n ^ 2 : ℤ) =
+        146 * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by ring]; exact h1)
+      (by rw [show (10658 * m ^ 2 + 21316 * m * n + (-10658) * n ^ 2 : ℤ) =
+        73 * 146 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -146) (b₁ := 292) (c₁ := 146)
+      (a₂ := -10658) (b₂ := -21316) (c₂ := 10658)
+      (by decide +kernel) hmn
+      (by rw [show ((-146) * m ^ 2 + 292 * m * n + 146 * n ^ 2 : ℤ) =
+        (-146) * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by ring]; exact h1)
+      (by rw [show ((-10658) * m ^ 2 + (-21316) * m * n + 10658 * n ^ 2 : ℤ) =
+        73 * (-146) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+
+/-- The quartic `w² = 73 v⁴ + 292` has no rational point with `v ≠ 0`: second descent with
+`73 = (3)² + (8)²`; the eight twists are impossible modulo `16`, `32`. -/
+lemma leadT_no_p_73 (v w : ℚ) (hv : v ≠ 0)
+    (hw : w ^ 2 = ((73 : ℕ) : ℚ) * v ^ 4 + 4 * ((73 : ℕ) : ℚ)) : False := by
+  push_cast at hw
+  obtain ⟨m, n, w', hmn, hw', hprod⟩ := leadT_second_sum (α := 3) (β := 8) (c := 2)
+    (X := 73 * v ^ 2) (Y := 146) (W := w) (v := v) (g := 73)
+    (by push_cast; linear_combination (-73) * hw) (by norm_num) (by push_cast; ring) hv
+    (by norm_num) (by norm_num)
+  obtain ⟨e, he, hdvd, h1, h2⟩ := leadT_twist (R := 146) 4 hmn
+    ⟨2 * 3 * m ^ 2 - 8 * m * n, 2 * 8 * m ^ 2 + 3 * m * n, by ring⟩
+    ⟨-2 * 3 * n ^ 2 - 8 * m * n, -2 * 8 * n ^ 2 + 3 * m * n, by ring⟩
+    hw' (by norm_num) hprod
+  have h2p : e ∣ 146 := (he.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_146 h2p with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact leadT_obs32 (a₁ := 3) (b₁ := -16) (c₁ := -3) (a₂ := 16) (b₂ := 12) (c₂ := -16)
+      (by decide +kernel) hmn
+      (by rw [show (3 * m ^ 2 + (-16) * m * n + (-3) * n ^ 2 : ℤ) =
+        1 * (3 * (m ^ 2 - n ^ 2) - 2 * 8 * m * n) by ring]; exact h1)
+      (by rw [show (16 * m ^ 2 + 12 * m * n + (-16) * n ^ 2 : ℤ) =
+        2 * 1 * (8 * (m ^ 2 - n ^ 2) + 2 * 3 * m * n) by ring]; exact h2)
+  · exact leadT_obs32 (a₁ := -3) (b₁ := 16) (c₁ := 3) (a₂ := -16) (b₂ := -12) (c₂ := 16)
+      (by decide +kernel) hmn
+      (by rw [show ((-3) * m ^ 2 + 16 * m * n + 3 * n ^ 2 : ℤ) =
+        (-1) * (3 * (m ^ 2 - n ^ 2) - 2 * 8 * m * n) by ring]; exact h1)
+      (by rw [show ((-16) * m ^ 2 + (-12) * m * n + 16 * n ^ 2 : ℤ) =
+        2 * (-1) * (8 * (m ^ 2 - n ^ 2) + 2 * 3 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := 6) (b₁ := -32) (c₁ := -6) (a₂ := 32) (b₂ := 24) (c₂ := -32)
+      (by decide +kernel) hmn
+      (by rw [show (6 * m ^ 2 + (-32) * m * n + (-6) * n ^ 2 : ℤ) =
+        2 * (3 * (m ^ 2 - n ^ 2) - 2 * 8 * m * n) by ring]; exact h1)
+      (by rw [show (32 * m ^ 2 + 24 * m * n + (-32) * n ^ 2 : ℤ) =
+        2 * 2 * (8 * (m ^ 2 - n ^ 2) + 2 * 3 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -6) (b₁ := 32) (c₁ := 6) (a₂ := -32) (b₂ := -24) (c₂ := 32)
+      (by decide +kernel) hmn
+      (by rw [show ((-6) * m ^ 2 + 32 * m * n + 6 * n ^ 2 : ℤ) =
+        (-2) * (3 * (m ^ 2 - n ^ 2) - 2 * 8 * m * n) by ring]; exact h1)
+      (by rw [show ((-32) * m ^ 2 + (-24) * m * n + 32 * n ^ 2 : ℤ) =
+        2 * (-2) * (8 * (m ^ 2 - n ^ 2) + 2 * 3 * m * n) by ring]; exact h2)
+  · exact leadT_obs32 (a₁ := 219) (b₁ := -1168) (c₁ := -219) (a₂ := 1168) (b₂ := 876) (c₂ := -1168)
+      (by decide +kernel) hmn
+      (by rw [show (219 * m ^ 2 + (-1168) * m * n + (-219) * n ^ 2 : ℤ) =
+        73 * (3 * (m ^ 2 - n ^ 2) - 2 * 8 * m * n) by ring]; exact h1)
+      (by rw [show (1168 * m ^ 2 + 876 * m * n + (-1168) * n ^ 2 : ℤ) =
+        2 * 73 * (8 * (m ^ 2 - n ^ 2) + 2 * 3 * m * n) by ring]; exact h2)
+  · exact leadT_obs32 (a₁ := -219) (b₁ := 1168) (c₁ := 219) (a₂ := -1168) (b₂ := -876) (c₂ := 1168)
+      (by decide +kernel) hmn
+      (by rw [show ((-219) * m ^ 2 + 1168 * m * n + 219 * n ^ 2 : ℤ) =
+        (-73) * (3 * (m ^ 2 - n ^ 2) - 2 * 8 * m * n) by ring]; exact h1)
+      (by rw [show ((-1168) * m ^ 2 + (-876) * m * n + 1168 * n ^ 2 : ℤ) =
+        2 * (-73) * (8 * (m ^ 2 - n ^ 2) + 2 * 3 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := 438) (b₁ := -2336) (c₁ := -438) (a₂ := 2336) (b₂ := 1752) (c₂ := -2336)
+      (by decide +kernel) hmn
+      (by rw [show (438 * m ^ 2 + (-2336) * m * n + (-438) * n ^ 2 : ℤ) =
+        146 * (3 * (m ^ 2 - n ^ 2) - 2 * 8 * m * n) by ring]; exact h1)
+      (by rw [show (2336 * m ^ 2 + 1752 * m * n + (-2336) * n ^ 2 : ℤ) =
+        2 * 146 * (8 * (m ^ 2 - n ^ 2) + 2 * 3 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -438) (b₁ := 2336) (c₁ := 438) (a₂ := -2336) (b₂ := -1752) (c₂ := 2336)
+      (by decide +kernel) hmn
+      (by rw [show ((-438) * m ^ 2 + 2336 * m * n + 438 * n ^ 2 : ℤ) =
+        (-146) * (3 * (m ^ 2 - n ^ 2) - 2 * 8 * m * n) by ring]; exact h1)
+      (by rw [show ((-2336) * m ^ 2 + (-1752) * m * n + 2336 * n ^ 2 : ℤ) =
+        2 * (-146) * (8 * (m ^ 2 - n ^ 2) + 2 * 3 * m * n) by ring]; exact h2)
+
+/-- The quartic `w² = 146 v⁴ + 146` has no rational point with `v ≠ 0`: second descent with
+`146 = (11)² + (-5)²`; the eight twists are impossible modulo `16`. -/
+lemma leadT_no_twop_73 (v w : ℚ) (hv : v ≠ 0)
+    (hw : w ^ 2 = 2 * ((73 : ℕ) : ℚ) * v ^ 4 + 2 * ((73 : ℕ) : ℚ)) : False := by
+  push_cast at hw
+  obtain ⟨m, n, w', hmn, hw', hprod⟩ := leadT_second_sum (α := 11) (β := -5) (c := 1)
+    (X := 146 * v ^ 2) (Y := 146) (W := w) (v := v) (g := 146)
+    (by push_cast; linear_combination (-146) * hw) (by norm_num) (by push_cast; ring) hv
+    (by norm_num) (by norm_num)
+  obtain ⟨e, he, hdvd, h1, h2⟩ := leadT_twist (R := 292) 4 hmn
+    ⟨2 * 11 * m ^ 2 - (-5) * m * n, 2 * (-5) * m ^ 2 + 11 * m * n, by ring⟩
+    ⟨-2 * 11 * n ^ 2 - (-5) * m * n, -2 * (-5) * n ^ 2 + 11 * m * n, by ring⟩
+    hw' (by norm_num) hprod
+  have h2p : e ∣ 146 := (he.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_146 h2p with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact leadT_obs16 (a₁ := 11) (b₁ := 10) (c₁ := -11) (a₂ := -5) (b₂ := 22) (c₂ := 5)
+      (by decide +kernel) hmn
+      (by rw [show (11 * m ^ 2 + 10 * m * n + (-11) * n ^ 2 : ℤ) =
+        1 * (11 * (m ^ 2 - n ^ 2) - 2 * (-5) * m * n) by ring]; exact h1)
+      (by rw [show ((-5) * m ^ 2 + 22 * m * n + 5 * n ^ 2 : ℤ) =
+        1 * 1 * ((-5) * (m ^ 2 - n ^ 2) + 2 * 11 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -11) (b₁ := -10) (c₁ := 11) (a₂ := 5) (b₂ := -22) (c₂ := -5)
+      (by decide +kernel) hmn
+      (by rw [show ((-11) * m ^ 2 + (-10) * m * n + 11 * n ^ 2 : ℤ) =
+        (-1) * (11 * (m ^ 2 - n ^ 2) - 2 * (-5) * m * n) by ring]; exact h1)
+      (by rw [show (5 * m ^ 2 + (-22) * m * n + (-5) * n ^ 2 : ℤ) =
+        1 * (-1) * ((-5) * (m ^ 2 - n ^ 2) + 2 * 11 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := 22) (b₁ := 20) (c₁ := -22) (a₂ := -10) (b₂ := 44) (c₂ := 10)
+      (by decide +kernel) hmn
+      (by rw [show (22 * m ^ 2 + 20 * m * n + (-22) * n ^ 2 : ℤ) =
+        2 * (11 * (m ^ 2 - n ^ 2) - 2 * (-5) * m * n) by ring]; exact h1)
+      (by rw [show ((-10) * m ^ 2 + 44 * m * n + 10 * n ^ 2 : ℤ) =
+        1 * 2 * ((-5) * (m ^ 2 - n ^ 2) + 2 * 11 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -22) (b₁ := -20) (c₁ := 22) (a₂ := 10) (b₂ := -44) (c₂ := -10)
+      (by decide +kernel) hmn
+      (by rw [show ((-22) * m ^ 2 + (-20) * m * n + 22 * n ^ 2 : ℤ) =
+        (-2) * (11 * (m ^ 2 - n ^ 2) - 2 * (-5) * m * n) by ring]; exact h1)
+      (by rw [show (10 * m ^ 2 + (-44) * m * n + (-10) * n ^ 2 : ℤ) =
+        1 * (-2) * ((-5) * (m ^ 2 - n ^ 2) + 2 * 11 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := 803) (b₁ := 730) (c₁ := -803) (a₂ := -365) (b₂ := 1606) (c₂ := 365)
+      (by decide +kernel) hmn
+      (by rw [show (803 * m ^ 2 + 730 * m * n + (-803) * n ^ 2 : ℤ) =
+        73 * (11 * (m ^ 2 - n ^ 2) - 2 * (-5) * m * n) by ring]; exact h1)
+      (by rw [show ((-365) * m ^ 2 + 1606 * m * n + 365 * n ^ 2 : ℤ) =
+        1 * 73 * ((-5) * (m ^ 2 - n ^ 2) + 2 * 11 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -803) (b₁ := -730) (c₁ := 803) (a₂ := 365) (b₂ := -1606) (c₂ := -365)
+      (by decide +kernel) hmn
+      (by rw [show ((-803) * m ^ 2 + (-730) * m * n + 803 * n ^ 2 : ℤ) =
+        (-73) * (11 * (m ^ 2 - n ^ 2) - 2 * (-5) * m * n) by ring]; exact h1)
+      (by rw [show (365 * m ^ 2 + (-1606) * m * n + (-365) * n ^ 2 : ℤ) =
+        1 * (-73) * ((-5) * (m ^ 2 - n ^ 2) + 2 * 11 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := 1606) (b₁ := 1460) (c₁ := -1606) (a₂ := -730) (b₂ := 3212) (c₂ := 730)
+      (by decide +kernel) hmn
+      (by rw [show (1606 * m ^ 2 + 1460 * m * n + (-1606) * n ^ 2 : ℤ) =
+        146 * (11 * (m ^ 2 - n ^ 2) - 2 * (-5) * m * n) by ring]; exact h1)
+      (by rw [show ((-730) * m ^ 2 + 3212 * m * n + 730 * n ^ 2 : ℤ) =
+        1 * 146 * ((-5) * (m ^ 2 - n ^ 2) + 2 * 11 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -1606) (b₁ := -1460) (c₁ := 1606)
+      (a₂ := 730) (b₂ := -3212) (c₂ := -730)
+      (by decide +kernel) hmn
+      (by rw [show ((-1606) * m ^ 2 + (-1460) * m * n + 1606 * n ^ 2 : ℤ) =
+        (-146) * (11 * (m ^ 2 - n ^ 2) - 2 * (-5) * m * n) by ring]; exact h1)
+      (by rw [show (730 * m ^ 2 + (-3212) * m * n + (-730) * n ^ 2 : ℤ) =
+        1 * (-146) * ((-5) * (m ^ 2 - n ^ 2) + 2 * 11 * m * n) by ring]; exact h2)
+
+/-- A rational number `s ≠ 0` such that `s (s² + 21316)` is a square is a square. -/
+lemma leadT_sclass73 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * ((73 : ℕ) : ℚ) ^ 2)) (hs : s ≠ 0) :
+    IsSquare s := by
+  rcases leadR_sclass_prime (p := 73) (by norm_num) s z h hs with
+    hsq | ⟨v, w, hv, hw⟩ | ⟨v, w, hv, hw⟩ | ⟨v, w, hv, hw⟩
+  · exact hsq
+  · exact absurd hw (fun hw' ↦ leadT_no_two_73 v w (by rintro rfl; exact hs (by rw [hv]; ring)) hw')
+  · exact absurd hw (fun hw' ↦ leadT_no_p_73 v w (by rintro rfl; exact hs (by rw [hv]; ring)) hw')
+  · exact absurd hw (fun hw' ↦ leadT_no_twop_73 v w
+      (by rintro rfl; exact hs (by rw [hv]; ring)) hw')
+
+/-- The group of rational points of the congruent number curve `C_73 : y² = x³ - 5329 x` has rank
+`0`. -/
+theorem finrank_C73 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -5329, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 :=
+  leadT_finrank_prime_zero (p := 73) (by norm_num) leadT_sclass73 (by norm_num)
+
+/-- Weak BSD for the congruent number curve `C_73 : y² = x³ - 5329 x`. -/
+theorem weakBSD_C73 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -5329, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C73 finrank_C73
+
+end OMART
+
+namespace OMART
+
+/-! Part S89: the curve `C_89 : y² = x³ - 7921 x` has rank `0` (`89` is a prime congruent to `1`
+modulo
+`8`; the first descent is not enough: second descent).
+
+A rational number `s ≠ 0` such that `s (s² + 31684)` is a square is, up to squares, one of `1`, `2`,
+`89`, `178` (`OMARK.leadR_sclass_prime`), and the three nontrivial classes `a` lead to rational
+points
+`(v, w)` of the quartics `w² = 2 v⁴ + 15842`, `w² = 89 v⁴ + 356`, `w² = 178 v⁴ + 178`, which have
+rational points everywhere locally. Second descent: such a point gives the point
+`(X, Y, W) = (a v², 178, w)` of the conic `X² + Y² = a W²`, where `a = α² + β²`:
+`2 = (1)² + (1)²`, `89 = (5)² + (8)²`, `178 = (13)² + (-3)²`.
+By `leadT_second_sum` and `leadT_twist` there are coprime integers `m`, `n` and a squarefree
+integer `e` dividing `178` such that `e (α (m² - n²) - 2 β m n)` and `c e (β (m² - n²) + 2 α m n)`
+are squares of integers (`c = 89, 2, 1` for `a = 2, 89, 178`). Each of the eight values of `e` is
+impossible, by a congruence modulo `16`, `32` or `89`:
+`leadT_no_two_89`, `leadT_no_p_89`, `leadT_no_twop_89`.
+-/
+
+open OMARK
+
+/-- The integer divisors of `178`. -/
+lemma leadT_int_dvd_178 {a : ℤ} (h : a ∣ 178) :
+    a = 1 ∨ a = -1 ∨ a = 2 ∨ a = -2 ∨ a = 89 ∨ a = -89 ∨ a = 178 ∨ a = -178 := by
+  have h1 : a ≤ 178 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 178 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -178 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The quartic `w² = 2 v⁴ + 15842` has no rational point with `v ≠ 0`: second descent with
+`2 = (1)² + (1)²`; the eight twists are impossible modulo `16`, `89`. -/
+lemma leadT_no_two_89 (v w : ℚ) (hv : v ≠ 0)
+    (hw : w ^ 2 = 2 * v ^ 4 + 2 * ((89 : ℕ) : ℚ) ^ 2) : False := by
+  push_cast at hw
+  obtain ⟨m, n, w', hmn, hw', hprod⟩ := leadT_second_sum (α := 1) (β := 1) (c := 89)
+    (X := 2 * v ^ 2) (Y := 178) (W := w) (v := v) (g := 2)
+    (by push_cast; linear_combination (-2) * hw) (by norm_num) (by push_cast; ring) hv
+    (by norm_num) (by norm_num)
+  obtain ⟨e, he, hdvd, h1, h2⟩ := leadT_twist (R := 4) 4 hmn
+    ⟨2 * 1 * m ^ 2 - 1 * m * n, 2 * 1 * m ^ 2 + 1 * m * n, by ring⟩
+    ⟨-2 * 1 * n ^ 2 - 1 * m * n, -2 * 1 * n ^ 2 + 1 * m * n, by ring⟩
+    hw' (by norm_num) hprod
+  have h2p : e ∣ 178 := (he.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_178 h2p with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · have hd : (((89 : ℕ) : ℤ)) ∣ 1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n :=
+      leadT_dvd_of_isSquare_mul (p := 89) (by norm_num) (u := 1) (by norm_num)
+        (by rw [show (((89 : ℕ) : ℤ)) * 1 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) =
+          89 * 1 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by push_cast; ring]; exact h2)
+    exact leadT_obs_prime (p := 89) (by norm_num) (a₁ := 1) (b₁ := -2) (c₁ := -1)
+      (a₂ := 1) (b₂ := 2) (c₂ := -1) (by decide +kernel) (by decide) hmn
+      (by rw [show (1 * m ^ 2 + (-2) * m * n + (-1) * n ^ 2 : ℤ) =
+        1 * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by ring]; exact h1)
+      (by rw [show (1 * m ^ 2 + 2 * m * n + (-1) * n ^ 2 : ℤ) =
+        1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n by ring]; exact hd)
+  · have hd : (((89 : ℕ) : ℤ)) ∣ 1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n :=
+      leadT_dvd_of_isSquare_mul (p := 89) (by norm_num) (u := -1) (by norm_num)
+        (by rw [show (((89 : ℕ) : ℤ)) * (-1) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) =
+          89 * (-1) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by push_cast; ring]; exact h2)
+    exact leadT_obs_prime (p := 89) (by norm_num) (a₁ := -1) (b₁ := 2) (c₁ := 1)
+      (a₂ := 1) (b₂ := 2) (c₂ := -1) (by decide +kernel) (by decide) hmn
+      (by rw [show ((-1) * m ^ 2 + 2 * m * n + 1 * n ^ 2 : ℤ) =
+        (-1) * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by ring]; exact h1)
+      (by rw [show (1 * m ^ 2 + 2 * m * n + (-1) * n ^ 2 : ℤ) =
+        1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n by ring]; exact hd)
+  · exact leadT_obs16 (a₁ := 2) (b₁ := -4) (c₁ := -2) (a₂ := 178) (b₂ := 356) (c₂ := -178)
+      (by decide +kernel) hmn
+      (by rw [show (2 * m ^ 2 + (-4) * m * n + (-2) * n ^ 2 : ℤ) =
+        2 * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by ring]; exact h1)
+      (by rw [show (178 * m ^ 2 + 356 * m * n + (-178) * n ^ 2 : ℤ) =
+        89 * 2 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -2) (b₁ := 4) (c₁ := 2) (a₂ := -178) (b₂ := -356) (c₂ := 178)
+      (by decide +kernel) hmn
+      (by rw [show ((-2) * m ^ 2 + 4 * m * n + 2 * n ^ 2 : ℤ) =
+        (-2) * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by ring]; exact h1)
+      (by rw [show ((-178) * m ^ 2 + (-356) * m * n + 178 * n ^ 2 : ℤ) =
+        89 * (-2) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+  · have hd : (((89 : ℕ) : ℤ)) ∣ 1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n :=
+      leadT_dvd_of_isSquare_mul (p := 89) (by norm_num) (u := 1) (by norm_num)
+        (by rw [show (((89 : ℕ) : ℤ)) * 1 * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) =
+          89 * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by push_cast; ring]; exact h1)
+    have hs : IsSquare (1 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n)) :=
+      leadT_isSquare_of_sq_mul (p := 89) (by norm_num)
+        (by rw [show (89 : ℤ) ^ 2 * (1 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n)) =
+          89 * 89 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+    exact leadT_obs_prime (p := 89) (by norm_num) (a₁ := 1) (b₁ := 2) (c₁ := -1)
+      (a₂ := 1) (b₂ := -2) (c₂ := -1) (by decide +kernel) (by decide) hmn
+      (by rw [show (1 * m ^ 2 + 2 * m * n + (-1) * n ^ 2 : ℤ) =
+        1 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact hs)
+      (by rw [show (1 * m ^ 2 + (-2) * m * n + (-1) * n ^ 2 : ℤ) =
+        1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n by ring]; exact hd)
+  · have hd : (((89 : ℕ) : ℤ)) ∣ 1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n :=
+      leadT_dvd_of_isSquare_mul (p := 89) (by norm_num) (u := -1) (by norm_num)
+        (by rw [show (((89 : ℕ) : ℤ)) * (-1) * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) =
+          (-89) * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by push_cast; ring]; exact h1)
+    have hs : IsSquare ((-1) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n)) :=
+      leadT_isSquare_of_sq_mul (p := 89) (by norm_num)
+        (by rw [show (89 : ℤ) ^ 2 * ((-1) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n)) =
+          89 * (-89) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+    exact leadT_obs_prime (p := 89) (by norm_num) (a₁ := -1) (b₁ := -2) (c₁ := 1)
+      (a₂ := 1) (b₂ := -2) (c₂ := -1) (by decide +kernel) (by decide) hmn
+      (by rw [show ((-1) * m ^ 2 + (-2) * m * n + 1 * n ^ 2 : ℤ) =
+        (-1) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact hs)
+      (by rw [show (1 * m ^ 2 + (-2) * m * n + (-1) * n ^ 2 : ℤ) =
+        1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n by ring]; exact hd)
+  · exact leadT_obs16 (a₁ := 178) (b₁ := -356) (c₁ := -178)
+      (a₂ := 15842) (b₂ := 31684) (c₂ := -15842)
+      (by decide +kernel) hmn
+      (by rw [show (178 * m ^ 2 + (-356) * m * n + (-178) * n ^ 2 : ℤ) =
+        178 * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by ring]; exact h1)
+      (by rw [show (15842 * m ^ 2 + 31684 * m * n + (-15842) * n ^ 2 : ℤ) =
+        89 * 178 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -178) (b₁ := 356) (c₁ := 178)
+      (a₂ := -15842) (b₂ := -31684) (c₂ := 15842)
+      (by decide +kernel) hmn
+      (by rw [show ((-178) * m ^ 2 + 356 * m * n + 178 * n ^ 2 : ℤ) =
+        (-178) * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by ring]; exact h1)
+      (by rw [show ((-15842) * m ^ 2 + (-31684) * m * n + 15842 * n ^ 2 : ℤ) =
+        89 * (-178) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+
+/-- The quartic `w² = 89 v⁴ + 356` has no rational point with `v ≠ 0`: second descent with
+`89 = (5)² + (8)²`; the eight twists are impossible modulo `16`, `32`. -/
+lemma leadT_no_p_89 (v w : ℚ) (hv : v ≠ 0)
+    (hw : w ^ 2 = ((89 : ℕ) : ℚ) * v ^ 4 + 4 * ((89 : ℕ) : ℚ)) : False := by
+  push_cast at hw
+  obtain ⟨m, n, w', hmn, hw', hprod⟩ := leadT_second_sum (α := 5) (β := 8) (c := 2)
+    (X := 89 * v ^ 2) (Y := 178) (W := w) (v := v) (g := 89)
+    (by push_cast; linear_combination (-89) * hw) (by norm_num) (by push_cast; ring) hv
+    (by norm_num) (by norm_num)
+  obtain ⟨e, he, hdvd, h1, h2⟩ := leadT_twist (R := 178) 4 hmn
+    ⟨2 * 5 * m ^ 2 - 8 * m * n, 2 * 8 * m ^ 2 + 5 * m * n, by ring⟩
+    ⟨-2 * 5 * n ^ 2 - 8 * m * n, -2 * 8 * n ^ 2 + 5 * m * n, by ring⟩
+    hw' (by norm_num) hprod
+  have h2p : e ∣ 178 := (he.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_178 h2p with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact leadT_obs32 (a₁ := 5) (b₁ := -16) (c₁ := -5) (a₂ := 16) (b₂ := 20) (c₂ := -16)
+      (by decide +kernel) hmn
+      (by rw [show (5 * m ^ 2 + (-16) * m * n + (-5) * n ^ 2 : ℤ) =
+        1 * (5 * (m ^ 2 - n ^ 2) - 2 * 8 * m * n) by ring]; exact h1)
+      (by rw [show (16 * m ^ 2 + 20 * m * n + (-16) * n ^ 2 : ℤ) =
+        2 * 1 * (8 * (m ^ 2 - n ^ 2) + 2 * 5 * m * n) by ring]; exact h2)
+  · exact leadT_obs32 (a₁ := -5) (b₁ := 16) (c₁ := 5) (a₂ := -16) (b₂ := -20) (c₂ := 16)
+      (by decide +kernel) hmn
+      (by rw [show ((-5) * m ^ 2 + 16 * m * n + 5 * n ^ 2 : ℤ) =
+        (-1) * (5 * (m ^ 2 - n ^ 2) - 2 * 8 * m * n) by ring]; exact h1)
+      (by rw [show ((-16) * m ^ 2 + (-20) * m * n + 16 * n ^ 2 : ℤ) =
+        2 * (-1) * (8 * (m ^ 2 - n ^ 2) + 2 * 5 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := 10) (b₁ := -32) (c₁ := -10) (a₂ := 32) (b₂ := 40) (c₂ := -32)
+      (by decide +kernel) hmn
+      (by rw [show (10 * m ^ 2 + (-32) * m * n + (-10) * n ^ 2 : ℤ) =
+        2 * (5 * (m ^ 2 - n ^ 2) - 2 * 8 * m * n) by ring]; exact h1)
+      (by rw [show (32 * m ^ 2 + 40 * m * n + (-32) * n ^ 2 : ℤ) =
+        2 * 2 * (8 * (m ^ 2 - n ^ 2) + 2 * 5 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -10) (b₁ := 32) (c₁ := 10) (a₂ := -32) (b₂ := -40) (c₂ := 32)
+      (by decide +kernel) hmn
+      (by rw [show ((-10) * m ^ 2 + 32 * m * n + 10 * n ^ 2 : ℤ) =
+        (-2) * (5 * (m ^ 2 - n ^ 2) - 2 * 8 * m * n) by ring]; exact h1)
+      (by rw [show ((-32) * m ^ 2 + (-40) * m * n + 32 * n ^ 2 : ℤ) =
+        2 * (-2) * (8 * (m ^ 2 - n ^ 2) + 2 * 5 * m * n) by ring]; exact h2)
+  · exact leadT_obs32 (a₁ := 445) (b₁ := -1424) (c₁ := -445) (a₂ := 1424) (b₂ := 1780) (c₂ := -1424)
+      (by decide +kernel) hmn
+      (by rw [show (445 * m ^ 2 + (-1424) * m * n + (-445) * n ^ 2 : ℤ) =
+        89 * (5 * (m ^ 2 - n ^ 2) - 2 * 8 * m * n) by ring]; exact h1)
+      (by rw [show (1424 * m ^ 2 + 1780 * m * n + (-1424) * n ^ 2 : ℤ) =
+        2 * 89 * (8 * (m ^ 2 - n ^ 2) + 2 * 5 * m * n) by ring]; exact h2)
+  · exact leadT_obs32 (a₁ := -445) (b₁ := 1424) (c₁ := 445) (a₂ := -1424) (b₂ := -1780) (c₂ := 1424)
+      (by decide +kernel) hmn
+      (by rw [show ((-445) * m ^ 2 + 1424 * m * n + 445 * n ^ 2 : ℤ) =
+        (-89) * (5 * (m ^ 2 - n ^ 2) - 2 * 8 * m * n) by ring]; exact h1)
+      (by rw [show ((-1424) * m ^ 2 + (-1780) * m * n + 1424 * n ^ 2 : ℤ) =
+        2 * (-89) * (8 * (m ^ 2 - n ^ 2) + 2 * 5 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := 890) (b₁ := -2848) (c₁ := -890) (a₂ := 2848) (b₂ := 3560) (c₂ := -2848)
+      (by decide +kernel) hmn
+      (by rw [show (890 * m ^ 2 + (-2848) * m * n + (-890) * n ^ 2 : ℤ) =
+        178 * (5 * (m ^ 2 - n ^ 2) - 2 * 8 * m * n) by ring]; exact h1)
+      (by rw [show (2848 * m ^ 2 + 3560 * m * n + (-2848) * n ^ 2 : ℤ) =
+        2 * 178 * (8 * (m ^ 2 - n ^ 2) + 2 * 5 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -890) (b₁ := 2848) (c₁ := 890) (a₂ := -2848) (b₂ := -3560) (c₂ := 2848)
+      (by decide +kernel) hmn
+      (by rw [show ((-890) * m ^ 2 + 2848 * m * n + 890 * n ^ 2 : ℤ) =
+        (-178) * (5 * (m ^ 2 - n ^ 2) - 2 * 8 * m * n) by ring]; exact h1)
+      (by rw [show ((-2848) * m ^ 2 + (-3560) * m * n + 2848 * n ^ 2 : ℤ) =
+        2 * (-178) * (8 * (m ^ 2 - n ^ 2) + 2 * 5 * m * n) by ring]; exact h2)
+
+/-- The quartic `w² = 178 v⁴ + 178` has no rational point with `v ≠ 0`: second descent with
+`178 = (13)² + (-3)²`; the eight twists are impossible modulo `16`. -/
+lemma leadT_no_twop_89 (v w : ℚ) (hv : v ≠ 0)
+    (hw : w ^ 2 = 2 * ((89 : ℕ) : ℚ) * v ^ 4 + 2 * ((89 : ℕ) : ℚ)) : False := by
+  push_cast at hw
+  obtain ⟨m, n, w', hmn, hw', hprod⟩ := leadT_second_sum (α := 13) (β := -3) (c := 1)
+    (X := 178 * v ^ 2) (Y := 178) (W := w) (v := v) (g := 178)
+    (by push_cast; linear_combination (-178) * hw) (by norm_num) (by push_cast; ring) hv
+    (by norm_num) (by norm_num)
+  obtain ⟨e, he, hdvd, h1, h2⟩ := leadT_twist (R := 356) 4 hmn
+    ⟨2 * 13 * m ^ 2 - (-3) * m * n, 2 * (-3) * m ^ 2 + 13 * m * n, by ring⟩
+    ⟨-2 * 13 * n ^ 2 - (-3) * m * n, -2 * (-3) * n ^ 2 + 13 * m * n, by ring⟩
+    hw' (by norm_num) hprod
+  have h2p : e ∣ 178 := (he.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_178 h2p with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact leadT_obs16 (a₁ := 13) (b₁ := 6) (c₁ := -13) (a₂ := -3) (b₂ := 26) (c₂ := 3)
+      (by decide +kernel) hmn
+      (by rw [show (13 * m ^ 2 + 6 * m * n + (-13) * n ^ 2 : ℤ) =
+        1 * (13 * (m ^ 2 - n ^ 2) - 2 * (-3) * m * n) by ring]; exact h1)
+      (by rw [show ((-3) * m ^ 2 + 26 * m * n + 3 * n ^ 2 : ℤ) =
+        1 * 1 * ((-3) * (m ^ 2 - n ^ 2) + 2 * 13 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -13) (b₁ := -6) (c₁ := 13) (a₂ := 3) (b₂ := -26) (c₂ := -3)
+      (by decide +kernel) hmn
+      (by rw [show ((-13) * m ^ 2 + (-6) * m * n + 13 * n ^ 2 : ℤ) =
+        (-1) * (13 * (m ^ 2 - n ^ 2) - 2 * (-3) * m * n) by ring]; exact h1)
+      (by rw [show (3 * m ^ 2 + (-26) * m * n + (-3) * n ^ 2 : ℤ) =
+        1 * (-1) * ((-3) * (m ^ 2 - n ^ 2) + 2 * 13 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := 26) (b₁ := 12) (c₁ := -26) (a₂ := -6) (b₂ := 52) (c₂ := 6)
+      (by decide +kernel) hmn
+      (by rw [show (26 * m ^ 2 + 12 * m * n + (-26) * n ^ 2 : ℤ) =
+        2 * (13 * (m ^ 2 - n ^ 2) - 2 * (-3) * m * n) by ring]; exact h1)
+      (by rw [show ((-6) * m ^ 2 + 52 * m * n + 6 * n ^ 2 : ℤ) =
+        1 * 2 * ((-3) * (m ^ 2 - n ^ 2) + 2 * 13 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -26) (b₁ := -12) (c₁ := 26) (a₂ := 6) (b₂ := -52) (c₂ := -6)
+      (by decide +kernel) hmn
+      (by rw [show ((-26) * m ^ 2 + (-12) * m * n + 26 * n ^ 2 : ℤ) =
+        (-2) * (13 * (m ^ 2 - n ^ 2) - 2 * (-3) * m * n) by ring]; exact h1)
+      (by rw [show (6 * m ^ 2 + (-52) * m * n + (-6) * n ^ 2 : ℤ) =
+        1 * (-2) * ((-3) * (m ^ 2 - n ^ 2) + 2 * 13 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := 1157) (b₁ := 534) (c₁ := -1157) (a₂ := -267) (b₂ := 2314) (c₂ := 267)
+      (by decide +kernel) hmn
+      (by rw [show (1157 * m ^ 2 + 534 * m * n + (-1157) * n ^ 2 : ℤ) =
+        89 * (13 * (m ^ 2 - n ^ 2) - 2 * (-3) * m * n) by ring]; exact h1)
+      (by rw [show ((-267) * m ^ 2 + 2314 * m * n + 267 * n ^ 2 : ℤ) =
+        1 * 89 * ((-3) * (m ^ 2 - n ^ 2) + 2 * 13 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -1157) (b₁ := -534) (c₁ := 1157) (a₂ := 267) (b₂ := -2314) (c₂ := -267)
+      (by decide +kernel) hmn
+      (by rw [show ((-1157) * m ^ 2 + (-534) * m * n + 1157 * n ^ 2 : ℤ) =
+        (-89) * (13 * (m ^ 2 - n ^ 2) - 2 * (-3) * m * n) by ring]; exact h1)
+      (by rw [show (267 * m ^ 2 + (-2314) * m * n + (-267) * n ^ 2 : ℤ) =
+        1 * (-89) * ((-3) * (m ^ 2 - n ^ 2) + 2 * 13 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := 2314) (b₁ := 1068) (c₁ := -2314) (a₂ := -534) (b₂ := 4628) (c₂ := 534)
+      (by decide +kernel) hmn
+      (by rw [show (2314 * m ^ 2 + 1068 * m * n + (-2314) * n ^ 2 : ℤ) =
+        178 * (13 * (m ^ 2 - n ^ 2) - 2 * (-3) * m * n) by ring]; exact h1)
+      (by rw [show ((-534) * m ^ 2 + 4628 * m * n + 534 * n ^ 2 : ℤ) =
+        1 * 178 * ((-3) * (m ^ 2 - n ^ 2) + 2 * 13 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -2314) (b₁ := -1068) (c₁ := 2314)
+      (a₂ := 534) (b₂ := -4628) (c₂ := -534)
+      (by decide +kernel) hmn
+      (by rw [show ((-2314) * m ^ 2 + (-1068) * m * n + 2314 * n ^ 2 : ℤ) =
+        (-178) * (13 * (m ^ 2 - n ^ 2) - 2 * (-3) * m * n) by ring]; exact h1)
+      (by rw [show (534 * m ^ 2 + (-4628) * m * n + (-534) * n ^ 2 : ℤ) =
+        1 * (-178) * ((-3) * (m ^ 2 - n ^ 2) + 2 * 13 * m * n) by ring]; exact h2)
+
+/-- A rational number `s ≠ 0` such that `s (s² + 31684)` is a square is a square. -/
+lemma leadT_sclass89 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * ((89 : ℕ) : ℚ) ^ 2)) (hs : s ≠ 0) :
+    IsSquare s := by
+  rcases leadR_sclass_prime (p := 89) (by norm_num) s z h hs with
+    hsq | ⟨v, w, hv, hw⟩ | ⟨v, w, hv, hw⟩ | ⟨v, w, hv, hw⟩
+  · exact hsq
+  · exact absurd hw (fun hw' ↦ leadT_no_two_89 v w (by rintro rfl; exact hs (by rw [hv]; ring)) hw')
+  · exact absurd hw (fun hw' ↦ leadT_no_p_89 v w (by rintro rfl; exact hs (by rw [hv]; ring)) hw')
+  · exact absurd hw (fun hw' ↦ leadT_no_twop_89 v w
+      (by rintro rfl; exact hs (by rw [hv]; ring)) hw')
+
+/-- The group of rational points of the congruent number curve `C_89 : y² = x³ - 7921 x` has rank
+`0`. -/
+theorem finrank_C89 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -7921, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 :=
+  leadT_finrank_prime_zero (p := 89) (by norm_num) leadT_sclass89 (by norm_num)
+
+/-- Weak BSD for the congruent number curve `C_89 : y² = x³ - 7921 x`. -/
+theorem weakBSD_C89 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -7921, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C89 finrank_C89
+
+end OMART
+
+namespace OMART
+
+/-! Part S97: the curve `C_97 : y² = x³ - 9409 x` has rank `0` (`97` is a prime congruent to `1`
+modulo
+`8`; the first descent is not enough: second descent).
+
+A rational number `s ≠ 0` such that `s (s² + 37636)` is a square is, up to squares, one of `1`, `2`,
+`97`, `194` (`OMARK.leadR_sclass_prime`), and the three nontrivial classes `a` lead to rational
+points
+`(v, w)` of the quartics `w² = 2 v⁴ + 18818`, `w² = 97 v⁴ + 388`, `w² = 194 v⁴ + 194`, which have
+rational points everywhere locally. Second descent: such a point gives the point
+`(X, Y, W) = (a v², 194, w)` of the conic `X² + Y² = a W²`, where `a = α² + β²`:
+`2 = (1)² + (1)²`, `97 = (9)² + (4)²`, `194 = (13)² + (5)²`.
+By `leadT_second_sum` and `leadT_twist` there are coprime integers `m`, `n` and a squarefree
+integer `e` dividing `194` such that `e (α (m² - n²) - 2 β m n)` and `c e (β (m² - n²) + 2 α m n)`
+are squares of integers (`c = 97, 2, 1` for `a = 2, 97, 194`). Each of the eight values of `e` is
+impossible, by a congruence modulo `16`, `32` or `97`:
+`leadT_no_two_97`, `leadT_no_p_97`, `leadT_no_twop_97`.
+-/
+
+open OMARK
+
+/-- The integer divisors of `194`. -/
+lemma leadT_int_dvd_194 {a : ℤ} (h : a ∣ 194) :
+    a = 1 ∨ a = -1 ∨ a = 2 ∨ a = -2 ∨ a = 97 ∨ a = -97 ∨ a = 194 ∨ a = -194 := by
+  have h1 : a ≤ 194 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 194 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -194 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The quartic `w² = 2 v⁴ + 18818` has no rational point with `v ≠ 0`: second descent with
+`2 = (1)² + (1)²`; the eight twists are impossible modulo `16`, `97`. -/
+lemma leadT_no_two_97 (v w : ℚ) (hv : v ≠ 0)
+    (hw : w ^ 2 = 2 * v ^ 4 + 2 * ((97 : ℕ) : ℚ) ^ 2) : False := by
+  push_cast at hw
+  obtain ⟨m, n, w', hmn, hw', hprod⟩ := leadT_second_sum (α := 1) (β := 1) (c := 97)
+    (X := 2 * v ^ 2) (Y := 194) (W := w) (v := v) (g := 2)
+    (by push_cast; linear_combination (-2) * hw) (by norm_num) (by push_cast; ring) hv
+    (by norm_num) (by norm_num)
+  obtain ⟨e, he, hdvd, h1, h2⟩ := leadT_twist (R := 4) 4 hmn
+    ⟨2 * 1 * m ^ 2 - 1 * m * n, 2 * 1 * m ^ 2 + 1 * m * n, by ring⟩
+    ⟨-2 * 1 * n ^ 2 - 1 * m * n, -2 * 1 * n ^ 2 + 1 * m * n, by ring⟩
+    hw' (by norm_num) hprod
+  have h2p : e ∣ 194 := (he.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_194 h2p with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · have hd : (((97 : ℕ) : ℤ)) ∣ 1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n :=
+      leadT_dvd_of_isSquare_mul (p := 97) (by norm_num) (u := 1) (by norm_num)
+        (by rw [show (((97 : ℕ) : ℤ)) * 1 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) =
+          97 * 1 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by push_cast; ring]; exact h2)
+    exact leadT_obs_prime (p := 97) (by norm_num) (a₁ := 1) (b₁ := -2) (c₁ := -1)
+      (a₂ := 1) (b₂ := 2) (c₂ := -1) (by decide +kernel) (by decide) hmn
+      (by rw [show (1 * m ^ 2 + (-2) * m * n + (-1) * n ^ 2 : ℤ) =
+        1 * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by ring]; exact h1)
+      (by rw [show (1 * m ^ 2 + 2 * m * n + (-1) * n ^ 2 : ℤ) =
+        1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n by ring]; exact hd)
+  · have hd : (((97 : ℕ) : ℤ)) ∣ 1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n :=
+      leadT_dvd_of_isSquare_mul (p := 97) (by norm_num) (u := -1) (by norm_num)
+        (by rw [show (((97 : ℕ) : ℤ)) * (-1) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) =
+          97 * (-1) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by push_cast; ring]; exact h2)
+    exact leadT_obs_prime (p := 97) (by norm_num) (a₁ := -1) (b₁ := 2) (c₁ := 1)
+      (a₂ := 1) (b₂ := 2) (c₂ := -1) (by decide +kernel) (by decide) hmn
+      (by rw [show ((-1) * m ^ 2 + 2 * m * n + 1 * n ^ 2 : ℤ) =
+        (-1) * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by ring]; exact h1)
+      (by rw [show (1 * m ^ 2 + 2 * m * n + (-1) * n ^ 2 : ℤ) =
+        1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n by ring]; exact hd)
+  · exact leadT_obs16 (a₁ := 2) (b₁ := -4) (c₁ := -2) (a₂ := 194) (b₂ := 388) (c₂ := -194)
+      (by decide +kernel) hmn
+      (by rw [show (2 * m ^ 2 + (-4) * m * n + (-2) * n ^ 2 : ℤ) =
+        2 * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by ring]; exact h1)
+      (by rw [show (194 * m ^ 2 + 388 * m * n + (-194) * n ^ 2 : ℤ) =
+        97 * 2 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -2) (b₁ := 4) (c₁ := 2) (a₂ := -194) (b₂ := -388) (c₂ := 194)
+      (by decide +kernel) hmn
+      (by rw [show ((-2) * m ^ 2 + 4 * m * n + 2 * n ^ 2 : ℤ) =
+        (-2) * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by ring]; exact h1)
+      (by rw [show ((-194) * m ^ 2 + (-388) * m * n + 194 * n ^ 2 : ℤ) =
+        97 * (-2) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+  · have hd : (((97 : ℕ) : ℤ)) ∣ 1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n :=
+      leadT_dvd_of_isSquare_mul (p := 97) (by norm_num) (u := 1) (by norm_num)
+        (by rw [show (((97 : ℕ) : ℤ)) * 1 * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) =
+          97 * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by push_cast; ring]; exact h1)
+    have hs : IsSquare (1 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n)) :=
+      leadT_isSquare_of_sq_mul (p := 97) (by norm_num)
+        (by rw [show (97 : ℤ) ^ 2 * (1 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n)) =
+          97 * 97 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+    exact leadT_obs_prime (p := 97) (by norm_num) (a₁ := 1) (b₁ := 2) (c₁ := -1)
+      (a₂ := 1) (b₂ := -2) (c₂ := -1) (by decide +kernel) (by decide) hmn
+      (by rw [show (1 * m ^ 2 + 2 * m * n + (-1) * n ^ 2 : ℤ) =
+        1 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact hs)
+      (by rw [show (1 * m ^ 2 + (-2) * m * n + (-1) * n ^ 2 : ℤ) =
+        1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n by ring]; exact hd)
+  · have hd : (((97 : ℕ) : ℤ)) ∣ 1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n :=
+      leadT_dvd_of_isSquare_mul (p := 97) (by norm_num) (u := -1) (by norm_num)
+        (by rw [show (((97 : ℕ) : ℤ)) * (-1) * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) =
+          (-97) * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by push_cast; ring]; exact h1)
+    have hs : IsSquare ((-1) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n)) :=
+      leadT_isSquare_of_sq_mul (p := 97) (by norm_num)
+        (by rw [show (97 : ℤ) ^ 2 * ((-1) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n)) =
+          97 * (-97) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+    exact leadT_obs_prime (p := 97) (by norm_num) (a₁ := -1) (b₁ := -2) (c₁ := 1)
+      (a₂ := 1) (b₂ := -2) (c₂ := -1) (by decide +kernel) (by decide) hmn
+      (by rw [show ((-1) * m ^ 2 + (-2) * m * n + 1 * n ^ 2 : ℤ) =
+        (-1) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact hs)
+      (by rw [show (1 * m ^ 2 + (-2) * m * n + (-1) * n ^ 2 : ℤ) =
+        1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n by ring]; exact hd)
+  · exact leadT_obs16 (a₁ := 194) (b₁ := -388) (c₁ := -194)
+      (a₂ := 18818) (b₂ := 37636) (c₂ := -18818)
+      (by decide +kernel) hmn
+      (by rw [show (194 * m ^ 2 + (-388) * m * n + (-194) * n ^ 2 : ℤ) =
+        194 * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by ring]; exact h1)
+      (by rw [show (18818 * m ^ 2 + 37636 * m * n + (-18818) * n ^ 2 : ℤ) =
+        97 * 194 * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -194) (b₁ := 388) (c₁ := 194)
+      (a₂ := -18818) (b₂ := -37636) (c₂ := 18818)
+      (by decide +kernel) hmn
+      (by rw [show ((-194) * m ^ 2 + 388 * m * n + 194 * n ^ 2 : ℤ) =
+        (-194) * (1 * (m ^ 2 - n ^ 2) - 2 * 1 * m * n) by ring]; exact h1)
+      (by rw [show ((-18818) * m ^ 2 + (-37636) * m * n + 18818 * n ^ 2 : ℤ) =
+        97 * (-194) * (1 * (m ^ 2 - n ^ 2) + 2 * 1 * m * n) by ring]; exact h2)
+
+/-- The quartic `w² = 97 v⁴ + 388` has no rational point with `v ≠ 0`: second descent with
+`97 = (9)² + (4)²`; the eight twists are impossible modulo `16`, `32`. -/
+lemma leadT_no_p_97 (v w : ℚ) (hv : v ≠ 0)
+    (hw : w ^ 2 = ((97 : ℕ) : ℚ) * v ^ 4 + 4 * ((97 : ℕ) : ℚ)) : False := by
+  push_cast at hw
+  obtain ⟨m, n, w', hmn, hw', hprod⟩ := leadT_second_sum (α := 9) (β := 4) (c := 2)
+    (X := 97 * v ^ 2) (Y := 194) (W := w) (v := v) (g := 97)
+    (by push_cast; linear_combination (-97) * hw) (by norm_num) (by push_cast; ring) hv
+    (by norm_num) (by norm_num)
+  obtain ⟨e, he, hdvd, h1, h2⟩ := leadT_twist (R := 194) 4 hmn
+    ⟨2 * 9 * m ^ 2 - 4 * m * n, 2 * 4 * m ^ 2 + 9 * m * n, by ring⟩
+    ⟨-2 * 9 * n ^ 2 - 4 * m * n, -2 * 4 * n ^ 2 + 9 * m * n, by ring⟩
+    hw' (by norm_num) hprod
+  have h2p : e ∣ 194 := (he.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_194 h2p with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact leadT_obs32 (a₁ := 9) (b₁ := -8) (c₁ := -9) (a₂ := 8) (b₂ := 36) (c₂ := -8)
+      (by decide +kernel) hmn
+      (by rw [show (9 * m ^ 2 + (-8) * m * n + (-9) * n ^ 2 : ℤ) =
+        1 * (9 * (m ^ 2 - n ^ 2) - 2 * 4 * m * n) by ring]; exact h1)
+      (by rw [show (8 * m ^ 2 + 36 * m * n + (-8) * n ^ 2 : ℤ) =
+        2 * 1 * (4 * (m ^ 2 - n ^ 2) + 2 * 9 * m * n) by ring]; exact h2)
+  · exact leadT_obs32 (a₁ := -9) (b₁ := 8) (c₁ := 9) (a₂ := -8) (b₂ := -36) (c₂ := 8)
+      (by decide +kernel) hmn
+      (by rw [show ((-9) * m ^ 2 + 8 * m * n + 9 * n ^ 2 : ℤ) =
+        (-1) * (9 * (m ^ 2 - n ^ 2) - 2 * 4 * m * n) by ring]; exact h1)
+      (by rw [show ((-8) * m ^ 2 + (-36) * m * n + 8 * n ^ 2 : ℤ) =
+        2 * (-1) * (4 * (m ^ 2 - n ^ 2) + 2 * 9 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := 18) (b₁ := -16) (c₁ := -18) (a₂ := 16) (b₂ := 72) (c₂ := -16)
+      (by decide +kernel) hmn
+      (by rw [show (18 * m ^ 2 + (-16) * m * n + (-18) * n ^ 2 : ℤ) =
+        2 * (9 * (m ^ 2 - n ^ 2) - 2 * 4 * m * n) by ring]; exact h1)
+      (by rw [show (16 * m ^ 2 + 72 * m * n + (-16) * n ^ 2 : ℤ) =
+        2 * 2 * (4 * (m ^ 2 - n ^ 2) + 2 * 9 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -18) (b₁ := 16) (c₁ := 18) (a₂ := -16) (b₂ := -72) (c₂ := 16)
+      (by decide +kernel) hmn
+      (by rw [show ((-18) * m ^ 2 + 16 * m * n + 18 * n ^ 2 : ℤ) =
+        (-2) * (9 * (m ^ 2 - n ^ 2) - 2 * 4 * m * n) by ring]; exact h1)
+      (by rw [show ((-16) * m ^ 2 + (-72) * m * n + 16 * n ^ 2 : ℤ) =
+        2 * (-2) * (4 * (m ^ 2 - n ^ 2) + 2 * 9 * m * n) by ring]; exact h2)
+  · exact leadT_obs32 (a₁ := 873) (b₁ := -776) (c₁ := -873) (a₂ := 776) (b₂ := 3492) (c₂ := -776)
+      (by decide +kernel) hmn
+      (by rw [show (873 * m ^ 2 + (-776) * m * n + (-873) * n ^ 2 : ℤ) =
+        97 * (9 * (m ^ 2 - n ^ 2) - 2 * 4 * m * n) by ring]; exact h1)
+      (by rw [show (776 * m ^ 2 + 3492 * m * n + (-776) * n ^ 2 : ℤ) =
+        2 * 97 * (4 * (m ^ 2 - n ^ 2) + 2 * 9 * m * n) by ring]; exact h2)
+  · exact leadT_obs32 (a₁ := -873) (b₁ := 776) (c₁ := 873) (a₂ := -776) (b₂ := -3492) (c₂ := 776)
+      (by decide +kernel) hmn
+      (by rw [show ((-873) * m ^ 2 + 776 * m * n + 873 * n ^ 2 : ℤ) =
+        (-97) * (9 * (m ^ 2 - n ^ 2) - 2 * 4 * m * n) by ring]; exact h1)
+      (by rw [show ((-776) * m ^ 2 + (-3492) * m * n + 776 * n ^ 2 : ℤ) =
+        2 * (-97) * (4 * (m ^ 2 - n ^ 2) + 2 * 9 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := 1746) (b₁ := -1552) (c₁ := -1746)
+      (a₂ := 1552) (b₂ := 6984) (c₂ := -1552)
+      (by decide +kernel) hmn
+      (by rw [show (1746 * m ^ 2 + (-1552) * m * n + (-1746) * n ^ 2 : ℤ) =
+        194 * (9 * (m ^ 2 - n ^ 2) - 2 * 4 * m * n) by ring]; exact h1)
+      (by rw [show (1552 * m ^ 2 + 6984 * m * n + (-1552) * n ^ 2 : ℤ) =
+        2 * 194 * (4 * (m ^ 2 - n ^ 2) + 2 * 9 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -1746) (b₁ := 1552) (c₁ := 1746)
+      (a₂ := -1552) (b₂ := -6984) (c₂ := 1552)
+      (by decide +kernel) hmn
+      (by rw [show ((-1746) * m ^ 2 + 1552 * m * n + 1746 * n ^ 2 : ℤ) =
+        (-194) * (9 * (m ^ 2 - n ^ 2) - 2 * 4 * m * n) by ring]; exact h1)
+      (by rw [show ((-1552) * m ^ 2 + (-6984) * m * n + 1552 * n ^ 2 : ℤ) =
+        2 * (-194) * (4 * (m ^ 2 - n ^ 2) + 2 * 9 * m * n) by ring]; exact h2)
+
+/-- The quartic `w² = 194 v⁴ + 194` has no rational point with `v ≠ 0`: second descent with
+`194 = (13)² + (5)²`; the eight twists are impossible modulo `16`. -/
+lemma leadT_no_twop_97 (v w : ℚ) (hv : v ≠ 0)
+    (hw : w ^ 2 = 2 * ((97 : ℕ) : ℚ) * v ^ 4 + 2 * ((97 : ℕ) : ℚ)) : False := by
+  push_cast at hw
+  obtain ⟨m, n, w', hmn, hw', hprod⟩ := leadT_second_sum (α := 13) (β := 5) (c := 1)
+    (X := 194 * v ^ 2) (Y := 194) (W := w) (v := v) (g := 194)
+    (by push_cast; linear_combination (-194) * hw) (by norm_num) (by push_cast; ring) hv
+    (by norm_num) (by norm_num)
+  obtain ⟨e, he, hdvd, h1, h2⟩ := leadT_twist (R := 388) 4 hmn
+    ⟨2 * 13 * m ^ 2 - 5 * m * n, 2 * 5 * m ^ 2 + 13 * m * n, by ring⟩
+    ⟨-2 * 13 * n ^ 2 - 5 * m * n, -2 * 5 * n ^ 2 + 13 * m * n, by ring⟩
+    hw' (by norm_num) hprod
+  have h2p : e ∣ 194 := (he.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_194 h2p with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact leadT_obs16 (a₁ := 13) (b₁ := -10) (c₁ := -13) (a₂ := 5) (b₂ := 26) (c₂ := -5)
+      (by decide +kernel) hmn
+      (by rw [show (13 * m ^ 2 + (-10) * m * n + (-13) * n ^ 2 : ℤ) =
+        1 * (13 * (m ^ 2 - n ^ 2) - 2 * 5 * m * n) by ring]; exact h1)
+      (by rw [show (5 * m ^ 2 + 26 * m * n + (-5) * n ^ 2 : ℤ) =
+        1 * 1 * (5 * (m ^ 2 - n ^ 2) + 2 * 13 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -13) (b₁ := 10) (c₁ := 13) (a₂ := -5) (b₂ := -26) (c₂ := 5)
+      (by decide +kernel) hmn
+      (by rw [show ((-13) * m ^ 2 + 10 * m * n + 13 * n ^ 2 : ℤ) =
+        (-1) * (13 * (m ^ 2 - n ^ 2) - 2 * 5 * m * n) by ring]; exact h1)
+      (by rw [show ((-5) * m ^ 2 + (-26) * m * n + 5 * n ^ 2 : ℤ) =
+        1 * (-1) * (5 * (m ^ 2 - n ^ 2) + 2 * 13 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := 26) (b₁ := -20) (c₁ := -26) (a₂ := 10) (b₂ := 52) (c₂ := -10)
+      (by decide +kernel) hmn
+      (by rw [show (26 * m ^ 2 + (-20) * m * n + (-26) * n ^ 2 : ℤ) =
+        2 * (13 * (m ^ 2 - n ^ 2) - 2 * 5 * m * n) by ring]; exact h1)
+      (by rw [show (10 * m ^ 2 + 52 * m * n + (-10) * n ^ 2 : ℤ) =
+        1 * 2 * (5 * (m ^ 2 - n ^ 2) + 2 * 13 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -26) (b₁ := 20) (c₁ := 26) (a₂ := -10) (b₂ := -52) (c₂ := 10)
+      (by decide +kernel) hmn
+      (by rw [show ((-26) * m ^ 2 + 20 * m * n + 26 * n ^ 2 : ℤ) =
+        (-2) * (13 * (m ^ 2 - n ^ 2) - 2 * 5 * m * n) by ring]; exact h1)
+      (by rw [show ((-10) * m ^ 2 + (-52) * m * n + 10 * n ^ 2 : ℤ) =
+        1 * (-2) * (5 * (m ^ 2 - n ^ 2) + 2 * 13 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := 1261) (b₁ := -970) (c₁ := -1261) (a₂ := 485) (b₂ := 2522) (c₂ := -485)
+      (by decide +kernel) hmn
+      (by rw [show (1261 * m ^ 2 + (-970) * m * n + (-1261) * n ^ 2 : ℤ) =
+        97 * (13 * (m ^ 2 - n ^ 2) - 2 * 5 * m * n) by ring]; exact h1)
+      (by rw [show (485 * m ^ 2 + 2522 * m * n + (-485) * n ^ 2 : ℤ) =
+        1 * 97 * (5 * (m ^ 2 - n ^ 2) + 2 * 13 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -1261) (b₁ := 970) (c₁ := 1261) (a₂ := -485) (b₂ := -2522) (c₂ := 485)
+      (by decide +kernel) hmn
+      (by rw [show ((-1261) * m ^ 2 + 970 * m * n + 1261 * n ^ 2 : ℤ) =
+        (-97) * (13 * (m ^ 2 - n ^ 2) - 2 * 5 * m * n) by ring]; exact h1)
+      (by rw [show ((-485) * m ^ 2 + (-2522) * m * n + 485 * n ^ 2 : ℤ) =
+        1 * (-97) * (5 * (m ^ 2 - n ^ 2) + 2 * 13 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := 2522) (b₁ := -1940) (c₁ := -2522) (a₂ := 970) (b₂ := 5044) (c₂ := -970)
+      (by decide +kernel) hmn
+      (by rw [show (2522 * m ^ 2 + (-1940) * m * n + (-2522) * n ^ 2 : ℤ) =
+        194 * (13 * (m ^ 2 - n ^ 2) - 2 * 5 * m * n) by ring]; exact h1)
+      (by rw [show (970 * m ^ 2 + 5044 * m * n + (-970) * n ^ 2 : ℤ) =
+        1 * 194 * (5 * (m ^ 2 - n ^ 2) + 2 * 13 * m * n) by ring]; exact h2)
+  · exact leadT_obs16 (a₁ := -2522) (b₁ := 1940) (c₁ := 2522) (a₂ := -970) (b₂ := -5044) (c₂ := 970)
+      (by decide +kernel) hmn
+      (by rw [show ((-2522) * m ^ 2 + 1940 * m * n + 2522 * n ^ 2 : ℤ) =
+        (-194) * (13 * (m ^ 2 - n ^ 2) - 2 * 5 * m * n) by ring]; exact h1)
+      (by rw [show ((-970) * m ^ 2 + (-5044) * m * n + 970 * n ^ 2 : ℤ) =
+        1 * (-194) * (5 * (m ^ 2 - n ^ 2) + 2 * 13 * m * n) by ring]; exact h2)
+
+/-- A rational number `s ≠ 0` such that `s (s² + 37636)` is a square is a square. -/
+lemma leadT_sclass97 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * ((97 : ℕ) : ℚ) ^ 2)) (hs : s ≠ 0) :
+    IsSquare s := by
+  rcases leadR_sclass_prime (p := 97) (by norm_num) s z h hs with
+    hsq | ⟨v, w, hv, hw⟩ | ⟨v, w, hv, hw⟩ | ⟨v, w, hv, hw⟩
+  · exact hsq
+  · exact absurd hw (fun hw' ↦ leadT_no_two_97 v w (by rintro rfl; exact hs (by rw [hv]; ring)) hw')
+  · exact absurd hw (fun hw' ↦ leadT_no_p_97 v w (by rintro rfl; exact hs (by rw [hv]; ring)) hw')
+  · exact absurd hw (fun hw' ↦ leadT_no_twop_97 v w
+      (by rintro rfl; exact hs (by rw [hv]; ring)) hw')
+
+/-- The group of rational points of the congruent number curve `C_97 : y² = x³ - 9409 x` has rank
+`0`. -/
+theorem finrank_C97 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -9409, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 :=
+  leadT_finrank_prime_zero (p := 97) (by norm_num) leadT_sclass97 (by norm_num)
+
+/-- Weak BSD for the congruent number curve `C_97 : y² = x³ - 9409 x`. -/
+theorem weakBSD_C97 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -9409, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C97 finrank_C97
+
+end OMART
+
+namespace OMART
+
+/-! Part E: second descent on the conic `X² - 2 Y² = (α² - 2 β²) W²`, and translation by the points
+of order two.
+
+On `y² = x (x - N) (x + N)`, a rational point with `x = D a²`, `x - N = D b²`, `x + N = c²` gives,
+with `τ = a + b` and `S = D τ²`, the point `(X, Y, W) = (S + 3 N, 2 N, 2 τ c)` of the conic
+`X² - 2 Y² = D W²`.
+
+* `leadT_param_sqrt2`: the rational points of the conic `X² - 2 Y² = (α² - 2 β²) W²` are
+  `X = k q₁(r, s)`, `Y = k q₂(r, s)` with `q₁ = α (r² + 2 s²) + 4 β r s`,
+  `q₂ = β (r² + 2 s²) + 2 α r s` (from the identity
+  `(D W + u) (D W - u) = -2 v²`, `u = α X - 2 β Y`, `v = α Y - β X`, `D = α² - 2 β²`).
+* `leadT_second_sqrt2`: hence coprime integers `m`, `n` such that the product of
+  `(2 α - 3 β) (m² + 2 n²) + (8 β - 6 α) m n` and `β (m² + 2 n²) + 2 α m n` is a fixed integer `c`
+  times a nonzero rational square.
+* `leadT_ne_of_y`, `leadT_third_isSquare`: at a rational point with `y ≠ 0`, the three factors are
+  nonzero, and the class of `x + N` is the product of the classes of `x` and `x - N`.
+* `leadT_trans0`, `leadT_trans1`, `leadT_trans2`: the classes of the three factors after
+  translation by the points `(0, 0)`, `(N, 0)`, `(-N, 0)`: the new `x`-coordinate is `-N² / x`,
+  `N (x + N) / (x - N)`, `-N (x - N) / (x + N)` respectively.
+-/
+
+open OMARK
+
+/-! ### The conic `X² - 2 Y² = (α² - 2 β²) W²` -/
+
+/-- Rational points of the conic `X² - 2 Y² = (α² - 2 β²) W²` with `Y ≠ 0` and `α² - 2 β² ≠ 0`:
+there are rational numbers `k`, `r`, `s` such that `X = k (α (r² + 2 s²) + 4 β r s)` and
+`Y = k (β (r² + 2 s²) + 2 α r s)`. -/
+lemma leadT_param_sqrt2 {α β X Y W : ℚ} (h : X ^ 2 - 2 * Y ^ 2 = (α ^ 2 - 2 * β ^ 2) * W ^ 2)
+    (hY : Y ≠ 0) (hD : α ^ 2 - 2 * β ^ 2 ≠ 0) :
+    ∃ k r s : ℚ, X = k * (α * (r ^ 2 + 2 * s ^ 2) + 4 * β * r * s) ∧
+      Y = k * (β * (r ^ 2 + 2 * s ^ 2) + 2 * α * r * s) := by
+  obtain ⟨D, hDD⟩ : ∃ D : ℚ, D = α ^ 2 - 2 * β ^ 2 := ⟨_, rfl⟩
+  rw [← hDD] at h hD
+  obtain ⟨v, hv⟩ : ∃ v : ℚ, v = α * Y - β * X := ⟨_, rfl⟩
+  obtain ⟨P, hP⟩ : ∃ P : ℚ, P = D * W + (α * X - 2 * β * Y) := ⟨_, rfl⟩
+  obtain ⟨Q, hQ⟩ : ∃ Q : ℚ, Q = D * W - (α * X - 2 * β * Y) := ⟨_, rfl⟩
+  have hPQ : P * Q = -2 * v ^ 2 := by
+    rw [hP, hQ, hv]
+    linear_combination (-D) * h + (X ^ 2 - 2 * Y ^ 2) * hDD
+  have hX : 2 * D * X = α * (P - Q) + 4 * β * v := by
+    rw [hP, hQ, hv]
+    linear_combination (2 * X) * hDD
+  have hY' : 2 * D * Y = β * (P - Q) + 2 * α * v := by
+    rw [hP, hQ, hv]
+    linear_combination (2 * Y) * hDD
+  by_cases hP0 : P = 0
+  · have hv0 : v = 0 := by
+      have hv2 : v ^ 2 = 0 := by
+        have h2 : -2 * v ^ 2 = 0 := by rw [← hPQ, hP0, zero_mul]
+        linear_combination (-1 / 2 : ℚ) * h2
+      exact pow_eq_zero_iff two_ne_zero |>.mp hv2
+    have hQ0 : Q ≠ 0 := by
+      intro h0
+      rw [hP0, h0, hv0] at hY'
+      have h2 : D * Y = 0 := by linear_combination hY' / 2
+      exact hY ((mul_eq_zero.mp h2).resolve_left hD)
+    have hne : -(2 * D * Q) ≠ 0 := neg_ne_zero.mpr (mul_ne_zero (mul_ne_zero two_ne_zero hD) hQ0)
+    refine ⟨1 / (-(2 * D * Q)), Q, -v, ?_, ?_⟩
+    · rw [eq_comm, one_div, inv_mul_eq_iff_eq_mul₀ hne]
+      linear_combination Q * hX + α * hPQ
+    · rw [eq_comm, one_div, inv_mul_eq_iff_eq_mul₀ hne]
+      linear_combination Q * hY' + β * hPQ
+  · have hne : 2 * D * P ≠ 0 := mul_ne_zero (mul_ne_zero two_ne_zero hD) hP0
+    refine ⟨1 / (2 * D * P), P, v, ?_, ?_⟩
+    · rw [eq_comm, one_div, inv_mul_eq_iff_eq_mul₀ hne]
+      linear_combination (-P) * hX + α * hPQ
+    · rw [eq_comm, one_div, inv_mul_eq_iff_eq_mul₀ hne]
+      linear_combination (-P) * hY' + β * hPQ
+
+/-- Second descent on a conic `X² - 2 Y² = (α² - 2 β²) W²` with `X = S + 3 Y / 2`: if
+`S = (α² - 2 β²) v²` with `v ≠ 0`, `Y ≠ 0` and `2 (α² - 2 β²) Y = c g²` with `g ≠ 0`, then there are
+coprime integers `m`, `n` such that the product of `(2 α - 3 β) (m² + 2 n²) + (8 β - 6 α) m n` and
+`β (m² + 2 n²) + 2 α m n` is `c` times a nonzero rational square. -/
+lemma leadT_second_sqrt2 {α β c : ℤ} {S Y W v g : ℚ}
+    (h : (S + 3 / 2 * Y) ^ 2 - 2 * Y ^ 2 = ((α : ℚ) ^ 2 - 2 * (β : ℚ) ^ 2) * W ^ 2) (hY : Y ≠ 0)
+    (hD : (α : ℚ) ^ 2 - 2 * (β : ℚ) ^ 2 ≠ 0)
+    (hS : S = ((α : ℚ) ^ 2 - 2 * (β : ℚ) ^ 2) * v ^ 2) (hv : v ≠ 0)
+    (hc : 2 * ((α : ℚ) ^ 2 - 2 * (β : ℚ) ^ 2) * Y = (c : ℚ) * g ^ 2) (hg : g ≠ 0) :
+    ∃ (m n : ℤ) (w : ℚ), IsCoprime m n ∧ w ≠ 0 ∧
+      (((2 * α - 3 * β) * (m ^ 2 + 2 * n ^ 2) + (8 * β - 6 * α) * m * n : ℤ) : ℚ) *
+        ((β * (m ^ 2 + 2 * n ^ 2) + 2 * α * m * n : ℤ) : ℚ) = (c : ℚ) * w ^ 2 := by
+  obtain ⟨k, r, s, hkX, hkY⟩ := leadT_param_sqrt2 h hY hD
+  have hk : k ≠ 0 := by
+    rintro rfl
+    exact hY (by rw [hkY, zero_mul])
+  have hrs : r ≠ 0 ∨ s ≠ 0 := by
+    by_contra hcon
+    have hr : r = 0 := by_contra fun h0 ↦ hcon (Or.inl h0)
+    have hs : s = 0 := by_contra fun h0 ↦ hcon (Or.inr h0)
+    exact hY (by rw [hkY, hr, hs]; ring)
+  obtain ⟨l, m, n, hl, hmn, rfl, rfl⟩ := leadT_coprime_scale hrs
+  have hkl : k * l ^ 2 ≠ 0 := mul_ne_zero hk (pow_ne_zero 2 hl)
+  refine ⟨m, n, g * v / (k * l ^ 2), hmn, div_ne_zero (mul_ne_zero hg hv) hkl, ?_⟩
+  have e1 : (k * l ^ 2) * ((2 * (α : ℚ) - 3 * β) * ((m : ℚ) ^ 2 + 2 * (n : ℚ) ^ 2) +
+      (8 * (β : ℚ) - 6 * α) * m * n) = 2 * S := by
+    linear_combination (-2 : ℚ) * hkX + 3 * hkY
+  have e2 : (k * l ^ 2) * ((β : ℚ) * ((m : ℚ) ^ 2 + 2 * (n : ℚ) ^ 2) + 2 * α * m * n) = Y := by
+    rw [hkY]; ring
+  push_cast
+  rw [div_pow, mul_div_assoc', eq_div_iff (pow_ne_zero 2 hkl)]
+  have e3 : 2 * S * Y = (c : ℚ) * (g * v) ^ 2 := by
+    rw [hS]
+    linear_combination (v ^ 2) * hc
+  rw [← e3, ← e1, ← e2]
+  ring
+
+/-! ### The three factors at a rational point -/
+
+/-- At a rational point of `y² = x³ - N² x` with `y ≠ 0`, the three factors `x`, `x - N`, `x + N`
+are nonzero. -/
+lemma leadT_ne_of_y {N x y : ℚ} (h : y ^ 2 = x ^ 3 - N ^ 2 * x) (hy : y ≠ 0) :
+    x ≠ 0 ∧ x - N ≠ 0 ∧ x + N ≠ 0 := by
+  have hf : y ^ 2 = x * (x - N) * (x + N) := by rw [h]; ring
+  have hy2 : y ^ 2 ≠ 0 := pow_ne_zero 2 hy
+  rw [hf] at hy2
+  exact ⟨left_ne_zero_of_mul (left_ne_zero_of_mul hy2),
+    right_ne_zero_of_mul (left_ne_zero_of_mul hy2), right_ne_zero_of_mul hy2⟩
+
+/-- At a rational point of `y² = x³ - N² x` with `y ≠ 0`: if `d₁ x` and `d₂ (x - N)` are squares
+and `d₁ d₂ = d₃ g²`, then `d₃ (x + N)` is a square. -/
+lemma leadT_third_isSquare {N x y d₁ d₂ d₃ g : ℚ} (h : y ^ 2 = x ^ 3 - N ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (d₁ * x)) (h2 : IsSquare (d₂ * (x - N))) (hd : d₁ * d₂ = d₃ * g ^ 2)
+    (hd₁ : d₁ ≠ 0) (hd₂ : d₂ ≠ 0) : IsSquare (d₃ * (x + N)) := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare hd₁ h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare hd₂ h2
+  obtain ⟨c, hc⟩ := leadT_third h hy ha hb hd
+  exact ⟨d₃ * c, by rw [hc]; ring⟩
+
+/-! ### Translation by the points of order two -/
+
+/-- Translation by `(0, 0)`: the new `x`-coordinate is `x' = -N² / x`, with
+`x' - N = -N (x + N) / x` and `x' + N = N (x - N) / x`. -/
+lemma leadT_trans0 {N D x d₁ d₂ d₃ k₁ k₂ k₃ : ℚ} (hx : x ≠ 0) (h1 : IsSquare (d₁ * x))
+    (h2 : IsSquare (d₂ * (x - N))) (h3 : IsSquare (d₃ * (x + N)))
+    (e1 : -(D * N ^ 2) = k₁ ^ 2 * d₁) (e2 : -(D * N) = k₂ ^ 2 * d₃ * d₁)
+    (e3 : N = k₃ ^ 2 * d₂ * d₁) :
+    IsSquare (D * (-N ^ 2 / x)) ∧ IsSquare (D * (-N ^ 2 / x - N)) ∧ IsSquare (-N ^ 2 / x + N) := by
+  obtain ⟨r, hr⟩ := h1
+  obtain ⟨s, hs⟩ := h2
+  obtain ⟨t, ht⟩ := h3
+  refine ⟨⟨k₁ * r / x, ?_⟩, ⟨k₂ * t * r / x, ?_⟩, ⟨k₃ * s * r / x, ?_⟩⟩
+  · field_simp
+    linear_combination x * e1 + k₁ ^ 2 * hr
+  · field_simp
+    linear_combination (x * (x + N)) * e2 + (k₂ ^ 2 * d₃ * (x + N)) * hr + (k₂ ^ 2 * r * r) * ht
+  · field_simp
+    linear_combination (x * (x - N)) * e3 + (k₃ ^ 2 * d₂ * (x - N)) * hr + (k₃ ^ 2 * r * r) * hs
+
+/-- Translation by `(N, 0)`: the new `x`-coordinate is `x' = N (x + N) / (x - N)`, with
+`x' - N = 2 N² / (x - N)` and `x' + N = 2 N x / (x - N)`. -/
+lemma leadT_trans1 {N D x d₁ d₂ d₃ k₁ k₂ k₃ : ℚ} (hx : x - N ≠ 0) (h1 : IsSquare (d₁ * x))
+    (h2 : IsSquare (d₂ * (x - N))) (h3 : IsSquare (d₃ * (x + N)))
+    (e1 : D * N = k₁ ^ 2 * d₃ * d₂) (e2 : 2 * D * N ^ 2 = k₂ ^ 2 * d₂)
+    (e3 : 2 * N = k₃ ^ 2 * d₁ * d₂) :
+    IsSquare (D * (N * (x + N) / (x - N))) ∧ IsSquare (D * (N * (x + N) / (x - N) - N)) ∧
+      IsSquare (N * (x + N) / (x - N) + N) := by
+  obtain ⟨r, hr⟩ := h1
+  obtain ⟨s, hs⟩ := h2
+  obtain ⟨t, ht⟩ := h3
+  refine ⟨⟨k₁ * t * s / (x - N), ?_⟩, ⟨k₂ * s / (x - N), ?_⟩, ⟨k₃ * r * s / (x - N), ?_⟩⟩
+  · field_simp
+    linear_combination ((x + N) * (x - N)) * e1 + (k₁ ^ 2 * d₂ * (x - N)) * ht +
+      (k₁ ^ 2 * t * t) * hs
+  · field_simp
+    linear_combination (x - N) * e2 + k₂ ^ 2 * hs
+  · field_simp
+    linear_combination (x * (x - N)) * e3 + (k₃ ^ 2 * d₂ * (x - N)) * hr + (k₃ ^ 2 * r * r) * hs
+
+/-- Translation by `(-N, 0)`: the new `x`-coordinate is `x' = -N (x - N) / (x + N)`, with
+`x' - N = -2 N x / (x + N)` and `x' + N = 2 N² / (x + N)`. -/
+lemma leadT_trans2 {N D x d₁ d₂ d₃ k₁ k₂ k₃ : ℚ} (hx : x + N ≠ 0) (h1 : IsSquare (d₁ * x))
+    (h2 : IsSquare (d₂ * (x - N))) (h3 : IsSquare (d₃ * (x + N)))
+    (e1 : -(D * N) = k₁ ^ 2 * d₂ * d₃) (e2 : -(2 * D * N) = k₂ ^ 2 * d₁ * d₃)
+    (e3 : 2 * N ^ 2 = k₃ ^ 2 * d₃) :
+    IsSquare (D * (-N * (x - N) / (x + N))) ∧ IsSquare (D * (-N * (x - N) / (x + N) - N)) ∧
+      IsSquare (-N * (x - N) / (x + N) + N) := by
+  obtain ⟨r, hr⟩ := h1
+  obtain ⟨s, hs⟩ := h2
+  obtain ⟨t, ht⟩ := h3
+  refine ⟨⟨k₁ * s * t / (x + N), ?_⟩, ⟨k₂ * r * t / (x + N), ?_⟩, ⟨k₃ * t / (x + N), ?_⟩⟩
+  · field_simp
+    linear_combination ((x - N) * (x + N)) * e1 + (k₁ ^ 2 * d₃ * (x + N)) * hs +
+      (k₁ ^ 2 * s * s) * ht
+  · field_simp
+    linear_combination (x * (x + N)) * e2 + (k₂ ^ 2 * d₃ * (x + N)) * hr + (k₂ ^ 2 * r * r) * ht
+  · field_simp
+    linear_combination (x + N) * e3 + k₃ ^ 2 * ht
+
+end OMART
+
+namespace OMART
+
+/-! Part C82: the curve `C_82 : y² = x³ - 6724 x` has rank `0` (`82 = 2 · 41`; the 2-Selmer group
+has `16`
+elements: second descent).
+
+At a rational point with `y ≠ 0`: `x = d₁ a²`, `x - 82 = d₂ b²`, `x + 82 = d₃ c²` with squarefree
+integers `d₁`, `d₂` dividing `82`, of the same sign, and `d₃` the squarefree part of `d₁ d₂`.
+
+* `leadT_base82_D` for `D = 2, 41, 82`: there is no rational number `x` such that `D x`,
+  `D (x - 82)` and `x + 82` are squares. With `x = D a²`, `x - 82 = D b²`, `x + 82 = c²`,
+  `τ = a + b`
+  and `S = D τ²`, the point `(S + 246, 164, 2 τ c)` is on the conic `X² - 2 Y² = D W²`, where
+  `D = α² - 2 β²`; by `leadT_second_sqrt2` and `leadT_twist` there are coprime integers `m`, `n` and
+  a squarefree integer `e` dividing `82` such that `e ((2 α - 3 β) (m² + 2 n²) + (8 β - 6 α) m n)`
+  and `c e (β (m² + 2 n²) + 2 α m n)` are squares; each of the eight values of `e` is impossible, by
+  a congruence modulo `16`, `32` or `41`.
+* `leadT_pair82_d₁_d₂` for `d₁ = ±2, ±41`: no rational point with these classes. Eight pairs are
+  excluded by two conics modulo `16` (`leadT_two_system`); the eight others become `(D, D, 1)` with
+  `D = 2` or `D = 41` after translation by a point of order two (`leadT_trans0`, `leadT_trans1`,
+  `leadT_trans2`).
+* `leadT_xclass82`: the `x`-coordinate of a rational point with `x ≠ 0` is, up to squares, one of
+  `1`, `-1`, `82`, `-82`.
+* `leadT_sclass82`: a rational number `s ≠ 0` such that `s (s² + 26896)` is a square is a square:
+  the classes `2` and `82` lead to quartics without rational points modulo `16`; the class `41`
+  gives a rational point `x' = 82 ((s + 164) / (s - 164))²` with `82 (x' - 82)` and `x' + 82`
+  squares, against `leadT_base82_82`.
+-/
+
+open OMARK
+
+/-- The integer divisors of `82`. -/
+lemma leadT_int_dvd_82 {a : ℤ} (h : a ∣ 82) :
+    a = 1 ∨ a = -1 ∨ a = 2 ∨ a = -2 ∨ a = 41 ∨ a = -41 ∨ a = 82 ∨ a = -82 := by
+  have h1 : a ≤ 82 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 82 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -82 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The positive integer divisors of `82`. -/
+lemma leadT_posdvd_82 {a : ℤ} (ha : 0 < a) (h : a ∣ 82) :
+    a = 1 ∨ a = 2 ∨ a = 41 ∨ a = 82 := by
+  have h1 : a ≤ 82 := Int.le_of_dvd (by norm_num) h
+  interval_cases a <;> omega
+
+/-- There is no rational number `x` such that `2 x`, `2 (x - 82)` and `x + 82` are squares: second
+descent with `2 = (2)² - 2 · (1)²`; the eight twists are impossible modulo
+`41`. -/
+lemma leadT_base82_2 (x : ℚ) (h1 : IsSquare (2 * x)) (h2 : IsSquare (2 * (x - 82)))
+    (h3 : IsSquare (x + 82)) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) h2
+  obtain ⟨c, hc⟩ := h3
+  have hN : 2 * (a + b) * (a - b) = 82 := by linear_combination (-1) * ha + hb
+  have hτ : a + b ≠ 0 := by
+    intro h0
+    rw [h0, mul_zero, zero_mul] at hN
+    norm_num at hN
+  have key : 2 * 2 * (a + b) * a = 2 * (a + b) ^ 2 + 82 := by linear_combination hN
+  have hc' : c * c = 2 * a ^ 2 + 82 := by linear_combination (-1) * hc + ha
+  have hcon : (2 * (a + b) ^ 2 + 3 / 2 * 164) ^ 2 - 2 * 164 ^ 2 =
+      2 * (2 * (a + b) * c) ^ 2 := by
+    linear_combination (-(2 * 2 * (a + b) * a + 2 * (a + b) ^ 2 + 82)) * key -
+      (4 * 2 * (a + b) ^ 2) * hc'
+  obtain ⟨m, n, w, hmn, hw, hprod⟩ := leadT_second_sqrt2 (α := 2) (β := 1) (c := 41)
+    (S := 2 * (a + b) ^ 2) (Y := 164) (W := 2 * (a + b) * c) (v := a + b) (g := 4)
+    (by push_cast; linear_combination hcon) (by norm_num) (by norm_num) (by push_cast; ring) hτ
+    (by norm_num) (by norm_num)
+  obtain ⟨e, he, hdvd, h1', h2'⟩ := leadT_twist (R := 16) 4 hmn
+    ⟨4 * 2 * m ^ 2 + 4 * 1 * m * n,
+      4 * (3 * 2 - 4 * 1) * m ^ 2 - 4 * (2 * 2 - 3 * 1) * m * n, by ring⟩
+    ⟨2 * 2 * n ^ 2 + 1 * m * n,
+      2 * (3 * 2 - 4 * 1) * n ^ 2 - (2 * 2 - 3 * 1) * m * n, by ring⟩
+    hw (by norm_num) hprod
+  have heN : e ∣ 82 :=
+    (he.dvd_pow_iff_dvd (n := 4) (by norm_num)).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_82 heN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · have hd : (((41 : ℕ) : ℤ)) ∣ 1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n :=
+      leadT_dvd_of_isSquare_mul (p := 41) (by norm_num) (u := 1) (by norm_num)
+        (by rw [show (((41 : ℕ) : ℤ)) * 1 * (1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n) =
+          41 * 1 * (1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n) by push_cast; ring]; exact h2')
+    exact leadT_obs_prime (p := 41) (by norm_num) (a₁ := 1) (b₁ := -4) (c₁ := 2)
+      (a₂ := 1) (b₂ := 4) (c₂ := 2) (by decide +kernel) (by decide) hmn
+      (by rw [show (1 * m ^ 2 + (-4) * m * n + 2 * n ^ 2 : ℤ) =
+        1 * ((2 * 2 - 3 * 1) * (m ^ 2 + 2 * n ^ 2) + (8 * 1 - 6 * 2) * m * n) by ring]; exact h1')
+      (by rw [show (1 * m ^ 2 + 4 * m * n + 2 * n ^ 2 : ℤ) =
+        1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n by ring]; exact hd)
+  · have hd : (((41 : ℕ) : ℤ)) ∣ 1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n :=
+      leadT_dvd_of_isSquare_mul (p := 41) (by norm_num) (u := -1) (by norm_num)
+        (by rw [show (((41 : ℕ) : ℤ)) * (-1) * (1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n) =
+          41 * (-1) * (1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n) by push_cast; ring]; exact h2')
+    exact leadT_obs_prime (p := 41) (by norm_num) (a₁ := -1) (b₁ := 4) (c₁ := -2)
+      (a₂ := 1) (b₂ := 4) (c₂ := 2) (by decide +kernel) (by decide) hmn
+      (by rw [show ((-1) * m ^ 2 + 4 * m * n + (-2) * n ^ 2 : ℤ) =
+        (-1) * ((2 * 2 - 3 * 1) * (m ^ 2 + 2 * n ^ 2) + (8 * 1 - 6 * 2) * m * n)
+          by ring]; exact h1')
+      (by rw [show (1 * m ^ 2 + 4 * m * n + 2 * n ^ 2 : ℤ) =
+        1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n by ring]; exact hd)
+  · have hd : (((41 : ℕ) : ℤ)) ∣ 1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n :=
+      leadT_dvd_of_isSquare_mul (p := 41) (by norm_num) (u := 2) (by norm_num)
+        (by rw [show (((41 : ℕ) : ℤ)) * 2 * (1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n) =
+          41 * 2 * (1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n) by push_cast; ring]; exact h2')
+    exact leadT_obs_prime (p := 41) (by norm_num) (a₁ := 2) (b₁ := -8) (c₁ := 4)
+      (a₂ := 1) (b₂ := 4) (c₂ := 2) (by decide +kernel) (by decide) hmn
+      (by rw [show (2 * m ^ 2 + (-8) * m * n + 4 * n ^ 2 : ℤ) =
+        2 * ((2 * 2 - 3 * 1) * (m ^ 2 + 2 * n ^ 2) + (8 * 1 - 6 * 2) * m * n) by ring]; exact h1')
+      (by rw [show (1 * m ^ 2 + 4 * m * n + 2 * n ^ 2 : ℤ) =
+        1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n by ring]; exact hd)
+  · have hd : (((41 : ℕ) : ℤ)) ∣ 1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n :=
+      leadT_dvd_of_isSquare_mul (p := 41) (by norm_num) (u := -2) (by norm_num)
+        (by rw [show (((41 : ℕ) : ℤ)) * (-2) * (1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n) =
+          41 * (-2) * (1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n) by push_cast; ring]; exact h2')
+    exact leadT_obs_prime (p := 41) (by norm_num) (a₁ := -2) (b₁ := 8) (c₁ := -4)
+      (a₂ := 1) (b₂ := 4) (c₂ := 2) (by decide +kernel) (by decide) hmn
+      (by rw [show ((-2) * m ^ 2 + 8 * m * n + (-4) * n ^ 2 : ℤ) =
+        (-2) * ((2 * 2 - 3 * 1) * (m ^ 2 + 2 * n ^ 2) + (8 * 1 - 6 * 2) * m * n)
+          by ring]; exact h1')
+      (by rw [show (1 * m ^ 2 + 4 * m * n + 2 * n ^ 2 : ℤ) =
+        1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n by ring]; exact hd)
+  · have hd : (((41 : ℕ) : ℤ)) ∣ (2 * 2 - 3 * 1) * (m ^ 2 + 2 * n ^ 2) + (8 * 1 - 6 * 2) * m * n :=
+      leadT_dvd_of_isSquare_mul (p := 41) (by norm_num) (u := 1) (by norm_num)
+        (by rw [show
+            (((41 : ℕ) : ℤ)) * 1 *
+              ((2 * 2 - 3 * 1) * (m ^ 2 + 2 * n ^ 2) + (8 * 1 - 6 * 2) * m * n) =
+          41 * ((2 * 2 - 3 * 1) * (m ^ 2 + 2 * n ^ 2) + (8 * 1 - 6 * 2) * m * n)
+            by push_cast; ring]; exact h1')
+    have hs : IsSquare (1 * (1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n)) :=
+      leadT_isSquare_of_sq_mul (p := 41) (by norm_num)
+        (by rw [show (41 : ℤ) ^ 2 * (1 * (1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n)) =
+          41 * 41 * (1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n) by ring]; exact h2')
+    exact leadT_obs_prime (p := 41) (by norm_num) (a₁ := 1) (b₁ := 4) (c₁ := 2)
+      (a₂ := 1) (b₂ := -4) (c₂ := 2) (by decide +kernel) (by decide) hmn
+      (by rw [show (1 * m ^ 2 + 4 * m * n + 2 * n ^ 2 : ℤ) =
+        1 * (1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n) by ring]; exact hs)
+      (by rw [show (1 * m ^ 2 + (-4) * m * n + 2 * n ^ 2 : ℤ) =
+        (2 * 2 - 3 * 1) * (m ^ 2 + 2 * n ^ 2) + (8 * 1 - 6 * 2) * m * n by ring]; exact hd)
+  · have hd : (((41 : ℕ) : ℤ)) ∣ (2 * 2 - 3 * 1) * (m ^ 2 + 2 * n ^ 2) + (8 * 1 - 6 * 2) * m * n :=
+      leadT_dvd_of_isSquare_mul (p := 41) (by norm_num) (u := -1) (by norm_num)
+        (by rw [show
+            (((41 : ℕ) : ℤ)) * (-1) *
+              ((2 * 2 - 3 * 1) * (m ^ 2 + 2 * n ^ 2) + (8 * 1 - 6 * 2) * m * n) =
+          (-41) * ((2 * 2 - 3 * 1) * (m ^ 2 + 2 * n ^ 2) + (8 * 1 - 6 * 2) * m * n)
+            by push_cast; ring]; exact h1')
+    have hs : IsSquare ((-1) * (1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n)) :=
+      leadT_isSquare_of_sq_mul (p := 41) (by norm_num)
+        (by rw [show (41 : ℤ) ^ 2 * ((-1) * (1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n)) =
+          41 * (-41) * (1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n) by ring]; exact h2')
+    exact leadT_obs_prime (p := 41) (by norm_num) (a₁ := -1) (b₁ := -4) (c₁ := -2)
+      (a₂ := 1) (b₂ := -4) (c₂ := 2) (by decide +kernel) (by decide) hmn
+      (by rw [show ((-1) * m ^ 2 + (-4) * m * n + (-2) * n ^ 2 : ℤ) =
+        (-1) * (1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n) by ring]; exact hs)
+      (by rw [show (1 * m ^ 2 + (-4) * m * n + 2 * n ^ 2 : ℤ) =
+        (2 * 2 - 3 * 1) * (m ^ 2 + 2 * n ^ 2) + (8 * 1 - 6 * 2) * m * n by ring]; exact hd)
+  · have hd : (((41 : ℕ) : ℤ)) ∣ (2 * 2 - 3 * 1) * (m ^ 2 + 2 * n ^ 2) + (8 * 1 - 6 * 2) * m * n :=
+      leadT_dvd_of_isSquare_mul (p := 41) (by norm_num) (u := 2) (by norm_num)
+        (by rw [show
+            (((41 : ℕ) : ℤ)) * 2 *
+              ((2 * 2 - 3 * 1) * (m ^ 2 + 2 * n ^ 2) + (8 * 1 - 6 * 2) * m * n) =
+          82 * ((2 * 2 - 3 * 1) * (m ^ 2 + 2 * n ^ 2) + (8 * 1 - 6 * 2) * m * n)
+            by push_cast; ring]; exact h1')
+    have hs : IsSquare (2 * (1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n)) :=
+      leadT_isSquare_of_sq_mul (p := 41) (by norm_num)
+        (by rw [show (41 : ℤ) ^ 2 * (2 * (1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n)) =
+          41 * 82 * (1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n) by ring]; exact h2')
+    exact leadT_obs_prime (p := 41) (by norm_num) (a₁ := 2) (b₁ := 8) (c₁ := 4)
+      (a₂ := 1) (b₂ := -4) (c₂ := 2) (by decide +kernel) (by decide) hmn
+      (by rw [show (2 * m ^ 2 + 8 * m * n + 4 * n ^ 2 : ℤ) =
+        2 * (1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n) by ring]; exact hs)
+      (by rw [show (1 * m ^ 2 + (-4) * m * n + 2 * n ^ 2 : ℤ) =
+        (2 * 2 - 3 * 1) * (m ^ 2 + 2 * n ^ 2) + (8 * 1 - 6 * 2) * m * n by ring]; exact hd)
+  · have hd : (((41 : ℕ) : ℤ)) ∣ (2 * 2 - 3 * 1) * (m ^ 2 + 2 * n ^ 2) + (8 * 1 - 6 * 2) * m * n :=
+      leadT_dvd_of_isSquare_mul (p := 41) (by norm_num) (u := -2) (by norm_num)
+        (by rw [show
+            (((41 : ℕ) : ℤ)) * (-2) *
+              ((2 * 2 - 3 * 1) * (m ^ 2 + 2 * n ^ 2) + (8 * 1 - 6 * 2) * m * n) =
+          (-82) * ((2 * 2 - 3 * 1) * (m ^ 2 + 2 * n ^ 2) + (8 * 1 - 6 * 2) * m * n)
+            by push_cast; ring]; exact h1')
+    have hs : IsSquare ((-2) * (1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n)) :=
+      leadT_isSquare_of_sq_mul (p := 41) (by norm_num)
+        (by rw [show (41 : ℤ) ^ 2 * ((-2) * (1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n)) =
+          41 * (-82) * (1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n) by ring]; exact h2')
+    exact leadT_obs_prime (p := 41) (by norm_num) (a₁ := -2) (b₁ := -8) (c₁ := -4)
+      (a₂ := 1) (b₂ := -4) (c₂ := 2) (by decide +kernel) (by decide) hmn
+      (by rw [show ((-2) * m ^ 2 + (-8) * m * n + (-4) * n ^ 2 : ℤ) =
+        (-2) * (1 * (m ^ 2 + 2 * n ^ 2) + 2 * 2 * m * n) by ring]; exact hs)
+      (by rw [show (1 * m ^ 2 + (-4) * m * n + 2 * n ^ 2 : ℤ) =
+        (2 * 2 - 3 * 1) * (m ^ 2 + 2 * n ^ 2) + (8 * 1 - 6 * 2) * m * n by ring]; exact hd)
+
+/-- There is no rational number `x` such that `41 x`, `41 (x - 82)` and `x + 82` are squares: second
+descent with `41 = (7)² - 2 · (2)²`; the eight twists are impossible modulo
+`32`. -/
+lemma leadT_base82_41 (x : ℚ) (h1 : IsSquare (41 * x)) (h2 : IsSquare (41 * (x - 82)))
+    (h3 : IsSquare (x + 82)) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := 41) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := 41) (by norm_num) h2
+  obtain ⟨c, hc⟩ := h3
+  have hN : 41 * (a + b) * (a - b) = 82 := by linear_combination (-1) * ha + hb
+  have hτ : a + b ≠ 0 := by
+    intro h0
+    rw [h0, mul_zero, zero_mul] at hN
+    norm_num at hN
+  have key : 2 * 41 * (a + b) * a = 41 * (a + b) ^ 2 + 82 := by linear_combination hN
+  have hc' : c * c = 41 * a ^ 2 + 82 := by linear_combination (-1) * hc + ha
+  have hcon : (41 * (a + b) ^ 2 + 3 / 2 * 164) ^ 2 - 2 * 164 ^ 2 =
+      41 * (2 * (a + b) * c) ^ 2 := by
+    linear_combination (-(2 * 41 * (a + b) * a + 41 * (a + b) ^ 2 + 82)) * key -
+      (4 * 41 * (a + b) ^ 2) * hc'
+  obtain ⟨m, n, w, hmn, hw, hprod⟩ := leadT_second_sqrt2 (α := 7) (β := 2) (c := 2)
+    (S := 41 * (a + b) ^ 2) (Y := 164) (W := 2 * (a + b) * c) (v := a + b) (g := 82)
+    (by push_cast; linear_combination hcon) (by norm_num) (by norm_num) (by push_cast; ring) hτ
+    (by norm_num) (by norm_num)
+  obtain ⟨e, he, hdvd, h1', h2'⟩ := leadT_twist (R := 328) 4 hmn
+    ⟨4 * 7 * m ^ 2 + 4 * 2 * m * n,
+      4 * (3 * 7 - 4 * 2) * m ^ 2 - 4 * (2 * 7 - 3 * 2) * m * n, by ring⟩
+    ⟨2 * 7 * n ^ 2 + 2 * m * n,
+      2 * (3 * 7 - 4 * 2) * n ^ 2 - (2 * 7 - 3 * 2) * m * n, by ring⟩
+    hw (by norm_num) hprod
+  have heN : e ∣ 82 :=
+    (he.dvd_pow_iff_dvd (n := 4) (by norm_num)).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_82 heN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact leadT_obs32 (a₁ := 8) (b₁ := -26) (c₁ := 16) (a₂ := 1) (b₂ := 7) (c₂ := 2)
+      (by decide +kernel) hmn
+      (by rw [show (8 * m ^ 2 + (-26) * m * n + 16 * n ^ 2 : ℤ) =
+        1 * ((2 * 7 - 3 * 2) * (m ^ 2 + 2 * n ^ 2) + (8 * 2 - 6 * 7) * m * n) by ring]; exact h1')
+      (leadT_isSquare_of_sq_mul (p := 2) (by norm_num)
+        (by rw [show (2 : ℤ) ^ 2 * (1 * m ^ 2 + 7 * m * n + 2 * n ^ 2) =
+          2 * 1 * (2 * (m ^ 2 + 2 * n ^ 2) + 2 * 7 * m * n) by ring]; exact h2'))
+  · exact leadT_obs32 (a₁ := -8) (b₁ := 26) (c₁ := -16) (a₂ := -1) (b₂ := -7) (c₂ := -2)
+      (by decide +kernel) hmn
+      (by rw [show ((-8) * m ^ 2 + 26 * m * n + (-16) * n ^ 2 : ℤ) =
+        (-1) * ((2 * 7 - 3 * 2) * (m ^ 2 + 2 * n ^ 2) + (8 * 2 - 6 * 7) * m * n)
+          by ring]; exact h1')
+      (leadT_isSquare_of_sq_mul (p := 2) (by norm_num)
+        (by rw [show (2 : ℤ) ^ 2 * ((-1) * m ^ 2 + (-7) * m * n + (-2) * n ^ 2) =
+          2 * (-1) * (2 * (m ^ 2 + 2 * n ^ 2) + 2 * 7 * m * n) by ring]; exact h2'))
+  · exact leadT_obs32 (a₁ := 4) (b₁ := -13) (c₁ := 8) (a₂ := 2) (b₂ := 14) (c₂ := 4)
+      (by decide +kernel) hmn
+      (leadT_isSquare_of_sq_mul (p := 2) (by norm_num)
+        (by rw [show (2 : ℤ) ^ 2 * (4 * m ^ 2 + (-13) * m * n + 8 * n ^ 2) =
+          2 * ((2 * 7 - 3 * 2) * (m ^ 2 + 2 * n ^ 2) + (8 * 2 - 6 * 7) * m * n)
+            by ring]; exact h1'))
+      (leadT_isSquare_of_sq_mul (p := 2) (by norm_num)
+        (by rw [show (2 : ℤ) ^ 2 * (2 * m ^ 2 + 14 * m * n + 4 * n ^ 2) =
+          2 * 2 * (2 * (m ^ 2 + 2 * n ^ 2) + 2 * 7 * m * n) by ring]; exact h2'))
+  · exact leadT_obs32 (a₁ := -4) (b₁ := 13) (c₁ := -8) (a₂ := -2) (b₂ := -14) (c₂ := -4)
+      (by decide +kernel) hmn
+      (leadT_isSquare_of_sq_mul (p := 2) (by norm_num)
+        (by rw [show (2 : ℤ) ^ 2 * ((-4) * m ^ 2 + 13 * m * n + (-8) * n ^ 2) =
+          (-2) * ((2 * 7 - 3 * 2) * (m ^ 2 + 2 * n ^ 2) + (8 * 2 - 6 * 7) * m * n)
+            by ring]; exact h1'))
+      (leadT_isSquare_of_sq_mul (p := 2) (by norm_num)
+        (by rw [show (2 : ℤ) ^ 2 * ((-2) * m ^ 2 + (-14) * m * n + (-4) * n ^ 2) =
+          2 * (-2) * (2 * (m ^ 2 + 2 * n ^ 2) + 2 * 7 * m * n) by ring]; exact h2'))
+  · exact leadT_obs32 (a₁ := 328) (b₁ := -1066) (c₁ := 656) (a₂ := 41) (b₂ := 287) (c₂ := 82)
+      (by decide +kernel) hmn
+      (by rw [show (328 * m ^ 2 + (-1066) * m * n + 656 * n ^ 2 : ℤ) =
+        41 * ((2 * 7 - 3 * 2) * (m ^ 2 + 2 * n ^ 2) + (8 * 2 - 6 * 7) * m * n) by ring]; exact h1')
+      (leadT_isSquare_of_sq_mul (p := 2) (by norm_num)
+        (by rw [show (2 : ℤ) ^ 2 * (41 * m ^ 2 + 287 * m * n + 82 * n ^ 2) =
+          2 * 41 * (2 * (m ^ 2 + 2 * n ^ 2) + 2 * 7 * m * n) by ring]; exact h2'))
+  · exact leadT_obs32 (a₁ := -328) (b₁ := 1066) (c₁ := -656) (a₂ := -41) (b₂ := -287) (c₂ := -82)
+      (by decide +kernel) hmn
+      (by rw [show ((-328) * m ^ 2 + 1066 * m * n + (-656) * n ^ 2 : ℤ) =
+        (-41) * ((2 * 7 - 3 * 2) * (m ^ 2 + 2 * n ^ 2) + (8 * 2 - 6 * 7) * m * n)
+          by ring]; exact h1')
+      (leadT_isSquare_of_sq_mul (p := 2) (by norm_num)
+        (by rw [show (2 : ℤ) ^ 2 * ((-41) * m ^ 2 + (-287) * m * n + (-82) * n ^ 2) =
+          2 * (-41) * (2 * (m ^ 2 + 2 * n ^ 2) + 2 * 7 * m * n) by ring]; exact h2'))
+  · exact leadT_obs32 (a₁ := 164) (b₁ := -533) (c₁ := 328) (a₂ := 82) (b₂ := 574) (c₂ := 164)
+      (by decide +kernel) hmn
+      (leadT_isSquare_of_sq_mul (p := 2) (by norm_num)
+        (by rw [show (2 : ℤ) ^ 2 * (164 * m ^ 2 + (-533) * m * n + 328 * n ^ 2) =
+          82 * ((2 * 7 - 3 * 2) * (m ^ 2 + 2 * n ^ 2) + (8 * 2 - 6 * 7) * m * n)
+            by ring]; exact h1'))
+      (leadT_isSquare_of_sq_mul (p := 2) (by norm_num)
+        (by rw [show (2 : ℤ) ^ 2 * (82 * m ^ 2 + 574 * m * n + 164 * n ^ 2) =
+          2 * 82 * (2 * (m ^ 2 + 2 * n ^ 2) + 2 * 7 * m * n) by ring]; exact h2'))
+  · exact leadT_obs32 (a₁ := -164) (b₁ := 533) (c₁ := -328) (a₂ := -82) (b₂ := -574) (c₂ := -164)
+      (by decide +kernel) hmn
+      (leadT_isSquare_of_sq_mul (p := 2) (by norm_num)
+        (by rw [show (2 : ℤ) ^ 2 * ((-164) * m ^ 2 + 533 * m * n + (-328) * n ^ 2) =
+          (-82) * ((2 * 7 - 3 * 2) * (m ^ 2 + 2 * n ^ 2) + (8 * 2 - 6 * 7) * m * n)
+            by ring]; exact h1'))
+      (leadT_isSquare_of_sq_mul (p := 2) (by norm_num)
+        (by rw [show (2 : ℤ) ^ 2 * ((-82) * m ^ 2 + (-574) * m * n + (-164) * n ^ 2) =
+          2 * (-82) * (2 * (m ^ 2 + 2 * n ^ 2) + 2 * 7 * m * n) by ring]; exact h2'))
+
+/-- There is no rational number `x` such that `82 x`, `82 (x - 82)` and `x + 82` are squares: second
+descent with `82 = (10)² - 2 · (3)²`; the eight twists are impossible modulo
+`16`, `32`. -/
+lemma leadT_base82_82 (x : ℚ) (h1 : IsSquare (82 * x)) (h2 : IsSquare (82 * (x - 82)))
+    (h3 : IsSquare (x + 82)) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := 82) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := 82) (by norm_num) h2
+  obtain ⟨c, hc⟩ := h3
+  have hN : 82 * (a + b) * (a - b) = 82 := by linear_combination (-1) * ha + hb
+  have hτ : a + b ≠ 0 := by
+    intro h0
+    rw [h0, mul_zero, zero_mul] at hN
+    norm_num at hN
+  have key : 2 * 82 * (a + b) * a = 82 * (a + b) ^ 2 + 82 := by linear_combination hN
+  have hc' : c * c = 82 * a ^ 2 + 82 := by linear_combination (-1) * hc + ha
+  have hcon : (82 * (a + b) ^ 2 + 3 / 2 * 164) ^ 2 - 2 * 164 ^ 2 =
+      82 * (2 * (a + b) * c) ^ 2 := by
+    linear_combination (-(2 * 82 * (a + b) * a + 82 * (a + b) ^ 2 + 82)) * key -
+      (4 * 82 * (a + b) ^ 2) * hc'
+  obtain ⟨m, n, w, hmn, hw, hprod⟩ := leadT_second_sqrt2 (α := 10) (β := 3) (c := 1)
+    (S := 82 * (a + b) ^ 2) (Y := 164) (W := 2 * (a + b) * c) (v := a + b) (g := 164)
+    (by push_cast; linear_combination hcon) (by norm_num) (by norm_num) (by push_cast; ring) hτ
+    (by norm_num) (by norm_num)
+  obtain ⟨e, he, hdvd, h1', h2'⟩ := leadT_twist (R := 656) 4 hmn
+    ⟨4 * 10 * m ^ 2 + 4 * 3 * m * n,
+      4 * (3 * 10 - 4 * 3) * m ^ 2 - 4 * (2 * 10 - 3 * 3) * m * n, by ring⟩
+    ⟨2 * 10 * n ^ 2 + 3 * m * n,
+      2 * (3 * 10 - 4 * 3) * n ^ 2 - (2 * 10 - 3 * 3) * m * n, by ring⟩
+    hw (by norm_num) hprod
+  have heN : e ∣ 82 :=
+    (he.dvd_pow_iff_dvd (n := 4) (by norm_num)).mp (hdvd.trans (by norm_num))
+  rcases leadT_int_dvd_82 heN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact leadT_obs16 (a₁ := 11) (b₁ := -36) (c₁ := 22) (a₂ := 3) (b₂ := 20) (c₂ := 6)
+      (by decide +kernel) hmn
+      (by rw [show (11 * m ^ 2 + (-36) * m * n + 22 * n ^ 2 : ℤ) =
+        1 * ((2 * 10 - 3 * 3) * (m ^ 2 + 2 * n ^ 2) + (8 * 3 - 6 * 10) * m * n) by ring]; exact h1')
+      (by rw [show (3 * m ^ 2 + 20 * m * n + 6 * n ^ 2 : ℤ) =
+        1 * 1 * (3 * (m ^ 2 + 2 * n ^ 2) + 2 * 10 * m * n) by ring]; exact h2')
+  · exact leadT_obs16 (a₁ := -11) (b₁ := 36) (c₁ := -22) (a₂ := -3) (b₂ := -20) (c₂ := -6)
+      (by decide +kernel) hmn
+      (by rw [show ((-11) * m ^ 2 + 36 * m * n + (-22) * n ^ 2 : ℤ) =
+        (-1) * ((2 * 10 - 3 * 3) * (m ^ 2 + 2 * n ^ 2) + (8 * 3 - 6 * 10) * m * n)
+          by ring]; exact h1')
+      (by rw [show ((-3) * m ^ 2 + (-20) * m * n + (-6) * n ^ 2 : ℤ) =
+        1 * (-1) * (3 * (m ^ 2 + 2 * n ^ 2) + 2 * 10 * m * n) by ring]; exact h2')
+  · exact leadT_obs32 (a₁ := 22) (b₁ := -72) (c₁ := 44) (a₂ := 6) (b₂ := 40) (c₂ := 12)
+      (by decide +kernel) hmn
+      (by rw [show (22 * m ^ 2 + (-72) * m * n + 44 * n ^ 2 : ℤ) =
+        2 * ((2 * 10 - 3 * 3) * (m ^ 2 + 2 * n ^ 2) + (8 * 3 - 6 * 10) * m * n) by ring]; exact h1')
+      (by rw [show (6 * m ^ 2 + 40 * m * n + 12 * n ^ 2 : ℤ) =
+        1 * 2 * (3 * (m ^ 2 + 2 * n ^ 2) + 2 * 10 * m * n) by ring]; exact h2')
+  · exact leadT_obs32 (a₁ := -22) (b₁ := 72) (c₁ := -44) (a₂ := -6) (b₂ := -40) (c₂ := -12)
+      (by decide +kernel) hmn
+      (by rw [show ((-22) * m ^ 2 + 72 * m * n + (-44) * n ^ 2 : ℤ) =
+        (-2) * ((2 * 10 - 3 * 3) * (m ^ 2 + 2 * n ^ 2) + (8 * 3 - 6 * 10) * m * n)
+          by ring]; exact h1')
+      (by rw [show ((-6) * m ^ 2 + (-40) * m * n + (-12) * n ^ 2 : ℤ) =
+        1 * (-2) * (3 * (m ^ 2 + 2 * n ^ 2) + 2 * 10 * m * n) by ring]; exact h2')
+  · exact leadT_obs16 (a₁ := 451) (b₁ := -1476) (c₁ := 902) (a₂ := 123) (b₂ := 820) (c₂ := 246)
+      (by decide +kernel) hmn
+      (by rw [show (451 * m ^ 2 + (-1476) * m * n + 902 * n ^ 2 : ℤ) =
+        41 * ((2 * 10 - 3 * 3) * (m ^ 2 + 2 * n ^ 2) + (8 * 3 - 6 * 10) * m * n)
+          by ring]; exact h1')
+      (by rw [show (123 * m ^ 2 + 820 * m * n + 246 * n ^ 2 : ℤ) =
+        1 * 41 * (3 * (m ^ 2 + 2 * n ^ 2) + 2 * 10 * m * n) by ring]; exact h2')
+  · exact leadT_obs16 (a₁ := -451) (b₁ := 1476) (c₁ := -902) (a₂ := -123) (b₂ := -820) (c₂ := -246)
+      (by decide +kernel) hmn
+      (by rw [show ((-451) * m ^ 2 + 1476 * m * n + (-902) * n ^ 2 : ℤ) =
+        (-41) * ((2 * 10 - 3 * 3) * (m ^ 2 + 2 * n ^ 2) + (8 * 3 - 6 * 10) * m * n)
+          by ring]; exact h1')
+      (by rw [show ((-123) * m ^ 2 + (-820) * m * n + (-246) * n ^ 2 : ℤ) =
+        1 * (-41) * (3 * (m ^ 2 + 2 * n ^ 2) + 2 * 10 * m * n) by ring]; exact h2')
+  · exact leadT_obs32 (a₁ := 902) (b₁ := -2952) (c₁ := 1804) (a₂ := 246) (b₂ := 1640) (c₂ := 492)
+      (by decide +kernel) hmn
+      (by rw [show (902 * m ^ 2 + (-2952) * m * n + 1804 * n ^ 2 : ℤ) =
+        82 * ((2 * 10 - 3 * 3) * (m ^ 2 + 2 * n ^ 2) + (8 * 3 - 6 * 10) * m * n)
+          by ring]; exact h1')
+      (by rw [show (246 * m ^ 2 + 1640 * m * n + 492 * n ^ 2 : ℤ) =
+        1 * 82 * (3 * (m ^ 2 + 2 * n ^ 2) + 2 * 10 * m * n) by ring]; exact h2')
+  · exact leadT_obs32 (a₁ := -902) (b₁ := 2952) (c₁ := -1804)
+      (a₂ := -246) (b₂ := -1640) (c₂ := -492)
+      (by decide +kernel) hmn
+      (by rw [show ((-902) * m ^ 2 + 2952 * m * n + (-1804) * n ^ 2 : ℤ) =
+        (-82) * ((2 * 10 - 3 * 3) * (m ^ 2 + 2 * n ^ 2) + (8 * 3 - 6 * 10) * m * n)
+          by ring]; exact h1')
+      (by rw [show ((-246) * m ^ 2 + (-1640) * m * n + (-492) * n ^ 2 : ℤ) =
+        1 * (-82) * (3 * (m ^ 2 + 2 * n ^ 2) + 2 * 10 * m * n) by ring]; exact h2')
+
+/-- No rational point with `x = 2 a²`, `x - 82 = 1 b²`, `x + 82 = 2 c²`: two conics in
+the variable `a` without a common rational point, by a congruence modulo `16`. -/
+lemma leadT_pair82_2_1 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 82 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((1 : ℤ) : ℚ) * (x - 82))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((1 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 2) (g := 1) h hy ha hb (by norm_num)
+  exact leadT_two_system (α := 2) (β := -82) (γ := 4) (δ := 164) (by decide)
+    a (1 * b) (2 * c)
+    (by push_cast; linear_combination (-1) * hb + 1 * ha)
+    (by push_cast; linear_combination (-2) * hc + 2 * ha)
+
+/-- No rational point with `x = 2 a²`, `x - 82 = 2 b²`, `x + 82 = 1 c²`: this is
+the classes `(2, 2, 1)`, excluded by `leadT_base82_2`. -/
+lemma leadT_pair82_2_2 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 82 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((2 : ℤ) : ℚ) * (x - 82))) : False := by
+  push_cast at h1 h2
+  have h3 : IsSquare ((1 : ℚ) * (x + 82)) :=
+    leadT_third_isSquare (g := 2) h hy h1 h2 (by norm_num) (by norm_num) (by norm_num)
+  exact leadT_base82_2 x h1 h2 (by rw [one_mul] at h3; exact h3)
+
+/-- No rational point with `x = 2 a²`, `x - 82 = 41 b²`, `x + 82 = 82 c²`: two conics in
+the variable `a` without a common rational point, by a congruence modulo `16`. -/
+lemma leadT_pair82_2_41 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 82 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((41 : ℤ) : ℚ) * (x - 82))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((41 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 82) (g := 1) h hy ha hb (by norm_num)
+  exact leadT_two_system (α := 82) (β := -3362) (γ := 164) (δ := 6724) (by decide)
+    a (41 * b) (82 * c)
+    (by push_cast; linear_combination (-41) * hb + 41 * ha)
+    (by push_cast; linear_combination (-82) * hc + 82 * ha)
+
+/-- No rational point with `x = 2 a²`, `x - 82 = 82 b²`, `x + 82 = 41 c²`: after translation by
+`(82, 0)` these are
+the classes `(41, 41, 1)`, excluded by `leadT_base82_41`. -/
+lemma leadT_pair82_2_82 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 82 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((82 : ℤ) : ℚ) * (x - 82))) : False := by
+  push_cast at h1 h2
+  have h3 : IsSquare ((41 : ℚ) * (x + 82)) :=
+    leadT_third_isSquare (g := 2) h hy h1 h2 (by norm_num) (by norm_num) (by norm_num)
+  obtain ⟨hx0, hxm, hxp⟩ := leadT_ne_of_y h hy
+  obtain ⟨t1, t2, t3⟩ := leadT_trans1 (N := 82) (D := 41) (k₁ := 1) (k₂ := 82) (k₃ := 1)
+    hxm h1 h2 h3 (by norm_num) (by norm_num) (by norm_num)
+  exact leadT_base82_41 _ t1 t2 t3
+
+/-- No rational point with `x = -2 a²`, `x - 82 = -1 b²`, `x + 82 = 2 c²`: after translation by
+`(-82, 0)` these are
+the classes `(41, 41, 1)`, excluded by `leadT_base82_41`. -/
+lemma leadT_pair82_n2_n1 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 82 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-1 : ℤ) : ℚ) * (x - 82))) : False := by
+  push_cast at h1 h2
+  have h3 : IsSquare ((2 : ℚ) * (x + 82)) :=
+    leadT_third_isSquare (g := 1) h hy h1 h2 (by norm_num) (by norm_num) (by norm_num)
+  obtain ⟨hx0, hxm, hxp⟩ := leadT_ne_of_y h hy
+  obtain ⟨t1, t2, t3⟩ := leadT_trans2 (N := 82) (D := 41) (k₁ := 41) (k₂ := 41) (k₃ := 82)
+    hxp h1 h2 h3 (by norm_num) (by norm_num) (by norm_num)
+  exact leadT_base82_41 _ t1 t2 t3
+
+/-- No rational point with `x = -2 a²`, `x - 82 = -2 b²`, `x + 82 = 1 c²`: two conics in
+the variable `a` without a common rational point, by a congruence modulo `16`. -/
+lemma leadT_pair82_n2_n2 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 82 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-2 : ℤ) : ℚ) * (x - 82))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 1) (g := 2) h hy ha hb (by norm_num)
+  exact leadT_two_system (α := 4) (β := 164) (γ := -2) (δ := 82) (by decide)
+    a ((-2) * b) (1 * c)
+    (by push_cast; linear_combination (2) * hb + (-2) * ha)
+    (by push_cast; linear_combination (-1) * hc + 1 * ha)
+
+/-- No rational point with `x = -2 a²`, `x - 82 = -41 b²`, `x + 82 = 82 c²`: after translation by
+`(0, 0)` these are
+the classes `(2, 2, 1)`, excluded by `leadT_base82_2`. -/
+lemma leadT_pair82_n2_n41 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 82 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-41 : ℤ) : ℚ) * (x - 82))) : False := by
+  push_cast at h1 h2
+  have h3 : IsSquare ((82 : ℚ) * (x + 82)) :=
+    leadT_third_isSquare (g := 1) h hy h1 h2 (by norm_num) (by norm_num) (by norm_num)
+  obtain ⟨hx0, hxm, hxp⟩ := leadT_ne_of_y h hy
+  obtain ⟨t1, t2, t3⟩ := leadT_trans0 (N := 82) (D := 2) (k₁ := 82) (k₂ := 1) (k₃ := 1)
+    hx0 h1 h2 h3 (by norm_num) (by norm_num) (by norm_num)
+  exact leadT_base82_2 _ t1 t2 t3
+
+/-- No rational point with `x = -2 a²`, `x - 82 = -82 b²`, `x + 82 = 41 c²`: two conics in
+the variable `a` without a common rational point, by a congruence modulo `16`. -/
+lemma leadT_pair82_n2_n82 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 82 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-2 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-82 : ℤ) : ℚ) * (x - 82))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-2 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-82 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 41) (g := 2) h hy ha hb (by norm_num)
+  exact leadT_two_system (α := 164) (β := 6724) (γ := -82) (δ := 3362) (by decide)
+    a ((-82) * b) (41 * c)
+    (by push_cast; linear_combination (82) * hb + (-82) * ha)
+    (by push_cast; linear_combination (-41) * hc + 41 * ha)
+
+/-- No rational point with `x = 41 a²`, `x - 82 = 1 b²`, `x + 82 = 41 c²`: after translation by
+`(82, 0)` these are
+the classes `(2, 2, 1)`, excluded by `leadT_base82_2`. -/
+lemma leadT_pair82_41_1 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 82 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((41 : ℤ) : ℚ) * x)) (h2 : IsSquare (((1 : ℤ) : ℚ) * (x - 82))) : False := by
+  push_cast at h1 h2
+  have h3 : IsSquare ((41 : ℚ) * (x + 82)) :=
+    leadT_third_isSquare (g := 1) h hy h1 h2 (by norm_num) (by norm_num) (by norm_num)
+  obtain ⟨hx0, hxm, hxp⟩ := leadT_ne_of_y h hy
+  obtain ⟨t1, t2, t3⟩ := leadT_trans1 (N := 82) (D := 2) (k₁ := 2) (k₂ := 164) (k₃ := 2)
+    hxm h1 h2 h3 (by norm_num) (by norm_num) (by norm_num)
+  exact leadT_base82_2 _ t1 t2 t3
+
+/-- No rational point with `x = 41 a²`, `x - 82 = 2 b²`, `x + 82 = 82 c²`: two conics in
+the variable `a` without a common rational point, by a congruence modulo `16`. -/
+lemma leadT_pair82_41_2 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 82 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((41 : ℤ) : ℚ) * x)) (h2 : IsSquare (((2 : ℤ) : ℚ) * (x - 82))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((41 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((2 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 82) (g := 1) h hy ha hb (by norm_num)
+  exact leadT_two_system (α := 82) (β := -164) (γ := 3362) (δ := 6724) (by decide)
+    a (2 * b) (82 * c)
+    (by push_cast; linear_combination (-2) * hb + 2 * ha)
+    (by push_cast; linear_combination (-82) * hc + 82 * ha)
+
+/-- No rational point with `x = 41 a²`, `x - 82 = 41 b²`, `x + 82 = 1 c²`: this is
+the classes `(41, 41, 1)`, excluded by `leadT_base82_41`. -/
+lemma leadT_pair82_41_41 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 82 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((41 : ℤ) : ℚ) * x)) (h2 : IsSquare (((41 : ℤ) : ℚ) * (x - 82))) : False := by
+  push_cast at h1 h2
+  have h3 : IsSquare ((1 : ℚ) * (x + 82)) :=
+    leadT_third_isSquare (g := 41) h hy h1 h2 (by norm_num) (by norm_num) (by norm_num)
+  exact leadT_base82_41 x h1 h2 (by rw [one_mul] at h3; exact h3)
+
+/-- No rational point with `x = 41 a²`, `x - 82 = 82 b²`, `x + 82 = 2 c²`: two conics in
+the variable `a` without a common rational point, by a congruence modulo `16`. -/
+lemma leadT_pair82_41_82 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 82 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((41 : ℤ) : ℚ) * x)) (h2 : IsSquare (((82 : ℤ) : ℚ) * (x - 82))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((41 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((82 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 2) (g := 41) h hy ha hb (by norm_num)
+  exact leadT_two_system (α := 3362) (β := -6724) (γ := 82) (δ := 164) (by decide)
+    a (82 * b) (2 * c)
+    (by push_cast; linear_combination (-82) * hb + 82 * ha)
+    (by push_cast; linear_combination (-2) * hc + 2 * ha)
+
+/-- No rational point with `x = -41 a²`, `x - 82 = -1 b²`, `x + 82 = 41 c²`: two conics in
+the variable `a` without a common rational point, by a congruence modulo `16`. -/
+lemma leadT_pair82_n41_n1 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 82 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-41 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-1 : ℤ) : ℚ) * (x - 82))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-41 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-1 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 41) (g := 1) h hy ha hb (by norm_num)
+  exact leadT_two_system (α := 41) (β := 82) (γ := -1681) (δ := 3362) (by decide)
+    a ((-1) * b) (41 * c)
+    (by push_cast; linear_combination (1) * hb + (-1) * ha)
+    (by push_cast; linear_combination (-41) * hc + 41 * ha)
+
+/-- No rational point with `x = -41 a²`, `x - 82 = -2 b²`, `x + 82 = 82 c²`: after translation by
+`(0, 0)` these are
+the classes `(41, 41, 1)`, excluded by `leadT_base82_41`. -/
+lemma leadT_pair82_n41_n2 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 82 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-41 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-2 : ℤ) : ℚ) * (x - 82))) : False := by
+  push_cast at h1 h2
+  have h3 : IsSquare ((82 : ℚ) * (x + 82)) :=
+    leadT_third_isSquare (g := 1) h hy h1 h2 (by norm_num) (by norm_num) (by norm_num)
+  obtain ⟨hx0, hxm, hxp⟩ := leadT_ne_of_y h hy
+  obtain ⟨t1, t2, t3⟩ := leadT_trans0 (N := 82) (D := 41) (k₁ := 82) (k₂ := 1) (k₃ := 1)
+    hx0 h1 h2 h3 (by norm_num) (by norm_num) (by norm_num)
+  exact leadT_base82_41 _ t1 t2 t3
+
+/-- No rational point with `x = -41 a²`, `x - 82 = -41 b²`, `x + 82 = 1 c²`: two conics in
+the variable `a` without a common rational point, by a congruence modulo `16`. -/
+lemma leadT_pair82_n41_n41 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 82 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-41 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-41 : ℤ) : ℚ) * (x - 82))) : False := by
+  obtain ⟨a, ha⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-41 : ℤ) : ℚ)) (by norm_num) h1
+  obtain ⟨b, hb⟩ := leadR_eq_mul_sq_of_isSquare (a := ((-41 : ℤ) : ℚ)) (by norm_num) h2
+  push_cast at ha hb
+  obtain ⟨c, hc⟩ := leadT_third (d₃ := 1) (g := 41) h hy ha hb (by norm_num)
+  exact leadT_two_system (α := 1681) (β := 3362) (γ := -41) (δ := 82) (by decide)
+    a ((-41) * b) (1 * c)
+    (by push_cast; linear_combination (41) * hb + (-41) * ha)
+    (by push_cast; linear_combination (-1) * hc + 1 * ha)
+
+/-- No rational point with `x = -41 a²`, `x - 82 = -82 b²`, `x + 82 = 2 c²`: after translation by
+`(-82, 0)` these are
+the classes `(2, 2, 1)`, excluded by `leadT_base82_2`. -/
+lemma leadT_pair82_n41_n82 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 82 ^ 2 * x) (hy : y ≠ 0)
+    (h1 : IsSquare (((-41 : ℤ) : ℚ) * x)) (h2 : IsSquare (((-82 : ℤ) : ℚ) * (x - 82))) : False := by
+  push_cast at h1 h2
+  have h3 : IsSquare ((2 : ℚ) * (x + 82)) :=
+    leadT_third_isSquare (g := 41) h hy h1 h2 (by norm_num) (by norm_num) (by norm_num)
+  obtain ⟨hx0, hxm, hxp⟩ := leadT_ne_of_y h hy
+  obtain ⟨t1, t2, t3⟩ := leadT_trans2 (N := 82) (D := 2) (k₁ := 1) (k₂ := 2) (k₃ := 82)
+    hxp h1 h2 h3 (by norm_num) (by norm_num) (by norm_num)
+  exact leadT_base82_2 _ t1 t2 t3
+
+/-- The `x`-coordinate of a rational point of `y² = x³ - 6724 x` with `x ≠ 0` is, up to squares,
+one of `1`, `-1`, `82`, `-82`. -/
+lemma leadT_xclass82 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 82 ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (82 * x) ∨ IsSquare (-(82 * x)) := by
+  by_cases hy : y = 0
+  · have h0 : x * ((x - 82) * (x + 82)) = 0 := by
+      rw [hy] at h
+      linear_combination -h
+    rcases mul_eq_zero.mp h0 with h1 | h1
+    · exact absurd h1 hx
+    · rcases mul_eq_zero.mp h1 with h2 | h2
+      · right; right; left
+        exact ⟨82, by linear_combination 82 * h2⟩
+      · right; right; right
+        exact ⟨82, by linear_combination (-82) * h2⟩
+  · have hxN : x - 82 ≠ 0 := (leadT_ne_of_y h hy).2.1
+    obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -6724) (x := x) (z := y)
+      (by rw [h]; push_cast; ring) hx
+    have hN : a ∣ 82 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+    obtain ⟨b, hb, hbdvd, hbsq⟩ := leadT_rat_class (α := 1) (β := 13448) (γ := 246)
+      (q := x - 82) (z := y) (by rw [h]; push_cast; ring) hxN
+    have hbN : b ∣ 82 :=
+      (hb.dvd_pow_iff_dvd (n := 3) (by norm_num)).mp (hbdvd.trans (by norm_num))
+    have hsgn := leadT_sign (N := 82) (by norm_num) h hy ha.ne_zero hb.ne_zero hsq hbsq
+    rcases leadT_int_dvd_82 hN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · left
+      obtain ⟨r, hr⟩ := hsq
+      push_cast at hr
+      exact ⟨r, by linear_combination hr⟩
+    · right; left
+      obtain ⟨r, hr⟩ := hsq
+      push_cast at hr
+      exact ⟨r, by linear_combination hr⟩
+    · exfalso
+      have hbpos : 0 < b := by omega
+      rcases leadT_posdvd_82 hbpos hbN with rfl | rfl | rfl | rfl
+      · exact leadT_pair82_2_1 x y h hy hsq hbsq
+      · exact leadT_pair82_2_2 x y h hy hsq hbsq
+      · exact leadT_pair82_2_41 x y h hy hsq hbsq
+      · exact leadT_pair82_2_82 x y h hy hsq hbsq
+    · exfalso
+      have hbneg : 0 < -b := by omega
+      rcases leadT_posdvd_82 hbneg ((neg_dvd).mpr hbN) with hb' | hb' | hb' | hb'
+      · obtain rfl : b = -1 := by omega
+        exact leadT_pair82_n2_n1 x y h hy hsq hbsq
+      · obtain rfl : b = -2 := by omega
+        exact leadT_pair82_n2_n2 x y h hy hsq hbsq
+      · obtain rfl : b = -41 := by omega
+        exact leadT_pair82_n2_n41 x y h hy hsq hbsq
+      · obtain rfl : b = -82 := by omega
+        exact leadT_pair82_n2_n82 x y h hy hsq hbsq
+    · exfalso
+      have hbpos : 0 < b := by omega
+      rcases leadT_posdvd_82 hbpos hbN with rfl | rfl | rfl | rfl
+      · exact leadT_pair82_41_1 x y h hy hsq hbsq
+      · exact leadT_pair82_41_2 x y h hy hsq hbsq
+      · exact leadT_pair82_41_41 x y h hy hsq hbsq
+      · exact leadT_pair82_41_82 x y h hy hsq hbsq
+    · exfalso
+      have hbneg : 0 < -b := by omega
+      rcases leadT_posdvd_82 hbneg ((neg_dvd).mpr hbN) with hb' | hb' | hb' | hb'
+      · obtain rfl : b = -1 := by omega
+        exact leadT_pair82_n41_n1 x y h hy hsq hbsq
+      · obtain rfl : b = -2 := by omega
+        exact leadT_pair82_n41_n2 x y h hy hsq hbsq
+      · obtain rfl : b = -41 := by omega
+        exact leadT_pair82_n41_n41 x y h hy hsq hbsq
+      · obtain rfl : b = -82 := by omega
+        exact leadT_pair82_n41_n82 x y h hy hsq hbsq
+    · right; right; left
+      obtain ⟨r, hr⟩ := hsq
+      push_cast at hr
+      exact ⟨r, by linear_combination hr⟩
+    · right; right; right
+      obtain ⟨r, hr⟩ := hsq
+      push_cast at hr
+      exact ⟨r, by linear_combination hr⟩
+
+/-- The quartic `w² = 2 u⁴ + 13448` has no rational point: modulo `16`, `2 a⁴ + 13448 b⁴` is a
+square only if `a` and `b` are even. -/
+lemma leadT_q82s_2_13448 (u w : ℚ) : w ^ 2 ≠ 2 * u ^ 4 + 13448 := by
+  have h := OMACM8.cm8R8_quartic_no_rat_point (p := 2) (q := 13448)
+    (OMACM8.cm8R8_even_of_zmod16 (by decide)) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 82 u⁴ + 328` has no rational point: modulo `16`, `82 a⁴ + 328 b⁴` is a
+square only if `a` and `b` are even. -/
+lemma leadT_q82s_82_328 (u w : ℚ) : w ^ 2 ≠ 82 * u ^ 4 + 328 := by
+  have h := OMACM8.cm8R8_quartic_no_rat_point (p := 82) (q := 328)
+    (OMACM8.cm8R8_even_of_zmod16 (by decide)) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 41 v⁴ + 656` has no rational point: such a point gives the rational
+number `x' = 82 ((41 v² + 164) / (41 v² - 164))²` with `82 (x' - 82)` and `x' + 82` squares, against
+`leadT_base82_82`. -/
+lemma leadT_no41_82 (v w : ℚ) (hw : w ^ 2 = 41 * v ^ 4 + 656) : False := by
+  have hne : 41 * v ^ 2 - 164 ≠ 0 := by
+    intro h0
+    have hv2 : v ^ 2 = 4 := by linear_combination h0 / 41
+    have hw2 : w ^ 2 = 1312 := by
+      rw [hw, show v ^ 4 = (v ^ 2) ^ 2 by ring, hv2]
+      norm_num
+    have hsq : IsSquare (1312 : ℚ) := ⟨w, by rw [← hw2]; ring⟩
+    norm_num at hsq
+  refine leadT_base82_82 (82 * ((41 * v ^ 2 + 164) / (41 * v ^ 2 - 164)) ^ 2) ?_ ?_ ?_
+  · exact ⟨82 * ((41 * v ^ 2 + 164) / (41 * v ^ 2 - 164)), by ring⟩
+  · refine ⟨82 * (164 * v) / (41 * v ^ 2 - 164), ?_⟩
+    field_simp
+    ring
+  · refine ⟨82 * w / (41 * v ^ 2 - 164), ?_⟩
+    field_simp
+    linear_combination (-82) * hw
+
+/-- A rational number `s ≠ 0` such that `s (s² + 26896)` is a square is a square. -/
+lemma leadT_sclass82 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * 82 ^ 2)) (hs : s ≠ 0) :
+    IsSquare s := by
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 26896) (by norm_num) (s := s)
+    (z := z) (by rw [h]; push_cast; ring) hs
+  have hM : a ∣ 82 :=
+    (ha.dvd_pow_iff_dvd (n := 4) (by norm_num)).mp (hdvd.trans (by norm_num))
+  rcases leadT_posdvd_82 hpos hM with rfl | rfl | rfl | rfl
+  · obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨r, by linear_combination hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) (by simpa using hsq)
+    exact leadT_q82s_2_13448 v _
+      (leadR_quartic_point (a := 2) (B' := 13448) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 41) (by norm_num) (by simpa using hsq)
+    exact leadT_no41_82 v _
+      (leadR_quartic_point (a := 41) (B' := 656) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 82) (by norm_num) (by simpa using hsq)
+    exact leadT_q82s_82_328 v _
+      (leadR_quartic_point (a := 82) (B' := 328) (by norm_num) (by norm_num) h hs hv)
+
+/-- The congruent number curve `C_82 : y² = x³ - 6724 x`. -/
+abbrev leadT_C82 : WeierstrassCurve.Affine ℚ := ⟨0, 0, 0, -6724, 0⟩
+
+/-- `C_82` is the congruent number curve of `n = 82`. -/
+lemma leadT_isCong82 : leadR_IsCong leadT_C82 82 :=
+  ⟨rfl, by change (-6724 : ℚ) = -82 ^ 2; norm_num, rfl, by norm_num⟩
+
+/-- The congruent number curve `C_82` is elliptic. -/
+theorem leadT_isElliptic_C82 :
+    (⟨0, 0, 0, -6724, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_isElliptic rfl rfl leadT_isCong82
+
+/-- The group of rational points of the congruent number curve `C_82 : y² = x³ - 6724 x` has rank
+`0`. -/
+theorem finrank_C82 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -6724, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  haveI : leadT_C82.IsElliptic := leadT_isElliptic_C82
+  haveI : (leadT_C82 : WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadR_finrank_zero leadT_isCong82 (by norm_num) (by norm_num) leadT_xclass82
+    leadT_sclass82
+
+/-- Weak BSD for the congruent number curve `C_82 : y² = x³ - 6724 x`. -/
+theorem weakBSD_C82 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -6724, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C82 finrank_C82
+
+end OMART
+
+namespace OMART
+
+/-! Part X (supplement, beyond the list of the brief): criteria for the rank `2` of a congruent
+number curve `y² = x³ - n² x`, used for `n = 34, 41, 65`.
+
+* `leadT_le_card_range_prod`: a lower bound for the image of a homomorphism `φ`, given a
+  homomorphism `π` that factors through `φ`: if `π` takes distinct values on a list `A` and `φ`
+  takes distinct values on a list `B` of elements of the kernel of `π`, then the image of `φ` has
+  at least `A.length * B.length` elements.
+* `leadT_finrank_eq_two_of_card`: the rank is `2` if the image of `μ` has at least `9` and at most
+  `16` elements.
+* `leadT_finrank_two_x`: the rank is `2` if the classes of `x` are those of the eight points `T`,
+  `G₁ + T` (`T` killed by `2`), and the classes of `s` (`s (s² + 4 n²)` a square) are `1` and the
+  class of a point `G₂` with a square `x`-coordinate.
+* `leadT_finrank_two_ker`: the rank is `2` if the classes of `x` are those of the points killed by
+  `2`, and the classes of `s` are `1`, `c₂`, `c₃`, `c₂ c₃` for two points `G₂`, `G₃` with square
+  `x`-coordinates.
+-/
+
+open WeierstrassCurve.Affine OMACM8 OMARK
+
+/-- If `c = 2 ^ r * 4` and `9 ≤ c ≤ 16`, then `r = 2`. -/
+lemma leadT_rank_eq_two_of {r c : ℕ} (h : c = 2 ^ r * 4) (h9 : 9 ≤ c) (h16 : c ≤ 16) : r = 2 := by
+  have h1 : r ≤ 2 := by
+    by_contra hr
+    have h3 : 2 ^ 3 ≤ 2 ^ r := Nat.pow_le_pow_right (by norm_num) (by omega)
+    omega
+  have h2 : 2 ≤ r := by
+    by_contra hr
+    have h3 : 2 ^ r ≤ 2 ^ 1 := Nat.pow_le_pow_right (by norm_num) (by omega)
+    omega
+  omega
+
+/-- A lower bound for the image of a homomorphism `φ`, given a homomorphism `π` that factors
+through `φ`: if `π` takes pairwise distinct values at the elements of a list `A`, and `φ` takes
+pairwise distinct values at the elements of a list `B` of elements of the kernel of `π`, then the
+image of `φ` has at least `A.length * B.length` elements. -/
+lemma leadT_le_card_range_prod {G M N : Type*} [Group G] [Group M] [Group N] (φ : G →* M)
+    (π : G →* N) (hπ : ∀ g g' : G, φ g = φ g' → π g = π g')
+    (hfin : (φ.range : Set M).Finite) (A B : List G) (hA : (A.map π).Nodup)
+    (hB : (B.map φ).Nodup) (hBker : ∀ b ∈ B, π b = 1) :
+    A.length * B.length ≤ Nat.card φ.range := by
+  have hAn : A.Nodup := List.Nodup.of_map π hA
+  have hBn : B.Nodup := List.Nodup.of_map φ hB
+  have hL : (((A ×ˢ B).map fun q ↦ q.1 * q.2).map φ).Nodup := by
+    rw [List.map_map]
+    refine List.Nodup.map_on ?_ (hAn.product hBn)
+    rintro ⟨a, b⟩ hab ⟨a', b'⟩ hab' h
+    obtain ⟨ha, hb⟩ := List.mem_product.mp hab
+    obtain ⟨ha', hb'⟩ := List.mem_product.mp hab'
+    have h' : φ (a * b) = φ (a' * b') := h
+    have h1 : π a = π a' := by
+      have h2 := hπ _ _ h'
+      rwa [map_mul, map_mul, hBker b hb, hBker b' hb', mul_one, mul_one] at h2
+    have ea : a = a' := List.inj_on_of_nodup_map hA ha ha' h1
+    subst ea
+    have h3 : φ b = φ b' := by
+      rw [map_mul, map_mul] at h'
+      exact mul_left_cancel h'
+    have eb : b = b' := List.inj_on_of_nodup_map hB hb hb' h3
+    rw [eb]
+  have h := leadR_le_card_range φ hfin _ hL
+  rwa [List.length_map, List.length_product] at h
+
+/-- If `c * (c * d)` is a rational square and `c ≠ 0`, then `d` is a square. -/
+lemma leadT_isSquare_of_mul_mul {c d : ℚ} (hc : c ≠ 0) (h : IsSquare (c * (c * d))) :
+    IsSquare d := by
+  obtain ⟨r, hr⟩ := h
+  refine ⟨r / c, ?_⟩
+  rw [div_mul_div_comm, eq_div_iff (mul_ne_zero hc hc)]
+  linear_combination hr
+
+section leadT_curve_two
+
+variable {W : WeierstrassCurve.Affine ℚ} {n : ℚ} [W.IsElliptic] [W.IsCharNeTwoNF]
+
+/-- If the image of `μ` has at least `9` and at most `16` elements, then the rank is `2`. -/
+theorem leadT_finrank_eq_two_of_card (hW : leadR_IsCong W n)
+    (h9 : 9 ≤ Nat.card (μ (W := W)).range) (h16 : Nat.card (μ (W := W)).range ≤ 16) :
+    Module.finrank ℤ W.Point = 2 := by
+  have h1 := cm8Rn8_card_range_mu W
+  rw [leadR_card_ker hW] at h1
+  exact leadT_rank_eq_two_of h1 h9 h16
+
+/-- The first component factors through `μ`. -/
+lemma leadT_pi1_eq_of_mu_eq (hW : leadR_IsCong W n) (g g' : Multiplicative W.Point)
+    (h : μ g = μ g') : leadR_pi1 hW g = leadR_pi1 hW g' := by
+  by_contra hne
+  exact leadR_mu_ne_of_pi1_ne hW hne h
+
+/-- The first components of `0` and of the three points of order two are distinct, if neither `n`
+nor `-n` is a rational square. -/
+lemma leadT_nodup_pi1_torsion (hW : leadR_IsCong W n) (hsq1 : ¬ IsSquare n)
+    (hsq2 : ¬ IsSquare (-n)) :
+    ([1, Multiplicative.ofAdd (leadR_T0 hW), Multiplicative.ofAdd (leadR_T1 hW),
+      Multiplicative.ofAdd (leadR_T2 hW)].map (leadR_pi1 hW)).Nodup := by
+  have hn := hW.ne
+  have e0 : leadR_pi1 hW 1 = 1 := map_one _
+  have e1 := leadR_pi1_zero hW (leadR_nonsingular_T0 hW)
+  have e2 := leadR_pi1_pos hW (leadR_nonsingular_T1 hW)
+  have e3 := leadR_pi1_neg hW (leadR_nonsingular_T2 hW)
+  have h01 : leadR_pi1 hW 1 ≠ leadR_pi1 hW (Multiplicative.ofAdd (leadR_T0 hW)) := by
+    rw [e0, e1, ne_comm, Ne, cm8Rn8_cls_eq_one_iff]
+    exact leadR_not_isSquare_neg_sq hn
+  have h02 : leadR_pi1 hW 1 ≠ leadR_pi1 hW (Multiplicative.ofAdd (leadR_T1 hW)) := by
+    rw [e0, e2, ne_comm, Ne, cm8Rn8_cls_eq_one_iff]
+    exact hsq1
+  have h03 : leadR_pi1 hW 1 ≠ leadR_pi1 hW (Multiplicative.ofAdd (leadR_T2 hW)) := by
+    rw [e0, e3, ne_comm, Ne, cm8Rn8_cls_eq_one_iff]
+    exact hsq2
+  have h12 : leadR_pi1 hW (Multiplicative.ofAdd (leadR_T0 hW)) ≠
+      leadR_pi1 hW (Multiplicative.ofAdd (leadR_T1 hW)) := by
+    rw [e1, e2, Ne, cm8Rn8_cls_eq_iff]
+    rintro ⟨r, hr⟩
+    refine hsq2 ⟨r / n, ?_⟩
+    field_simp
+    linear_combination hr
+  have h13 : leadR_pi1 hW (Multiplicative.ofAdd (leadR_T0 hW)) ≠
+      leadR_pi1 hW (Multiplicative.ofAdd (leadR_T2 hW)) := by
+    rw [e1, e3, Ne, cm8Rn8_cls_eq_iff]
+    rintro ⟨r, hr⟩
+    refine hsq1 ⟨r / n, ?_⟩
+    field_simp
+    linear_combination hr
+  have h23 : leadR_pi1 hW (Multiplicative.ofAdd (leadR_T1 hW)) ≠
+      leadR_pi1 hW (Multiplicative.ofAdd (leadR_T2 hW)) := by
+    rw [e2, e3, Ne, cm8Rn8_cls_eq_iff]
+    rintro ⟨r, hr⟩
+    exact leadR_not_isSquare_neg_sq hn ⟨r, by linear_combination hr⟩
+  simp only [List.map_cons, List.map_nil, List.nodup_cons, List.mem_cons, List.not_mem_nil,
+    List.nodup_nil, not_or, or_false, not_false_eq_true, and_true]
+  exact ⟨⟨h01, h02, h03⟩, ⟨h12, h13⟩, h23⟩
+
+/-- The rank of `y² = x³ - n² x` is `2` if: neither `n` nor `-n` is a square; there is a rational
+point `(x₁, y₁)` with `y₁ ≠ 0` such that none of `x₁`, `-x₁`, `n x₁`, `-n x₁` is a square; the
+`x`-coordinate of every rational point with `x ≠ 0` is, up to squares, one of `±1`, `±n`, `±x₁`,
+`±n x₁`; there is a rational point `(x₂, y₂)` with `x₂` a square, `y₂ ≠ 0` and a parameter `t₂` such
+that `2 t₂ x₂ = t₂² + n²` and `2 t₂` is not a square; and every rational number `s ≠ 0` such that
+`s (s² + 4 n²)` is a square is a square or `2 t₂` times a square. -/
+theorem leadT_finrank_two_x (hW : leadR_IsCong W n) (hsq1 : ¬ IsSquare n)
+    (hsq2 : ¬ IsSquare (-n)) {x₁ y₁ : ℚ} (hG₁ : y₁ ^ 2 = x₁ ^ 3 - n ^ 2 * x₁) (hy₁ : y₁ ≠ 0)
+    (h1 : ¬ IsSquare x₁) (h2 : ¬ IsSquare (-x₁)) (h3 : ¬ IsSquare (n * x₁))
+    (h4 : ¬ IsSquare (-(n * x₁)))
+    (hX : ∀ x y : ℚ, y ^ 2 = x ^ 3 - n ^ 2 * x → x ≠ 0 →
+      IsSquare x ∨ IsSquare (-x) ∨ IsSquare (n * x) ∨ IsSquare (-(n * x)) ∨
+        IsSquare (x₁ * x) ∨ IsSquare (-(x₁ * x)) ∨ IsSquare (n * x₁ * x) ∨
+        IsSquare (-(n * x₁ * x)))
+    {x₂ y₂ t₂ : ℚ} (hG₂ : y₂ ^ 2 = x₂ ^ 3 - n ^ 2 * x₂) (hx₂ : IsSquare x₂) (hy₂ : y₂ ≠ 0)
+    (hrel : 2 * t₂ * x₂ = t₂ ^ 2 + n ^ 2) (ht₂ : ¬ IsSquare (2 * t₂))
+    (hS : ∀ s z : ℚ, z ^ 2 = s * (s ^ 2 + 4 * n ^ 2) → s ≠ 0 →
+      IsSquare s ∨ IsSquare (s * (2 * t₂))) :
+    Module.finrank ℤ W.Point = 2 := by
+  have hn := hW.ne
+  have h0 := leadR_eval_f_zero hW
+  -- the point `G₁`
+  have hns₁ : W.Nonsingular x₁ y₁ := leadR_nonsingular hW hG₁
+  have hf₁ : W.f.eval x₁ ≠ 0 := by
+    rw [leadR_eval_f hW, ← hG₁]
+    exact pow_ne_zero 2 hy₁
+  have hx₁0 : x₁ ≠ 0 := leadR_ne_zero_of_eval_f_ne_zero hW hf₁
+  have eG : leadR_pi1 hW (Multiplicative.ofAdd (Point.some x₁ y₁ hns₁)) =
+      cm8Rn8_cls x₁ hx₁0.isUnit := leadR_pi1_some hW hns₁ hf₁ hx₁0
+  have e0 := leadR_pi1_zero hW (leadR_nonsingular_T0 hW)
+  have e1 := leadR_pi1_pos hW (leadR_nonsingular_T1 hW)
+  have e2 := leadR_pi1_neg hW (leadR_nonsingular_T2 hW)
+  -- the point `G₂`
+  have hns₂ : W.Nonsingular x₂ y₂ := leadR_nonsingular hW hG₂
+  have hf₂ : W.f.eval x₂ ≠ 0 := by
+    rw [leadR_eval_f hW, ← hG₂]
+    exact pow_ne_zero 2 hy₂
+  have hx₂0 : x₂ ≠ 0 := leadR_ne_zero_of_eval_f_ne_zero hW hf₂
+  have h2t : 2 * t₂ ≠ 0 := by
+    intro h
+    exact ht₂ ⟨0, by rw [h]; ring⟩
+  have hG21 : leadR_pi1 hW (Multiplicative.ofAdd (Point.some x₂ y₂ hns₂)) = 1 := by
+    rw [leadR_pi1_some hW hns₂ hf₂ hx₂0, cm8Rn8_cls_eq_one_iff]
+    exact hx₂
+  have hG22 : leadR_pi2 hW (Multiplicative.ofAdd (Point.some x₂ y₂ hns₂)) =
+      cm8Rn8_cls (cm8Rn8_of W (2 * t₂)) (h2t.isUnit.map (cm8Rn8_of W)) :=
+    cm8Rn8_pi2_of_param hW.a₂ hW.a₄ h0 hns₂ hf₂ h2t (by linear_combination hrel)
+  -- the first component takes its values at eight points
+  have hA : ∀ g : Multiplicative W.Point,
+      ∃ a ∈ [1, Multiplicative.ofAdd (leadR_T0 hW), Multiplicative.ofAdd (leadR_T1 hW),
+        Multiplicative.ofAdd (leadR_T2 hW), Multiplicative.ofAdd (Point.some x₁ y₁ hns₁),
+        Multiplicative.ofAdd (Point.some x₁ y₁ hns₁) * Multiplicative.ofAdd (leadR_T0 hW),
+        Multiplicative.ofAdd (Point.some x₁ y₁ hns₁) * Multiplicative.ofAdd (leadR_T1 hW),
+        Multiplicative.ofAdd (Point.some x₁ y₁ hns₁) * Multiplicative.ofAdd (leadR_T2 hW)],
+        leadR_pi1 hW g = leadR_pi1 hW a := by
+    refine leadR_pi1_mem hW _ (by simp) (by simp) (by simp) (by simp) (fun x y h hf ↦ ?_)
+    have hx0 : x ≠ 0 := leadR_ne_zero_of_eval_f_ne_zero hW hf
+    rw [leadR_pi1_some hW h hf hx0]
+    rcases hX x y ((leadR_equation_iff hW x y).mp h.1) hx0 with
+      hsq | hsq | hsq | hsq | hsq | hsq | hsq | hsq
+    · refine ⟨1, by simp, ?_⟩
+      rw [map_one, cm8Rn8_cls_eq_one_iff]
+      exact hsq
+    · refine ⟨Multiplicative.ofAdd (leadR_T0 hW), by simp, ?_⟩
+      rw [e0, cm8Rn8_cls_eq_iff]
+      obtain ⟨r, hr⟩ := hsq
+      exact ⟨r * n, by linear_combination n ^ 2 * hr⟩
+    · refine ⟨Multiplicative.ofAdd (leadR_T1 hW), by simp, ?_⟩
+      rw [e1, cm8Rn8_cls_eq_iff, mul_comm]
+      exact hsq
+    · refine ⟨Multiplicative.ofAdd (leadR_T2 hW), by simp, ?_⟩
+      rw [e2, cm8Rn8_cls_eq_iff]
+      obtain ⟨r, hr⟩ := hsq
+      exact ⟨r, by linear_combination hr⟩
+    · refine ⟨Multiplicative.ofAdd (Point.some x₁ y₁ hns₁), by simp, ?_⟩
+      rw [eG, cm8Rn8_cls_eq_iff, mul_comm]
+      exact hsq
+    · refine ⟨Multiplicative.ofAdd (Point.some x₁ y₁ hns₁) * Multiplicative.ofAdd (leadR_T0 hW),
+        by simp, ?_⟩
+      rw [map_mul, eG, e0, cm8Rn8_cls_mul, cm8Rn8_cls_eq_iff]
+      obtain ⟨r, hr⟩ := hsq
+      exact ⟨r * n, by linear_combination n ^ 2 * hr⟩
+    · refine ⟨Multiplicative.ofAdd (Point.some x₁ y₁ hns₁) * Multiplicative.ofAdd (leadR_T1 hW),
+        by simp, ?_⟩
+      rw [map_mul, eG, e1, cm8Rn8_cls_mul, cm8Rn8_cls_eq_iff]
+      obtain ⟨r, hr⟩ := hsq
+      exact ⟨r, by linear_combination hr⟩
+    · refine ⟨Multiplicative.ofAdd (Point.some x₁ y₁ hns₁) * Multiplicative.ofAdd (leadR_T2 hW),
+        by simp, ?_⟩
+      rw [map_mul, eG, e2, cm8Rn8_cls_mul, cm8Rn8_cls_eq_iff]
+      obtain ⟨r, hr⟩ := hsq
+      exact ⟨r, by linear_combination hr⟩
+  -- the image of `μ` has at most sixteen elements
+  obtain ⟨hfin, hle⟩ := leadR_card_range_le (μ (W := W)) (leadR_pi1 hW) _
+    [1, Multiplicative.ofAdd (Point.some x₂ y₂ hns₂)] hA
+    (fun g hg ↦ by
+      obtain ⟨P, rfl⟩ := Multiplicative.ofAdd.surjective g
+      rcases leadR_mu_of_pi1_eq_one hW hsq1 hsq2 _ h2t hG21 hG22 hS P hg with h | h
+      · exact ⟨1, by simp, by rw [h, map_one]⟩
+      · exact ⟨_, by simp, h⟩)
+  have hle' : Nat.card (μ (W := W)).range ≤ 16 := hle
+  -- the image of `μ` has at least ten elements
+  have hne0 : leadR_pi1 hW (Multiplicative.ofAdd (Point.some x₁ y₁ hns₁)) ≠ leadR_pi1 hW 1 := by
+    rw [eG, map_one, Ne, cm8Rn8_cls_eq_one_iff]
+    exact h1
+  have hne1 : leadR_pi1 hW (Multiplicative.ofAdd (Point.some x₁ y₁ hns₁)) ≠
+      leadR_pi1 hW (Multiplicative.ofAdd (leadR_T0 hW)) := by
+    rw [eG, e0, Ne, cm8Rn8_cls_eq_iff]
+    rintro ⟨r, hr⟩
+    refine h2 ⟨r / n, ?_⟩
+    field_simp
+    linear_combination hr
+  have hne2 : leadR_pi1 hW (Multiplicative.ofAdd (Point.some x₁ y₁ hns₁)) ≠
+      leadR_pi1 hW (Multiplicative.ofAdd (leadR_T1 hW)) := by
+    rw [eG, e1, Ne, cm8Rn8_cls_eq_iff, mul_comm]
+    exact h3
+  have hne3 : leadR_pi1 hW (Multiplicative.ofAdd (Point.some x₁ y₁ hns₁)) ≠
+      leadR_pi1 hW (Multiplicative.ofAdd (leadR_T2 hW)) := by
+    rw [eG, e2, Ne, cm8Rn8_cls_eq_iff]
+    rintro ⟨r, hr⟩
+    exact h4 ⟨r, by linear_combination hr⟩
+  have hA5 : ([Multiplicative.ofAdd (Point.some x₁ y₁ hns₁), 1,
+      Multiplicative.ofAdd (leadR_T0 hW), Multiplicative.ofAdd (leadR_T1 hW),
+      Multiplicative.ofAdd (leadR_T2 hW)].map (leadR_pi1 hW)).Nodup := by
+    rw [List.map_cons, List.nodup_cons]
+    refine ⟨?_, leadT_nodup_pi1_torsion hW hsq1 hsq2⟩
+    simp only [List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, not_or, or_false]
+    exact ⟨hne0, hne1, hne2, hne3⟩
+  have hB2 : ([1, Multiplicative.ofAdd (Point.some x₂ y₂ hns₂)].map (μ (W := W))).Nodup := by
+    have hG0 : μ (1 : Multiplicative W.Point) ≠
+        μ (Multiplicative.ofAdd (Point.some x₂ y₂ hns₂)) := by
+      refine leadR_mu_ne_of_pi2_ne hW ?_
+      rw [hG22, map_one, ne_comm, Ne, cm8Rn8_cls_eq_one_iff, leadR_isSquare_of_iff hW]
+      exact ht₂
+    simp only [List.map_cons, List.map_nil, List.nodup_cons, List.mem_cons, List.not_mem_nil,
+      List.nodup_nil, or_false, not_false_eq_true, and_true]
+    exact hG0
+  have h10 : 5 * 2 ≤ Nat.card (μ (W := W)).range :=
+    leadT_le_card_range_prod (μ (W := W)) (leadR_pi1 hW) (leadT_pi1_eq_of_mu_eq hW) hfin _ _
+      hA5 hB2 (fun b hb ↦ by
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
+        rcases hb with rfl | rfl
+        · exact map_one _
+        · exact hG21)
+  exact leadT_finrank_eq_two_of_card hW (by omega) hle'
+
+/-- The rank of `y² = x³ - n² x` is `2` if: neither `n` nor `-n` is a square; the `x`-coordinate
+of every rational point with `x ≠ 0` is, up to squares, one of `1`, `-1`, `n`, `-n`; there are two
+rational points `(x₂, y₂)`, `(x₃, y₃)` with square `x`-coordinates, `y₂ ≠ 0`, `y₃ ≠ 0`, and
+parameters `t₂`, `t₃` (`2 t x = t² + n²`) such that none of `2 t₂`, `2 t₃`, `(2 t₂) (2 t₃)` is a
+square; and every rational number `s ≠ 0` such that `s (s² + 4 n²)` is a square is, up to squares,
+one of `1`, `2 t₂`, `2 t₃`, `(2 t₂) (2 t₃)`. -/
+theorem leadT_finrank_two_ker (hW : leadR_IsCong W n) (hsq1 : ¬ IsSquare n)
+    (hsq2 : ¬ IsSquare (-n))
+    (hX : ∀ x y : ℚ, y ^ 2 = x ^ 3 - n ^ 2 * x → x ≠ 0 →
+      IsSquare x ∨ IsSquare (-x) ∨ IsSquare (n * x) ∨ IsSquare (-(n * x)))
+    {x₂ y₂ t₂ : ℚ} (hG₂ : y₂ ^ 2 = x₂ ^ 3 - n ^ 2 * x₂) (hx₂ : IsSquare x₂) (hy₂ : y₂ ≠ 0)
+    (hrel₂ : 2 * t₂ * x₂ = t₂ ^ 2 + n ^ 2)
+    {x₃ y₃ t₃ : ℚ} (hG₃ : y₃ ^ 2 = x₃ ^ 3 - n ^ 2 * x₃) (hx₃ : IsSquare x₃) (hy₃ : y₃ ≠ 0)
+    (hrel₃ : 2 * t₃ * x₃ = t₃ ^ 2 + n ^ 2)
+    (ht₂ : ¬ IsSquare (2 * t₂)) (ht₃ : ¬ IsSquare (2 * t₃))
+    (ht₂₃ : ¬ IsSquare (2 * t₂ * (2 * t₃)))
+    (hS : ∀ s z : ℚ, z ^ 2 = s * (s ^ 2 + 4 * n ^ 2) → s ≠ 0 →
+      IsSquare s ∨ IsSquare (s * (2 * t₂)) ∨ IsSquare (s * (2 * t₃)) ∨
+        IsSquare (s * (2 * t₂ * (2 * t₃)))) :
+    Module.finrank ℤ W.Point = 2 := by
+  have h0 := leadR_eval_f_zero hW
+  -- the points `G₂`, `G₃`
+  have hns₂ : W.Nonsingular x₂ y₂ := leadR_nonsingular hW hG₂
+  have hf₂ : W.f.eval x₂ ≠ 0 := by
+    rw [leadR_eval_f hW, ← hG₂]
+    exact pow_ne_zero 2 hy₂
+  have hx₂0 : x₂ ≠ 0 := leadR_ne_zero_of_eval_f_ne_zero hW hf₂
+  have h2t₂ : 2 * t₂ ≠ 0 := by
+    intro h
+    exact ht₂ ⟨0, by rw [h]; ring⟩
+  have hG21 : leadR_pi1 hW (Multiplicative.ofAdd (Point.some x₂ y₂ hns₂)) = 1 := by
+    rw [leadR_pi1_some hW hns₂ hf₂ hx₂0, cm8Rn8_cls_eq_one_iff]
+    exact hx₂
+  have hG22 : leadR_pi2 hW (Multiplicative.ofAdd (Point.some x₂ y₂ hns₂)) =
+      cm8Rn8_cls (cm8Rn8_of W (2 * t₂)) (h2t₂.isUnit.map (cm8Rn8_of W)) :=
+    cm8Rn8_pi2_of_param hW.a₂ hW.a₄ h0 hns₂ hf₂ h2t₂ (by linear_combination hrel₂)
+  have hns₃ : W.Nonsingular x₃ y₃ := leadR_nonsingular hW hG₃
+  have hf₃ : W.f.eval x₃ ≠ 0 := by
+    rw [leadR_eval_f hW, ← hG₃]
+    exact pow_ne_zero 2 hy₃
+  have hx₃0 : x₃ ≠ 0 := leadR_ne_zero_of_eval_f_ne_zero hW hf₃
+  have h2t₃ : 2 * t₃ ≠ 0 := by
+    intro h
+    exact ht₃ ⟨0, by rw [h]; ring⟩
+  have hG31 : leadR_pi1 hW (Multiplicative.ofAdd (Point.some x₃ y₃ hns₃)) = 1 := by
+    rw [leadR_pi1_some hW hns₃ hf₃ hx₃0, cm8Rn8_cls_eq_one_iff]
+    exact hx₃
+  have hG32 : leadR_pi2 hW (Multiplicative.ofAdd (Point.some x₃ y₃ hns₃)) =
+      cm8Rn8_cls (cm8Rn8_of W (2 * t₃)) (h2t₃.isUnit.map (cm8Rn8_of W)) :=
+    cm8Rn8_pi2_of_param hW.a₂ hW.a₄ h0 hns₃ hf₃ h2t₃ (by linear_combination hrel₃)
+  have hG231 : leadR_pi1 hW (Multiplicative.ofAdd (Point.some x₂ y₂ hns₂) *
+      Multiplicative.ofAdd (Point.some x₃ y₃ hns₃)) = 1 := by
+    rw [map_mul, hG21, hG31, mul_one]
+  have hG232 : leadR_pi2 hW (Multiplicative.ofAdd (Point.some x₂ y₂ hns₂) *
+      Multiplicative.ofAdd (Point.some x₃ y₃ hns₃)) =
+      cm8Rn8_cls (cm8Rn8_of W (2 * t₂) * cm8Rn8_of W (2 * t₃))
+        ((h2t₂.isUnit.map (cm8Rn8_of W)).mul (h2t₃.isUnit.map (cm8Rn8_of W))) := by
+    rw [map_mul, hG22, hG32, cm8Rn8_cls_mul]
+  -- on the kernel of the first component, `μ` takes its values at four points
+  have hB : ∀ g : Multiplicative W.Point, leadR_pi1 hW g = 1 →
+      ∃ b ∈ [1, Multiplicative.ofAdd (Point.some x₂ y₂ hns₂),
+        Multiplicative.ofAdd (Point.some x₃ y₃ hns₃),
+        Multiplicative.ofAdd (Point.some x₂ y₂ hns₂) *
+          Multiplicative.ofAdd (Point.some x₃ y₃ hns₃)], μ g = μ b := by
+    intro g hg
+    obtain ⟨P, rfl⟩ := Multiplicative.ofAdd.surjective g
+    rcases leadR_pi2_of_pi1_eq_one hW hsq1 hsq2 P hg with rfl | ⟨s, z, hs, hz, hπ⟩
+    · exact ⟨1, by simp, rfl⟩
+    · rcases hS s z hz hs with hsq | hsq | hsq | hsq
+      · refine ⟨1, by simp, ?_⟩
+        rw [map_one]
+        refine cm8Rn8_mu_eq_one h0 hg ?_
+        rw [hπ, cm8Rn8_cls_eq_one_iff]
+        exact hsq.map (cm8Rn8_of W)
+      · refine ⟨Multiplicative.ofAdd (Point.some x₂ y₂ hns₂), by simp, ?_⟩
+        have h3 : μ (Multiplicative.ofAdd P * Multiplicative.ofAdd (Point.some x₂ y₂ hns₂)) =
+            1 := by
+          refine cm8Rn8_mu_eq_one h0 ?_ ?_
+          · rw [map_mul, hg, hG21, mul_one]
+          · rw [map_mul, hπ, hG22, cm8Rn8_cls_mul, cm8Rn8_cls_eq_one_iff, ← map_mul]
+            exact hsq.map (cm8Rn8_of W)
+        rw [map_mul] at h3
+        rw [mul_eq_one_iff_eq_inv.mp h3, M.inv_eq_self]
+      · refine ⟨Multiplicative.ofAdd (Point.some x₃ y₃ hns₃), by simp, ?_⟩
+        have h3 : μ (Multiplicative.ofAdd P * Multiplicative.ofAdd (Point.some x₃ y₃ hns₃)) =
+            1 := by
+          refine cm8Rn8_mu_eq_one h0 ?_ ?_
+          · rw [map_mul, hg, hG31, mul_one]
+          · rw [map_mul, hπ, hG32, cm8Rn8_cls_mul, cm8Rn8_cls_eq_one_iff, ← map_mul]
+            exact hsq.map (cm8Rn8_of W)
+        rw [map_mul] at h3
+        rw [mul_eq_one_iff_eq_inv.mp h3, M.inv_eq_self]
+      · refine ⟨Multiplicative.ofAdd (Point.some x₂ y₂ hns₂) *
+          Multiplicative.ofAdd (Point.some x₃ y₃ hns₃), by simp, ?_⟩
+        have h3 : μ (Multiplicative.ofAdd P * (Multiplicative.ofAdd (Point.some x₂ y₂ hns₂) *
+            Multiplicative.ofAdd (Point.some x₃ y₃ hns₃))) = 1 := by
+          refine cm8Rn8_mu_eq_one h0 ?_ ?_
+          · rw [map_mul, hg, hG231, mul_one]
+          · rw [map_mul, hπ, hG232, cm8Rn8_cls_mul, cm8Rn8_cls_eq_one_iff, ← map_mul, ← map_mul]
+            exact hsq.map (cm8Rn8_of W)
+        rw [map_mul] at h3
+        rw [mul_eq_one_iff_eq_inv.mp h3, M.inv_eq_self]
+  -- the image of `μ` has at most sixteen elements
+  obtain ⟨hfin, hle⟩ := leadR_card_range_le (μ (W := W)) (leadR_pi1 hW) _ _
+    (leadR_pi1_mem_torsion hW hX) hB
+  have hle' : Nat.card (μ (W := W)).range ≤ 16 := hle
+  -- the image of `μ` has at least sixteen elements
+  have hB4 : ([1, Multiplicative.ofAdd (Point.some x₂ y₂ hns₂),
+      Multiplicative.ofAdd (Point.some x₃ y₃ hns₃),
+      Multiplicative.ofAdd (Point.some x₂ y₂ hns₂) *
+        Multiplicative.ofAdd (Point.some x₃ y₃ hns₃)].map (μ (W := W))).Nodup := by
+    have e1 : leadR_pi2 hW (1 : Multiplicative W.Point) = 1 := map_one _
+    have k12 : μ (1 : Multiplicative W.Point) ≠
+        μ (Multiplicative.ofAdd (Point.some x₂ y₂ hns₂)) := by
+      refine leadR_mu_ne_of_pi2_ne hW ?_
+      rw [e1, hG22, ne_comm, Ne, cm8Rn8_cls_eq_one_iff, leadR_isSquare_of_iff hW]
+      exact ht₂
+    have k13 : μ (1 : Multiplicative W.Point) ≠
+        μ (Multiplicative.ofAdd (Point.some x₃ y₃ hns₃)) := by
+      refine leadR_mu_ne_of_pi2_ne hW ?_
+      rw [e1, hG32, ne_comm, Ne, cm8Rn8_cls_eq_one_iff, leadR_isSquare_of_iff hW]
+      exact ht₃
+    have k14 : μ (1 : Multiplicative W.Point) ≠
+        μ (Multiplicative.ofAdd (Point.some x₂ y₂ hns₂) *
+          Multiplicative.ofAdd (Point.some x₃ y₃ hns₃)) := by
+      refine leadR_mu_ne_of_pi2_ne hW ?_
+      rw [e1, hG232, ne_comm, Ne, cm8Rn8_cls_eq_one_iff, ← map_mul, leadR_isSquare_of_iff hW]
+      exact ht₂₃
+    have k23 : μ (Multiplicative.ofAdd (Point.some x₂ y₂ hns₂)) ≠
+        μ (Multiplicative.ofAdd (Point.some x₃ y₃ hns₃)) := by
+      refine leadR_mu_ne_of_pi2_ne hW ?_
+      rw [hG22, hG32, Ne, cm8Rn8_cls_eq_iff, ← map_mul, leadR_isSquare_of_iff hW]
+      exact ht₂₃
+    have k24 : μ (Multiplicative.ofAdd (Point.some x₂ y₂ hns₂)) ≠
+        μ (Multiplicative.ofAdd (Point.some x₂ y₂ hns₂) *
+          Multiplicative.ofAdd (Point.some x₃ y₃ hns₃)) := by
+      refine leadR_mu_ne_of_pi2_ne hW ?_
+      rw [hG22, hG232, Ne, cm8Rn8_cls_eq_iff, ← map_mul, ← map_mul, leadR_isSquare_of_iff hW]
+      exact fun h ↦ ht₃ (leadT_isSquare_of_mul_mul h2t₂ h)
+    have k34 : μ (Multiplicative.ofAdd (Point.some x₃ y₃ hns₃)) ≠
+        μ (Multiplicative.ofAdd (Point.some x₂ y₂ hns₂) *
+          Multiplicative.ofAdd (Point.some x₃ y₃ hns₃)) := by
+      refine leadR_mu_ne_of_pi2_ne hW ?_
+      rw [hG32, hG232, Ne, cm8Rn8_cls_eq_iff, ← map_mul, ← map_mul, leadR_isSquare_of_iff hW]
+      intro h
+      refine ht₂ (leadT_isSquare_of_mul_mul h2t₃ ?_)
+      rw [show 2 * t₃ * (2 * t₃ * (2 * t₂)) = 2 * t₃ * (2 * t₂ * (2 * t₃)) by ring]
+      exact h
+    simp only [List.map_cons, List.map_nil, List.nodup_cons, List.mem_cons, List.not_mem_nil,
+      List.nodup_nil, not_or, or_false, not_false_eq_true, and_true]
+    exact ⟨⟨k12, k13, k14⟩, ⟨k23, k24⟩, k34⟩
+  have h16 : 4 * 4 ≤ Nat.card (μ (W := W)).range :=
+    leadT_le_card_range_prod (μ (W := W)) (leadR_pi1 hW) (leadT_pi1_eq_of_mu_eq hW) hfin _ _
+      (leadT_nodup_pi1_torsion hW hsq1 hsq2) hB4 (fun b hb ↦ by
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
+        rcases hb with rfl | rfl | rfl | rfl
+        · exact map_one _
+        · exact hG21
+        · exact hG31
+        · exact hG231)
+  exact leadT_finrank_eq_two_of_card hW (by omega) hle'
+
+end leadT_curve_two
+
+end OMART
+
+namespace OMART
+
+/-! Part X34 (supplement, beyond the list of the brief): the curve `C_34 : y² = x³ - 1156 x` has
+rank `2`
+(`34 = 2 · 17`).
+
+* `leadT_xclass34`: the `x`-coordinate of a rational point with `x ≠ 0` is, up to squares, one of
+  `1`, `-1`, `2`, `-2`, `17`, `-17`, `34`, `-34`: these are the classes of the eight points `T`,
+  `G₁ + T`,
+  where `T` is killed by `2` and `G₁ = (-2, -48)`.
+* `leadT_sclass34`: a rational number `s ≠ 0` such that `s (s² + 4624)` is a square is, up to
+  squares, one of `1`, `17`: the other classes lead to rational points on quartics
+  `w² = a u⁴ + 4624 / a` without rational points, by congruences modulo `16`.
+* The point `G₂ = ((17/2)², -4335/8)` has a square `x`-coordinate, and its parameter is `t = 17/2`,
+  with `2 t = 17 · (1)²`.
+-/
+
+open OMARK
+
+/-- The integer divisors of `34`. -/
+lemma leadT_xdvd_34 {a : ℤ} (h : a ∣ 34) :
+    a = 1 ∨ a = -1 ∨ a = 2 ∨ a = -2 ∨ a = 17 ∨ a = -17 ∨ a = 34 ∨ a = -34 := by
+  have h1 : a ≤ 34 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 34 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -34 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The positive integer divisors of `34`. -/
+lemma leadT_xposdvd_34 {a : ℤ} (ha : 0 < a) (h : a ∣ 34) :
+    a = 1 ∨ a = 2 ∨ a = 17 ∨ a = 34 := by
+  have h1 : a ≤ 34 := Int.le_of_dvd (by norm_num) h
+  interval_cases a <;> omega
+
+/-- The `x`-coordinate of a rational point of `y² = x³ - 1156 x` with `x ≠ 0` is, up to squares,
+one of `±1`, `±34`, `±x₁`, `±34 x₁`, where `x₁ = -2`. -/
+lemma leadT_xclass34 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 34 ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (34 * x) ∨ IsSquare (-(34 * x)) ∨
+      IsSquare ((-2 : ℚ) * x) ∨ IsSquare (-((-2 : ℚ) * x)) ∨
+      IsSquare (34 * (-2 : ℚ) * x) ∨ IsSquare (-(34 * (-2 : ℚ) * x)) := by
+  obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -1156) (x := x) (z := y)
+    (by rw [h]; push_cast; ring) hx
+  have hN : a ∣ 34 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_xdvd_34 hN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; right; right; right; right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨2 * r, by linear_combination 2 ^ 2 * hr⟩
+  · right; right; right; right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨2 * r, by linear_combination 2 ^ 2 * hr⟩
+  · right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+
+/-- The quartic `w² = 2 u⁴ + 2312` has no rational point: modulo `16`, `2 a⁴ + 2312 b⁴` is a
+square only if `a` and `b` are even. -/
+lemma leadT_q34s_2_2312 (u w : ℚ) : w ^ 2 ≠ 2 * u ^ 4 + 2312 := by
+  have h := OMACM8.cm8R8_quartic_no_rat_point (p := 2) (q := 2312)
+    (OMACM8.cm8R8_even_of_zmod16 (by decide)) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 34 u⁴ + 136` has no rational point: modulo `16`, `34 a⁴ + 136 b⁴` is a
+square only if `a` and `b` are even. -/
+lemma leadT_q34s_34_136 (u w : ℚ) : w ^ 2 ≠ 34 * u ^ 4 + 136 := by
+  have h := OMACM8.cm8R8_quartic_no_rat_point (p := 34) (q := 136)
+    (OMACM8.cm8R8_even_of_zmod16 (by decide)) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- A rational number `s ≠ 0` such that `s (s² + 4624)` is a square is, up to squares, one of
+`1`, `17`. -/
+lemma leadT_sclass34 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * 34 ^ 2)) (hs : s ≠ 0) :
+    IsSquare s ∨
+      IsSquare (s * (2 * (17 / 2))) := by
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 4624) (by norm_num) (s := s)
+    (z := z) (by rw [h]; push_cast; ring) hs
+  have hM : a ∣ 34 :=
+    (ha.dvd_pow_iff_dvd (n := 4) (by norm_num)).mp (hdvd.trans (by norm_num))
+  rcases leadT_xposdvd_34 hpos hM with rfl | rfl | rfl | rfl
+  · left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) (by simpa using hsq)
+    exact leadT_q34s_2_2312 v _
+      (leadR_quartic_point (a := 2) (B' := 2312) (by norm_num) (by norm_num) h hs hv)
+  · right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 34) (by norm_num) (by simpa using hsq)
+    exact leadT_q34s_34_136 v _
+      (leadR_quartic_point (a := 34) (B' := 136) (by norm_num) (by norm_num) h hs hv)
+
+/-- The congruent number curve `C_34 : y² = x³ - 1156 x`. -/
+abbrev leadT_C34 : WeierstrassCurve.Affine ℚ := ⟨0, 0, 0, -1156, 0⟩
+
+/-- `C_34` is the congruent number curve of `n = 34`. -/
+lemma leadT_isCong34 : leadR_IsCong leadT_C34 34 :=
+  ⟨rfl, by change (-1156 : ℚ) = -34 ^ 2; norm_num, rfl, by norm_num⟩
+
+/-- The congruent number curve `C_34` is elliptic. -/
+theorem leadT_isElliptic_C34 :
+    (⟨0, 0, 0, -1156, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_isElliptic rfl rfl leadT_isCong34
+
+/-- The group of rational points of the congruent number curve `C_34 : y² = x³ - 1156 x` has rank
+`2`. -/
+theorem leadT_finrank_C34 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -1156, 0⟩ : WeierstrassCurve.Affine ℚ)) = 2 := by
+  haveI : leadT_C34.IsElliptic := leadT_isElliptic_C34
+  haveI : (leadT_C34 : WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadT_finrank_two_x leadT_isCong34 (by norm_num) (by norm_num)
+    (x₁ := (-2 : ℚ)) (y₁ := (-48 : ℚ))
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    leadT_xclass34
+    (x₂ := (289 / 4)) (y₂ := (-4335 / 8)) (t₂ := (17 / 2))
+    (by norm_num) ⟨(17 / 2), by norm_num⟩ (by norm_num) (by norm_num) (by norm_num)
+    leadT_sclass34
+
+end OMART
+
+namespace OMART
+
+/-! Part X41 (supplement, beyond the list of the brief): the curve `C_41 : y² = x³ - 1681 x` has
+rank `2`
+(`41` is a prime congruent to `1` modulo `8`).
+
+* `leadT_xclass41`: the `x`-coordinate of a rational point with `x ≠ 0` is, up to squares, one of
+  `1`, `-1`, `41`, `-41`.
+* `leadT_sclass41`: a rational number `s ≠ 0` such that `s (s² + 6724)` is a square is, up to
+  squares, one of `1`, `2`, `41`, `82`.
+* The point `G₂ = ((29)², -24360)` has a square `x`-coordinate, and its parameter is `t = 1`,
+  with `2 t = 2 · (1)²`.
+* The point `G₃ = ((41/3)², 67240/27)` has a square `x`-coordinate, and its parameter is `t = 369`,
+  with `2 t = 82 · (3)²`.
+-/
+
+open OMARK
+
+/-- The integer divisors of `41`. -/
+lemma leadT_xdvd_41 {a : ℤ} (h : a ∣ 41) :
+    a = 1 ∨ a = -1 ∨ a = 41 ∨ a = -41 := by
+  have h1 : a ≤ 41 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 41 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -41 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The positive integer divisors of `82`. -/
+lemma leadT_xposdvd_82 {a : ℤ} (ha : 0 < a) (h : a ∣ 82) :
+    a = 1 ∨ a = 2 ∨ a = 41 ∨ a = 82 := by
+  have h1 : a ≤ 82 := Int.le_of_dvd (by norm_num) h
+  interval_cases a <;> omega
+
+/-- The `x`-coordinate of a rational point of `y² = x³ - 1681 x` with `x ≠ 0` is, up to squares,
+one of `1`, `-1`, `41`, `-41`. -/
+lemma leadT_xclass41 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 41 ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (41 * x) ∨ IsSquare (-(41 * x)) := by
+  obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -1681) (x := x) (z := y)
+    (by rw [h]; push_cast; ring) hx
+  have hN : a ∣ 41 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_xdvd_41 hN with rfl | rfl | rfl | rfl
+  · left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+
+/-- A rational number `s ≠ 0` such that `s (s² + 6724)` is a square is, up to squares, one of
+`1`, `2`, `41`, `82`. -/
+lemma leadT_sclass41 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * 41 ^ 2)) (hs : s ≠ 0) :
+    IsSquare s ∨
+      IsSquare (s * (2 * 1)) ∨
+      IsSquare (s * (2 * 369)) ∨
+      IsSquare (s * (2 * 1 * (2 * 369))) := by
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 6724) (by norm_num) (s := s)
+    (z := z) (by rw [h]; push_cast; ring) hs
+  have hM : a ∣ 82 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_xposdvd_82 hpos hM with rfl | rfl | rfl | rfl
+  · left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨6 * r, by linear_combination 6 ^ 2 * hr⟩
+  · right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨3 * r, by linear_combination 3 ^ 2 * hr⟩
+
+/-- The congruent number curve `C_41 : y² = x³ - 1681 x`. -/
+abbrev leadT_C41 : WeierstrassCurve.Affine ℚ := ⟨0, 0, 0, -1681, 0⟩
+
+/-- `C_41` is the congruent number curve of `n = 41`. -/
+lemma leadT_isCong41 : leadR_IsCong leadT_C41 41 :=
+  ⟨rfl, by change (-1681 : ℚ) = -41 ^ 2; norm_num, rfl, by norm_num⟩
+
+/-- The congruent number curve `C_41` is elliptic. -/
+theorem leadT_isElliptic_C41 :
+    (⟨0, 0, 0, -1681, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_isElliptic rfl rfl leadT_isCong41
+
+/-- The group of rational points of the congruent number curve `C_41 : y² = x³ - 1681 x` has rank
+`2`. -/
+theorem leadT_finrank_C41 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -1681, 0⟩ : WeierstrassCurve.Affine ℚ)) = 2 := by
+  haveI : leadT_C41.IsElliptic := leadT_isElliptic_C41
+  haveI : (leadT_C41 : WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadT_finrank_two_ker leadT_isCong41 (by norm_num) (by norm_num) leadT_xclass41
+    (x₂ := 841) (y₂ := (-24360)) (t₂ := 1)
+    (by norm_num) ⟨29, by norm_num⟩ (by norm_num) (by norm_num)
+    (x₃ := (1681 / 9)) (y₃ := (67240 / 27)) (t₃ := 369)
+    (by norm_num) ⟨(41 / 3), by norm_num⟩ (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)
+    leadT_sclass41
+
+end OMART
+
+namespace OMART
+
+/-! Part X65 (supplement, beyond the list of the brief): the curve `C_65 : y² = x³ - 4225 x` has
+rank `2`
+(`65 = 5 · 13`).
+
+* `leadT_xclass65`: the `x`-coordinate of a rational point with `x ≠ 0` is, up to squares, one of
+  `1`, `-1`, `65`, `-65`: the other classes lead to rational points on quartics
+  `w² = a u⁴ - 4225 / a` without rational points, by congruences modulo
+  `5`.
+* `leadT_sclass65`: a rational number `s ≠ 0` such that `s (s² + 16900)` is a square is, up to
+  squares, one of `1`, `10`, `26`, `65`: the other classes lead to rational points on quartics
+  `w² = a u⁴ + 16900 / a` without rational points, by congruences modulo `5`.
+* The point `G₂ = ((13)², -2028)` has a square `x`-coordinate, and its parameter is `t = 13`,
+  with `2 t = 26 · (1)²`.
+* The point `G₃ = ((25/3)², -5500/27)` has a square `x`-coordinate, and its parameter is `t = 45`,
+  with `2 t = 10 · (3)²`.
+-/
+
+open OMARK
+
+/-- The integer divisors of `65`. -/
+lemma leadT_xdvd_65 {a : ℤ} (h : a ∣ 65) :
+    a = 1 ∨ a = -1 ∨ a = 5 ∨ a = -5 ∨ a = 13 ∨ a = -13 ∨ a = 65 ∨ a = -65 := by
+  have h1 : a ≤ 65 := Int.le_of_dvd (by norm_num) h
+  have h2 : -a ≤ 65 := Int.le_of_dvd (by norm_num) ((neg_dvd).mpr h)
+  have h3 : -65 ≤ a := by omega
+  interval_cases a <;> first | omega | exact absurd h (by decide)
+
+/-- The positive integer divisors of `130`. -/
+lemma leadT_xposdvd_130 {a : ℤ} (ha : 0 < a) (h : a ∣ 130) :
+    a = 1 ∨ a = 2 ∨ a = 5 ∨ a = 10 ∨ a = 13 ∨ a = 26 ∨ a = 65 ∨ a = 130 := by
+  have h1 : a ≤ 130 := Int.le_of_dvd (by norm_num) h
+  interval_cases a <;> omega
+
+/-- The quartic `w² = 5 u⁴ - 845` has no rational point: `1 a⁴ - 169 b⁴` vanishes modulo `5`
+only for `a = b = 0`. -/
+lemma leadT_q65x_5_n845 (u w : ℚ) : w ^ 2 ≠ 5 * u ^ 4 + (-845) := by
+  have h := leadR_quartic_one (p := 5) (by norm_num) (A' := 1) (B' := -169)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -5 u⁴ + 845` has no rational point: `-1 a⁴ + 169 b⁴` vanishes modulo `5`
+only for `a = b = 0`. -/
+lemma leadT_q65x_n5_845 (u w : ℚ) : w ^ 2 ≠ (-5) * u ^ 4 + 845 := by
+  have h := leadR_quartic_one (p := 5) (by norm_num) (A' := -1) (B' := 169)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 13 u⁴ - 325` has no rational point: `13` and `-13` are not squares
+modulo `5`. -/
+lemma leadT_q65x_13_n325 (u w : ℚ) : w ^ 2 ≠ 13 * u ^ 4 + (-325) := by
+  have h := leadR_quartic_two (p := 5) (by norm_num) (A := 13) (B' := -13)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -13 u⁴ + 325` has no rational point: `-13` and `13` are not squares
+modulo `5`. -/
+lemma leadT_q65x_n13_325 (u w : ℚ) : w ^ 2 ≠ (-13) * u ^ 4 + 325 := by
+  have h := leadR_quartic_two (p := 5) (by norm_num) (A := -13) (B' := 13)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The `x`-coordinate of a rational point of `y² = x³ - 4225 x` with `x ≠ 0` is, up to squares,
+one of `1`, `-1`, `65`, `-65`. -/
+lemma leadT_xclass65 (x y : ℚ) (h : y ^ 2 = x ^ 3 - 65 ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (65 * x) ∨ IsSquare (-(65 * x)) := by
+  have h' : y ^ 2 = x * (x ^ 2 + (-4225)) := by rw [h]; ring
+  obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -4225) (x := x) (z := y)
+    (by rw [h]; push_cast; ring) hx
+  have hN : a ∣ 65 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_xdvd_65 hN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 5) (by norm_num) (by simpa using hsq)
+    exact leadT_q65x_5_n845 v _
+      (leadR_quartic_point (a := 5) (B' := (-845)) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (-5)) (by norm_num) (by simpa using hsq)
+    exact leadT_q65x_n5_845 v _
+      (leadR_quartic_point (a := (-5)) (B' := 845) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 13) (by norm_num) (by simpa using hsq)
+    exact leadT_q65x_13_n325 v _
+      (leadR_quartic_point (a := 13) (B' := (-325)) (by norm_num) (by norm_num) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (-13)) (by norm_num) (by simpa using hsq)
+    exact leadT_q65x_n13_325 v _
+      (leadR_quartic_point (a := (-13)) (B' := 325) (by norm_num) (by norm_num) h' hx hv)
+  · right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+
+/-- The quartic `w² = 2 u⁴ + 8450` has no rational point: `2` and `338` are not squares
+modulo `5`. -/
+lemma leadT_q65s_2_8450 (u w : ℚ) : w ^ 2 ≠ 2 * u ^ 4 + 8450 := by
+  have h := leadR_quartic_two (p := 5) (by norm_num) (A := 2) (B' := 338)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 5 u⁴ + 3380` has no rational point: `1 a⁴ + 676 b⁴` vanishes modulo `5`
+only for `a = b = 0`. -/
+lemma leadT_q65s_5_3380 (u w : ℚ) : w ^ 2 ≠ 5 * u ^ 4 + 3380 := by
+  have h := leadR_quartic_one (p := 5) (by norm_num) (A' := 1) (B' := 676)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 13 u⁴ + 1300` has no rational point: `13` and `52` are not squares
+modulo `5`. -/
+lemma leadT_q65s_13_1300 (u w : ℚ) : w ^ 2 ≠ 13 * u ^ 4 + 1300 := by
+  have h := leadR_quartic_two (p := 5) (by norm_num) (A := 13) (B' := 52)
+    (by decide) (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 130 u⁴ + 130` has no rational point: `26 a⁴ + 26 b⁴` vanishes modulo `5`
+only for `a = b = 0`. -/
+lemma leadT_q65s_130_130 (u w : ℚ) : w ^ 2 ≠ 130 * u ^ 4 + 130 := by
+  have h := leadR_quartic_one (p := 5) (by norm_num) (A' := 26) (B' := 26)
+    (by decide) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- A rational number `s ≠ 0` such that `s (s² + 16900)` is a square is, up to squares, one of
+`1`, `10`, `26`, `65`. -/
+lemma leadT_sclass65 (s z : ℚ) (h : z ^ 2 = s * (s ^ 2 + 4 * 65 ^ 2)) (hs : s ≠ 0) :
+    IsSquare s ∨
+      IsSquare (s * (2 * 13)) ∨
+      IsSquare (s * (2 * 45)) ∨
+      IsSquare (s * (2 * 13 * (2 * 45))) := by
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 16900) (by norm_num) (s := s)
+    (z := z) (by rw [h]; push_cast; ring) hs
+  have hM : a ∣ 130 := (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans (by norm_num))
+  rcases leadT_xposdvd_130 hpos hM with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) (by norm_num) (by simpa using hsq)
+    exact leadT_q65s_2_8450 v _
+      (leadR_quartic_point (a := 2) (B' := 8450) (by norm_num) (by norm_num) h hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 5) (by norm_num) (by simpa using hsq)
+    exact leadT_q65s_5_3380 v _
+      (leadR_quartic_point (a := 5) (B' := 3380) (by norm_num) (by norm_num) h hs hv)
+  · right; right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨3 * r, by linear_combination 3 ^ 2 * hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 13) (by norm_num) (by simpa using hsq)
+    exact leadT_q65s_13_1300 v _
+      (leadR_quartic_point (a := 13) (B' := 1300) (by norm_num) (by norm_num) h hs hv)
+  · right; left
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨1 * r, by linear_combination 1 ^ 2 * hr⟩
+  · right; right; right
+    obtain ⟨r, hr⟩ := hsq
+    push_cast at hr
+    exact ⟨6 * r, by linear_combination 6 ^ 2 * hr⟩
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 130) (by norm_num) (by simpa using hsq)
+    exact leadT_q65s_130_130 v _
+      (leadR_quartic_point (a := 130) (B' := 130) (by norm_num) (by norm_num) h hs hv)
+
+/-- The congruent number curve `C_65 : y² = x³ - 4225 x`. -/
+abbrev leadT_C65 : WeierstrassCurve.Affine ℚ := ⟨0, 0, 0, -4225, 0⟩
+
+/-- `C_65` is the congruent number curve of `n = 65`. -/
+lemma leadT_isCong65 : leadR_IsCong leadT_C65 65 :=
+  ⟨rfl, by change (-4225 : ℚ) = -65 ^ 2; norm_num, rfl, by norm_num⟩
+
+/-- The congruent number curve `C_65` is elliptic. -/
+theorem leadT_isElliptic_C65 :
+    (⟨0, 0, 0, -4225, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_isElliptic rfl rfl leadT_isCong65
+
+/-- The group of rational points of the congruent number curve `C_65 : y² = x³ - 4225 x` has rank
+`2`. -/
+theorem leadT_finrank_C65 : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+    (⟨0, 0, 0, -4225, 0⟩ : WeierstrassCurve.Affine ℚ)) = 2 := by
+  haveI : leadT_C65.IsElliptic := leadT_isElliptic_C65
+  haveI : (leadT_C65 : WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadT_finrank_two_ker leadT_isCong65 (by norm_num) (by norm_num) leadT_xclass65
+    (x₂ := 169) (y₂ := (-2028)) (t₂ := 13)
+    (by norm_num) ⟨13, by norm_num⟩ (by norm_num) (by norm_num)
+    (x₃ := (625 / 9)) (y₃ := (-5500 / 27)) (t₃ := 45)
+    (by norm_num) ⟨(25 / 3), by norm_num⟩ (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)
+    leadT_sclass65
+
+end OMART
+
 namespace OMACN
 
 /-! ## Weak BSD for the congruent number curves of 3, 5, 6, 7, and statements for prime N -/
@@ -34149,3 +45459,138 @@ theorem weakBSD_congruent_table (N : ℕ)
   · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) weakBSD_C91
 
 end OMACN3
+
+namespace OMACN4
+
+/-! ## The weak Birch and Swinnerton-Dyer conjecture for the congruent number curve of EVERY squarefree `N < 100`
+other than 34, 41, 65 -/
+
+/-- **Weak BSD for the congruent number curve `y² = x³ - N² x` of every squarefree `N < 100` other than
+`34`, `41` and `65`** (the three curves of rank 2 in this range). -/
+theorem weakBSD_congruent_lt_100 (N : ℕ) (hN : Squarefree N) (hlt : N < 100) (h34 : N ≠ 34)
+    (h41 : N ≠ 41) (h65 : N ≠ 65) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, ((-((N : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  interval_cases N
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 2) (by norm_num) (dvd_zero _))
+  · exact OMACN3.weakBSD_congruent_table 1 (by decide)
+  · exact OMACN3.weakBSD_congruent_table 2 (by decide)
+  · exact OMACN3.weakBSD_congruent_table 3 (by decide)
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact OMACN3.weakBSD_congruent_table 5 (by decide)
+  · exact OMACN3.weakBSD_congruent_table 6 (by decide)
+  · exact OMACN3.weakBSD_congruent_table 7 (by decide)
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 3) (by norm_num) (by norm_num))
+  · exact OMACN3.weakBSD_congruent_table 10 (by decide)
+  · exact OMACN3.weakBSD_congruent_table 11 (by decide)
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact OMACN3.weakBSD_congruent_table 13 (by decide)
+  · exact OMACN3.weakBSD_congruent_table 14 (by decide)
+  · exact OMACN3.weakBSD_congruent_table 15 (by decide)
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) OMART.weakBSD_C17
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 3) (by norm_num) (by norm_num))
+  · exact OMACN3.weakBSD_congruent_table 19 (by decide)
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) OMART.weakBSD_C21
+  · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) OMART.weakBSD_C22
+  · exact OMACN3.weakBSD_congruent_table 23 (by decide)
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 5) (by norm_num) (by norm_num))
+  · exact OMACN3.weakBSD_congruent_table 26 (by decide)
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 3) (by norm_num) (by norm_num))
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact OMACN3.weakBSD_congruent_table 29 (by decide)
+  · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) OMART.weakBSD_C30
+  · exact OMACN3.weakBSD_congruent_table 31 (by decide)
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact OMACN3.weakBSD_congruent_table 33 (by decide)
+  · exact absurd rfl h34
+  · exact OMACN3.weakBSD_congruent_table 35 (by decide)
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact OMACN3.weakBSD_congruent_table 37 (by decide)
+  · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) OMART.weakBSD_C38
+  · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) OMART.weakBSD_C39
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact absurd rfl h41
+  · exact OMACN3.weakBSD_congruent_table 42 (by decide)
+  · exact OMACN3.weakBSD_congruent_table 43 (by decide)
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 3) (by norm_num) (by norm_num))
+  · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) OMART.weakBSD_C46
+  · exact OMACN3.weakBSD_congruent_table 47 (by decide)
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 7) (by norm_num) (by norm_num))
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 5) (by norm_num) (by norm_num))
+  · exact OMACN3.weakBSD_congruent_table 51 (by decide)
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) OMART.weakBSD_C53
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 3) (by norm_num) (by norm_num))
+  · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) OMART.weakBSD_C55
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact OMACN3.weakBSD_congruent_table 57 (by decide)
+  · exact OMACN3.weakBSD_congruent_table 58 (by decide)
+  · exact OMACN3.weakBSD_congruent_table 59 (by decide)
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) OMART.weakBSD_C61
+  · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) OMART.weakBSD_C62
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 3) (by norm_num) (by norm_num))
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact absurd rfl h65
+  · exact OMACN3.weakBSD_congruent_table 66 (by decide)
+  · exact OMACN3.weakBSD_congruent_table 67 (by decide)
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) OMART.weakBSD_C69
+  · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) OMART.weakBSD_C70
+  · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) OMART.weakBSD_C71
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) OMART.weakBSD_C73
+  · exact OMACN3.weakBSD_congruent_table 74 (by decide)
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 5) (by norm_num) (by norm_num))
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) OMART.weakBSD_C77
+  · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) OMART.weakBSD_C78
+  · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) OMART.weakBSD_C79
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 3) (by norm_num) (by norm_num))
+  · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) OMART.weakBSD_C82
+  · exact OMACN3.weakBSD_congruent_table 83 (by decide)
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) OMART.weakBSD_C85
+  · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) OMART.weakBSD_C86
+  · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) OMART.weakBSD_C87
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) OMART.weakBSD_C89
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 3) (by norm_num) (by norm_num))
+  · exact OMACN3.weakBSD_congruent_table 91 (by decide)
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) OMART.weakBSD_C93
+  · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) OMART.weakBSD_C94
+  · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) OMART.weakBSD_C95
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact OMACN.weakBSD_congr (OMACN.curve_ext (by norm_num)) OMART.weakBSD_C97
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 7) (by norm_num) (by norm_num))
+  · exact absurd hN (OMAOR.leadO_not_squarefree (d := 3) (by norm_num) (by norm_num))
+
+/-- The ranks: `1` if `N ≡ 5, 6, 7 (mod 8)` and `0` otherwise, for the same `N`: these `N` are congruent numbers
+exactly when `N ≡ 5, 6, 7 (mod 8)`. -/
+theorem finrank_congruent_lt_100 (N : ℕ) (hN : Squarefree N) (hlt : N < 100) (h34 : N ≠ 34)
+    (h41 : N ≠ 41) (h65 : N ≠ 65) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+        (⟨0, 0, 0, ((-((N : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ)) =
+      if N % 8 = 5 ∨ N % 8 = 6 ∨ N % 8 = 7 then 1 else 0 :=
+  (OMAOR.leadO_weakBSD_congruentNumber_iff N hN hlt h34 h41 h65).mp
+    (weakBSD_congruent_lt_100 N hN hlt h34 h41 h65)
+
+/-- The three exceptions have rank 2 (2-descent with two independent points). -/
+theorem finrank_congruent_34_41_65 :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+        (⟨0, 0, 0, -1156, 0⟩ : WeierstrassCurve.Affine ℚ)) = 2 ∧
+      Module.finrank ℤ (WeierstrassCurve.Affine.Point
+        (⟨0, 0, 0, -1681, 0⟩ : WeierstrassCurve.Affine ℚ)) = 2 ∧
+      Module.finrank ℤ (WeierstrassCurve.Affine.Point
+        (⟨0, 0, 0, -4225, 0⟩ : WeierstrassCurve.Affine ℚ)) = 2 :=
+  ⟨OMART.leadT_finrank_C34, OMART.leadT_finrank_C41, OMART.leadT_finrank_C65⟩
+
+end OMACN4
