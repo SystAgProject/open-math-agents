@@ -17,6 +17,15 @@ Main theorems (last part of the file, namespace OMAJ0F):
   theorem infinite_weakBSD_cube: the set of such primes is infinite (Dirichlet's theorem, Mathlib).
   theorem weakBSD_E36 : WeakBSD (⟨0, 0, 0, 0, 1⟩ : WeierstrassCurve.Affine ℚ)        (y^2 = x^3 + 1, rank 0)
 
+Individual curves with j = 0 (namespace OMAJ0C, added later the same night):
+  theorem weakBSD_E144 : WeakBSD (⟨0, 0, 0, 0, -1⟩ : WeierstrassCurve.Affine ℚ)       (y^2 = x^3 - 1, rank 0)
+  theorems weakBSD_cube_7, _11, _19, _23, _31, _67, _71: y^2 = x^3 + p^3 for these p: RANK 1 and a simple zero at s = 1.
+  theorems weakBSD_cube_neg_7, _11, _19, _23, _31, _47, _103: y^2 = x^3 - p^3 for these p: RANK 1 and a simple zero.
+  theorems weakBSD_cube_neg_5, _17, _29, _41, _53, _89: y^2 = x^3 - p^3 for these p: rank 0.
+  (Orders of vanishing by the certificates of the namespace OMAF36: functional equations at the levels 36 p^2 and
+  144 p^2 with their signs, Hecke's argument, kernel-checked rational bounds with a table of the coefficients for
+  m < 1027; ranks by 2-isogeny descent, with explicit points for the rank 1 curves, namespace OMAIS.)
+
 Axioms of all of them: propext, Classical.choice, Quot.sound.
 
 Import: the single import OMAMW is the library copy of the merged proof
@@ -24,7 +33,7 @@ proofs/WeierstrassCurve.Affine.Rat.weakBSD.R1.H1.lean (git blob 86006b98cb8ae9d4
 repository lefttosolve2/open-math-agents (the Mordell-Weil theorem over ℚ by descent), built as described in the
 header of weakBSD_j1728.lean (same directory).
 
-THE PARTS OF THE PROOF (this file is the whole library of the night, about 50000 lines; the parts specific to this
+THE PARTS OF THE PROOF (this file is the whole library of the night, about 59000 lines; the parts specific to this
 theorem are the last four).
   - namespace OMAJ0 (hasseWeil_j0.lean): the L-function of y^2 = x^3 + b is the Hecke L-function of an explicit sextic
     character of ℤ[ω] (point counts by Jacobi sums, cubic reciprocity), entire.
@@ -41363,7 +41372,8 @@ section PartLeadF
 
 /-!
 The theta series of the elliptic curve `y² = x³ + 1` (conductor `36`) and of its quadratic twists
-`y² = x³ + p³` by the primes `p ≡ 1 (mod 4)`: functional equations, and the coefficients
+`y² = x³ + p³` by the primes `p ≡ 1 (mod 4)` (and `y² = x³ - p³` for `p ≡ 3 (mod 4)`):
+functional equations, and the coefficients
 
 Everything is in the namespace `OMAF36`; helper names start with `leadF_`.
 
@@ -41386,9 +41396,10 @@ Structure of the proof.
 * Module LeadFA. By `OMAJ0.leadE_LFunction_mordell_explicit`, `c36 m` is the sum of
   `leadE_eps 1 α * α` over the Eisenstein integers `α = u + v ω` of norm `m` with `u ≡ 1`,
   `v ≡ 0` modulo `3`. The character `leadE_eps 1` is the square of the cubic symbol modulo `2`:
-  the cube root of unity `ε` such that `ε α ≡ 1` modulo `2` (`leadF_eps_eq`). The map
-  `α ↦ ε α = (Y + w) + 2 w ω` is a bijection onto the elements `≡ 1` modulo `2 √-3`, of norm
-  `Y² + 3 w²` (`leadF_c36_eq`; `leadF_sum_reindex` is the tool for all such bijections).
+  its value at `α` is the cube root of unity `ε` such that `ε * α ≡ 1` modulo `2`
+  (`leadF_eps_eq`). The map `α ↦ ε * α = (Y + w) + 2 w ω` is a bijection onto the elements
+  congruent to `1` modulo `2 √-3`, of norm `Y² + 3 w²` (`leadF_c36_eq`; `leadF_sum_reindex` is
+  the tool for all such bijections).
 * Module LeadFB: G1, G2, G3.
 * Module LeadFC: the identities on the fibres of the form `x² + 3 y²`: the two associates
   `± α` (`leadF_two`) and the six associates `(k + j √-3) / 2`, `k² + 3 j² = 4 m`
@@ -41420,13 +41431,44 @@ Structure of the proof.
   (`leadF_tsum_div_pos`), and the twist by `p = 5`: the L-function of `y² = x³ + 125` does not
   vanish at `s = 1` (`leadF_order_zero_125`, `leadF_weakBSD_125_of_rank`).
 * Module LeadFM (extras): the primes `p ≡ 3 (mod 4)`, `p ≥ 5`. The twist by `-p` is
-  `y² = x³ - p³`, with coefficients `J(-p | m) * c36 m` (`LFunction_cube_twist_neg`); its theta
+  `y² = x³ - p³`, with coefficients `J(-p | m) * c36 m` (`leadF_LFunction_cube_twist_neg`); its theta
   series satisfies `g (1 / t) = -t² g t` with `κ = π / (3 p)`
-  (`theta36_twist_neg_functional_equation`, from `leadF_fe_sign`, the version with a sign of
+  (`leadF_theta36_twist_neg_functional_equation`, from `leadF_fe_sign`, the version with a sign of
   `leadF_fe`), and its L-function vanishes at `s = 1` (`leadF_L_one_eq_zero_neg`).
 * Module LeadFN (extras): the completed L-functions `Λ(s) = Γ(s) κ ^ (-s) L(s)` and their
   functional equations `Λ (2 - s) = ± Λ s`, with the parity of the order of `L` at `s = 1`
   (`leadF_root_number_E36`, `leadF_root_number_twist`, `leadF_root_number_twist_neg`).
+* Module LeadFO (extras): the criterion with certificates of the library (`OMAOR`) for sequences
+  supported on `n ≡ 1 (mod 6)` (`leadF_even_crit`), and its form for the twists
+  (`leadF_order_zero_twist_crit`; the twisted coefficients for `m < 1027` are given by the
+  computable table `leadF_tabTw p`).
+* Module LeadFP (extras): the L-functions of `y² = x³ + p³` do not vanish at `s = 1` for the
+  primes `p ≡ 1 (mod 4)`, `p < 160`, `p ≠ 37` (`leadF_order_zero_twist_<p>`,
+  `leadF_order_zero_twist_of_mem`), and weak BSD holds for these curves as soon as their rank is
+  `0` (`leadF_weakBSD_twist_<p>`, `leadF_weakBSD_twist_of_mem`).
+* Module LeadFQ (extras): the criterion with certificates for a simple zero (`leadF_odd_crit`,
+  from `OMAOR.leadO_oddSum`), `leadF_twist_neg_order_one` (the shape of
+  `OMARN.leadN_twist_order_one`) and `leadF_order_one_twist_crit` for the twists `y² = x³ - p³`,
+  `p ≡ 3 (mod 4)`.
+* Module LeadFR (extras): the L-functions of `y² = x³ - p³` have a simple zero at `s = 1` for
+  the primes `p ≡ 3 (mod 4)`, `7 ≤ p < 160` (`leadF_order_one_twist_neg_<p>`,
+  `leadF_order_one_twist_neg_of_mem`), and weak BSD holds for these curves as soon as their rank
+  is `1` (`leadF_weakBSD_twist_neg_<p>`, `leadF_weakBSD_twist_neg_of_mem`).
+* Module LeadFS (extras, conductor `144`): the curve `y² = x³ - 1`, with coefficients
+  `leadF_c144 m = J(-1 | m) * c36 m`, the sums of `(-1) ^ w * Y` over the same representations
+  (`leadF_c144_lat`); `leadF_fe2_sign` (functional equation for duals on the same fibres);
+  `leadF_theta144_functional_equation` (`κ = π / 6`), `leadF_order_zero_E144`,
+  `leadF_weakBSD_E144_of_rank`, `leadF_root_number_E144`.
+* Module LeadFT (extras, conductor `144 p²`): the twists of `y² = x³ - 1` by a prime `p ≥ 5`,
+  `κ = π / (6 p)`: `y² = x³ - p³` for `p ≡ 1 (mod 4)` (sign `+1`,
+  `leadF_theta144_twist_functional_equation`, `leadF_root_number_twist144`) and `y² = x³ + p³` for
+  `p ≡ 3 (mod 4)` (sign `-1`, `leadF_theta144_twist_neg_functional_equation`,
+  `leadF_L_one_eq_zero_pos`, `leadF_root_number_twist144_neg`). Together with G7 and LeadFM: the
+  root number of `y² = x³ ± p³` is `+1` for `p ≡ 1 (mod 4)` and `-1` for `p ≡ 3 (mod 4)`.
+* Modules LeadFU, LeadFV (extras): the criteria with certificates for these twists, and the
+  curves `y² = x³ - p³`, `p ∈ {5, 13, 17, 29, 37, 41, 53, 73, 89, 109}` (non-vanishing at
+  `s = 1`, `leadF_order_zero_twist_neg_<p>`) and `y² = x³ + p³`, `p ≡ 3 (mod 4)`, `7 ≤ p < 110`
+  (simple zero, `leadF_order_one_twist_<p>`).
 -/
 
 namespace OMAF36
@@ -44252,9 +44294,9 @@ Module LeadFM (extras): the twists by the primes `p ≡ 3 (mod 4)`.
 
 For a prime `p ≡ 3 (mod 4)`, `p ≥ 5`, the quadratic twist of `y² = x³ + 1` by `-p` (of
 discriminant `-p`) is `y² = x³ - p³`; its coefficients are `J(-p | m) * c36 m`
-(`LFunction_cube_twist_neg`), that is `J(m | p) * c36 m`, the lattice sums of the same twisted
+(`leadF_LFunction_cube_twist_neg`), that is `J(m | p) * c36 m`, the lattice sums of the same twisted
 weight `leadF_psiTw p`. The theta series satisfies the functional equation with `κ = π / (3 p)`
-and sign `-1` (`theta36_twist_neg_functional_equation`): the sign is `J(3 | p) * J(p | 3) = -1`.
+and sign `-1` (`leadF_theta36_twist_neg_functional_equation`): the sign is `J(3 | p) * J(p | 3) = -1`.
 Hence the L-function of `y² = x³ - p³` vanishes at `s = 1` (`leadF_L_one_eq_zero_neg`).
 
 `leadF_fe_sign` is the version with a sign of the general statement `leadF_fe`.
@@ -44435,7 +44477,7 @@ lemma leadF_coeff_twist_neg {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (m : ℕ) :
 
 /-- The coefficients of the L-function of `y² = x³ - p³`, for a prime `p ≥ 5`, are the
 coefficients of `y² = x³ + 1` twisted by the Jacobi symbol `J(-p | m)`. -/
-theorem LFunction_cube_twist_neg {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (m : ℕ) :
+theorem leadF_LFunction_cube_twist_neg {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (m : ℕ) :
     (⟨0, 0, 0, 0, ((-(p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ).LFunction m =
       jacobiSym (-(p : ℤ)) m * c36 m := by
   have hb : ∀ q : ℕ, q.Prime → ¬ (q : ℤ) ^ 6 ∣ -(p : ℤ) ^ 3 := by
@@ -44497,7 +44539,7 @@ lemma leadF_lat_psiTw_neg {p : ℕ} (h4 : p % 4 = 3) (m : ℕ) :
 
 /-- **The functional equation of the theta series of `y² = x³ - p³`** for a prime
 `p ≡ 3 (mod 4)`, `p ≥ 5`: the sign is `-1`. -/
-theorem theta36_twist_neg_functional_equation {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
+theorem leadF_theta36_twist_neg_functional_equation {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
     (h4 : p % 4 = 3) {t : ℝ} (ht : 0 < t) :
     (∑' m : ℕ, ((jacobiSym (-(p : ℤ)) m * c36 m : ℤ) : ℝ) *
         Real.exp (-(Real.pi / (3 * p)) * m / t)) =
@@ -44567,7 +44609,7 @@ theorem leadF_L_one_eq_zero_neg {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (h4 : p 
     simpa using h2
   obtain ⟨L, hLd, hLe, hL1⟩ := OMARN.leadN_exists_entire_of_theta_fe_odd
     (fun m : ℕ ↦ ((jacobiSym (-(p : ℤ)) m * c36 m : ℤ) : ℝ)) (Real.pi / (3 * p)) (by positivity)
-    hbound (fun t ht ↦ theta36_twist_neg_functional_equation hp h5 h4 ht)
+    hbound (fun t ht ↦ leadF_theta36_twist_neg_functional_equation hp h5 h4 ht)
     (fun s hs ↦ by
       have e : (fun m : ℕ ↦ ((((jacobiSym (-(p : ℤ)) m * c36 m : ℤ)) : ℝ) : ℂ)) =
           fun m : ℕ ↦ ((jacobiSym (-(p : ℤ)) m * c36 m : ℤ) : ℂ) := by
@@ -44585,7 +44627,7 @@ theorem leadF_L_one_eq_zero_neg {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (h4 : p 
   funext m
   show ((((jacobiSym (-(p : ℤ)) m * c36 m : ℤ)) : ℝ) : ℂ) =
     (((⟨0, 0, 0, 0, ((-(p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ).LFunction m : ℤ) : ℂ)
-  rw [LFunction_cube_twist_neg hp h5 m]
+  rw [leadF_LFunction_cube_twist_neg hp h5 m]
   push_cast
   rfl
 
@@ -44708,12 +44750,12 @@ theorem leadF_root_number_twist_neg {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (h4 
       _ ≤ 3 * m := abs_c36_le m
   obtain ⟨Λ, L, k, hΛd, hLd, hfe, hmc, hΛe, hk, hkε⟩ := leadF_root_number_of_fe
     (⟨0, 0, 0, 0, ((-(p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ)
-    (fun m : ℕ ↦ jacobiSym (-(p : ℤ)) m * c36 m) (fun m ↦ LFunction_cube_twist_neg hp h5 m)
+    (fun m : ℕ ↦ jacobiSym (-(p : ℤ)) m * c36 m) (fun m ↦ leadF_LFunction_cube_twist_neg hp h5 m)
     hb (by rw [jacobiSym.one_right, c36_one, one_mul])
     (Real.pi / (3 * p)) (by positivity) (-1) (Or.inr rfl)
     (fun t ht ↦ by
       rw [neg_one_mul]
-      exact theta36_twist_neg_functional_equation hp h5 h4 ht)
+      exact leadF_theta36_twist_neg_functional_equation hp h5 h4 ht)
     (fun s hs ↦ leadF_lseriesSummable_twist_neg hp h5 hs)
   refine ⟨Λ, L, k, hΛd, hLd, fun s ↦ ?_, hmc, hΛe, hk, hkε.mpr rfl⟩
   rw [hfe s]
@@ -44721,6 +44763,3244 @@ theorem leadF_root_number_twist_neg {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (h4 
   ring
 
 end LeadFN
+
+/-! ## Module LeadFO -/
+
+section LeadFO
+
+/-!
+Module LeadFO (extras): a criterion with certificates for the non-vanishing at `s = 1` of the
+L-functions of the twists `y² = x³ + p³`, `p ≡ 1 (mod 4)` prime, `p ≥ 5`.
+
+This is the method of the library for the congruent number curves (namespace `OMAOR`), for
+sequences supported on the residue class `1` modulo `6`:
+* `leadF_tail_geom`, `leadF_even_crit`: the head of the series `∑ c n * exp (-κ n) / n` is bounded
+  from below by the rational number `OMAOR.leadO_evenSum tab xlo xhi M`, computed from a table of
+  the coefficients and from rational bounds `xlo ≤ exp (-κ) ≤ xhi`, and the tail by
+  `3 xhi ^ M / (1 - xhi ^ 6)`;
+* `leadF_kappa`: rational bounds for `κ = π / (3 p)`;
+* `leadF_twist_tab`: the twisted coefficients `J(p | m) * c36 m` for `m < 1027` are given by the
+  computable table `leadF_tabTw p` (Euler's criterion and the table of `c36`);
+* `leadF_order_zero_twist_crit`: the criterion, with four checks between rational numbers;
+* `leadF_weakBSD_of_order_zero`: weak BSD from the order `0` at `s = 1` and the rank `0`.
+-/
+
+
+/-- A geometric bound for the tail of a series supported on the residue class `1` modulo `6`. -/
+lemma leadF_tail_geom {f : ℕ → ℝ} (hs : Summable f) {M : ℕ} (hM : M % 6 = 1)
+    (hsupp : ∀ n : ℕ, n % 6 ≠ 1 → f n = 0) {C r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1)
+    (hle : ∀ n : ℕ, M ≤ n → |f n| ≤ C * r ^ n) :
+    -(C * r ^ M / (1 - r ^ 6)) ≤ ∑' n : ℕ, f (n + M) := by
+  have hr6 : r ^ 6 < 1 := pow_lt_one₀ hr0 hr1 (by norm_num)
+  have hg0 : HasSum (fun k : ℕ => C * r ^ M * (r ^ 6) ^ k) (C * r ^ M * (1 - r ^ 6)⁻¹) :=
+    (hasSum_geometric_of_lt_one (pow_nonneg hr0 6) hr6).mul_left (C * r ^ M)
+  have hinj : Function.Injective (fun k : ℕ => 6 * k) := fun a b h => by
+    have h' : 6 * a = 6 * b := h
+    omega
+  have hzero : ∀ n ∉ Set.range (fun k : ℕ => 6 * k),
+      (fun n : ℕ => if n % 6 = 0 then C * r ^ M * r ^ n else 0) n = 0 := by
+    intro n hn
+    show (if n % 6 = 0 then C * r ^ M * r ^ n else 0) = 0
+    rw [if_neg]
+    intro h6
+    exact hn ⟨n / 6, by show 6 * (n / 6) = n; omega⟩
+  have hcomp : ((fun n : ℕ => if n % 6 = 0 then C * r ^ M * r ^ n else 0) ∘
+      fun k : ℕ => 6 * k) = fun k : ℕ => C * r ^ M * (r ^ 6) ^ k := by
+    funext k
+    show (if 6 * k % 6 = 0 then C * r ^ M * r ^ (6 * k) else 0) = C * r ^ M * (r ^ 6) ^ k
+    rw [if_pos (by omega), pow_mul]
+  have hg : HasSum (fun n : ℕ => if n % 6 = 0 then C * r ^ M * r ^ n else 0)
+      (C * r ^ M * (1 - r ^ 6)⁻¹) := by
+    rw [← hinj.hasSum_iff hzero, hcomp]
+    exact hg0
+  have hterm : ∀ n : ℕ, -(if n % 6 = 0 then C * r ^ M * r ^ n else 0) ≤ f (n + M) := by
+    intro n
+    by_cases h6 : n % 6 = 0
+    · rw [if_pos h6]
+      have h := hle (n + M) (by omega)
+      have h3 := neg_abs_le (f (n + M))
+      have e : C * r ^ (n + M) = C * r ^ M * r ^ n := by
+        rw [pow_add]
+        ring
+      rw [e] at h
+      linarith
+    · rw [if_neg h6, hsupp (n + M) (by omega), neg_zero]
+  have key := hasSum_le hterm hg.neg ((summable_nat_add_iff M).mpr hs).hasSum
+  rw [div_eq_mul_inv]
+  exact key
+
+/-- **The criterion for the non-vanishing at `s = 1`**, for sequences supported on
+`n ≡ 1 (mod 6)`. Let `|c n| ≤ 3 n`, let `c` be given by the table `tab` for `n < M`, and let
+`xlo ≤ exp (-κ) ≤ xhi`. If the certificate `OMAOR.leadO_evenSum tab xlo xhi M` exceeds the bound
+`3 xhi ^ M / (1 - xhi ^ 6)` for the tail, then `∑ c n * exp (-κ n) / n > 0`. -/
+theorem leadF_even_crit {c : ℕ → ℝ} {κ : ℝ} (hbound : ∀ n : ℕ, |c n| ≤ 3 * n)
+    (hsupp : ∀ n : ℕ, n % 6 ≠ 1 → c n = 0) (tab : ℕ → ℤ) (M : ℕ) (hM : M % 6 = 1)
+    (htab : ∀ m < M, c m = (tab m : ℝ)) (xlo xhi : ℚ) (hxlo0 : 0 ≤ xlo)
+    (hxlo : (xlo : ℝ) ≤ Real.exp (-κ)) (hxhi : Real.exp (-κ) ≤ (xhi : ℝ)) (hxhi1 : xhi < 1)
+    (hcheck : 3 * xhi ^ M / (1 - xhi ^ 6) < OMAOR.leadO_evenSum tab xlo xhi M) :
+    0 < ∑' n : ℕ, c n * Real.exp (-κ * n) / n := by
+  have hx0 : 0 < Real.exp (-κ) := Real.exp_pos _
+  have hxhi1' : ((xhi : ℚ) : ℝ) < 1 := by exact_mod_cast hxhi1
+  have hx1 : Real.exp (-κ) < 1 := lt_of_le_of_lt hxhi hxhi1'
+  have hterm : ∀ n : ℕ, |c n * Real.exp (-κ * n) / n| ≤ 3 * Real.exp (-κ) ^ n := by
+    intro n
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · rw [OMACM8.cm8HE_c_zero hbound, zero_mul, zero_div, abs_zero]
+      positivity
+    · have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+      rw [OMAOR.leadO_exp_mul_nat, abs_div, abs_mul, abs_of_pos hn0, abs_of_pos (pow_pos hx0 n),
+        div_le_iff₀ hn0]
+      calc |c n| * Real.exp (-κ) ^ n ≤ (3 * n) * Real.exp (-κ) ^ n :=
+            mul_le_mul_of_nonneg_right (hbound n) (pow_pos hx0 n).le
+        _ = 3 * Real.exp (-κ) ^ n * n := by ring
+  have hs : Summable fun n : ℕ ↦ c n * Real.exp (-κ * n) / n :=
+    Summable.of_norm_bounded ((summable_geometric_of_lt_one hx0.le hx1).mul_left 3)
+      fun n ↦ by rw [Real.norm_eq_abs]; exact hterm n
+  have htail := leadF_tail_geom hs hM
+    (fun n hn => by rw [hsupp n hn, zero_mul, zero_div]) hx0.le hx1 (C := 3)
+    (fun n _ => hterm n)
+  have hhead : ((OMAOR.leadO_evenSum tab xlo xhi M : ℚ) : ℝ) ≤
+      ∑ m ∈ Finset.range M, c m * Real.exp (-κ * m) / m := by
+    refine (OMAOR.leadO_evenSum_le (c := c) tab xlo xhi hxlo0 hxlo hxhi M htab).trans
+      (le_of_eq ?_)
+    refine Finset.sum_congr rfl fun m _ => ?_
+    rw [OMAOR.leadO_exp_mul_nat]
+  have hc : ((3 * xhi ^ M / (1 - xhi ^ 6) : ℚ) : ℝ) <
+      ((OMAOR.leadO_evenSum tab xlo xhi M : ℚ) : ℝ) := by exact_mod_cast hcheck
+  push_cast at hc
+  have hx6 : Real.exp (-κ) ^ 6 ≤ (xhi : ℝ) ^ 6 := pow_le_pow_left₀ hx0.le hxhi 6
+  have hxhi6 : (xhi : ℝ) ^ 6 < 1 := pow_lt_one₀ (hx0.le.trans hxhi) hxhi1' (by norm_num)
+  have hxM : Real.exp (-κ) ^ M ≤ (xhi : ℝ) ^ M := pow_le_pow_left₀ hx0.le hxhi M
+  have hmono : 3 * Real.exp (-κ) ^ M / (1 - Real.exp (-κ) ^ 6) ≤
+      3 * (xhi : ℝ) ^ M / (1 - (xhi : ℝ) ^ 6) :=
+    div_le_div₀ (by have := pow_nonneg (hx0.le.trans hxhi) M; linarith) (by linarith)
+      (by linarith) (by linarith)
+  rw [← hs.sum_add_tsum_nat_add M]
+  linarith
+
+/-- A rational lower bound for `π / (3 p)`. -/
+def leadF_klo (p : ℕ) : ℚ := 3141592 / (3000000 * p)
+
+/-- A rational upper bound for `π / (3 p)`. -/
+def leadF_khi (p : ℕ) : ℚ := 3141593 / (3000000 * p)
+
+lemma leadF_kappa {p : ℕ} (hp : 0 < p) :
+    ((leadF_klo p : ℚ) : ℝ) ≤ Real.pi / (3 * p) ∧
+      Real.pi / (3 * p) ≤ ((leadF_khi p : ℚ) : ℝ) := by
+  have hp0 : (0 : ℝ) < p := by exact_mod_cast hp
+  have h1 := Real.pi_gt_d6
+  have h2 := Real.pi_lt_d6
+  unfold leadF_klo leadF_khi
+  push_cast
+  constructor
+  · rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith [mul_le_mul_of_nonneg_left h1.le hp0.le]
+  · rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith [mul_le_mul_of_nonneg_left h2.le hp0.le]
+
+/-- The table of the twisted coefficients `J(p | m) * c36 m` for `m < 1027`. -/
+def leadF_tabTw (p m : ℕ) : ℤ := OMAOR.leadO_jacP p m * leadF_tab m
+
+/-- The twisted coefficients for `m < 1027`, by quadratic reciprocity, Euler's criterion and the
+table of `c36`. -/
+lemma leadF_twist_tab {p : ℕ} (hp : p.Prime) (h4 : p % 4 = 1) {m : ℕ}
+    (hm : m < 1027) : jacobiSym p m * c36 m = leadF_tabTw p m := by
+  unfold leadF_tabTw
+  rw [leadF_c36_table hm]
+  by_cases h6 : m % 6 = 1
+  · rw [← leadF_jacobi_recip h4 (by omega), OMAOR.leadO_jacobi_right_prime hp (by omega)]
+  · rw [leadF_tab_eq_zero h6, mul_zero, mul_zero]
+
+/-- **Non-vanishing at `s = 1` for the twist `y² = x³ + p³`**, `p ≡ 1 (mod 4)` prime, `p ≥ 5`,
+from a certificate computed in `ℚ` with a cutoff `M ≤ 1027`. -/
+theorem leadF_order_zero_twist_crit {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (h4 : p % 4 = 1) (M : ℕ)
+    (hM6 : M % 6 = 1) (hM : M ≤ 1027) (xlo xhi : ℚ) (hxlo0 : 0 ≤ xlo) (hxhi1 : xhi < 1)
+    (hk1 : leadF_khi p ≤ 1)
+    (hxlo : xlo ≤ OMAOR.leadO_P4 (leadF_khi p) - leadF_khi p ^ 5 / 100)
+    (hxhi : OMAOR.leadO_P4 (leadF_klo p) + leadF_klo p ^ 5 / 100 ≤ xhi)
+    (hcheck : 3 * xhi ^ M / (1 - xhi ^ 6) < OMAOR.leadO_evenSum (leadF_tabTw p) xlo xhi M) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, (((p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  obtain ⟨hk0, hk1'⟩ := leadF_kappa hp.pos
+  have hklo0 : 0 ≤ leadF_klo p := by
+    unfold leadF_klo
+    positivity
+  obtain ⟨hx1, hx2⟩ := OMAOR.leadO_exp_bounds hklo0 hk0 hk1' hk1 hxlo hxhi
+  exact leadF_twist_order_zero hp h5 h4
+    (leadF_even_crit (leadF_twist_bound p)
+      (fun m hm ↦ by rw [leadF_twist_supp p hm, Int.cast_zero])
+      (leadF_tabTw p) M hM6
+      (fun m hm ↦ by rw [leadF_twist_tab hp h4 (lt_of_lt_of_le hm hM)])
+      xlo xhi hxlo0 hx1 hx2 hxhi1 hcheck)
+
+/-- Weak BSD from the non-vanishing at `s = 1` and the rank `0`. -/
+theorem leadF_weakBSD_of_order_zero (E : WeierstrassCurve.Affine ℚ)
+    (h : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧ HasseWeil.HasMeromorphicContinuation E L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0)
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point E) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD E := by
+  obtain ⟨L, -, hmc, -, hord⟩ := h
+  refine ⟨L, hmc, ?_⟩
+  rw [hrank, hord]
+  rfl
+
+end LeadFO
+
+/-! ## Module LeadFP -/
+
+section LeadFP
+
+/-!
+Module LeadFP (extras): the twists `y² = x³ + p³` for the primes `p ≡ 1 (mod 4)`, `p < 160`,
+`p ≠ 37`: their L-functions have an entire continuation that does not vanish at `s = 1`
+(`leadF_order_zero_twist_<p>`, with the literal value of `p³`; `leadF_cert_<p>` is the same
+statement in the shape of the criterion), and weak BSD holds for them as soon as their rank is
+`0` (`leadF_weakBSD_twist_<p>`). The certificates (cutoff `M`, bounds `xlo ≤ exp (-π / (3 p)) ≤
+xhi`) were found by `numerics/cert.py`; the four inequalities between rational numbers are
+checked by the kernel. (For `p = 37` the L-function vanishes at `s = 1` numerically.)
+`leadF_order_zero_twist_of_mem` is the uniform statement for these primes and `p = 5`.
+-/
+
+
+/-- The certificate for `p = 13`: cutoff `37`. -/
+theorem leadF_cert_13 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((((13 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadF_order_zero_twist_crit (p := 13) (by norm_num) (by norm_num) (by norm_num) 37
+    (by norm_num) (by norm_num) (922605383071 / 1000000000000) (230651368641 / 250000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ + 2197`** (the twist of `y² = x³ + 1` by `13`) has an entire
+continuation that does not vanish at `s = 1`. -/
+theorem leadF_order_zero_twist_13 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, 2197⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have h := leadF_cert_13
+  have e : ((((13 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 2197 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 2197`, given that its rank is `0`. -/
+theorem leadF_weakBSD_twist_13
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 2197⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 2197⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_zero _ leadF_order_zero_twist_13 hrank
+
+/-- The certificate for `p = 17`: cutoff `43`. -/
+theorem leadF_cert_17 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((((17 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadF_order_zero_twist_crit (p := 17) (by norm_num) (by norm_num) (by norm_num) 43
+    (by norm_num) (by norm_num) (117532380331 / 125000000000) (117532384853 / 125000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ + 4913`** (the twist of `y² = x³ + 1` by `17`) has an entire
+continuation that does not vanish at `s = 1`. -/
+theorem leadF_order_zero_twist_17 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, 4913⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have h := leadF_cert_17
+  have e : ((((17 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 4913 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 4913`, given that its rank is `0`. -/
+theorem leadF_weakBSD_twist_17
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 4913⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 4913⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_zero _ leadF_order_zero_twist_17 hrank
+
+/-- The certificate for `p = 29`: cutoff `121`. -/
+theorem leadF_cert_29 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((((29 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadF_order_zero_twist_crit (p := 29) (by norm_num) (by norm_num) (by norm_num) 121
+    (by norm_num) (by norm_num) (964533933789 / 1000000000000) (192906789221 / 200000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ + 24389`** (the twist of `y² = x³ + 1` by `29`) has an entire
+continuation that does not vanish at `s = 1`. -/
+theorem leadF_order_zero_twist_29 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, 24389⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have h := leadF_cert_29
+  have e : ((((29 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 24389 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 24389`, given that its rank is `0`. -/
+theorem leadF_weakBSD_twist_29
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 24389⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 24389⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_zero _ leadF_order_zero_twist_29 hrank
+
+/-- The certificate for `p = 41`: cutoff `151`. -/
+theorem leadF_cert_41 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((((41 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadF_order_zero_twist_crit (p := 41) (by norm_num) (by norm_num) (by norm_num) 151
+    (by norm_num) (by norm_num) (243695503949 / 250000000000) (974782023939 / 1000000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ + 68921`** (the twist of `y² = x³ + 1` by `41`) has an entire
+continuation that does not vanish at `s = 1`. -/
+theorem leadF_order_zero_twist_41 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, 68921⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have h := leadF_cert_41
+  have e : ((((41 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 68921 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 68921`, given that its rank is `0`. -/
+theorem leadF_weakBSD_twist_41
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 68921⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 68921⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_zero _ leadF_order_zero_twist_41 hrank
+
+/-- The certificate for `p = 53`: cutoff `265`. -/
+theorem leadF_cert_53 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((((53 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadF_order_zero_twist_crit (p := 53) (by norm_num) (by norm_num) (by norm_num) 265
+    (by norm_num) (by norm_num) (24510886807 / 25000000000) (980435478507 / 1000000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ + 148877`** (the twist of `y² = x³ + 1` by `53`) has an entire
+continuation that does not vanish at `s = 1`. -/
+theorem leadF_order_zero_twist_53 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, 148877⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have h := leadF_cert_53
+  have e : ((((53 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 148877 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 148877`, given that its rank is `0`. -/
+theorem leadF_weakBSD_twist_53
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 148877⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 148877⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_zero _ leadF_order_zero_twist_53 hrank
+
+/-- The certificate for `p = 61`: cutoff `199`. -/
+theorem leadF_cert_61 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((((61 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadF_order_zero_twist_crit (p := 61) (by norm_num) (by norm_num) (by norm_num) 199
+    (by norm_num) (by norm_num) (491489670729 / 500000000000) (49148967343 / 50000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ + 226981`** (the twist of `y² = x³ + 1` by `61`) has an entire
+continuation that does not vanish at `s = 1`. -/
+theorem leadF_order_zero_twist_61 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, 226981⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have h := leadF_cert_61
+  have e : ((((61 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 226981 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 226981`, given that its rank is `0`. -/
+theorem leadF_weakBSD_twist_61
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 226981⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 226981⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_zero _ leadF_order_zero_twist_61 hrank
+
+/-- The certificate for `p = 73`: cutoff `277`. -/
+theorem leadF_cert_73 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((((73 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadF_order_zero_twist_crit (p := 73) (by norm_num) (by norm_num) (by norm_num) 277
+    (by norm_num) (by norm_num) (492878614121 / 500000000000) (985757232757 / 1000000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ + 389017`** (the twist of `y² = x³ + 1` by `73`) has an entire
+continuation that does not vanish at `s = 1`. -/
+theorem leadF_order_zero_twist_73 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, 389017⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have h := leadF_cert_73
+  have e : ((((73 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 389017 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 389017`, given that its rank is `0`. -/
+theorem leadF_weakBSD_twist_73
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 389017⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 389017⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_zero _ leadF_order_zero_twist_73 hrank
+
+/-- The certificate for `p = 89`: cutoff `415`. -/
+theorem leadF_cert_89 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((((89 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadF_order_zero_twist_crit (p := 89) (by norm_num) (by norm_num) (by norm_num) 415
+    (by norm_num) (by norm_num) (15442229467 / 15625000000) (197660537919 / 200000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ + 704969`** (the twist of `y² = x³ + 1` by `89`) has an entire
+continuation that does not vanish at `s = 1`. -/
+theorem leadF_order_zero_twist_89 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, 704969⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have h := leadF_cert_89
+  have e : ((((89 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 704969 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 704969`, given that its rank is `0`. -/
+theorem leadF_weakBSD_twist_89
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 704969⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 704969⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_zero _ leadF_order_zero_twist_89 hrank
+
+/-- The certificate for `p = 97`: cutoff `403`. -/
+theorem leadF_cert_97 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((((97 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadF_order_zero_twist_crit (p := 97) (by norm_num) (by norm_num) (by norm_num) 403
+    (by norm_num) (by norm_num) (989262213833 / 1000000000000) (247315554309 / 250000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ + 912673`** (the twist of `y² = x³ + 1` by `97`) has an entire
+continuation that does not vanish at `s = 1`. -/
+theorem leadF_order_zero_twist_97 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, 912673⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have h := leadF_cert_97
+  have e : ((((97 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 912673 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 912673`, given that its rank is `0`. -/
+theorem leadF_weakBSD_twist_97
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 912673⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 912673⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_zero _ leadF_order_zero_twist_97 hrank
+
+/-- The certificate for `p = 101`: cutoff `385`. -/
+theorem leadF_cert_101 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((((101 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadF_order_zero_twist_crit (p := 101) (by norm_num) (by norm_num) (by norm_num) 385
+    (by norm_num) (by norm_num) (49484263587 / 50000000000) (98968527501 / 100000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ + 1030301`** (the twist of `y² = x³ + 1` by `101`) has an entire
+continuation that does not vanish at `s = 1`. -/
+theorem leadF_order_zero_twist_101 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, 1030301⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have h := leadF_cert_101
+  have e : ((((101 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 1030301 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 1030301`, given that its rank is `0`. -/
+theorem leadF_weakBSD_twist_101
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 1030301⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 1030301⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_zero _ leadF_order_zero_twist_101 hrank
+
+/-- The certificate for `p = 109`: cutoff `583`. -/
+theorem leadF_cert_109 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((((109 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadF_order_zero_twist_crit (p := 109) (by norm_num) (by norm_num) (by norm_num) 583
+    (by norm_num) (by norm_num) (990438684797 / 1000000000000) (990438687829 / 1000000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ + 1295029`** (the twist of `y² = x³ + 1` by `109`) has an entire
+continuation that does not vanish at `s = 1`. -/
+theorem leadF_order_zero_twist_109 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, 1295029⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have h := leadF_cert_109
+  have e : ((((109 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 1295029 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 1295029`, given that its rank is `0`. -/
+theorem leadF_weakBSD_twist_109
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 1295029⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 1295029⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_zero _ leadF_order_zero_twist_109 hrank
+
+/-- The certificate for `p = 113`: cutoff `565`. -/
+theorem leadF_cert_113 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((((113 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadF_order_zero_twist_crit (p := 113) (by norm_num) (by norm_num) (by norm_num) 565
+    (by norm_num) (by norm_num) (495387786251 / 500000000000) (990775575427 / 1000000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ + 1442897`** (the twist of `y² = x³ + 1` by `113`) has an entire
+continuation that does not vanish at `s = 1`. -/
+theorem leadF_order_zero_twist_113 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, 1442897⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have h := leadF_cert_113
+  have e : ((((113 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 1442897 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 1442897`, given that its rank is `0`. -/
+theorem leadF_weakBSD_twist_113
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 1442897⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 1442897⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_zero _ leadF_order_zero_twist_113 hrank
+
+/-- The certificate for `p = 137`: cutoff `727`. -/
+theorem leadF_cert_137 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((((137 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadF_order_zero_twist_crit (p := 137) (by norm_num) (by norm_num) (by norm_num) 727
+    (by norm_num) (by norm_num) (496192680397 / 500000000000) (99238536321 / 100000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ + 2571353`** (the twist of `y² = x³ + 1` by `137`) has an entire
+continuation that does not vanish at `s = 1`. -/
+theorem leadF_order_zero_twist_137 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, 2571353⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have h := leadF_cert_137
+  have e : ((((137 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 2571353 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 2571353`, given that its rank is `0`. -/
+theorem leadF_weakBSD_twist_137
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 2571353⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 2571353⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_zero _ leadF_order_zero_twist_137 hrank
+
+/-- The certificate for `p = 149`: cutoff `961`. -/
+theorem leadF_cert_149 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((((149 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadF_order_zero_twist_crit (p := 149) (by norm_num) (by norm_num) (by norm_num) 961
+    (by norm_num) (by norm_num) (7757784903 / 7812500000) (992996469807 / 1000000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ + 3307949`** (the twist of `y² = x³ + 1` by `149`) has an entire
+continuation that does not vanish at `s = 1`. -/
+theorem leadF_order_zero_twist_149 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, 3307949⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have h := leadF_cert_149
+  have e : ((((149 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 3307949 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 3307949`, given that its rank is `0`. -/
+theorem leadF_weakBSD_twist_149
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 3307949⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 3307949⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_zero _ leadF_order_zero_twist_149 hrank
+
+/-- The certificate for `p = 157`: cutoff `715`. -/
+theorem leadF_cert_157 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((((157 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadF_order_zero_twist_crit (p := 157) (by norm_num) (by norm_num) (by norm_num) 715
+    (by norm_num) (by norm_num) (993352146567 / 1000000000000) (496676074339 / 500000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ + 3869893`** (the twist of `y² = x³ + 1` by `157`) has an entire
+continuation that does not vanish at `s = 1`. -/
+theorem leadF_order_zero_twist_157 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, 3869893⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have h := leadF_cert_157
+  have e : ((((157 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 3869893 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 3869893`, given that its rank is `0`. -/
+theorem leadF_weakBSD_twist_157
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 3869893⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 3869893⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_zero _ leadF_order_zero_twist_157 hrank
+
+/-- **Non-vanishing at `s = 1` for the twists `y² = x³ + p³`** by the primes `p ≡ 1 (mod 4)`,
+`p < 160`, `p ≠ 37`. -/
+theorem leadF_order_zero_twist_of_mem {p : ℕ}
+    (hp : p ∈ ({5, 13, 17, 29, 41, 53, 61, 73, 89, 97, 101, 109, 113, 137, 149, 157} : Finset ℕ)) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, (((p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hp
+  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact leadF_twist_order_zero (p := 5) (by norm_num) (by norm_num) (by norm_num)
+      leadF_tsum_twist_five_pos
+  · exact leadF_cert_13
+  · exact leadF_cert_17
+  · exact leadF_cert_29
+  · exact leadF_cert_41
+  · exact leadF_cert_53
+  · exact leadF_cert_61
+  · exact leadF_cert_73
+  · exact leadF_cert_89
+  · exact leadF_cert_97
+  · exact leadF_cert_101
+  · exact leadF_cert_109
+  · exact leadF_cert_113
+  · exact leadF_cert_137
+  · exact leadF_cert_149
+  · exact leadF_cert_157
+
+/-- **Weak BSD for the twists `y² = x³ + p³`** by the primes `p ≡ 1 (mod 4)`, `p < 160`,
+`p ≠ 37`, given that their rank is `0`. -/
+theorem leadF_weakBSD_twist_of_mem {p : ℕ}
+    (hp : p ∈ ({5, 13, 17, 29, 41, 53, 61, 73, 89, 97, 101, 109, 113, 137, 149, 157} : Finset ℕ))
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, (((p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, (((p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_zero _ (leadF_order_zero_twist_of_mem hp) hrank
+
+end LeadFP
+
+/-! ## Module LeadFQ -/
+
+section LeadFQ
+
+/-!
+Module LeadFQ (extras): a criterion with certificates for a simple zero at `s = 1` of the
+L-functions of the twists `y² = x³ - p³`, `p ≡ 3 (mod 4)` prime, `p ≥ 5` (root number `-1`).
+
+* `leadF_odd_crit`: the criterion of the library (`OMAOR.leadO_odd_crit`) for sequences supported
+  on the residue class `1` modulo `6`: the series `∑ c n * ∫_1^∞ exp (-κ n t) log t dt` is
+  positive as soon as the certificate `OMAOR.leadO_oddSum tab xlo xhi M` exceeds a bound for the
+  remaining terms;
+* `leadF_twist_neg_order_one`: a simple zero at `s = 1` for `y² = x³ - p³` from the positivity of
+  this series (`OMARN.leadN_order_one` and `leadF_theta36_twist_neg_functional_equation`);
+* `leadF_order_one_twist_crit`: the criterion with four checks between rational numbers;
+* `leadF_weakBSD_of_order_one`: weak BSD from the order `1` at `s = 1` and the rank `1`.
+-/
+
+
+/-- **The criterion for a simple zero at `s = 1`**, for sequences supported on `n ≡ 1 (mod 6)`.
+Let `|c n| ≤ 3 n`, let `c` be given by the table `tab` for `n < M`, and let
+`xlo ≤ exp (-κ) ≤ xhi` and `κlo ≤ κ`. If the certificate `OMAOR.leadO_oddSum tab xlo xhi M`
+exceeds the bound for the remaining terms, then `∑ c n * ∫_1^∞ exp (-κ n t) log t dt > 0`. -/
+theorem leadF_odd_crit {c : ℕ → ℝ} {κ : ℝ} (hκ : 0 < κ) (hbound : ∀ n : ℕ, |c n| ≤ 3 * n)
+    (hsupp : ∀ n : ℕ, n % 6 ≠ 1 → c n = 0) (tab : ℕ → ℤ) (M : ℕ) (hM : M % 6 = 1)
+    (htab : ∀ m < M, c m = (tab m : ℝ)) (xlo xhi κlo : ℚ) (hxlo0 : 0 ≤ xlo)
+    (hxlo : (xlo : ℝ) ≤ Real.exp (-κ)) (hxhi : Real.exp (-κ) ≤ (xhi : ℝ)) (hxhi1 : xhi < 1)
+    (hκlo0 : 0 < κlo) (hκlo : (κlo : ℝ) ≤ κ)
+    (hcheck : (|OMAOR.leadO_D tab M| + 3 / (1 - xhi ^ 6)) * (xhi ^ M / (κlo * M)) <
+      OMAOR.leadO_oddSum tab xlo xhi M) :
+    0 < ∑' n : ℕ, c n * OMARN.leadN_I (κ * n) := by
+  have hx0 : 0 < Real.exp (-κ) := Real.exp_pos _
+  have hxhi1' : ((xhi : ℚ) : ℝ) < 1 := by exact_mod_cast hxhi1
+  have hx1 : Real.exp (-κ) < 1 := lt_of_le_of_lt hxhi hxhi1'
+  have hκlo0' : (0 : ℝ) < (κlo : ℝ) := by exact_mod_cast hκlo0
+  have hM1 : 1 ≤ M := by omega
+  have hM0 : (0 : ℝ) < M := by exact_mod_cast hM1
+  have hs := OMARN.leadN_summable_I hκ hbound
+  -- each term in terms of the exponential integral
+  have hterm_eq : ∀ n : ℕ, c n * OMARN.leadN_I (κ * n) =
+      c n / n * OMAOR.leadO_G κ (n : ℝ) / κ := by
+    intro n
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · rw [OMACM8.cm8HE_c_zero hbound, zero_mul, zero_div, zero_mul, zero_div]
+    · have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+      rw [OMAOR.leadO_I_eq_G hκ hn]
+      field_simp
+  -- the tail
+  have htail := leadF_tail_geom hs hM (fun n hn => by rw [hsupp n hn, zero_mul]) hx0.le hx1
+    (C := 3 / (κ ^ 2 * M))
+    (fun n hn => by
+      have hn1 : 1 ≤ n := hM1.trans hn
+      have hn0 : (0 : ℝ) < n := by exact_mod_cast hn1
+      have hMn : (M : ℝ) ≤ n := by exact_mod_cast hn
+      have hG0 := OMAOR.leadO_G_nonneg κ hn0
+      have hG1 := OMAOR.leadO_G_nat_le hκ hn1
+      rw [hterm_eq n, abs_div, abs_mul, abs_div, abs_of_pos hn0, abs_of_pos hκ,
+        abs_of_nonneg hG0]
+      have h1 : |c n| / n ≤ 3 := by
+        rw [div_le_iff₀ hn0]
+        exact hbound n
+      have h2 : |c n| / n * OMAOR.leadO_G κ (n : ℝ) ≤ 3 * (Real.exp (-κ) ^ n / (κ * n)) :=
+        mul_le_mul h1 hG1 hG0 (by norm_num)
+      have h3 : Real.exp (-κ) ^ n / (κ * n) ≤ Real.exp (-κ) ^ n / (κ * M) :=
+        div_le_div_of_nonneg_left (pow_pos hx0 n).le (by positivity) (by nlinarith)
+      calc |c n| / n * OMAOR.leadO_G κ (n : ℝ) / κ
+          ≤ 3 * (Real.exp (-κ) ^ n / (κ * M)) / κ :=
+            div_le_div_of_nonneg_right (h2.trans (by linarith)) hκ.le
+        _ = 3 / (κ ^ 2 * M) * Real.exp (-κ) ^ n := by
+            field_simp)
+  -- the head
+  have hhead : ∑ n ∈ Finset.range M, c n * OMARN.leadN_I (κ * n) =
+      (∑ j ∈ Finset.range M, (∑ m ∈ Finset.range (j + 1), c m / m) *
+        (OMAOR.leadO_G κ (j : ℝ) - OMAOR.leadO_G κ ((j + 1 : ℕ) : ℝ)) +
+          (∑ m ∈ Finset.range M, c m / m) * OMAOR.leadO_G κ (M : ℝ)) / κ := by
+    rw [← OMAOR.leadO_abel (fun m => c m / m) (fun j => OMAOR.leadO_G κ (j : ℝ)) M,
+      Finset.sum_div]
+    exact Finset.sum_congr rfl fun n _ => hterm_eq n
+  have hsum := OMAOR.leadO_oddSum_le (c := c) hκ tab xlo xhi hxlo0 hxlo hxhi M htab
+  have hD := OMAOR.leadO_D_eq (c := c) tab M htab
+  have hGM0 := OMAOR.leadO_G_nonneg κ hM0
+  have hGM1 := OMAOR.leadO_G_nat_le hκ hM1
+  -- the comparison with the rational bounds
+  have hxM : Real.exp (-κ) ^ M ≤ (xhi : ℝ) ^ M := pow_le_pow_left₀ hx0.le hxhi M
+  have hT : Real.exp (-κ) ^ M / (κ * M) ≤ (xhi : ℝ) ^ M / ((κlo : ℝ) * M) :=
+    div_le_div₀ (pow_nonneg (hx0.le.trans hxhi) M) hxM (by positivity)
+      (mul_le_mul_of_nonneg_right hκlo hM0.le)
+  have hT0 : 0 ≤ Real.exp (-κ) ^ M / (κ * M) := by positivity
+  have hx6 : Real.exp (-κ) ^ 6 ≤ (xhi : ℝ) ^ 6 := pow_le_pow_left₀ hx0.le hxhi 6
+  have hxhi6 : (xhi : ℝ) ^ 6 < 1 := pow_lt_one₀ (hx0.le.trans hxhi) hxhi1' (by norm_num)
+  have hW : 3 / (1 - Real.exp (-κ) ^ 6) ≤ 3 / (1 - (xhi : ℝ) ^ 6) :=
+    div_le_div_of_nonneg_left (by norm_num) (by linarith) (by linarith)
+  have hW0 : 0 ≤ 3 / (1 - Real.exp (-κ) ^ 6) := by
+    have : 0 < 1 - Real.exp (-κ) ^ 6 := by linarith
+    positivity
+  have hc : (((|OMAOR.leadO_D tab M| + 3 / (1 - xhi ^ 6)) * (xhi ^ M / (κlo * M)) : ℚ) : ℝ) <
+      ((OMAOR.leadO_oddSum tab xlo xhi M : ℚ) : ℝ) := by exact_mod_cast hcheck
+  push_cast at hc
+  rw [hD] at hc
+  -- the last term of the summation by parts
+  have hlast : -(|∑ m ∈ Finset.range M, c m / m| * ((xhi : ℝ) ^ M / ((κlo : ℝ) * M))) ≤
+      (∑ m ∈ Finset.range M, c m / m) * OMAOR.leadO_G κ (M : ℝ) := by
+    have h1 : -(|∑ m ∈ Finset.range M, c m / m| * OMAOR.leadO_G κ (M : ℝ)) ≤
+        (∑ m ∈ Finset.range M, c m / m) * OMAOR.leadO_G κ (M : ℝ) := by
+      have := neg_abs_le ((∑ m ∈ Finset.range M, c m / m) * OMAOR.leadO_G κ (M : ℝ))
+      rwa [abs_mul, abs_of_nonneg hGM0] at this
+    have h2 : |∑ m ∈ Finset.range M, c m / m| * OMAOR.leadO_G κ (M : ℝ) ≤
+        |∑ m ∈ Finset.range M, c m / m| * ((xhi : ℝ) ^ M / ((κlo : ℝ) * M)) :=
+      mul_le_mul_of_nonneg_left (hGM1.trans hT) (abs_nonneg _)
+    linarith
+  -- the tail in the same shape
+  have htail' : -(3 / (1 - (xhi : ℝ) ^ 6) * ((xhi : ℝ) ^ M / ((κlo : ℝ) * M))) / κ ≤
+      ∑' n : ℕ, c (n + M) * OMARN.leadN_I (κ * ((n + M : ℕ) : ℝ)) := by
+    refine le_trans ?_ htail
+    have e : 3 / (κ ^ 2 * M) * Real.exp (-κ) ^ M / (1 - Real.exp (-κ) ^ 6) =
+        3 / (1 - Real.exp (-κ) ^ 6) * (Real.exp (-κ) ^ M / (κ * M)) / κ := by
+      have : (1 : ℝ) - Real.exp (-κ) ^ 6 ≠ 0 := by
+        have : 0 < 1 - Real.exp (-κ) ^ 6 := by linarith
+        exact this.ne'
+      field_simp
+    rw [e, neg_div, neg_le_neg_iff]
+    exact div_le_div_of_nonneg_right (mul_le_mul hW hT hT0 (hW0.trans hW)) hκ.le
+  rw [← hs.sum_add_tsum_nat_add M, hhead]
+  have hpos : 0 < (((OMAOR.leadO_oddSum tab xlo xhi M : ℚ) : ℝ) -
+      (|∑ m ∈ Finset.range M, c m / m| + 3 / (1 - (xhi : ℝ) ^ 6)) *
+        ((xhi : ℝ) ^ M / ((κlo : ℝ) * M))) / κ :=
+    div_pos (by linarith) hκ
+  have hdiv : (((OMAOR.leadO_oddSum tab xlo xhi M : ℚ) : ℝ) -
+      |∑ m ∈ Finset.range M, c m / m| * ((xhi : ℝ) ^ M / ((κlo : ℝ) * M))) / κ ≤
+      (∑ j ∈ Finset.range M, (∑ m ∈ Finset.range (j + 1), c m / m) *
+        (OMAOR.leadO_G κ (j : ℝ) - OMAOR.leadO_G κ ((j + 1 : ℕ) : ℝ)) +
+          (∑ m ∈ Finset.range M, c m / m) * OMAOR.leadO_G κ (M : ℝ)) / κ :=
+    div_le_div_of_nonneg_right (by linarith) hκ.le
+  have e3 : (((OMAOR.leadO_oddSum tab xlo xhi M : ℚ) : ℝ) -
+      (|∑ m ∈ Finset.range M, c m / m| + 3 / (1 - (xhi : ℝ) ^ 6)) *
+        ((xhi : ℝ) ^ M / ((κlo : ℝ) * M))) / κ =
+      (((OMAOR.leadO_oddSum tab xlo xhi M : ℚ) : ℝ) -
+        |∑ m ∈ Finset.range M, c m / m| * ((xhi : ℝ) ^ M / ((κlo : ℝ) * M))) / κ +
+      -(3 / (1 - (xhi : ℝ) ^ 6) * ((xhi : ℝ) ^ M / ((κlo : ℝ) * M))) / κ := by
+    ring
+  linarith
+
+/-! ### The twists by the primes `p ≡ 3 (mod 4)` -/
+
+/-- The coefficients of `y² = x³ - p³` are bounded by `3 m`. -/
+lemma leadF_twist_neg_bound (p m : ℕ) :
+    |((jacobiSym (-(p : ℤ)) m * c36 m : ℤ) : ℝ)| ≤ 3 * m := by
+  have h1 : |jacobiSym (-(p : ℤ)) m * c36 m| ≤ 3 * m := by
+    rw [abs_mul]
+    calc |jacobiSym (-(p : ℤ)) m| * |c36 m| ≤ 1 * |c36 m| :=
+          mul_le_mul_of_nonneg_right (OMARN.leadN_abs_jacobiSym_le _ m) (abs_nonneg _)
+      _ = |c36 m| := one_mul _
+      _ ≤ 3 * m := abs_c36_le m
+  have h2 : ((|jacobiSym (-(p : ℤ)) m * c36 m| : ℤ) : ℝ) ≤ ((3 * (m : ℤ) : ℤ) : ℝ) := by
+    exact_mod_cast h1
+  simpa using h2
+
+/-- The coefficients of `y² = x³ - p³` vanish unless `m ≡ 1 (mod 6)`. -/
+lemma leadF_twist_neg_supp (p : ℕ) {m : ℕ} (hm : m % 6 ≠ 1) :
+    jacobiSym (-(p : ℤ)) m * c36 m = 0 := by
+  rw [c36_eq_zero hm, mul_zero]
+
+/-- The coefficients of `y² = x³ - p³`, `p ≡ 3 (mod 4)`, for `m < 1027`: the same table as for
+the twists by the primes `p ≡ 1 (mod 4)`. -/
+lemma leadF_twist_tab_neg {p : ℕ} (hp : p.Prime) (h4 : p % 4 = 3) {m : ℕ} (hm : m < 1027) :
+    jacobiSym (-(p : ℤ)) m * c36 m = leadF_tabTw p m := by
+  unfold leadF_tabTw
+  rw [leadF_c36_table hm]
+  by_cases h6 : m % 6 = 1
+  · rw [← leadF_jacobi_recip_neg h4 (by omega), OMAOR.leadO_jacobi_right_prime hp (by omega)]
+  · rw [leadF_tab_eq_zero h6, mul_zero, mul_zero]
+
+/-- **A simple zero at `s = 1` for `y² = x³ - p³`**, `p ≡ 3 (mod 4)` prime, `p ≥ 5`, from the
+positivity of the explicit series (the shape of `OMARN.leadN_twist_order_one`). -/
+theorem leadF_twist_neg_order_one {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (h4 : p % 4 = 3)
+    (hpos : 0 < ∑' m : ℕ, ((jacobiSym (-(p : ℤ)) m * c36 m : ℤ) : ℝ) *
+      OMARN.leadN_I (Real.pi / (3 * p) * m)) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, ((-(p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      meromorphicOrderAt L 1 = 1 := by
+  have hp0 : (0 : ℝ) < p := by exact_mod_cast hp.pos
+  obtain ⟨L, hLd, hLe, hL1⟩ := OMARN.leadN_order_one
+    (fun m : ℕ ↦ ((jacobiSym (-(p : ℤ)) m * c36 m : ℤ) : ℝ)) (Real.pi / (3 * p)) (by positivity)
+    (leadF_twist_neg_bound p) (fun t ht ↦ leadF_theta36_twist_neg_functional_equation hp h5 h4 ht)
+    hpos
+    (fun s hs ↦ by
+      have e : (fun m : ℕ ↦ ((((jacobiSym (-(p : ℤ)) m * c36 m : ℤ)) : ℝ) : ℂ)) =
+          fun m : ℕ ↦ ((jacobiSym (-(p : ℤ)) m * c36 m : ℤ) : ℂ) := by
+        funext m
+        push_cast
+        rfl
+      rw [e]
+      exact leadF_lseriesSummable_twist_neg hp h5 hs)
+  refine ⟨L, hLd, ⟨fun x ↦ (hLd.analyticAt x).meromorphicAt, fun s hs ↦ ?_⟩, hL1⟩
+  rw [hLe s hs]
+  show LSeries (fun m : ℕ ↦ ((((jacobiSym (-(p : ℤ)) m * c36 m : ℤ)) : ℝ) : ℂ)) s =
+    LSeries ((↑) ∘ (⟨0, 0, 0, 0, ((-(p : ℤ) ^ 3 : ℤ) : ℚ)⟩ :
+      WeierstrassCurve.Affine ℚ).LFunction) s
+  congr 1
+  funext m
+  show ((((jacobiSym (-(p : ℤ)) m * c36 m : ℤ)) : ℝ) : ℂ) =
+    (((⟨0, 0, 0, 0, ((-(p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ).LFunction m : ℤ) : ℂ)
+  rw [leadF_LFunction_cube_twist_neg hp h5 m]
+  push_cast
+  rfl
+
+/-- **A simple zero at `s = 1` for the twist `y² = x³ - p³`**, `p ≡ 3 (mod 4)` prime, `p ≥ 5`,
+from a certificate computed in `ℚ` with a cutoff `M ≤ 1027`. -/
+theorem leadF_order_one_twist_crit {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (h4 : p % 4 = 3) (M : ℕ)
+    (hM6 : M % 6 = 1) (hM : M ≤ 1027) (xlo xhi : ℚ) (hxlo0 : 0 ≤ xlo) (hxhi1 : xhi < 1)
+    (hk1 : leadF_khi p ≤ 1)
+    (hxlo : xlo ≤ OMAOR.leadO_P4 (leadF_khi p) - leadF_khi p ^ 5 / 100)
+    (hxhi : OMAOR.leadO_P4 (leadF_klo p) + leadF_klo p ^ 5 / 100 ≤ xhi)
+    (hcheck : (|OMAOR.leadO_D (leadF_tabTw p) M| + 3 / (1 - xhi ^ 6)) *
+        (xhi ^ M / (leadF_klo p * M)) <
+      OMAOR.leadO_oddSum (leadF_tabTw p) xlo xhi M) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, ((-(p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      meromorphicOrderAt L 1 = 1 := by
+  have hp0 : (0 : ℝ) < p := by exact_mod_cast hp.pos
+  have hκ : 0 < Real.pi / (3 * (p : ℝ)) := by positivity
+  obtain ⟨hk0, hk1'⟩ := leadF_kappa hp.pos
+  have hklo0 : 0 < leadF_klo p := by
+    unfold leadF_klo
+    have : (0 : ℚ) < p := by exact_mod_cast hp.pos
+    positivity
+  obtain ⟨hx1, hx2⟩ := OMAOR.leadO_exp_bounds hklo0.le hk0 hk1' hk1 hxlo hxhi
+  exact leadF_twist_neg_order_one hp h5 h4
+    (leadF_odd_crit hκ (leadF_twist_neg_bound p)
+      (fun m hm ↦ by rw [leadF_twist_neg_supp p hm, Int.cast_zero])
+      (leadF_tabTw p) M hM6
+      (fun m hm ↦ by rw [leadF_twist_tab_neg hp h4 (lt_of_lt_of_le hm hM)])
+      xlo xhi (leadF_klo p) hxlo0 hx1 hx2 hxhi1 hklo0 hk0 hcheck)
+
+/-- Weak BSD from a simple zero at `s = 1` and the rank `1`. -/
+theorem leadF_weakBSD_of_order_one (E : WeierstrassCurve.Affine ℚ)
+    (h : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧ HasseWeil.HasMeromorphicContinuation E L ∧
+      meromorphicOrderAt L 1 = 1)
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point E) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD E := by
+  obtain ⟨L, -, hmc, hord⟩ := h
+  refine ⟨L, hmc, ?_⟩
+  rw [hrank, hord]
+  rfl
+
+end LeadFQ
+
+/-! ## Module LeadFR -/
+
+section LeadFR
+
+/-!
+Module LeadFR (extras): the twists `y² = x³ - p³` for the primes `p ≡ 3 (mod 4)`,
+`7 ≤ p < 160`: their L-functions have an entire continuation with a simple zero at `s = 1`
+(`leadF_order_one_twist_neg_<p>`, with the literal value of `p³`; `leadF_cert_neg_<p>` is the
+same statement in the shape of the criterion), and weak BSD holds for them as soon as their rank
+is `1` (`leadF_weakBSD_twist_neg_<p>`). The certificates (cutoff `M`, bounds
+`xlo ≤ exp (-π / (3 p)) ≤ xhi`) were found by `numerics/certodd.py`; the four inequalities
+between rational numbers are checked by the kernel.
+`leadF_order_one_twist_neg_of_mem` is the uniform statement.
+-/
+
+
+/-- The certificate for `p = 7`: cutoff `13`. -/
+theorem leadF_cert_neg_7 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((-((7 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist_crit (p := 7) (by norm_num) (by norm_num) (by norm_num) 13
+    (by norm_num) (by norm_num) (430526237687 / 500000000000) (430527007483 / 500000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ - 343`** (the twist of `y² = x³ + 1` by `-7`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_neg_7 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, -343⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_neg_7
+  have e : ((-((7 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = -343 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ - 343`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_neg_7
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -343⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -343⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_neg_7 hrank
+
+/-- The certificate for `p = 11`: cutoff `19`. -/
+theorem leadF_cert_neg_11 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((-((11 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist_crit (p := 11) (by norm_num) (by norm_num) (by norm_num) 19
+    (by norm_num) (by norm_num) (909191256873 / 1000000000000) (56824465051 / 62500000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ - 1331`** (the twist of `y² = x³ + 1` by `-11`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_neg_11 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, -1331⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_neg_11
+  have e : ((-((11 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = -1331 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ - 1331`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_neg_11
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -1331⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -1331⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_neg_11 hrank
+
+/-- The certificate for `p = 19`: cutoff `37`. -/
+theorem leadF_cert_neg_19 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((-((19 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist_crit (p := 19) (by norm_num) (by norm_num) (by norm_num) 37
+    (by norm_num) (by norm_num) (118296959577 / 125000000000) (29574240731 / 31250000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ - 6859`** (the twist of `y² = x³ + 1` by `-19`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_neg_19 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, -6859⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_neg_19
+  have e : ((-((19 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = -6859 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ - 6859`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_neg_19
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -6859⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -6859⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_neg_19 hrank
+
+/-- The certificate for `p = 23`: cutoff `43`. -/
+theorem leadF_cert_neg_23 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((-((23 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist_crit (p := 23) (by norm_num) (by norm_num) (by norm_num) 43
+    (by norm_num) (by norm_num) (477745309289 / 500000000000) (47774531817 / 50000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ - 12167`** (the twist of `y² = x³ + 1` by `-23`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_neg_23 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, -12167⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_neg_23
+  have e : ((-((23 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = -12167 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ - 12167`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_neg_23
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -12167⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -12167⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_neg_23 hrank
+
+/-- The certificate for `p = 31`: cutoff `61`. -/
+theorem leadF_cert_neg_31 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((-((31 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist_crit (p := 31) (by norm_num) (by norm_num) (by norm_num) 61
+    (by norm_num) (by norm_num) (966783622723 / 1000000000000) (966783633999 / 1000000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ - 29791`** (the twist of `y² = x³ + 1` by `-31`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_neg_31 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, -29791⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_neg_31
+  have e : ((-((31 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = -29791 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ - 29791`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_neg_31
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -29791⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -29791⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_neg_31 hrank
+
+/-- The certificate for `p = 43`: cutoff `79`. -/
+theorem leadF_cert_neg_43 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((-((43 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist_crit (p := 43) (by norm_num) (by norm_num) (by norm_num) 79
+    (by norm_num) (by norm_num) (975940718043 / 1000000000000) (975940725781 / 1000000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ - 79507`** (the twist of `y² = x³ + 1` by `-43`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_neg_43 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, -79507⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_neg_43
+  have e : ((-((43 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = -79507 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ - 79507`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_neg_43
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -79507⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -79507⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_neg_43 hrank
+
+/-- The certificate for `p = 47`: cutoff `109`. -/
+theorem leadF_cert_neg_47 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((-((47 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist_crit (p := 47) (by norm_num) (by norm_num) (by norm_num) 109
+    (by norm_num) (by norm_num) (977965582359 / 1000000000000) (488982794703 / 500000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ - 103823`** (the twist of `y² = x³ + 1` by `-47`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_neg_47 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, -103823⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_neg_47
+  have e : ((-((47 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = -103823 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ - 103823`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_neg_47
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -103823⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -103823⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_neg_47 hrank
+
+/-- The certificate for `p = 59`: cutoff `133`. -/
+theorem leadF_cert_neg_59 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((-((59 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist_crit (p := 59) (by norm_num) (by norm_num) (by norm_num) 133
+    (by norm_num) (by norm_num) (982407474709 / 1000000000000) (196481496059 / 200000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ - 205379`** (the twist of `y² = x³ + 1` by `-59`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_neg_59 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, -205379⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_neg_59
+  have e : ((-((59 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = -205379 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ - 205379`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_neg_59
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -205379⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -205379⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_neg_59 hrank
+
+/-- The certificate for `p = 67`: cutoff `133`. -/
+theorem leadF_cert_neg_67 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((-((67 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist_crit (p := 67) (by norm_num) (by norm_num) (by norm_num) 133
+    (by norm_num) (by norm_num) (492245847879 / 500000000000) (246122925169 / 250000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ - 300763`** (the twist of `y² = x³ + 1` by `-67`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_neg_67 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, -300763⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_neg_67
+  have e : ((-((67 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = -300763 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ - 300763`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_neg_67
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -300763⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -300763⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_neg_67 hrank
+
+/-- The certificate for `p = 71`: cutoff `145`. -/
+theorem leadF_cert_neg_71 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((-((71 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist_crit (p := 71) (by norm_num) (by norm_num) (by norm_num) 145
+    (by norm_num) (by norm_num) (985358974671 / 1000000000000) (61584936207 / 62500000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ - 357911`** (the twist of `y² = x³ + 1` by `-71`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_neg_71 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, -357911⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_neg_71
+  have e : ((-((71 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = -357911 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ - 357911`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_neg_71
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -357911⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -357911⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_neg_71 hrank
+
+/-- The certificate for `p = 79`: cutoff `157`. -/
+theorem leadF_cert_neg_79 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((-((79 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist_crit (p := 79) (by norm_num) (by norm_num) (by norm_num) 157
+    (by norm_num) (by norm_num) (493415901383 / 500000000000) (986831806939 / 1000000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ - 493039`** (the twist of `y² = x³ + 1` by `-79`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_neg_79 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, -493039⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_neg_79
+  have e : ((-((79 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = -493039 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ - 493039`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_neg_79
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -493039⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -493039⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_neg_79 hrank
+
+/-- The certificate for `p = 83`: cutoff `229`. -/
+theorem leadF_cert_neg_83 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((-((83 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist_crit (p := 83) (by norm_num) (by norm_num) (by norm_num) 229
+    (by norm_num) (by norm_num) (493731209639 / 500000000000) (987462423251 / 1000000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ - 571787`** (the twist of `y² = x³ + 1` by `-83`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_neg_83 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, -571787⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_neg_83
+  have e : ((-((83 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = -571787 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ - 571787`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_neg_83
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -571787⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -571787⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_neg_83 hrank
+
+/-- The certificate for `p = 103`: cutoff `241`. -/
+theorem leadF_cert_neg_103 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((-((103 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist_crit (p := 103) (by norm_num) (by norm_num) (by norm_num) 241
+    (by norm_num) (by norm_num) (494942270633 / 500000000000) (989884544473 / 1000000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ - 1092727`** (the twist of `y² = x³ + 1` by `-103`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_neg_103 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, -1092727⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_neg_103
+  have e : ((-((103 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = -1092727 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ - 1092727`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_neg_103
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -1092727⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -1092727⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_neg_103 hrank
+
+/-- The certificate for `p = 107`: cutoff `223`. -/
+theorem leadF_cert_neg_107 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((-((107 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist_crit (p := 107) (by norm_num) (by norm_num) (by norm_num) 223
+    (by norm_num) (by norm_num) (990260841711 / 1000000000000) (990260844799 / 1000000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ - 1225043`** (the twist of `y² = x³ + 1` by `-107`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_neg_107 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, -1225043⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_neg_107
+  have e : ((-((107 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = -1225043 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ - 1225043`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_neg_107
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -1225043⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -1225043⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_neg_107 hrank
+
+/-- The certificate for `p = 127`: cutoff `277`. -/
+theorem leadF_cert_neg_127 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((-((127 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist_crit (p := 127) (by norm_num) (by norm_num) (by norm_num) 277
+    (by norm_num) (by norm_num) (198357650243 / 200000000000) (49589412691 / 50000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ - 2048383`** (the twist of `y² = x³ + 1` by `-127`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_neg_127 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, -2048383⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_neg_127
+  have e : ((-((127 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = -2048383 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ - 2048383`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_neg_127
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -2048383⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -2048383⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_neg_127 hrank
+
+/-- The certificate for `p = 131`: cutoff `343`. -/
+theorem leadF_cert_neg_131 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((-((131 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist_crit (p := 131) (by norm_num) (by norm_num) (by norm_num) 343
+    (by norm_num) (by norm_num) (198407598147 / 200000000000) (992037993261 / 1000000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ - 2248091`** (the twist of `y² = x³ + 1` by `-131`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_neg_131 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, -2248091⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_neg_131
+  have e : ((-((131 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = -2248091 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ - 2248091`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_neg_131
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -2248091⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -2248091⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_neg_131 hrank
+
+/-- The certificate for `p = 139`: cutoff `433`. -/
+theorem leadF_cert_neg_139 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((-((139 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist_crit (p := 139) (by norm_num) (by norm_num) (by norm_num) 433
+    (by norm_num) (by norm_num) (198498902349 / 200000000000) (992494514127 / 1000000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ - 2685619`** (the twist of `y² = x³ + 1` by `-139`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_neg_139 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, -2685619⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_neg_139
+  have e : ((-((139 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = -2685619 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ - 2685619`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_neg_139
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -2685619⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -2685619⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_neg_139 hrank
+
+/-- The certificate for `p = 151`: cutoff `343`. -/
+theorem leadF_cert_neg_151 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((-((151 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist_crit (p := 151) (by norm_num) (by norm_num) (by norm_num) 343
+    (by norm_num) (by norm_num) (496544454157 / 500000000000) (993088910507 / 1000000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ - 3442951`** (the twist of `y² = x³ + 1` by `-151`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_neg_151 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, -3442951⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_neg_151
+  have e : ((-((151 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = -3442951 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ - 3442951`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_neg_151
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -3442951⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -3442951⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_neg_151 hrank
+
+/-- **A simple zero at `s = 1` for the twists `y² = x³ - p³`** by the primes `p ≡ 3 (mod 4)`,
+`7 ≤ p < 160`. -/
+theorem leadF_order_one_twist_neg_of_mem {p : ℕ}
+    (hp : p ∈ ({7, 11, 19, 23, 31, 43, 47, 59, 67, 71, 79, 83, 103, 107, 127, 131, 139, 151} : Finset ℕ)) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, ((-(p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      meromorphicOrderAt L 1 = 1 := by
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hp
+  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl
+  · exact leadF_cert_neg_7
+  · exact leadF_cert_neg_11
+  · exact leadF_cert_neg_19
+  · exact leadF_cert_neg_23
+  · exact leadF_cert_neg_31
+  · exact leadF_cert_neg_43
+  · exact leadF_cert_neg_47
+  · exact leadF_cert_neg_59
+  · exact leadF_cert_neg_67
+  · exact leadF_cert_neg_71
+  · exact leadF_cert_neg_79
+  · exact leadF_cert_neg_83
+  · exact leadF_cert_neg_103
+  · exact leadF_cert_neg_107
+  · exact leadF_cert_neg_127
+  · exact leadF_cert_neg_131
+  · exact leadF_cert_neg_139
+  · exact leadF_cert_neg_151
+
+/-- **Weak BSD for the twists `y² = x³ - p³`** by the primes `p ≡ 3 (mod 4)`, `7 ≤ p < 160`,
+given that their rank is `1`. -/
+theorem leadF_weakBSD_twist_neg_of_mem {p : ℕ}
+    (hp : p ∈ ({7, 11, 19, 23, 31, 43, 47, 59, 67, 71, 79, 83, 103, 107, 127, 131, 139, 151} : Finset ℕ))
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, ((-(p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, ((-(p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ (leadF_order_one_twist_neg_of_mem hp) hrank
+
+end LeadFR
+
+/-! ## Module LeadFS -/
+
+section LeadFS
+
+/-!
+Module LeadFS (extras, conductor `144`): the curve `y² = x³ - 1`, the quadratic twist of
+`y² = x³ + 1` by `-1`.
+
+* `leadF_c144 m`: the coefficients of its L-function; `leadF_c144_eq`:
+  `leadF_c144 m = J(-1 | m) * c36 m`; `leadF_c144_lat`: they are the sums of `(-1) ^ w * Y` over
+  the integer solutions of `Y² + 3 w² = m` with `Y ≡ 1 (mod 3)` and `Y + w` odd;
+* `leadF_fe2_sign`: the functional equation of the theta series of a lattice sum over the form
+  `x² + 3 y²` whose dual weight has its lattice sums over the same fibres:
+  `g (1 / t) = ε t² g t` for `g t = ∑ a m * exp (-(π / N) m t)`;
+* `leadF_T6_psi0d`: the transform modulo `6` of the weight; `leadF_two_d`: the two associates;
+* `leadF_theta144_functional_equation`: `g (1 / t) = t² g t` for
+  `g t = ∑ leadF_c144 n * exp (-(π / 6) n t)`;
+* `leadF_tsum_c144_pos`, `leadF_order_zero_E144`, `leadF_weakBSD_E144_of_rank`,
+  `leadF_root_number_E144`: the L-function of `y² = x³ - 1` has an entire continuation that does
+  not vanish at `s = 1`.
+-/
+
+
+open OMAJ0
+
+/-- The coefficients of the L-function of `y² = x³ - 1`. -/
+noncomputable def leadF_c144 (m : ℕ) : ℤ :=
+  (⟨0, 0, 0, 0, -1⟩ : WeierstrassCurve.Affine ℚ).LFunction m
+
+/-- The explicit character of `y² = x³ - 1` is the product of the explicit character of
+`y² = x³ + 1` and of the Jacobi symbol of `-1` modulo the norm. -/
+lemma leadF_eps_neg_one (α : leadE_Eis) :
+    leadE_eps (-1) α =
+      ((jacobiSym (-1) (leadE_nm α).toNat : ℤ) : leadE_Eis) * leadE_eps 1 α := by
+  have hcub : leadE_cubicOfInt (4 * -1) α = leadE_cubicOfInt (4 * 1) α := by
+    unfold leadE_cubicOfInt
+    have e1 : (4 * (-1) : ℤ).natAbs = 4 := by decide
+    have e2 : (4 * (1 : ℤ)).natAbs = 4 := by decide
+    rw [e1, e2]
+  have hkap : leadE_kappaA (4 * -1) α =
+      jacobiSym (-1) (leadE_nm α).toNat * leadE_kappaA (4 * 1) α := by
+    unfold leadE_kappaA
+    by_cases h1 : leadE_nm α % 2 = 1
+    · have e : (4 : ℤ) * -1 = -1 * (4 * 1) := by norm_num
+      rw [if_pos h1, if_pos h1, e, jacobiSym.mul_left]
+    · rw [if_neg h1, if_neg h1, mul_zero]
+  unfold leadE_eps
+  rw [if_neg (by norm_num), if_neg (by norm_num), hcub, hkap]
+  push_cast
+  ring
+
+/-- The coefficients of `y² = x³ - 1` are the coefficients attached to `leadE_eps (-1)`. -/
+lemma leadF_c144_eq_coeff (m : ℕ) : leadF_c144 m = leadE_coeff (leadE_eps (-1)) m := by
+  have hb : ∀ q : ℕ, q.Prime → ¬ (q : ℤ) ^ 6 ∣ (-1 : ℤ) := by
+    intro q hq h
+    rw [dvd_neg] at h
+    exact leadE_not_dvd_one hq ((dvd_pow_self (q : ℤ) (by norm_num)).trans h)
+  have h := leadE_LFunction_mordell_explicit (-1) hb m
+  have e : ((-1 : ℤ) : ℚ) = -1 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- The coefficients of `y² = x³ - 1` are those of `y² = x³ + 1` twisted by `J(-1 | m)`. -/
+theorem leadF_c144_eq (m : ℕ) : leadF_c144 m = jacobiSym (-1) m * c36 m := by
+  have hc : leadE_coeff (leadE_eps (-1)) m = jacobiSym (-1) m * leadE_coeff (leadE_eps 1) m := by
+    unfold leadE_coeff leadE_Sum
+    have e : ∑ α ∈ leadE_Set m, leadE_psi (leadE_eps (-1)) α =
+        ((jacobiSym (-1) m : ℤ) : leadE_Eis) * ∑ α ∈ leadE_Set m, leadE_psi (leadE_eps 1) α := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun α hα ↦ ?_
+      have hn : leadE_nm α = m := (leadE_mem_set.mp hα).1
+      unfold leadE_psi
+      rw [leadF_eps_neg_one, hn, Int.toNat_natCast]
+      ring
+    rw [e]
+    simp only [QuadraticAlgebra.re_mul, QuadraticAlgebra.re_intCast, QuadraticAlgebra.im_intCast,
+      Int.cast_id]
+    ring
+  rw [leadF_c144_eq_coeff, hc, leadF_c36_eq_coeff']
+
+/-! ### The lattice form -/
+
+/-- The weight of `y² = x³ - 1`: `(-1) ^ w` for `Y ≡ 1 (mod 3)` and `Y + w` odd. -/
+def leadF_psi144 (Y w : ℤ) : ℤ :=
+  if Y % 3 = 1 ∧ (Y + w) % 2 = 1 then (if w % 2 = 0 then 1 else -1) else 0
+
+/-- The values of the form `Y² + 3 w²` modulo `4` at the pairs with `Y + w` odd. -/
+lemma leadF_form_mod_four {Y w : ℤ} (h2 : (Y + w) % 2 = 1) :
+    (Y ^ 2 + 3 * w ^ 2) % 4 = if w % 2 = 0 then 1 else 3 := by
+  rcases Int.emod_two_eq_zero_or_one w with hw | hw
+  · obtain ⟨a, rfl⟩ : ∃ a, Y = 2 * a + 1 := ⟨Y / 2, by omega⟩
+    obtain ⟨b, rfl⟩ : ∃ b, w = 2 * b := ⟨w / 2, by omega⟩
+    have e : (2 * a + 1) ^ 2 + 3 * (2 * b) ^ 2 = 1 + 4 * (a ^ 2 + a + 3 * b ^ 2) := by ring
+    rw [e, Int.add_mul_emod_self_left, if_pos hw]
+    norm_num
+  · obtain ⟨a, rfl⟩ : ∃ a, Y = 2 * a := ⟨Y / 2, by omega⟩
+    obtain ⟨b, rfl⟩ : ∃ b, w = 2 * b + 1 := ⟨w / 2, by omega⟩
+    have e : (2 * a) ^ 2 + 3 * (2 * b + 1) ^ 2 = 3 + 4 * (a ^ 2 + 3 * b ^ 2 + 3 * b) := by ring
+    rw [e, Int.add_mul_emod_self_left, if_neg (by omega)]
+    norm_num
+
+/-- **The coefficients of `y² = x³ - 1`**: `leadF_c144 m` is the sum of `(-1) ^ w * Y` over the
+integer solutions of `Y² + 3 w² = m` with `Y ≡ 1 (mod 3)` and `Y + w` odd. -/
+theorem leadF_c144_lat (m : ℕ) : leadF_c144 m = leadF_lat leadF_psi144 m := by
+  rw [leadF_c144_eq, leadF_c36_eq]
+  unfold leadF_lat
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun x hx ↦ ?_
+  rw [leadF_mem_Q] at hx
+  unfold leadF_psi0 leadF_psi144
+  by_cases h : x.1 % 3 = 1 ∧ (x.1 + x.2) % 2 = 1
+  · rw [if_pos h, if_pos h]
+    have h6 := leadF_form_mod_six h.1 h.2
+    have h4 := leadF_form_mod_four h.2
+    rw [hx] at h6 h4
+    rw [jacobiSym.at_neg_one (Nat.odd_iff.mpr (by omega))]
+    by_cases hw : x.2 % 2 = 0
+    · rw [if_pos hw] at h4
+      rw [if_pos hw, ZMod.χ₄_nat_one_mod_four (by omega)]
+      ring
+    · rw [if_neg hw] at h4
+      rw [if_neg hw, ZMod.χ₄_nat_three_mod_four (by omega)]
+      ring
+  · rw [if_neg h, if_neg h]
+    ring
+
+/-! ### The functional equation for duals on the same fibres -/
+
+/-- **The functional equation of the theta series from the transform of the weight**, for a
+weight of period `N` whose dual weight `D` (the transform at `(k, 3 j)`) has the lattice sums
+`ε * √3 N * a n` over the fibres `x² + 3 y² = n`: the theta series
+`g t = ∑ a m * exp (-(π / N) m t)` satisfies `g (1 / t) = ε t² g t`. -/
+theorem leadF_fe2_sign {N : ℕ} (hN : 0 < N) {ψ : ℤ → ℤ → ℤ} (hψ : OMATW.IsPeriodic2 N ψ)
+    (a : ℕ → ℝ) (ha : ∀ m : ℕ, ((leadF_lat ψ m : ℤ) : ℝ) = a m) (D : ℤ → ℤ → ℝ)
+    (hT : ∀ k l : ℤ, OMARN.leadN_T N ψ k l = if l % 3 = 0 then D k (l / 3) else 0)
+    (ε : ℝ) (hε : ε * ε = 1)
+    (hD : ∀ n : ℕ, ∑ x ∈ leadF_Q n, D x.1 x.2 * (x.1 : ℝ) = ε * (Real.sqrt 3 * N * a n))
+    {t : ℝ} (ht : 0 < t) :
+    (∑' m : ℕ, a m * Real.exp (-(Real.pi / N) * m / t)) =
+      ε * (t ^ 2 * ∑' m : ℕ, a m * Real.exp (-(Real.pi / N) * m * t)) := by
+  have hN' : (0 : ℝ) < N := by exact_mod_cast hN
+  have hN0 : (N : ℝ) ≠ 0 := hN'.ne'
+  have h3 : 0 < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
+  have hP : ∀ x : ℝ, 0 < x →
+      HasSum (fun m : ℕ ↦ a m * Real.exp (-Real.pi * m * x)) (leadF_G N ψ x) := by
+    intro x hx
+    refine (leadF_hasSum_theta hN hψ hx).congr_fun fun m ↦ ?_
+    rw [ha]
+  have hx2 : 0 < t / N := by positivity
+  have hx1 : 0 < 1 / (N * t) := by positivity
+  have hDual := leadF_dual hN ψ D hT hx2
+  have hP1 := (hP (1 / (N * t)) hx1).mul_left (ε * (Real.sqrt 3 * N))
+  have key := hDual.unique (hP1.congr_fun fun m ↦ ?_)
+  · have e1 : (∑' m : ℕ, a m * Real.exp (-(Real.pi / N) * m / t)) =
+        leadF_G N ψ (1 / (N * t)) := by
+      rw [← (hP _ hx1).tsum_eq]
+      refine tsum_congr fun m ↦ ?_
+      congr 2
+      field_simp
+    have e2 : (∑' m : ℕ, a m * Real.exp (-(Real.pi / N) * m * t)) =
+        leadF_G N ψ (t / N) := by
+      rw [← (hP _ hx2).tsum_eq]
+      refine tsum_congr fun m ↦ ?_
+      congr 2
+      field_simp
+    rw [e1, e2]
+    have key2 : Real.sqrt 3 * (N : ℝ) ^ 3 * (t / N) ^ 2 * leadF_G N ψ (t / N) =
+        Real.sqrt 3 * N * (t ^ 2 * leadF_G N ψ (t / N)) := by
+      field_simp
+    rw [key2] at key
+    have key3 : Real.sqrt 3 * N * (t ^ 2 * leadF_G N ψ (t / N)) =
+        Real.sqrt 3 * N * (ε * leadF_G N ψ (1 / (N * t))) := by
+      rw [key]
+      ring
+    have key4 := mul_left_cancel₀ (by positivity : (Real.sqrt 3 * (N : ℝ)) ≠ 0) key3
+    calc leadF_G N ψ (1 / (N * t)) = ε * ε * leadF_G N ψ (1 / (N * t)) := by rw [hε, one_mul]
+      _ = ε * (ε * leadF_G N ψ (1 / (N * t))) := by ring
+      _ = ε * (t ^ 2 * leadF_G N ψ (t / N)) := by rw [← key4]
+  · show (∑ x ∈ leadF_Q m, D x.1 x.2 * (x.1 : ℝ)) *
+        Real.exp (-Real.pi * (m : ℝ) * (1 / ((N : ℝ) ^ 2 * (t / N)))) =
+      ε * (Real.sqrt 3 * N) * (a m * Real.exp (-Real.pi * m * (1 / (N * t))))
+    rw [hD]
+    have e : -Real.pi * (m : ℝ) * (1 / ((N : ℝ) ^ 2 * (t / N))) =
+        -Real.pi * m * (1 / (N * t)) := by
+      field_simp
+    rw [e]
+    ring
+
+/-! ### The transform of the weight modulo `6` -/
+
+/-- The weight `(-1) ^ w` for `Y ≡ c (mod 3)`, `Y + w` odd. -/
+def leadF_psi0d (c Y w : ℤ) : ℤ :=
+  if Y % 3 = c ∧ (Y + w) % 2 = 1 then (if w % 2 = 0 then 1 else -1) else 0
+
+lemma leadF_psi0d_one : leadF_psi0d 1 = leadF_psi144 := rfl
+
+/-- The dual weight: `s6 k` for `k + j` odd. -/
+def leadF_psi6d (k j : ℤ) : ℤ := if (k + j) % 2 = 1 then leadF_s6 k else 0
+
+/-- The double sum modulo `6` against the weight `leadF_psi0d 1`. -/
+lemma leadF_sum_psi0d_one (f : ℤ → ℤ → ℤ) :
+    ∑ r ∈ Finset.Ico (0 : ℤ) ((6 : ℕ) : ℤ), ∑ s ∈ Finset.Ico (0 : ℤ) ((6 : ℕ) : ℤ),
+        leadF_psi0d 1 r s * f r s = f 1 0 + f 1 2 + f 1 4 - f 4 1 - f 4 3 - f 4 5 := by
+  rw [leadF_sum_Ico6]
+  simp only [leadF_sum_Ico6, leadF_psi0d]
+  norm_num
+  ring
+
+/-- The double sum modulo `6` against the weight `leadF_psi0d 2`. -/
+lemma leadF_sum_psi0d_two (f : ℤ → ℤ → ℤ) :
+    ∑ r ∈ Finset.Ico (0 : ℤ) ((6 : ℕ) : ℤ), ∑ s ∈ Finset.Ico (0 : ℤ) ((6 : ℕ) : ℤ),
+        leadF_psi0d 2 r s * f r s = -f 2 1 - f 2 3 - f 2 5 + f 5 0 + f 5 2 + f 5 4 := by
+  rw [leadF_sum_Ico6]
+  simp only [leadF_sum_Ico6, leadF_psi0d]
+  norm_num
+  ring
+
+lemma leadF_transd1 (k l : ℤ) :
+    leadF_s6 (1 * k) * leadF_c6 (0 * l) + leadF_s6 (1 * k) * leadF_c6 (2 * l) +
+      leadF_s6 (1 * k) * leadF_c6 (4 * l) - leadF_s6 (4 * k) * leadF_c6 (1 * l) -
+      leadF_s6 (4 * k) * leadF_c6 (3 * l) - leadF_s6 (4 * k) * leadF_c6 (5 * l) =
+    if l % 3 = 0 then 12 * leadF_psi6d k (l / 3) else 0 := by
+  have e : leadF_s6 (1 * k) * leadF_c6 (0 * l) + leadF_s6 (1 * k) * leadF_c6 (2 * l) +
+      leadF_s6 (1 * k) * leadF_c6 (4 * l) - leadF_s6 (4 * k) * leadF_c6 (1 * l) -
+      leadF_s6 (4 * k) * leadF_c6 (3 * l) - leadF_s6 (4 * k) * leadF_c6 (5 * l) =
+      leadF_s6 k * (leadF_c6 0 + leadF_c6 (2 * l) + leadF_c6 (4 * l)) -
+        leadF_s6 (4 * k) * (leadF_c6 l + leadF_c6 (3 * l) + leadF_c6 (5 * l)) := by
+    rw [one_mul, zero_mul, one_mul]
+    ring
+  rw [e, leadF_Ce, leadF_Co, leadF_s6_four]
+  unfold leadF_psi6d
+  split_ifs <;> omega
+
+lemma leadF_transd2 (k l : ℤ) :
+    -(leadF_s6 (2 * k) * leadF_c6 (1 * l)) - leadF_s6 (2 * k) * leadF_c6 (3 * l) -
+      leadF_s6 (2 * k) * leadF_c6 (5 * l) + leadF_s6 (5 * k) * leadF_c6 (0 * l) +
+      leadF_s6 (5 * k) * leadF_c6 (2 * l) + leadF_s6 (5 * k) * leadF_c6 (4 * l) =
+    -(if l % 3 = 0 then 12 * leadF_psi6d k (l / 3) else 0) := by
+  have e : -(leadF_s6 (2 * k) * leadF_c6 (1 * l)) - leadF_s6 (2 * k) * leadF_c6 (3 * l) -
+      leadF_s6 (2 * k) * leadF_c6 (5 * l) + leadF_s6 (5 * k) * leadF_c6 (0 * l) +
+      leadF_s6 (5 * k) * leadF_c6 (2 * l) + leadF_s6 (5 * k) * leadF_c6 (4 * l) =
+      -(leadF_s6 (2 * k) * (leadF_c6 l + leadF_c6 (3 * l) + leadF_c6 (5 * l))) +
+        leadF_s6 (5 * k) * (leadF_c6 0 + leadF_c6 (2 * l) + leadF_c6 (4 * l)) := by
+    rw [one_mul, zero_mul]
+    ring
+  rw [e, leadF_Ce, leadF_Co, leadF_s6_two, leadF_s6_five]
+  unfold leadF_psi6d
+  split_ifs <;> omega
+
+/-- The integer form of the transform of the weights `leadF_psi0d 1` and `leadF_psi0d 2`. -/
+lemma leadF_transform_int_d (c : ℤ) (hc : c = 1 ∨ c = 2) (k l : ℤ) :
+    ∑ r ∈ Finset.Ico (0 : ℤ) ((6 : ℕ) : ℤ), ∑ s ∈ Finset.Ico (0 : ℤ) ((6 : ℕ) : ℤ),
+        leadF_psi0d c r s * leadF_s6 (r * k) * leadF_c6 (s * l) =
+      (if c = 1 then 1 else -1) * (if l % 3 = 0 then 12 * leadF_psi6d k (l / 3) else 0) := by
+  have hassoc : ∀ c' : ℤ, (∑ r ∈ Finset.Ico (0 : ℤ) ((6 : ℕ) : ℤ),
+      ∑ s ∈ Finset.Ico (0 : ℤ) ((6 : ℕ) : ℤ),
+        leadF_psi0d c' r s * leadF_s6 (r * k) * leadF_c6 (s * l)) =
+      ∑ r ∈ Finset.Ico (0 : ℤ) ((6 : ℕ) : ℤ), ∑ s ∈ Finset.Ico (0 : ℤ) ((6 : ℕ) : ℤ),
+        leadF_psi0d c' r s * (leadF_s6 (r * k) * leadF_c6 (s * l)) :=
+    fun c' ↦ Finset.sum_congr rfl fun r _ ↦ Finset.sum_congr rfl fun s _ ↦ mul_assoc _ _ _
+  rcases hc with rfl | rfl
+  · rw [hassoc, leadF_sum_psi0d_one (fun r s ↦ leadF_s6 (r * k) * leadF_c6 (s * l)), if_pos rfl,
+      leadF_transd1 k l, one_mul]
+  · rw [hassoc, leadF_sum_psi0d_two (fun r s ↦ leadF_s6 (r * k) * leadF_c6 (s * l)),
+      if_neg (by norm_num), leadF_transd2 k l]
+    ring
+
+/-- **The transform of the weights** `leadF_psi0d 1` and `leadF_psi0d 2` modulo `6`. -/
+lemma leadF_T6_psi0d (c : ℤ) (hc : c = 1 ∨ c = 2) (k l : ℤ) :
+    OMARN.leadN_T 6 (leadF_psi0d c) k l =
+      if l % 3 = 0 then (if c = 1 then 1 else -1) * (3 * Real.sqrt 3) *
+        (leadF_psi6d k (l / 3) : ℝ) else 0 := by
+  rw [leadF_T6, leadF_transform_int_d c hc]
+  by_cases h : l % 3 = 0
+  · rw [if_pos h, if_pos h]
+    split_ifs
+    · push_cast
+      ring
+    · push_cast
+      ring
+  · rw [if_neg h, if_neg h]
+    push_cast
+    ring
+
+/-- The weight `leadF_psi0d c` has period `6`. -/
+lemma leadF_psi0d_per (c : ℤ) : OMATW.IsPeriodic2 6 (leadF_psi0d c) := by
+  intro a b
+  unfold leadF_psi0d
+  constructor
+  · have h1 : (a + ((6 : ℕ) : ℤ)) % 3 = a % 3 := by omega
+    have h2 : (a + ((6 : ℕ) : ℤ) + b) % 2 = (a + b) % 2 := by omega
+    rw [h1, h2]
+  · have h2 : (a + (b + ((6 : ℕ) : ℤ))) % 2 = (a + b) % 2 := by omega
+    have h3 : (b + ((6 : ℕ) : ℤ)) % 2 = b % 2 := by omega
+    rw [h2, h3]
+
+/-! ### The two associates -/
+
+/-- The sum of `s6 k * k` over the representations `k² + 3 j² = m` with `k + j` odd is
+`2 * leadF_c144 m`. -/
+theorem leadF_two_d (m : ℕ) : leadF_lat leadF_psi6d m = 2 * leadF_c144 m := by
+  rw [leadF_c144_lat]
+  unfold leadF_lat
+  have hG := leadF_sum_reindex (s := leadF_Q m) (t := leadF_Q m)
+    (fun y : ℤ × ℤ ↦ if y.1 % 3 = 2 ∧ (y.1 + y.2) % 2 = 1 then
+      (if y.2 % 2 = 0 then -y.1 else y.1) else 0)
+    (fun y ↦ (-y.1, y.2)) (fun y ↦ (-y.1, y.2))
+    (fun x hx _ ↦ by
+      rw [leadF_mem_Q] at hx ⊢
+      refine ⟨?_, ?_⟩
+      · simp only []
+        rw [← hx]
+        ring
+      · simp only [neg_neg])
+    (fun y hy _ ↦ by
+      rw [leadF_mem_Q] at hy ⊢
+      refine ⟨?_, ?_⟩
+      · simp only []
+        rw [← hy]
+        ring
+      · simp only [neg_neg])
+  have hpt : ∀ y : ℤ × ℤ, leadF_psi6d y.1 y.2 * y.1 = leadF_psi144 y.1 y.2 * y.1 +
+      (if y.1 % 3 = 2 ∧ (y.1 + y.2) % 2 = 1 then
+        (if y.2 % 2 = 0 then -y.1 else y.1) else 0) := by
+    intro y
+    unfold leadF_psi6d leadF_psi144 leadF_s6
+    split_ifs <;> omega
+  have hpt2 : ∀ x : ℤ × ℤ, (if (-x.1) % 3 = 2 ∧ (-x.1 + x.2) % 2 = 1 then
+      (if x.2 % 2 = 0 then - -x.1 else -x.1) else 0) = leadF_psi144 x.1 x.2 * x.1 := by
+    intro x
+    unfold leadF_psi144
+    split_ifs <;> omega
+  rw [Finset.sum_congr rfl (fun y _ ↦ hpt y), Finset.sum_add_distrib, hG]
+  simp only []
+  rw [Finset.sum_congr rfl (fun x _ ↦ hpt2 x)]
+  ring
+
+/-! ### The functional equation, and the order at `s = 1` -/
+
+/-- **The functional equation of the theta series of `y² = x³ - 1`** (conductor `144`). -/
+theorem leadF_theta144_functional_equation {t : ℝ} (ht : 0 < t) :
+    (∑' n : ℕ, (leadF_c144 n : ℝ) * Real.exp (-(Real.pi / 6) * n / t)) =
+      t ^ 2 * ∑' n : ℕ, (leadF_c144 n : ℝ) * Real.exp (-(Real.pi / 6) * n * t) := by
+  have h := leadF_fe2_sign (N := 6) (by norm_num) (leadF_psi0d_per 1)
+    (fun m : ℕ ↦ (leadF_c144 m : ℝ))
+    (fun m ↦ by rw [leadF_psi0d_one, ← leadF_c144_lat])
+    (fun k j ↦ 3 * Real.sqrt 3 * (leadF_psi6d k j : ℝ))
+    (fun k l ↦ by
+      rw [leadF_T6_psi0d 1 (Or.inl rfl), if_pos rfl, one_mul])
+    1 (by norm_num)
+    (fun n ↦ by
+      have h6 := leadF_two_d n
+      unfold leadF_lat at h6
+      have h7 := congrArg (Int.cast : ℤ → ℝ) h6
+      push_cast at h7
+      have e : ∑ x ∈ leadF_Q n, 3 * Real.sqrt 3 * (leadF_psi6d x.1 x.2 : ℝ) * (x.1 : ℝ) =
+          3 * Real.sqrt 3 * ∑ x ∈ leadF_Q n, (leadF_psi6d x.1 x.2 : ℝ) * (x.1 : ℝ) := by
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun x _ ↦ ?_
+        ring
+      rw [e, h7]
+      push_cast
+      ring) ht
+  have e6 : Real.pi / ((6 : ℕ) : ℝ) = Real.pi / 6 := by
+    push_cast
+    ring
+  rw [e6, one_mul] at h
+  exact h
+
+/-- The coefficients of `y² = x³ - 1` are bounded by those of `y² = x³ + 1`. -/
+lemma leadF_abs_c144_le (m : ℕ) : |leadF_c144 m| ≤ |c36 m| := by
+  rw [leadF_c144_eq, abs_mul]
+  calc |jacobiSym (-1) m| * |c36 m| ≤ 1 * |c36 m| :=
+        mul_le_mul_of_nonneg_right (OMARN.leadN_abs_jacobiSym_le _ m) (abs_nonneg _)
+    _ = |c36 m| := one_mul _
+
+lemma leadF_abs_c144_le' (m : ℕ) : |leadF_c144 m| ≤ 3 * m :=
+  (leadF_abs_c144_le m).trans (abs_c36_le m)
+
+lemma leadF_c144_eq_zero {m : ℕ} (hm : m % 6 ≠ 1) : leadF_c144 m = 0 := by
+  rw [leadF_c144_eq, c36_eq_zero hm, mul_zero]
+
+lemma leadF_c144_one : leadF_c144 1 = 1 := by
+  rw [leadF_c144_eq, jacobiSym.one_right, c36_one, one_mul]
+
+/-- The Dirichlet series of the coefficients of `y² = x³ - 1` converges absolutely on
+`Re s > 3/2`. -/
+theorem leadF_lseriesSummable_c144 {s : ℂ} (hs : 3 / 2 < s.re) :
+    LSeriesSummable (fun m : ℕ ↦ ((leadF_c144 m : ℤ) : ℂ)) s := by
+  have h := (leadE_exists_entire_coeff (leadE_good_eps (-1) (by norm_num))).1 s hs
+  have e : (fun m : ℕ ↦ ((leadF_c144 m : ℤ) : ℂ)) =
+      fun m : ℕ ↦ ((leadE_coeff (leadE_eps (-1)) m : ℤ) : ℂ) := by
+    funext m
+    rw [leadF_c144_eq_coeff]
+  rw [e]
+  exact h
+
+/-- Lower bounds at `7, 13, 19, 25, 31` for a sequence bounded by the coefficients `c36`. -/
+lemma leadF_lower_of_abs_le {c : ℕ → ℤ} (h : ∀ m : ℕ, |c m| ≤ |c36 m|) :
+    (-4 : ℝ) ≤ ((c 7 : ℤ) : ℝ) ∧ (-2 : ℝ) ≤ ((c 13 : ℤ) : ℝ) ∧ (-8 : ℝ) ≤ ((c 19 : ℤ) : ℝ) ∧
+      (-5 : ℝ) ≤ ((c 25 : ℤ) : ℝ) ∧ (-4 : ℝ) ≤ ((c 31 : ℤ) : ℝ) := by
+  have c7 : c36 7 = -4 := by rw [leadF_c36_table (by norm_num)]; decide
+  have c13 : c36 13 = 2 := by rw [leadF_c36_table (by norm_num)]; decide
+  have c19 : c36 19 = 8 := by rw [leadF_c36_table (by norm_num)]; decide
+  have c25 : c36 25 = -5 := by rw [leadF_c36_table (by norm_num)]; decide
+  have c31 : c36 31 = -4 := by rw [leadF_c36_table (by norm_num)]; decide
+  have h7 := h 7
+  have h13 := h 13
+  have h19 := h 19
+  have h25 := h 25
+  have h31 := h 31
+  rw [c7] at h7
+  rw [c13] at h13
+  rw [c19] at h19
+  rw [c25] at h25
+  rw [c31] at h31
+  have k7 : (-4 : ℤ) ≤ c 7 := by
+    have := neg_abs_le (c 7)
+    norm_num at h7
+    linarith
+  have k13 : (-2 : ℤ) ≤ c 13 := by
+    have := neg_abs_le (c 13)
+    norm_num at h13
+    linarith
+  have k19 : (-8 : ℤ) ≤ c 19 := by
+    have := neg_abs_le (c 19)
+    norm_num at h19
+    linarith
+  have k25 : (-5 : ℤ) ≤ c 25 := by
+    have := neg_abs_le (c 25)
+    norm_num at h25
+    linarith
+  have k31 : (-4 : ℤ) ≤ c 31 := by
+    have := neg_abs_le (c 31)
+    norm_num at h31
+    linarith
+  exact ⟨by exact_mod_cast k7, by exact_mod_cast k13, by exact_mod_cast k19,
+    by exact_mod_cast k25, by exact_mod_cast k31⟩
+
+/-- The numerical criterion for `y² = x³ - 1`. -/
+theorem leadF_tsum_c144_pos :
+    0 < ∑' n : ℕ, (leadF_c144 n : ℝ) * Real.exp (-(Real.pi / 6) * n) / n := by
+  have hκ : 0 < Real.pi / 6 := by positivity
+  obtain ⟨l7, l13, l19, l25, l31⟩ := leadF_lower_of_abs_le leadF_abs_c144_le
+  have hpi3 := Real.pi_gt_three
+  have hpi4 := Real.pi_lt_d2
+  refine leadF_tsum_div_pos hκ (OMACM8.real_bound leadF_abs_c144_le')
+    (fun n hn ↦ by rw [leadF_c144_eq_zero hn, Int.cast_zero])
+    (by rw [leadF_c144_one]; norm_num) l7 l13 l19 l25 l31 ?_
+  exact leadF_num (κ₀ := 1 / 2) (κ₁ := 53 / 100) (b := 67 / 100) (by norm_num) (by linarith)
+    (by linarith) (by norm_num) (by norm_num) (by norm_num)
+
+/-- **The L-function of `y² = x³ - 1`** has an entire continuation that does not vanish at
+`s = 1`. -/
+theorem leadF_order_zero_E144 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, -1⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  obtain ⟨L, hLd, hLe, hL1⟩ := OMACM8.exists_entire_of_theta_fe_even
+    (fun n : ℕ ↦ ((leadF_c144 n : ℤ) : ℝ)) (Real.pi / 6) (by positivity)
+    (OMACM8.real_bound leadF_abs_c144_le')
+    (fun t ht ↦ leadF_theta144_functional_equation ht) leadF_tsum_c144_pos
+    (OMACM8.real_summable fun s hs ↦ leadF_lseriesSummable_c144 hs)
+  refine ⟨L, hLd, ⟨fun x ↦ (hLd.analyticAt x).meromorphicAt, fun s hs ↦ ?_⟩, hL1, ?_⟩
+  · rw [hLe s hs]
+    rfl
+  · rw [(hLd.analyticAt 1).meromorphicOrderAt_eq,
+      (hLd.analyticAt 1).analyticOrderAt_eq_zero.mpr hL1]
+    rfl
+
+/-- **Weak BSD for `y² = x³ - 1`, given that its rank is `0`.** -/
+theorem leadF_weakBSD_E144_of_rank
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -1⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (⟨0, 0, 0, 0, -1⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_zero _ leadF_order_zero_E144 hrank
+
+/-- **The functional equation of the completed L-function of `y² = x³ - 1`** (conductor `144`):
+`Λ(s) = Γ(s) (π / 6) ^ (-s) L(s)` is entire and `Λ (2 - s) = Λ s`. -/
+theorem leadF_root_number_E144 :
+    ∃ (Λ L : ℂ → ℂ) (k : ℕ), Differentiable ℂ Λ ∧ Differentiable ℂ L ∧
+      (∀ s : ℂ, Λ (2 - s) = Λ s) ∧
+      HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, -1⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      (∀ s : ℂ, 3 / 2 < s.re →
+        Λ s = Complex.Gamma s * ((Real.pi / 6 : ℝ) : ℂ) ^ (-s) * L s) ∧
+      meromorphicOrderAt L 1 = k ∧ Even k := by
+  obtain ⟨Λ, L, k, hΛd, hLd, hfe, hmc, hΛe, hk, hkε⟩ := leadF_root_number_of_fe
+    (⟨0, 0, 0, 0, -1⟩ : WeierstrassCurve.Affine ℚ) leadF_c144 (fun _ ↦ rfl) leadF_abs_c144_le'
+    leadF_c144_one (Real.pi / 6) (by positivity) 1 (Or.inl rfl)
+    (fun t ht ↦ by rw [one_mul]; exact leadF_theta144_functional_equation ht)
+    (fun s hs ↦ leadF_lseriesSummable_c144 hs)
+  refine ⟨Λ, L, k, hΛd, hLd, fun s ↦ ?_, hmc, hΛe, hk, ?_⟩
+  · rw [hfe s]
+    push_cast
+    ring
+  · rw [← Nat.not_odd_iff_even, hkε]
+    norm_num
+
+end LeadFS
+
+/-! ## Module LeadFT -/
+
+section LeadFT
+
+/-!
+Module LeadFT (extras, conductor `144 p²`): the twists of `y² = x³ - 1` by a prime `p ≥ 5`.
+
+The sequence `J(m | p) * leadF_c144 m` is the lattice sum of the weight
+`leadF_psiTwd p = leadF_psi144 * J(Y² + 3 w² | p)` of period `6 p`. Its theta series satisfies
+`g (1 / t) = ε t² g t` with `κ = π / (6 p)` and `ε = J(3 | p) * J(p | 3)`
+(`leadF_theta144_twist_fe`), that is `ε = 1` for `p ≡ 1 (mod 4)` and `ε = -1` for
+`p ≡ 3 (mod 4)`. By quadratic reciprocity this sequence is
+* `J(-p | m) * c36 m`, the coefficients of `y² = x³ - p³`, for `p ≡ 1 (mod 4)`
+  (`leadF_theta144_twist_functional_equation`, `leadF_root_number_twist144`,
+  `leadF_twist144_order_zero`);
+* `J(p | m) * c36 m`, the coefficients of `y² = x³ + p³`, for `p ≡ 3 (mod 4)`
+  (`leadF_theta144_twist_neg_functional_equation`, `leadF_L_one_eq_zero_pos`,
+  `leadF_root_number_twist144_neg`, `leadF_twist144_order_one`).
+So the root number of `y² = x³ + p³` and of `y² = x³ - p³` is `+1` for `p ≡ 1 (mod 4)` and `-1`
+for `p ≡ 3 (mod 4)`.
+-/
+
+
+open OMARN
+
+/-- The twisted weight of the conductor `144` family: `leadF_psi144` times the Jacobi symbol of
+the form modulo `p`. -/
+noncomputable def leadF_psiTwd (p : ℕ) (a b : ℤ) : ℤ :=
+  leadF_psi144 a b * jacobiSym (a ^ 2 + 3 * b ^ 2) p
+
+lemma leadF_psi144_add (a b q : ℤ) :
+    leadF_psi144 (a + 6 * q) b = leadF_psi144 a b ∧
+      leadF_psi144 a (b + 6 * q) = leadF_psi144 a b := by
+  unfold leadF_psi144
+  constructor
+  · have h1 : (a + 6 * q) % 3 = a % 3 := by omega
+    have h2 : (a + 6 * q + b) % 2 = (a + b) % 2 := by omega
+    rw [h1, h2]
+  · have h2 : (a + (b + 6 * q)) % 2 = (a + b) % 2 := by omega
+    have h3 : (b + 6 * q) % 2 = b % 2 := by omega
+    rw [h2, h3]
+
+/-- The twisted weight has period `6 p`. -/
+lemma leadF_psiTwd_per (p : ℕ) : OMATW.IsPeriodic2 (6 * p) (leadF_psiTwd p) := by
+  intro a b
+  have hM : ((6 * p : ℕ) : ℤ) = 6 * (p : ℤ) := by push_cast; ring
+  rw [hM]
+  unfold leadF_psiTwd
+  constructor
+  · rw [(leadF_psi144_add a b p).1]
+    congr 1
+    apply jacobiSym.mod_left'
+    have e : (a + 6 * (p : ℤ)) ^ 2 + 3 * b ^ 2 = (a ^ 2 + 3 * b ^ 2) + p * (12 * a + 36 * p) := by
+      ring
+    rw [e, Int.add_mul_emod_self_left]
+  · rw [(leadF_psi144_add a b p).2]
+    congr 1
+    apply jacobiSym.mod_left'
+    have e : a ^ 2 + 3 * (b + 6 * (p : ℤ)) ^ 2 = (a ^ 2 + 3 * b ^ 2) + p * (36 * b + 108 * p) := by
+      ring
+    rw [e, Int.add_mul_emod_self_left]
+
+/-- The lattice sums of the twisted weight. -/
+lemma leadF_lat_psiTwd (p m : ℕ) :
+    leadF_lat (leadF_psiTwd p) m = jacobiSym (m : ℤ) p * leadF_c144 m := by
+  rw [leadF_c144_lat]
+  unfold leadF_lat leadF_psiTwd
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun x hx ↦ ?_
+  rw [leadF_mem_Q] at hx
+  rw [hx]
+  ring
+
+lemma leadF_psi144_eq (Y w : ℤ) :
+    leadF_psi144 Y w = leadF_psi0 Y w * (if w % 2 = 0 then 1 else -1) := by
+  unfold leadF_psi144 leadF_psi0
+  by_cases h : Y % 3 = 1 ∧ (Y + w) % 2 = 1
+  · rw [if_pos h, if_pos h, one_mul]
+  · rw [if_neg h, if_neg h, zero_mul]
+
+lemma leadF_psi0d_eq (c Y w : ℤ) :
+    leadF_psi0d c Y w = leadF_psi0c c Y w * (if w % 2 = 0 then 1 else -1) := by
+  unfold leadF_psi0d leadF_psi0c
+  by_cases h : Y % 3 = c ∧ (Y + w) % 2 = 1
+  · rw [if_pos h, if_pos h, one_mul]
+  · rw [if_neg h, if_neg h, zero_mul]
+
+/-- The weight `leadF_psi144` at the multiples of an odd `p` prime to `3`. -/
+lemma leadF_psi144_scale {p : ℕ} (h2 : p % 2 = 1) (h3 : p % 3 = 1 ∨ p % 3 = 2) :
+    (fun a b : ℤ ↦ leadF_psi144 (p * a) (p * b)) = leadF_psi0d ((p : ℤ) % 3) := by
+  funext a b
+  have h0 : leadF_psi0 (p * a) (p * b) = leadF_psi0c ((p : ℤ) % 3) a b :=
+    congrFun (congrFun (leadF_psi0_scale h2 h3) a) b
+  have hpar : ((p : ℤ) * b) % 2 = b % 2 := by
+    obtain ⟨q, hq⟩ : ∃ q : ℤ, (p : ℤ) = 2 * q + 1 := ⟨(p : ℤ) / 2, by omega⟩
+    have e : (p : ℤ) * b = 2 * (q * b) + b := by
+      rw [hq]
+      ring
+    rw [e]
+    omega
+  show leadF_psi144 (p * a) (p * b) = leadF_psi0d ((p : ℤ) % 3) a b
+  rw [leadF_psi144_eq, leadF_psi0d_eq, h0, hpar]
+
+/-- The dual weight of the twisted weight. -/
+noncomputable def leadF_DTwd (p : ℕ) (k j : ℤ) : ℝ :=
+  p * (jacobiSym (3 * k ^ 2 + (3 * j) ^ 2) p : ℝ) *
+    ((if (p : ℤ) % 3 = 1 then 1 else -1) * (3 * Real.sqrt 3) * (leadF_psi6d k j : ℝ))
+
+/-- **The transform of the twisted weight** modulo `6 p`. -/
+lemma leadF_T_psiTwd {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (k l : ℤ) :
+    leadN_T (6 * p) (leadF_psiTwd p) k l = if l % 3 = 0 then leadF_DTwd p k (l / 3) else 0 := by
+  obtain ⟨h2, h3⟩ := leadF_prime_mod hp h5
+  have e : leadF_psiTwd p = fun a b ↦ leadF_psi144 a b * jacobiSym (a ^ 2 + 3 * b ^ 2) p := rfl
+  have hc : (p : ℤ) % 3 = 1 ∨ (p : ℤ) % 3 = 2 := by omega
+  rw [e, leadF_T_twist hp h5 leadF_psi144 leadF_psi144_add, leadF_psi144_scale h2 h3,
+    leadF_T6_psi0d _ hc]
+  by_cases hl : l % 3 = 0
+  · rw [if_pos hl, if_pos hl]
+    unfold leadF_DTwd
+    have e3 : 3 * (l / 3) = l := by omega
+    rw [e3]
+  · rw [if_neg hl, if_neg hl, mul_zero]
+
+/-- The lattice sums of the dual weight. -/
+lemma leadF_sum_DTwd (p : ℕ) (n : ℕ) :
+    ∑ x ∈ leadF_Q n, leadF_DTwd p x.1 x.2 * (x.1 : ℝ) =
+      p * (jacobiSym (3 * (n : ℤ)) p : ℝ) * ((if (p : ℤ) % 3 = 1 then 1 else -1) *
+        (3 * Real.sqrt 3)) * ((leadF_lat leadF_psi6d n : ℤ) : ℝ) := by
+  unfold leadF_lat
+  rw [Int.cast_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun x hx ↦ ?_
+  rw [leadF_mem_Q] at hx
+  have e : 3 * x.1 ^ 2 + (3 * x.2) ^ 2 = 3 * (n : ℤ) := by
+    rw [← hx]
+    ring
+  unfold leadF_DTwd
+  rw [e]
+  push_cast
+  ring
+
+/-- **The functional equation of the theta series of `J(m | p) * leadF_c144 m`**, with the sign
+`ε = J(3 | p) * J(p | 3)`. -/
+theorem leadF_theta144_twist_fe {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (ε : ℝ)
+    (hsign : (jacobiSym 3 p : ℝ) * (if (p : ℤ) % 3 = 1 then (1 : ℝ) else -1) = ε)
+    (hε : ε * ε = 1) {t : ℝ} (ht : 0 < t) :
+    (∑' m : ℕ, ((jacobiSym (m : ℤ) p * leadF_c144 m : ℤ) : ℝ) *
+        Real.exp (-(Real.pi / (6 * p)) * m / t)) =
+      ε * (t ^ 2 * ∑' m : ℕ, ((jacobiSym (m : ℤ) p * leadF_c144 m : ℤ) : ℝ) *
+        Real.exp (-(Real.pi / (6 * p)) * m * t)) := by
+  have hp0 : (0 : ℝ) < p := by exact_mod_cast hp.pos
+  have h := leadF_fe2_sign (N := 6 * p) (by have := hp.pos; omega) (leadF_psiTwd_per p)
+    (fun m : ℕ ↦ ((jacobiSym (m : ℤ) p * leadF_c144 m : ℤ) : ℝ))
+    (fun m ↦ by rw [leadF_lat_psiTwd])
+    (leadF_DTwd p) (leadF_T_psiTwd hp h5) ε hε
+    (fun n ↦ by
+      rw [leadF_sum_DTwd, leadF_two_d, jacobiSym.mul_left, ← hsign]
+      push_cast
+      ring) ht
+  have e6 : Real.pi / ((6 * p : ℕ) : ℝ) = Real.pi / (6 * p) := by
+    push_cast
+    ring
+  rw [e6] at h
+  exact h
+
+/-! ### The two families -/
+
+/-- For `p ≡ 1 (mod 4)` the sequence is `J(-p | m) * c36 m`. -/
+lemma leadF_twist144_coeff {p : ℕ} (h4 : p % 4 = 1) (m : ℕ) :
+    jacobiSym (m : ℤ) p * leadF_c144 m = jacobiSym (-(p : ℤ)) m * c36 m := by
+  rw [leadF_c144_eq]
+  by_cases hm : m % 6 = 1
+  · rw [leadF_jacobi_recip h4 (by omega), neg_eq_neg_one_mul (p : ℤ), jacobiSym.mul_left]
+    ring
+  · rw [c36_eq_zero hm, mul_zero, mul_zero, mul_zero]
+
+/-- For `p ≡ 3 (mod 4)` the sequence is `J(p | m) * c36 m`. -/
+lemma leadF_twist144_coeff_neg {p : ℕ} (h4 : p % 4 = 3) (m : ℕ) :
+    jacobiSym (m : ℤ) p * leadF_c144 m = jacobiSym p m * c36 m := by
+  rw [leadF_c144_eq]
+  by_cases hm : m % 6 = 1
+  · have hodd : Odd m := Nat.odd_iff.mpr (by omega)
+    have hsq : jacobiSym (-1) m * jacobiSym (-1) m = 1 := by
+      rw [jacobiSym.at_neg_one hodd]
+      have h : m % 4 = 1 ∨ m % 4 = 3 := by omega
+      rcases h with h | h
+      · rw [ZMod.χ₄_nat_one_mod_four h]
+        norm_num
+      · rw [ZMod.χ₄_nat_three_mod_four h]
+        norm_num
+    rw [leadF_jacobi_recip_neg h4 (by omega), neg_eq_neg_one_mul (p : ℤ), jacobiSym.mul_left]
+    linear_combination (jacobiSym (p : ℤ) m * c36 m) * hsq
+  · rw [c36_eq_zero hm, mul_zero, mul_zero, mul_zero]
+
+/-- **The functional equation of the theta series of `y² = x³ - p³`** for a prime
+`p ≡ 1 (mod 4)`, `p ≥ 5` (conductor `144 p²`): the sign is `+1`. -/
+theorem leadF_theta144_twist_functional_equation {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
+    (h4 : p % 4 = 1) {t : ℝ} (ht : 0 < t) :
+    (∑' m : ℕ, ((jacobiSym (-(p : ℤ)) m * c36 m : ℤ) : ℝ) *
+        Real.exp (-(Real.pi / (6 * p)) * m / t)) =
+      t ^ 2 * ∑' m : ℕ, ((jacobiSym (-(p : ℤ)) m * c36 m : ℤ) : ℝ) *
+        Real.exp (-(Real.pi / (6 * p)) * m * t) := by
+  have hsign : (jacobiSym 3 p : ℝ) * (if (p : ℤ) % 3 = 1 then (1 : ℝ) else -1) = 1 := by
+    rw [leadF_jacobi_three hp h5 h4]
+    split_ifs <;> norm_num
+  have h := leadF_theta144_twist_fe hp h5 1 hsign (by norm_num) ht
+  have e' : ∀ m : ℕ, jacobiSym (m : ℤ) p * leadF_c144 m = jacobiSym (-(p : ℤ)) m * c36 m :=
+    leadF_twist144_coeff h4
+  simp only [e'] at h
+  rw [one_mul] at h
+  exact h
+
+/-- **The functional equation of the theta series of `y² = x³ + p³`** for a prime
+`p ≡ 3 (mod 4)`, `p ≥ 5` (conductor `144 p²`): the sign is `-1`. -/
+theorem leadF_theta144_twist_neg_functional_equation {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
+    (h4 : p % 4 = 3) {t : ℝ} (ht : 0 < t) :
+    (∑' m : ℕ, ((jacobiSym p m * c36 m : ℤ) : ℝ) * Real.exp (-(Real.pi / (6 * p)) * m / t)) =
+      -(t ^ 2 * ∑' m : ℕ, ((jacobiSym p m * c36 m : ℤ) : ℝ) *
+        Real.exp (-(Real.pi / (6 * p)) * m * t)) := by
+  have hsign : (jacobiSym 3 p : ℝ) * (if (p : ℤ) % 3 = 1 then (1 : ℝ) else -1) = -1 := by
+    rw [leadF_jacobi_three_neg hp h5 h4]
+    split_ifs <;> norm_num
+  have h := leadF_theta144_twist_fe hp h5 (-1) hsign (by norm_num) ht
+  have e' : ∀ m : ℕ, jacobiSym (m : ℤ) p * leadF_c144 m = jacobiSym p m * c36 m :=
+    leadF_twist144_coeff_neg h4
+  simp only [e'] at h
+  rw [neg_one_mul] at h
+  exact h
+
+/-- **The L-function of `y² = x³ + p³` vanishes at `s = 1`** for every prime `p ≡ 3 (mod 4)`,
+`p ≥ 5`: it has an entire continuation `L` with `L 1 = 0`. -/
+theorem leadF_L_one_eq_zero_pos {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (h4 : p % 4 = 3) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, (((p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧ L 1 = 0 := by
+  have hp0 : (0 : ℝ) < p := by exact_mod_cast hp.pos
+  obtain ⟨L, hLd, hLe, hL1⟩ := leadN_exists_entire_of_theta_fe_odd
+    (fun m : ℕ ↦ ((jacobiSym p m * c36 m : ℤ) : ℝ)) (Real.pi / (6 * p)) (by positivity)
+    (leadF_twist_bound p)
+    (fun t ht ↦ leadF_theta144_twist_neg_functional_equation hp h5 h4 ht)
+    (fun s hs ↦ by
+      have e : (fun m : ℕ ↦ ((((jacobiSym p m * c36 m : ℤ)) : ℝ) : ℂ)) =
+          fun m : ℕ ↦ ((jacobiSym p m * c36 m : ℤ) : ℂ) := by
+        funext m
+        push_cast
+        rfl
+      rw [e]
+      exact leadF_lseriesSummable_twist hp h5 hs)
+  refine ⟨L, hLd, ⟨fun x ↦ (hLd.analyticAt x).meromorphicAt, fun s hs ↦ ?_⟩, hL1⟩
+  rw [hLe s hs]
+  show LSeries (fun m : ℕ ↦ ((((jacobiSym p m * c36 m : ℤ)) : ℝ) : ℂ)) s =
+    LSeries ((↑) ∘ (⟨0, 0, 0, 0, (((p : ℤ) ^ 3 : ℤ) : ℚ)⟩ :
+      WeierstrassCurve.Affine ℚ).LFunction) s
+  congr 1
+  funext m
+  show ((((jacobiSym p m * c36 m : ℤ)) : ℝ) : ℂ) =
+    (((⟨0, 0, 0, 0, (((p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ).LFunction m : ℤ) : ℂ)
+  rw [LFunction_cube_twist hp h5 m]
+  push_cast
+  rfl
+
+/-- **The root number of `y² = x³ - p³`** for a prime `p ≡ 1 (mod 4)`, `p ≥ 5` (conductor
+`144 p²`): `Λ(s) = Γ(s) (π / (6 p)) ^ (-s) L(s)` is entire, `Λ (2 - s) = Λ s`, and the order of
+vanishing of `L` at `s = 1` is even. -/
+theorem leadF_root_number_twist144 {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (h4 : p % 4 = 1) :
+    ∃ (Λ L : ℂ → ℂ) (k : ℕ), Differentiable ℂ Λ ∧ Differentiable ℂ L ∧
+      (∀ s : ℂ, Λ (2 - s) = Λ s) ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, ((-(p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      (∀ s : ℂ, 3 / 2 < s.re →
+        Λ s = Complex.Gamma s * ((Real.pi / (6 * p) : ℝ) : ℂ) ^ (-s) * L s) ∧
+      meromorphicOrderAt L 1 = k ∧ Even k := by
+  have hp0 : (0 : ℝ) < p := by exact_mod_cast hp.pos
+  have hb : ∀ m : ℕ, |jacobiSym (-(p : ℤ)) m * c36 m| ≤ 3 * m := by
+    intro m
+    rw [abs_mul]
+    calc |jacobiSym (-(p : ℤ)) m| * |c36 m| ≤ 1 * |c36 m| :=
+          mul_le_mul_of_nonneg_right (leadN_abs_jacobiSym_le _ m) (abs_nonneg _)
+      _ = |c36 m| := one_mul _
+      _ ≤ 3 * m := abs_c36_le m
+  obtain ⟨Λ, L, k, hΛd, hLd, hfe, hmc, hΛe, hk, hkε⟩ := leadF_root_number_of_fe
+    (⟨0, 0, 0, 0, ((-(p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ)
+    (fun m : ℕ ↦ jacobiSym (-(p : ℤ)) m * c36 m)
+    (fun m ↦ leadF_LFunction_cube_twist_neg hp h5 m)
+    hb (by rw [jacobiSym.one_right, c36_one, one_mul])
+    (Real.pi / (6 * p)) (by positivity) 1 (Or.inl rfl)
+    (fun t ht ↦ by
+      rw [one_mul]
+      exact leadF_theta144_twist_functional_equation hp h5 h4 ht)
+    (fun s hs ↦ leadF_lseriesSummable_twist_neg hp h5 hs)
+  refine ⟨Λ, L, k, hΛd, hLd, fun s ↦ ?_, hmc, hΛe, hk, ?_⟩
+  · rw [hfe s]
+    push_cast
+    ring
+  · rw [← Nat.not_odd_iff_even, hkε]
+    norm_num
+
+/-- **The root number of `y² = x³ + p³`** for a prime `p ≡ 3 (mod 4)`, `p ≥ 5` (conductor
+`144 p²`): `Λ(s) = Γ(s) (π / (6 p)) ^ (-s) L(s)` is entire, `Λ (2 - s) = -Λ s`, and the order of
+vanishing of `L` at `s = 1` is odd. -/
+theorem leadF_root_number_twist144_neg {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (h4 : p % 4 = 3) :
+    ∃ (Λ L : ℂ → ℂ) (k : ℕ), Differentiable ℂ Λ ∧ Differentiable ℂ L ∧
+      (∀ s : ℂ, Λ (2 - s) = -Λ s) ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, (((p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      (∀ s : ℂ, 3 / 2 < s.re →
+        Λ s = Complex.Gamma s * ((Real.pi / (6 * p) : ℝ) : ℂ) ^ (-s) * L s) ∧
+      meromorphicOrderAt L 1 = k ∧ Odd k := by
+  have hp0 : (0 : ℝ) < p := by exact_mod_cast hp.pos
+  obtain ⟨Λ, L, k, hΛd, hLd, hfe, hmc, hΛe, hk, hkε⟩ := leadF_root_number_of_fe
+    (⟨0, 0, 0, 0, (((p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ)
+    (fun m : ℕ ↦ jacobiSym p m * c36 m) (fun m ↦ LFunction_cube_twist hp h5 m)
+    (fun m ↦ (leadF_abs_twist_le p m).trans (abs_c36_le m))
+    (by rw [jacobiSym.one_right, c36_one, one_mul])
+    (Real.pi / (6 * p)) (by positivity) (-1) (Or.inr rfl)
+    (fun t ht ↦ by
+      rw [neg_one_mul]
+      exact leadF_theta144_twist_neg_functional_equation hp h5 h4 ht)
+    (fun s hs ↦ leadF_lseriesSummable_twist hp h5 hs)
+  refine ⟨Λ, L, k, hΛd, hLd, fun s ↦ ?_, hmc, hΛe, hk, hkε.mpr rfl⟩
+  rw [hfe s]
+  push_cast
+  ring
+
+/-! ### The criteria for the order at `s = 1` -/
+
+/-- **Non-vanishing at `s = 1` for `y² = x³ - p³`**, `p ≡ 1 (mod 4)` prime, `p ≥ 5`, from the
+positivity of the explicit sum. -/
+theorem leadF_twist144_order_zero {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (h4 : p % 4 = 1)
+    (hpos : 0 < ∑' m : ℕ, ((jacobiSym (-(p : ℤ)) m * c36 m : ℤ) : ℝ) *
+      Real.exp (-(Real.pi / (6 * p)) * m) / m) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, ((-(p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have hp0 : (0 : ℝ) < p := by exact_mod_cast hp.pos
+  obtain ⟨L, hLd, hLe, hL1⟩ := OMACM8.exists_entire_of_theta_fe_even
+    (fun m : ℕ ↦ ((jacobiSym (-(p : ℤ)) m * c36 m : ℤ) : ℝ)) (Real.pi / (6 * p)) (by positivity)
+    (leadF_twist_neg_bound p)
+    (fun t ht ↦ leadF_theta144_twist_functional_equation hp h5 h4 ht) hpos
+    (fun s hs ↦ by
+      have e : (fun m : ℕ ↦ ((((jacobiSym (-(p : ℤ)) m * c36 m : ℤ)) : ℝ) : ℂ)) =
+          fun m : ℕ ↦ ((jacobiSym (-(p : ℤ)) m * c36 m : ℤ) : ℂ) := by
+        funext m
+        push_cast
+        rfl
+      rw [e]
+      exact leadF_lseriesSummable_twist_neg hp h5 hs)
+  refine ⟨L, hLd, ⟨fun x ↦ (hLd.analyticAt x).meromorphicAt, fun s hs ↦ ?_⟩, hL1, ?_⟩
+  · rw [hLe s hs]
+    show LSeries (fun m : ℕ ↦ ((((jacobiSym (-(p : ℤ)) m * c36 m : ℤ)) : ℝ) : ℂ)) s =
+      LSeries ((↑) ∘ (⟨0, 0, 0, 0, ((-(p : ℤ) ^ 3 : ℤ) : ℚ)⟩ :
+        WeierstrassCurve.Affine ℚ).LFunction) s
+    congr 1
+    funext m
+    show ((((jacobiSym (-(p : ℤ)) m * c36 m : ℤ)) : ℝ) : ℂ) =
+      (((⟨0, 0, 0, 0, ((-(p : ℤ) ^ 3 : ℤ) : ℚ)⟩ :
+        WeierstrassCurve.Affine ℚ).LFunction m : ℤ) : ℂ)
+    rw [leadF_LFunction_cube_twist_neg hp h5 m]
+    push_cast
+    rfl
+  · rw [(hLd.analyticAt 1).meromorphicOrderAt_eq,
+      (hLd.analyticAt 1).analyticOrderAt_eq_zero.mpr hL1]
+    rfl
+
+/-- **A simple zero at `s = 1` for `y² = x³ + p³`**, `p ≡ 3 (mod 4)` prime, `p ≥ 5`, from the
+positivity of the explicit series. -/
+theorem leadF_twist144_order_one {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (h4 : p % 4 = 3)
+    (hpos : 0 < ∑' m : ℕ, ((jacobiSym p m * c36 m : ℤ) : ℝ) *
+      leadN_I (Real.pi / (6 * p) * m)) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, (((p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      meromorphicOrderAt L 1 = 1 := by
+  have hp0 : (0 : ℝ) < p := by exact_mod_cast hp.pos
+  obtain ⟨L, hLd, hLe, hL1⟩ := leadN_order_one
+    (fun m : ℕ ↦ ((jacobiSym p m * c36 m : ℤ) : ℝ)) (Real.pi / (6 * p)) (by positivity)
+    (leadF_twist_bound p)
+    (fun t ht ↦ leadF_theta144_twist_neg_functional_equation hp h5 h4 ht) hpos
+    (fun s hs ↦ by
+      have e : (fun m : ℕ ↦ ((((jacobiSym p m * c36 m : ℤ)) : ℝ) : ℂ)) =
+          fun m : ℕ ↦ ((jacobiSym p m * c36 m : ℤ) : ℂ) := by
+        funext m
+        push_cast
+        rfl
+      rw [e]
+      exact leadF_lseriesSummable_twist hp h5 hs)
+  refine ⟨L, hLd, ⟨fun x ↦ (hLd.analyticAt x).meromorphicAt, fun s hs ↦ ?_⟩, hL1⟩
+  rw [hLe s hs]
+  show LSeries (fun m : ℕ ↦ ((((jacobiSym p m * c36 m : ℤ)) : ℝ) : ℂ)) s =
+    LSeries ((↑) ∘ (⟨0, 0, 0, 0, (((p : ℤ) ^ 3 : ℤ) : ℚ)⟩ :
+      WeierstrassCurve.Affine ℚ).LFunction) s
+  congr 1
+  funext m
+  show ((((jacobiSym p m * c36 m : ℤ)) : ℝ) : ℂ) =
+    (((⟨0, 0, 0, 0, (((p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ).LFunction m : ℤ) : ℂ)
+  rw [LFunction_cube_twist hp h5 m]
+  push_cast
+  rfl
+
+end LeadFT
+
+/-! ## Module LeadFU -/
+
+section LeadFU
+
+/-!
+Module LeadFU (extras, conductor `144 p²`): the criteria with certificates for the twists
+`y² = x³ - p³`, `p ≡ 1 (mod 4)` (non-vanishing at `s = 1`), and `y² = x³ + p³`,
+`p ≡ 3 (mod 4)` (simple zero at `s = 1`).
+
+* `leadF_kappa6`: rational bounds for `κ = π / (6 p)`;
+* `leadF_tabTwd p`: the computable table of the coefficients for `m < 1027`
+  (`leadF_twist144_tab`, `leadF_twist144_tab_neg`): Euler's criterion for `J(m | p)`, the
+  character modulo `4` and the table of `c36`;
+* `leadF_order_zero_twist144_crit`, `leadF_order_one_twist144_crit`: the criteria, with four
+  checks between rational numbers.
+-/
+
+
+/-- The character modulo `4`, as a computable function. -/
+def leadF_chi4 (m : ℕ) : ℤ := if m % 4 = 1 then 1 else if m % 4 = 3 then -1 else 0
+
+lemma leadF_jacobi_neg_one {m : ℕ} (hm : m % 2 = 1) : jacobiSym (-1) m = leadF_chi4 m := by
+  rw [jacobiSym.at_neg_one (Nat.odd_iff.mpr hm)]
+  unfold leadF_chi4
+  have h : m % 4 = 1 ∨ m % 4 = 3 := by omega
+  rcases h with h | h
+  · rw [ZMod.χ₄_nat_one_mod_four h, if_pos h]
+  · rw [ZMod.χ₄_nat_three_mod_four h, if_neg (by omega), if_pos h]
+
+/-- A rational lower bound for `π / (6 p)`. -/
+def leadF_klo6 (p : ℕ) : ℚ := 3141592 / (6000000 * p)
+
+/-- A rational upper bound for `π / (6 p)`. -/
+def leadF_khi6 (p : ℕ) : ℚ := 3141593 / (6000000 * p)
+
+lemma leadF_kappa6 {p : ℕ} (hp : 0 < p) :
+    ((leadF_klo6 p : ℚ) : ℝ) ≤ Real.pi / (6 * p) ∧
+      Real.pi / (6 * p) ≤ ((leadF_khi6 p : ℚ) : ℝ) := by
+  have hp0 : (0 : ℝ) < p := by exact_mod_cast hp
+  have h1 := Real.pi_gt_d6
+  have h2 := Real.pi_lt_d6
+  unfold leadF_klo6 leadF_khi6
+  push_cast
+  constructor
+  · rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith [mul_le_mul_of_nonneg_left h1.le hp0.le]
+  · rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith [mul_le_mul_of_nonneg_left h2.le hp0.le]
+
+/-- The table of the coefficients of the twists of conductor `144 p²` for `m < 1027`. -/
+def leadF_tabTwd (p m : ℕ) : ℤ := OMAOR.leadO_jacP p m * (leadF_chi4 m * leadF_tab m)
+
+/-- The coefficients of `y² = x³ - p³`, `p ≡ 1 (mod 4)`, for `m < 1027`. -/
+lemma leadF_twist144_tab {p : ℕ} (hp : p.Prime) (h4 : p % 4 = 1) {m : ℕ} (hm : m < 1027) :
+    jacobiSym (-(p : ℤ)) m * c36 m = leadF_tabTwd p m := by
+  unfold leadF_tabTwd
+  rw [← leadF_twist144_coeff h4 m, leadF_c144_eq, leadF_c36_table hm]
+  by_cases h6 : m % 6 = 1
+  · rw [OMAOR.leadO_jacobi_right_prime hp (by omega), leadF_jacobi_neg_one (by omega)]
+  · rw [leadF_tab_eq_zero h6, mul_zero, mul_zero, mul_zero, mul_zero]
+
+/-- The coefficients of `y² = x³ + p³`, `p ≡ 3 (mod 4)`, for `m < 1027`. -/
+lemma leadF_twist144_tab_neg {p : ℕ} (hp : p.Prime) (h4 : p % 4 = 3) {m : ℕ} (hm : m < 1027) :
+    jacobiSym p m * c36 m = leadF_tabTwd p m := by
+  unfold leadF_tabTwd
+  rw [← leadF_twist144_coeff_neg h4 m, leadF_c144_eq, leadF_c36_table hm]
+  by_cases h6 : m % 6 = 1
+  · rw [OMAOR.leadO_jacobi_right_prime hp (by omega), leadF_jacobi_neg_one (by omega)]
+  · rw [leadF_tab_eq_zero h6, mul_zero, mul_zero, mul_zero, mul_zero]
+
+/-- **Non-vanishing at `s = 1` for the twist `y² = x³ - p³`**, `p ≡ 1 (mod 4)` prime, `p ≥ 5`,
+from a certificate computed in `ℚ` with a cutoff `M ≤ 1027`. -/
+theorem leadF_order_zero_twist144_crit {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (h4 : p % 4 = 1)
+    (M : ℕ) (hM6 : M % 6 = 1) (hM : M ≤ 1027) (xlo xhi : ℚ) (hxlo0 : 0 ≤ xlo) (hxhi1 : xhi < 1)
+    (hk1 : leadF_khi6 p ≤ 1)
+    (hxlo : xlo ≤ OMAOR.leadO_P4 (leadF_khi6 p) - leadF_khi6 p ^ 5 / 100)
+    (hxhi : OMAOR.leadO_P4 (leadF_klo6 p) + leadF_klo6 p ^ 5 / 100 ≤ xhi)
+    (hcheck : 3 * xhi ^ M / (1 - xhi ^ 6) < OMAOR.leadO_evenSum (leadF_tabTwd p) xlo xhi M) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, ((-(p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  obtain ⟨hk0, hk1'⟩ := leadF_kappa6 hp.pos
+  have hklo0 : 0 ≤ leadF_klo6 p := by
+    unfold leadF_klo6
+    positivity
+  obtain ⟨hx1, hx2⟩ := OMAOR.leadO_exp_bounds hklo0 hk0 hk1' hk1 hxlo hxhi
+  exact leadF_twist144_order_zero hp h5 h4
+    (leadF_even_crit (leadF_twist_neg_bound p)
+      (fun m hm ↦ by rw [leadF_twist_neg_supp p hm, Int.cast_zero])
+      (leadF_tabTwd p) M hM6
+      (fun m hm ↦ by rw [leadF_twist144_tab hp h4 (lt_of_lt_of_le hm hM)])
+      xlo xhi hxlo0 hx1 hx2 hxhi1 hcheck)
+
+/-- **A simple zero at `s = 1` for the twist `y² = x³ + p³`**, `p ≡ 3 (mod 4)` prime, `p ≥ 5`,
+from a certificate computed in `ℚ` with a cutoff `M ≤ 1027`. -/
+theorem leadF_order_one_twist144_crit {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (h4 : p % 4 = 3)
+    (M : ℕ) (hM6 : M % 6 = 1) (hM : M ≤ 1027) (xlo xhi : ℚ) (hxlo0 : 0 ≤ xlo) (hxhi1 : xhi < 1)
+    (hk1 : leadF_khi6 p ≤ 1)
+    (hxlo : xlo ≤ OMAOR.leadO_P4 (leadF_khi6 p) - leadF_khi6 p ^ 5 / 100)
+    (hxhi : OMAOR.leadO_P4 (leadF_klo6 p) + leadF_klo6 p ^ 5 / 100 ≤ xhi)
+    (hcheck : (|OMAOR.leadO_D (leadF_tabTwd p) M| + 3 / (1 - xhi ^ 6)) *
+        (xhi ^ M / (leadF_klo6 p * M)) <
+      OMAOR.leadO_oddSum (leadF_tabTwd p) xlo xhi M) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, (((p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      meromorphicOrderAt L 1 = 1 := by
+  have hp0 : (0 : ℝ) < p := by exact_mod_cast hp.pos
+  have hκ : 0 < Real.pi / (6 * (p : ℝ)) := by positivity
+  obtain ⟨hk0, hk1'⟩ := leadF_kappa6 hp.pos
+  have hklo0 : 0 < leadF_klo6 p := by
+    unfold leadF_klo6
+    have : (0 : ℚ) < p := by exact_mod_cast hp.pos
+    positivity
+  obtain ⟨hx1, hx2⟩ := OMAOR.leadO_exp_bounds hklo0.le hk0 hk1' hk1 hxlo hxhi
+  exact leadF_twist144_order_one hp h5 h4
+    (leadF_odd_crit hκ (leadF_twist_bound p)
+      (fun m hm ↦ by rw [leadF_twist_supp p hm, Int.cast_zero])
+      (leadF_tabTwd p) M hM6
+      (fun m hm ↦ by rw [leadF_twist144_tab_neg hp h4 (lt_of_lt_of_le hm hM)])
+      xlo xhi (leadF_klo6 p) hxlo0 hx1 hx2 hxhi1 hklo0 hk0 hcheck)
+
+end LeadFU
+
+/-! ## Module LeadFV -/
+
+section LeadFV
+
+/-!
+Module LeadFV (extras, conductor `144 p²`): the twists with a certificate.
+
+* `y² = x³ - p³` for the primes `p ≡ 1 (mod 4)`, `p ∈ {5, 13, 17, 29, 37, 41, 53, 73, 89, 109}`:
+  the L-function has an entire continuation that does not vanish at `s = 1`
+  (`leadF_order_zero_twist_neg_<p>`, `leadF_order_zero_twist_neg_of_mem`), and weak BSD holds as
+  soon as the rank is `0` (`leadF_weakBSD_twist_neg_<p>`). (For `p = 61` the L-function vanishes
+  at `s = 1` numerically; for `p = 97, 101` the table of the coefficients is too short.)
+* `y² = x³ + p³` for the primes `p ≡ 3 (mod 4)`, `7 ≤ p < 110`: the L-function has an entire
+  continuation with a simple zero at `s = 1` (`leadF_order_one_twist_<p>`,
+  `leadF_order_one_twist_of_mem`), and weak BSD holds as soon as the rank is `1`
+  (`leadF_weakBSD_twist_<p>`).
+The certificates were found by `numerics/cert144.py`; the inequalities between rational numbers
+are checked by the kernel.
+-/
+
+
+/-- The certificate for `y² = x³ - 5³`: cutoff `31`. -/
+theorem leadF_cert_neg_5 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((-((5 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadF_order_zero_twist144_crit (p := 5) (by norm_num) (by norm_num) (by norm_num) 31
+    (by norm_num) (by norm_num) (900576836089 / 1000000000000) (900577117977 / 1000000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ - 125`** (the twist of `y² = x³ + 1` by `-5`) has an entire
+continuation that does not vanish at `s = 1`. -/
+theorem leadF_order_zero_twist_neg_5 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, -125⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have h := leadF_cert_neg_5
+  have e : ((-((5 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = -125 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ - 125`, given that its rank is `0`. -/
+theorem leadF_weakBSD_twist_neg_5
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -125⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -125⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_zero _ leadF_order_zero_twist_neg_5 hrank
+
+/-- The certificate for `y² = x³ + 7³`: cutoff `25`. -/
+theorem leadF_cert_7 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((((7 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist144_crit (p := 7) (by norm_num) (by norm_num) (by norm_num) 25
+    (by norm_num) (by norm_num) (927929204093 / 1000000000000) (463964636509 / 500000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ + 343`** (the twist of `y² = x³ + 1` by `7`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_7 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, 343⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_7
+  have e : ((((7 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 343 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 343`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_7
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 343⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 343⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_7 hrank
+
+/-- The certificate for `y² = x³ + 11³`: cutoff `43`. -/
+theorem leadF_cert_11 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((((11 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist144_crit (p := 11) (by norm_num) (by norm_num) (by norm_num) 43
+    (by norm_num) (by norm_num) (23837880439 / 25000000000) (190703047379 / 200000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ + 1331`** (the twist of `y² = x³ + 1` by `11`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_11 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, 1331⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_11
+  have e : ((((11 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 1331 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 1331`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_11
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 1331⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 1331⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_11 hrank
+
+/-- The certificate for `y² = x³ - 13³`: cutoff `97`. -/
+theorem leadF_cert_neg_13 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((-((13 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadF_order_zero_twist144_crit (p := 13) (by norm_num) (by norm_num) (by norm_num) 97
+    (by norm_num) (by norm_num) (960523497239 / 1000000000000) (480261755837 / 500000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ - 2197`** (the twist of `y² = x³ + 1` by `-13`) has an entire
+continuation that does not vanish at `s = 1`. -/
+theorem leadF_order_zero_twist_neg_13 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, -2197⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have h := leadF_cert_neg_13
+  have e : ((-((13 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = -2197 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ - 2197`, given that its rank is `0`. -/
+theorem leadF_weakBSD_twist_neg_13
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -2197⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -2197⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_zero _ leadF_order_zero_twist_neg_13 hrank
+
+/-- The certificate for `y² = x³ - 17³`: cutoff `157`. -/
+theorem leadF_cert_neg_17 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((-((17 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadF_order_zero_twist144_crit (p := 17) (by norm_num) (by norm_num) (by norm_num) 157
+    (by norm_num) (by norm_num) (6060434713 / 6250000000) (969669564141 / 1000000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ - 4913`** (the twist of `y² = x³ + 1` by `-17`) has an entire
+continuation that does not vanish at `s = 1`. -/
+theorem leadF_order_zero_twist_neg_17 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, -4913⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have h := leadF_cert_neg_17
+  have e : ((-((17 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = -4913 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ - 4913`, given that its rank is `0`. -/
+theorem leadF_weakBSD_twist_neg_17
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -4913⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -4913⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_zero _ leadF_order_zero_twist_neg_17 hrank
+
+/-- The certificate for `y² = x³ + 19³`: cutoff `73`. -/
+theorem leadF_cert_19 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((((19 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist144_crit (p := 19) (by norm_num) (by norm_num) (by norm_num) 73
+    (by norm_num) (by norm_num) (972818419567 / 1000000000000) (972818428419 / 1000000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ + 6859`** (the twist of `y² = x³ + 1` by `19`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_19 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, 6859⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_19
+  have e : ((((19 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 6859 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 6859`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_19
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 6859⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 6859⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_19 hrank
+
+/-- The certificate for `y² = x³ + 23³`: cutoff `97`. -/
+theorem leadF_cert_23 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((((23 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist144_crit (p := 23) (by norm_num) (by norm_num) (by norm_num) 97
+    (by norm_num) (by norm_num) (488746002259 / 500000000000) (244373002931 / 250000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ + 12167`** (the twist of `y² = x³ + 1` by `23`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_23 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, 12167⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_23
+  have e : ((((23 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 12167 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 12167`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_23
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 12167⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 12167⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_23 hrank
+
+/-- The certificate for `y² = x³ - 29³`: cutoff `187`. -/
+theorem leadF_cert_neg_29 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((-((29 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadF_order_zero_twist144_crit (p := 29) (by norm_num) (by norm_num) (by norm_num) 187
+    (by norm_num) (by norm_num) (196421377033 / 200000000000) (30690840339 / 31250000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ - 24389`** (the twist of `y² = x³ + 1` by `-29`) has an entire
+continuation that does not vanish at `s = 1`. -/
+theorem leadF_order_zero_twist_neg_29 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, -24389⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have h := leadF_cert_neg_29
+  have e : ((-((29 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = -24389 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ - 24389`, given that its rank is `0`. -/
+theorem leadF_weakBSD_twist_neg_29
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -24389⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -24389⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_zero _ leadF_order_zero_twist_neg_29 hrank
+
+/-- The certificate for `y² = x³ + 31³`: cutoff `127`. -/
+theorem leadF_cert_31 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((((31 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist144_crit (p := 31) (by norm_num) (by norm_num) (by norm_num) 127
+    (by norm_num) (by norm_num) (245812889053 / 250000000000) (983251561527 / 1000000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ + 29791`** (the twist of `y² = x³ + 1` by `31`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_31 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, 29791⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_31
+  have e : ((((31 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 29791 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 29791`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_31
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 29791⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 29791⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_31 hrank
+
+/-- The certificate for `y² = x³ - 37³`: cutoff `277`. -/
+theorem leadF_cert_neg_37 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((-((37 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadF_order_zero_twist144_crit (p := 37) (by norm_num) (by norm_num) (by norm_num) 277
+    (by norm_num) (by norm_num) (123243542431 / 125000000000) (985948343901 / 1000000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ - 50653`** (the twist of `y² = x³ + 1` by `-37`) has an entire
+continuation that does not vanish at `s = 1`. -/
+theorem leadF_order_zero_twist_neg_37 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, -50653⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have h := leadF_cert_neg_37
+  have e : ((-((37 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = -50653 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ - 50653`, given that its rank is `0`. -/
+theorem leadF_weakBSD_twist_neg_37
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -50653⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -50653⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_zero _ leadF_order_zero_twist_neg_37 hrank
+
+/-- The certificate for `y² = x³ - 41³`: cutoff `475`. -/
+theorem leadF_cert_neg_41 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((-((41 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadF_order_zero_twist144_crit (p := 41) (by norm_num) (by norm_num) (by norm_num) 475
+    (by norm_num) (by norm_num) (123413812019 / 125000000000) (493655250087 / 500000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ - 68921`** (the twist of `y² = x³ + 1` by `-41`) has an entire
+continuation that does not vanish at `s = 1`. -/
+theorem leadF_order_zero_twist_neg_41 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, -68921⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have h := leadF_cert_neg_41
+  have e : ((-((41 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = -68921 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ - 68921`, given that its rank is `0`. -/
+theorem leadF_weakBSD_twist_neg_41
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -68921⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -68921⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_zero _ leadF_order_zero_twist_neg_41 hrank
+
+/-- The certificate for `y² = x³ + 43³`: cutoff `199`. -/
+theorem leadF_cert_43 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((((43 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist144_crit (p := 43) (by norm_num) (by norm_num) (by norm_num) 199
+    (by norm_num) (by norm_num) (493948559583 / 500000000000) (987897123001 / 1000000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ + 79507`** (the twist of `y² = x³ + 1` by `43`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_43 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, 79507⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_43
+  have e : ((((43 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 79507 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 79507`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_43
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 79507⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 79507⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_43 hrank
+
+/-- The certificate for `y² = x³ + 47³`: cutoff `199`. -/
+theorem leadF_cert_47 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((((47 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist144_crit (p := 47) (by norm_num) (by norm_num) (by norm_num) 199
+    (by norm_num) (by norm_num) (494460711879 / 500000000000) (988921427269 / 1000000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ + 103823`** (the twist of `y² = x³ + 1` by `47`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_47 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, 103823⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_47
+  have e : ((((47 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 103823 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 103823`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_47
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 103823⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 103823⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_47 hrank
+
+/-- The certificate for `y² = x³ - 53³`: cutoff `433`. -/
+theorem leadF_cert_neg_53 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((-((53 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadF_order_zero_twist144_crit (p := 53) (by norm_num) (by norm_num) (by norm_num) 433
+    (by norm_num) (by norm_num) (990169415951 / 1000000000000) (990169419067 / 1000000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ - 148877`** (the twist of `y² = x³ + 1` by `-53`) has an entire
+continuation that does not vanish at `s = 1`. -/
+theorem leadF_order_zero_twist_neg_53 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, -148877⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have h := leadF_cert_neg_53
+  have e : ((-((53 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = -148877 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ - 148877`, given that its rank is `0`. -/
+theorem leadF_weakBSD_twist_neg_53
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -148877⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -148877⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_zero _ leadF_order_zero_twist_neg_53 hrank
+
+/-- The certificate for `y² = x³ + 59³`: cutoff `271`. -/
+theorem leadF_cert_59 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((((59 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist144_crit (p := 59) (by norm_num) (by norm_num) (by norm_num) 271
+    (by norm_num) (by norm_num) (991164706147 / 1000000000000) (991164708949 / 1000000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ + 205379`** (the twist of `y² = x³ + 1` by `59`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_59 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, 205379⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_59
+  have e : ((((59 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 205379 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 205379`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_59
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 205379⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 205379⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_59 hrank
+
+/-- The certificate for `y² = x³ + 67³`: cutoff `427`. -/
+theorem leadF_cert_67 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((((67 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist144_crit (p := 67) (by norm_num) (by norm_num) (by norm_num) 427
+    (by norm_num) (by norm_num) (992215549041 / 1000000000000) (992215551511 / 1000000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ + 300763`** (the twist of `y² = x³ + 1` by `67`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_67 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, 300763⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_67
+  have e : ((((67 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 300763 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 300763`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_67
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 300763⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 300763⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_67 hrank
+
+/-- The certificate for `y² = x³ + 71³`: cutoff `493`. -/
+theorem leadF_cert_71 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((((71 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist144_crit (p := 71) (by norm_num) (by norm_num) (by norm_num) 493
+    (by norm_num) (by norm_num) (992652494417 / 1000000000000) (248163124187 / 250000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ + 357911`** (the twist of `y² = x³ + 1` by `71`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_71 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, 357911⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_71
+  have e : ((((71 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 357911 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 357911`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_71
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 357911⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 357911⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_71 hrank
+
+/-- The certificate for `y² = x³ - 73³`: cutoff `871`. -/
+theorem leadF_cert_neg_73 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((-((73 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadF_order_zero_twist144_crit (p := 73) (by norm_num) (by norm_num) (by norm_num) 871
+    (by norm_num) (by norm_num) (248213268713 / 250000000000) (1551332933 / 1562500000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ - 389017`** (the twist of `y² = x³ + 1` by `-73`) has an entire
+continuation that does not vanish at `s = 1`. -/
+theorem leadF_order_zero_twist_neg_73 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, -389017⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have h := leadF_cert_neg_73
+  have e : ((-((73 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = -389017 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ - 389017`, given that its rank is `0`. -/
+theorem leadF_weakBSD_twist_neg_73
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -389017⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -389017⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_zero _ leadF_order_zero_twist_neg_73 hrank
+
+/-- The certificate for `y² = x³ + 79³`: cutoff `433`. -/
+theorem leadF_cert_79 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((((79 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist144_crit (p := 79) (by norm_num) (by norm_num) (by norm_num) 433
+    (by norm_num) (by norm_num) (993394082309 / 1000000000000) (496697042203 / 500000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ + 493039`** (the twist of `y² = x³ + 1` by `79`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_79 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, 493039⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_79
+  have e : ((((79 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 493039 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 493039`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_79
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 493039⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 493039⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_79 hrank
+
+/-- The certificate for `y² = x³ + 83³`: cutoff `385`. -/
+theorem leadF_cert_83 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((((83 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist144_crit (p := 83) (by norm_num) (by norm_num) (by norm_num) 385
+    (by norm_num) (by norm_num) (62106964789 / 62500000000) (993711438621 / 1000000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ + 571787`** (the twist of `y² = x³ + 1` by `83`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_83 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, 571787⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_83
+  have e : ((((83 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 571787 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 571787`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_83
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 571787⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 571787⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_83 hrank
+
+/-- The certificate for `y² = x³ - 89³`: cutoff `853`. -/
+theorem leadF_cert_neg_89 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((-((89 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadF_order_zero_twist144_crit (p := 89) (by norm_num) (by norm_num) (by norm_num) 853
+    (by norm_num) (by norm_num) (49706706939 / 50000000000) (994134140643 / 1000000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ - 704969`** (the twist of `y² = x³ + 1` by `-89`) has an entire
+continuation that does not vanish at `s = 1`. -/
+theorem leadF_order_zero_twist_neg_89 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, -704969⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have h := leadF_cert_neg_89
+  have e : ((-((89 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = -704969 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ - 704969`, given that its rank is `0`. -/
+theorem leadF_weakBSD_twist_neg_89
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -704969⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -704969⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_zero _ leadF_order_zero_twist_neg_89 hrank
+
+/-- The certificate for `y² = x³ + 103³`: cutoff `505`. -/
+theorem leadF_cert_103 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((((103 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist144_crit (p := 103) (by norm_num) (by norm_num) (by norm_num) 505
+    (by norm_num) (by norm_num) (497464707609 / 500000000000) (994929416829 / 1000000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ + 1092727`** (the twist of `y² = x³ + 1` by `103`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_103 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, 1092727⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_103
+  have e : ((((103 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 1092727 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 1092727`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_103
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 1092727⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 1092727⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_103 hrank
+
+/-- The certificate for `y² = x³ + 107³`: cutoff `673`. -/
+theorem leadF_cert_107 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((((107 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 :=
+  leadF_order_one_twist144_crit (p := 107) (by norm_num) (by norm_num) (by norm_num) 673
+    (by norm_num) (by norm_num) (199023701273 / 200000000000) (248779626979 / 250000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ + 1225043`** (the twist of `y² = x³ + 1` by `107`) has an entire
+continuation with a simple zero at `s = 1`. -/
+theorem leadF_order_one_twist_107 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, 1225043⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadF_cert_107
+  have e : ((((107 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = 1225043 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ + 1225043`, given that its rank is `1`. -/
+theorem leadF_weakBSD_twist_107
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 1225043⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, 1225043⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_one _ leadF_order_one_twist_107 hrank
+
+/-- The certificate for `y² = x³ - 109³`: cutoff `961`. -/
+theorem leadF_cert_neg_109 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation
+      (⟨0, 0, 0, 0, ((-((109 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 :=
+  leadF_order_zero_twist144_crit (p := 109) (by norm_num) (by norm_num) (by norm_num) 961
+    (by norm_num) (by norm_num) (7775061407 / 7812500000) (995207861619 / 1000000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+
+/-- **The L-function of `y² = x³ - 1295029`** (the twist of `y² = x³ + 1` by `-109`) has an entire
+continuation that does not vanish at `s = 1`. -/
+theorem leadF_order_zero_twist_neg_109 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, 0, -1295029⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  have h := leadF_cert_neg_109
+  have e : ((-((109 : ℕ) : ℤ) ^ 3 : ℤ) : ℚ) = -1295029 := by norm_num
+  rw [e] at h
+  exact h
+
+/-- Weak BSD for `y² = x³ - 1295029`, given that its rank is `0`. -/
+theorem leadF_weakBSD_twist_neg_109
+    (hrank : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -1295029⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, 0, -1295029⟩ : WeierstrassCurve.Affine ℚ) :=
+  leadF_weakBSD_of_order_zero _ leadF_order_zero_twist_neg_109 hrank
+
+/-- **Non-vanishing at `s = 1` for the twists `y² = x³ - p³`** by the primes `p ≡ 1 (mod 4)`
+with a certificate. -/
+theorem leadF_order_zero_twist_neg_of_mem {p : ℕ}
+    (hp : p ∈ ({5, 13, 17, 29, 37, 41, 53, 73, 89, 109} : Finset ℕ)) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, ((-(p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      L 1 ≠ 0 ∧ meromorphicOrderAt L 1 = 0 := by
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hp
+  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact leadF_cert_neg_5
+  · exact leadF_cert_neg_13
+  · exact leadF_cert_neg_17
+  · exact leadF_cert_neg_29
+  · exact leadF_cert_neg_37
+  · exact leadF_cert_neg_41
+  · exact leadF_cert_neg_53
+  · exact leadF_cert_neg_73
+  · exact leadF_cert_neg_89
+  · exact leadF_cert_neg_109
+
+/-- **A simple zero at `s = 1` for the twists `y² = x³ + p³`** by the primes `p ≡ 3 (mod 4)`,
+`7 ≤ p < 110`. -/
+theorem leadF_order_one_twist_of_mem {p : ℕ}
+    (hp : p ∈ ({7, 11, 19, 23, 31, 43, 47, 59, 67, 71, 79, 83, 103, 107} : Finset ℕ)) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, 0, (((p : ℤ) ^ 3 : ℤ) : ℚ)⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      meromorphicOrderAt L 1 = 1 := by
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hp
+  rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl
+  · exact leadF_cert_7
+  · exact leadF_cert_11
+  · exact leadF_cert_19
+  · exact leadF_cert_23
+  · exact leadF_cert_31
+  · exact leadF_cert_43
+  · exact leadF_cert_47
+  · exact leadF_cert_59
+  · exact leadF_cert_67
+  · exact leadF_cert_71
+  · exact leadF_cert_79
+  · exact leadF_cert_83
+  · exact leadF_cert_103
+  · exact leadF_cert_107
+
+end LeadFV
 
 end OMAF36
 
@@ -49770,6 +53050,5961 @@ end OMAIS
 
 end PartLeadI
 
+section PartLeadS
+
+/-! Ranks of congruent number curves: the families of Genocchi, Lagrange and Iskra (namespace `OMARS`).
+
+`C_N` is the congruent number curve `y² = x³ - N² x`; its 2-isogenous companion is
+`y² = x³ + 4 N² x` (isomorphic to `y² = x³ + (N/2)² x` for even `N`). For the curves of the
+library: `OMATW.ETw 1 n = C_n`, `OMATW.ETw 4 n = C_{2n}`, `OMATW.ETw (-4) n : y² = x³ + 4 n² x`,
+`OMATW.ETw (-1) n : y² = x³ + n² x`.
+
+**The four goal theorems (Part A): `p` prime, `p ≡ 5` modulo `8`.**
+
+* `finrank_two_prime`         : rank of `y² = x³ - (2 p)² x` is `0` (Genocchi);
+* `finrank_ETw_four_prime`    : the same curve as `OMATW.ETw 4 p`;
+* `finrank_two_prime_iso`     : rank of `y² = x³ + p² x` is `0`;
+* `finrank_ETw_neg_one_prime` : the same curve as `OMATW.ETw (-1) p`.
+
+**Supplement: all cases with at most two odd prime factors and trivial 2-Selmer group.**
+
+For `N = p q` or `N = 2 p q` (`p`, `q` distinct odd primes; residues modulo `8`; "`(p/q) = -1`"
+means that `p` is not a square modulo `q`), rank `0` for `C_N` and for its companion, each also
+in the `OMATW.ETw` form:
+
+| `N`     | condition                          | theorem                                  | Part |
+|---------|------------------------------------|------------------------------------------|------|
+| `p q`   | `p ≡ q ≡ 3`                        | `leadS_finrank_pq`                       | C    |
+| `2 p q` | `p ≡ q ≡ 5`                        | `leadS_finrank_two_pq`                   | D    |
+| `p q`   | `p ≡ 1`, `q ≡ 3`, `(p/q) = -1`     | `leadS_finrank_pq_one_three`             | E    |
+| `p q`   | `p ≡ 5`, `q ≡ 7`, `(p/q) = -1`     | `leadS_finrank_pq_five_seven`            | E    |
+| `2 p q` | `p ≡ 1`, `q ≡ 5`, `(p/q) = -1`     | `leadS_finrank_two_pq_one_five`          | F    |
+| `2 p q` | `p ≡ q ≡ 3`                        | `leadS_finrank_two_pq_three_three`       | K    |
+| `2 p q` | `p ≡ 3`, `q ≡ 7`, `(p/q) = -1`     | `leadS_finrank_two_pq_three_seven`       | K    |
+
+(companions: the same names with `_iso`; twists: `leadS_finrank_ETw_...`). Together with
+`OMARK.leadR_finrank_prime_three_mod_eight` (`N = p ≡ 3`) and Part A (`N = 2 p`, `p ≡ 5`), these
+are all the `N` with at most two odd prime factors for which the 2-Selmer group of `C_N` is
+trivial (Monsky's formula). No further condition on Legendre symbols is needed in the two families
+of Genocchi (`p q` with `p ≡ q ≡ 3`, and `2 p q` with `p ≡ q ≡ 5`).
+
+**Supplement: arbitrarily many prime factors (Parts M, N).**
+
+* `leadS_finrank_iskra` (Iskra's theorem): if `p 0, ..., p t` are primes congruent to `3` modulo
+  `8` and `p i` is not a square modulo `p j` for `i < j`, then `C_n`, `n = p 0 * ... * p t`, has
+  rank `0`; `leadS_finrank_iskra_iso`, `leadS_finrank_ETw_one_iskra`,
+  `leadS_finrank_ETw_neg_four_iskra` for the companion and the twists; `leadS_finrank_pqr` for
+  three primes. (For `t = 0` this is `OMARK.leadR_finrank_prime_three_mod_eight`.)
+* `leadS_finrank_mutual`: if `p 0, ..., p t` are distinct primes congruent to `5` modulo `8` and
+  `p i` is a square modulo `p j` for `i < j`, then `C_n`, `n = 2 * p 0 * ... * p t`, has rank
+  `0`; `leadS_finrank_mutual_iso`, `leadS_finrank_ETw_four_mutual`,
+  `leadS_finrank_ETw_neg_one_mutual` for the companion and the twists. (For `t = 0` this is
+  Part A.)
+
+**Method.**
+
+Parts A, C, D, E, F: the two descents by 2-isogeny, in the form of `OMARK.leadR_finrank_zero` and
+`OMARK.leadR_pos_finrank_zero`; each class modulo squares is excluded by a quartic
+`w² = a u⁴ + b` without rational points (modulo an odd prime, with the quadratic reciprocity law
+when needed, or modulo `16`). Parts I, J, K: when the quartics are not enough, the complete
+2-descent: the classes of `x` and `x - N` together satisfy local conditions at the odd primes
+(`leadS_local_rat`), at infinity (`leadS_sign`) and at `2` (`leadS_two_adic`). Parts L, M: the
+same complete 2-descent for a product of arbitrarily many primes, by induction on the primes.
+Part N: the two descents by 2-isogeny for arbitrarily many primes.
+
+**From the ranks to weak BSD (Parts G, H, K, M, N).**
+
+`leadS_weakBSD_two_prime`, `leadS_weakBSD_pq`, `leadS_weakBSD_two_pq`, `leadS_weakBSD_iskra`,
+`leadS_weakBSD_mutual`, ... :
+weak BSD for the curve and its companion from a statement "the L-function has an entire
+continuation of order `0` at `s = 1`" (the conclusion of `OMARN.leadN_twist_order_zero`); the
+versions `..._of_pos` take instead the positivity of the series
+`∑ twCoeff D n m * exp (-κ m) / m` (the functional equations `OMARN.theta_fe_even`,
+`OMARN.theta_fe_odd` are applied inside).
+-/
+
+namespace OMARS
+
+/-! Part A: the congruent number curve `C_{2p} : y² = x³ - 4 p² x` of a prime number `p ≡ 5`
+modulo `8` has rank `0` (Genocchi), and so has the 2-isogenous curve `y² = x³ + p² x`.
+
+Main results (namespace `OMARS`).
+
+* `finrank_two_prime`: the rank of `y² = x³ - (2 p)² x` is `0`;
+* `finrank_ETw_four_prime`: the same curve written as the twist `OMATW.ETw 4 p` of the library;
+* `finrank_two_prime_iso`: the rank of `y² = x³ + p² x` is `0`;
+* `finrank_ETw_neg_one_prime`: the same curve written as the twist `OMATW.ETw (-1) p`.
+
+Method: the complete 2-descent of the package `OMARK` (`OMARK.leadR_finrank_zero` for a curve
+`y² = x³ - n² x`, `OMARK.leadR_pos_finrank_zero` for a curve `y² = x³ + m² x`), which reduces the
+rank to three facts on rational numbers:
+
+* `leadS_xclass_two_prime`: if `x (x² - 4 p²)` is a square and `x ≠ 0`, then `x` is, up to
+  squares, one of `1`, `-1`, `2 p`, `-2 p`. Indeed `x` is, up to squares, a divisor of `2 p`, and
+  the classes `2`, `-2`, `p`, `-p` lead to rational points on the quartics `w² = 2 u⁴ - 2 p²`,
+  `w² = -2 u⁴ + 2 p²`, `w² = p u⁴ - 4 p`, `w² = -p u⁴ + 4 p`, which have none because neither `2`
+  nor `-2` is a square modulo `p`.
+* `leadS_sclass_two_prime`: if `s (s² + 16 p²)` is a square and `s ≠ 0`, then `s` is a square.
+  Indeed `s` is positive and, up to squares, one of `1`, `2`, `p`, `2 p`; the classes `2`, `p`,
+  `2 p` lead to rational points on the quartics `w² = 2 u⁴ + 8 p²` (`2` is not a square modulo
+  `p`), `w² = p u⁴ + 16 p` (`-1` is not a fourth power modulo `p`), `w² = 2 p u⁴ + 8 p` (no point
+  modulo `16`, as `2 p ≡ 10` and `8 p ≡ 8`).
+* `leadS_pclass_prime`: if `x (x² + p²)` is a square and `x ≠ 0`, then `x` is a square: the class
+  `p` leads to the quartic `w² = p u⁴ + p`, and `-1` is not a fourth power modulo `p`.
+-/
+
+open OMARK
+
+/-! ### Congruences modulo a prime `p ≡ 5` modulo `8` -/
+
+section leadS_zmod
+
+variable {p : ℕ} [Fact p.Prime]
+
+/-- If `k` is not a square modulo `p`, then `c² = k a⁴` has only the trivial solution modulo
+`p`. -/
+lemma leadS_zmod_sq_eq (k : ℤ) (hk : ¬ IsSquare ((k : ℤ) : ZMod p)) (a c : ZMod p)
+    (h : c ^ 2 = ((k : ℤ) : ZMod p) * a ^ 4) : a = 0 := by
+  by_contra ha
+  have ha2 : a ^ 2 ≠ 0 := pow_ne_zero 2 ha
+  refine hk ⟨c / a ^ 2, ?_⟩
+  rw [div_mul_div_comm, eq_div_iff (mul_ne_zero ha2 ha2)]
+  linear_combination -h
+
+/-- A prime `p ≡ 5` modulo `8` is not `2`. -/
+lemma leadS_ne_two (h8 : p % 8 = 5) : p ≠ 2 := by
+  rintro rfl
+  omega
+
+/-- `2` is not a square modulo a prime `p ≡ 5` modulo `8`. -/
+lemma leadS_two_nonsq (h8 : p % 8 = 5) : ¬ IsSquare (2 : ZMod p) := by
+  rw [ZMod.exists_sq_eq_two_iff (leadS_ne_two h8)]
+  omega
+
+/-- `-2` is not a square modulo a prime `p ≡ 5` modulo `8`. -/
+lemma leadS_neg_two_nonsq (h8 : p % 8 = 5) : ¬ IsSquare (-2 : ZMod p) := by
+  rw [ZMod.exists_sq_eq_neg_two_iff (leadS_ne_two h8)]
+  omega
+
+/-- `8` is not a square modulo a prime `p ≡ 5` modulo `8`. -/
+lemma leadS_eight_nonsq (h8 : p % 8 = 5) : ¬ IsSquare (8 : ZMod p) := by
+  have h2 := leadR_zmod_two_ne_zero (leadS_ne_two h8)
+  rintro ⟨r, hr⟩
+  refine leadS_two_nonsq h8 ⟨r / 2, ?_⟩
+  rw [div_mul_div_comm, eq_div_iff (mul_ne_zero h2 h2)]
+  linear_combination hr
+
+/-- Modulo a prime `p ≡ 5` modulo `8`, the equation `a⁴ = 4 b⁴` has only the trivial solution:
+otherwise `2` or `-2` would be a square. -/
+lemma leadS_zmod_fourth_eq_four (h8 : p % 8 = 5) (a b : ZMod p) (h : a ^ 4 = 4 * b ^ 4) :
+    a = 0 ∧ b = 0 := by
+  have hb : b = 0 := by
+    by_contra hb
+    have hfac : (a ^ 2 - 2 * b ^ 2) * (a ^ 2 + 2 * b ^ 2) = 0 := by linear_combination h
+    rcases mul_eq_zero.mp hfac with h1 | h1
+    · refine leadS_two_nonsq h8 ⟨a / b, ?_⟩
+      rw [div_mul_div_comm, eq_div_iff (mul_ne_zero hb hb)]
+      linear_combination -h1
+    · refine leadS_neg_two_nonsq h8 ⟨a / b, ?_⟩
+      rw [div_mul_div_comm, eq_div_iff (mul_ne_zero hb hb)]
+      linear_combination -h1
+  subst hb
+  have ha : a ^ 4 = 0 := by linear_combination h
+  exact ⟨pow_eq_zero_iff (by norm_num) |>.mp ha, rfl⟩
+
+/-- Modulo a prime `p ≡ 5` modulo `8`, the equation `a⁴ + (k b)⁴ = 0` with `k ≠ 0` has only the
+trivial solution: `-1` is not a fourth power. -/
+lemma leadS_zmod_fourth_add (h8 : p % 8 = 5) {k : ZMod p} (hk : k ≠ 0) (a b : ZMod p)
+    (h : a ^ 4 + (k * b) ^ 4 = 0) : a = 0 ∧ b = 0 := by
+  have hb : b = 0 := by
+    by_contra hb
+    refine leadR_zmod_fourth_of_five_mod_eight h8 (a / (k * b)) ?_
+    rw [div_pow, div_eq_iff (pow_ne_zero 4 (mul_ne_zero hk hb))]
+    linear_combination h
+  subst hb
+  have ha : a ^ 4 = 0 := by linear_combination h
+  exact ⟨pow_eq_zero_iff (by norm_num) |>.mp ha, rfl⟩
+
+end leadS_zmod
+
+/-! ### Quartics without rational points -/
+
+/-- The quartic `w² = 2 u⁴ - 2 p²` has no rational point: `2` and `-2` are not squares modulo
+`p`. -/
+lemma leadS_quartic_2_n2pp {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) (u w : ℚ) :
+    w ^ 2 ≠ 2 * u ^ 4 + (-2 * (p : ℚ) ^ 2) := by
+  haveI := Fact.mk hp
+  have h := leadR_quartic_two hp (A := 2) (B' := -2)
+    (leadS_zmod_sq_eq 2 (by push_cast; exact leadS_two_nonsq h8))
+    (leadS_zmod_sq_eq (-2) (by push_cast; exact leadS_neg_two_nonsq h8)) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -2 u⁴ + 2 p²` has no rational point: `-2` and `2` are not squares modulo
+`p`. -/
+lemma leadS_quartic_n2_2pp {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) (u w : ℚ) :
+    w ^ 2 ≠ (-2) * u ^ 4 + 2 * (p : ℚ) ^ 2 := by
+  haveI := Fact.mk hp
+  have h := leadR_quartic_two hp (A := -2) (B' := 2)
+    (leadS_zmod_sq_eq (-2) (by push_cast; exact leadS_neg_two_nonsq h8))
+    (leadS_zmod_sq_eq 2 (by push_cast; exact leadS_two_nonsq h8)) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = p u⁴ - 4 p` has no rational point: `a⁴ - 4 b⁴` vanishes modulo `p` only for
+`a = b = 0`. -/
+lemma leadS_quartic_p_n4p {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) (u w : ℚ) :
+    w ^ 2 ≠ (p : ℚ) * u ^ 4 + (-4 * (p : ℚ)) := by
+  haveI := Fact.mk hp
+  have h := leadR_quartic_one hp (A' := 1) (B' := -4)
+    (fun a b hab ↦ leadS_zmod_fourth_eq_four h8 a b (by push_cast at hab; linear_combination hab))
+    u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = -p u⁴ + 4 p` has no rational point: `-a⁴ + 4 b⁴` vanishes modulo `p` only
+for `a = b = 0`. -/
+lemma leadS_quartic_np_4p {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) (u w : ℚ) :
+    w ^ 2 ≠ (-(p : ℚ)) * u ^ 4 + 4 * (p : ℚ) := by
+  haveI := Fact.mk hp
+  have h := leadR_quartic_one hp (A' := -1) (B' := 4)
+    (fun a b hab ↦ leadS_zmod_fourth_eq_four h8 a b (by push_cast at hab; linear_combination -hab))
+    u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 2 u⁴ + 8 p²` has no rational point: `2` and `8` are not squares modulo
+`p`. -/
+lemma leadS_quartic_2_8pp {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) (u w : ℚ) :
+    w ^ 2 ≠ 2 * u ^ 4 + 8 * (p : ℚ) ^ 2 := by
+  haveI := Fact.mk hp
+  have h := leadR_quartic_two hp (A := 2) (B' := 8)
+    (leadS_zmod_sq_eq 2 (by push_cast; exact leadS_two_nonsq h8))
+    (leadS_zmod_sq_eq 8 (by push_cast; exact leadS_eight_nonsq h8)) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = p u⁴ + 16 p` has no rational point: `a⁴ + 16 b⁴` vanishes modulo `p` only
+for `a = b = 0`. -/
+lemma leadS_quartic_p_16p {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) (u w : ℚ) :
+    w ^ 2 ≠ (p : ℚ) * u ^ 4 + 16 * (p : ℚ) := by
+  haveI := Fact.mk hp
+  have h := leadR_quartic_one hp (A' := 1) (B' := 16)
+    (fun a b hab ↦ leadS_zmod_fourth_add h8 (leadR_zmod_two_ne_zero (leadS_ne_two h8)) a b
+      (by push_cast at hab; linear_combination hab))
+    u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = p u⁴ + p` has no rational point: `a⁴ + b⁴` vanishes modulo `p` only for
+`a = b = 0`. -/
+lemma leadS_quartic_p_p {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) (u w : ℚ) :
+    w ^ 2 ≠ (p : ℚ) * u ^ 4 + (p : ℚ) := by
+  haveI := Fact.mk hp
+  have h := leadR_quartic_one hp (A' := 1) (B' := 1)
+    (fun a b hab ↦ leadS_zmod_fourth_add h8 (one_ne_zero (α := ZMod p)) a b
+      (by push_cast at hab; linear_combination hab))
+    u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-- The quartic `w² = 2 p u⁴ + 8 p` has no rational point if `p ≡ 5` modulo `8`: modulo `16` it
+reads `w² = 10 u⁴ + 8`, and `10 a⁴ + 8 b⁴` is a square modulo `16` only if `a` and `b` are
+even. -/
+lemma leadS_quartic_2p_8p {p : ℕ} (h8 : p % 8 = 5) (u w : ℚ) :
+    w ^ 2 ≠ 2 * (p : ℚ) * u ^ 4 + 8 * (p : ℚ) := by
+  obtain ⟨k, hk⟩ : ∃ k : ℤ, (p : ℤ) = 8 * k + 5 := ⟨((p / 8 : ℕ) : ℤ), by omega⟩
+  have e16 : (16 : ZMod 16) = 0 := by decide
+  have e1 : ((2 * (p : ℤ) : ℤ) : ZMod 16) = 10 := by
+    rw [hk]
+    push_cast
+    linear_combination (k : ZMod 16) * e16
+  have e2 : ((8 * (p : ℤ) : ℤ) : ZMod 16) = 8 := by
+    rw [hk]
+    push_cast
+    linear_combination (4 * (k : ZMod 16) + 2) * e16
+  have h := OMACM8.cm8R8_quartic_no_rat_point (p := 2 * (p : ℤ)) (q := 8 * (p : ℤ))
+    (OMACM8.cm8R8_even_of_zmod16 (by rw [e1, e2]; decide)) u w
+  intro hw
+  exact h (by rw [hw]; push_cast; ring)
+
+/-! ### Classes of rational numbers -/
+
+/-- `2 p` is not a rational square if `p ≡ 5` modulo `8`. -/
+lemma leadS_not_isSquare_two_mul {p : ℕ} (h8 : p % 8 = 5) : ¬ IsSquare (2 * (p : ℚ)) := by
+  have e : 2 * (p : ℚ) = ((2 * p : ℕ) : ℚ) := by push_cast; ring
+  rw [e, Rat.isSquare_natCast_iff]
+  rintro ⟨r, hr⟩
+  have h2 : 2 ∣ r := by
+    have h3 : 2 ∣ r * r := ⟨p, hr.symm⟩
+    exact (Nat.prime_two.dvd_mul.mp h3).elim id id
+  obtain ⟨r', rfl⟩ := h2
+  have h4 : 2 * p = 4 * (r' * r') := by rw [hr]; ring
+  omega
+
+/-- `-2 p` is not a rational square. -/
+lemma leadS_not_isSquare_neg_two_mul {p : ℕ} (hp : p.Prime) : ¬ IsSquare (-(2 * (p : ℚ))) := by
+  rintro ⟨r, hr⟩
+  have h1 : (0 : ℚ) < p := by exact_mod_cast hp.pos
+  nlinarith [mul_self_nonneg r]
+
+/-- The integer divisors of twice a prime number. -/
+lemma leadS_int_dvd_two_mul_prime {p : ℕ} (hp : p.Prime) {a : ℤ} (h : a ∣ 2 * (p : ℤ)) :
+    a = 1 ∨ a = -1 ∨ a = 2 * p ∨ a = -(2 * p) ∨ a = 2 ∨ a = -2 ∨ a = p ∨ a = -p := by
+  have hp0 : (0 : ℤ) < p := by exact_mod_cast hp.pos
+  have h0 : a ≠ 0 := by
+    rintro rfl
+    rw [zero_dvd_iff] at h
+    omega
+  rcases lt_or_gt_of_ne h0 with hneg | hpos
+  · rcases leadR_pos_dvd_two_mul_prime hp (a := -a) (by omega) ((neg_dvd).mpr h) with
+      h1 | h1 | h1 | h1 <;> omega
+  · rcases leadR_pos_dvd_two_mul_prime hp hpos h with h1 | h1 | h1 | h1 <;> omega
+
+/-- If `p ≡ 5` modulo `8`, the `x`-coordinate of a rational point of `y² = x³ - (2 p)² x` with
+`x ≠ 0` is, up to squares, one of `1`, `-1`, `2 p`, `-2 p`. -/
+lemma leadS_xclass_two_prime {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) (x y : ℚ)
+    (h : y ^ 2 = x ^ 3 - (2 * (p : ℚ)) ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (2 * (p : ℚ) * x) ∨ IsSquare (-(2 * (p : ℚ) * x)) := by
+  have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have h' : y ^ 2 = x * (x ^ 2 + (-4 * (p : ℚ) ^ 2)) := by rw [h]; ring
+  obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -(2 * (p : ℤ)) ^ 2) (x := x)
+    (z := y) (by rw [h]; push_cast; ring) hx
+  have h2p : a ∣ 2 * (p : ℤ) :=
+    (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans ⟨-1, by ring⟩)
+  rcases leadS_int_dvd_two_mul_prime hp h2p with
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact Or.inl (by simpa using hsq)
+  · exact Or.inr (Or.inl (by simpa using hsq))
+  · exact Or.inr (Or.inr (Or.inl (by simpa using hsq)))
+  · exact Or.inr (Or.inr (Or.inr (by simpa using hsq)))
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) two_ne_zero (by simpa using hsq)
+    exact leadS_quartic_2_n2pp hp h8 v _
+      (leadR_quartic_point (a := 2) (B' := -2 * (p : ℚ) ^ 2) two_ne_zero (by ring) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := -2) (by norm_num) (by simpa using hsq)
+    exact leadS_quartic_n2_2pp hp h8 v _
+      (leadR_quartic_point (a := -2) (B' := 2 * (p : ℚ) ^ 2) (by norm_num) (by ring) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (p : ℚ)) hp0 (by simpa using hsq)
+    exact leadS_quartic_p_n4p hp h8 v _
+      (leadR_quartic_point (a := (p : ℚ)) (B' := -4 * (p : ℚ)) hp0 (by ring) h' hx hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := -(p : ℚ)) (neg_ne_zero.mpr hp0)
+      (by simpa using hsq)
+    exact leadS_quartic_np_4p hp h8 v _
+      (leadR_quartic_point (a := -(p : ℚ)) (B' := 4 * (p : ℚ)) (neg_ne_zero.mpr hp0) (by ring)
+        h' hx hv)
+
+/-- If `p ≡ 5` modulo `8`, a rational number `s ≠ 0` such that `s (s² + 4 (2 p)²)` is a square is
+a square. -/
+lemma leadS_sclass_two_prime {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) (s z : ℚ)
+    (h : z ^ 2 = s * (s ^ 2 + 4 * (2 * (p : ℚ)) ^ 2)) (hs : s ≠ 0) : IsSquare s := by
+  have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have h2p0 : 2 * (p : ℚ) ≠ 0 := mul_ne_zero two_ne_zero hp0
+  have h' : z ^ 2 = s * (s ^ 2 + 16 * (p : ℚ) ^ 2) := by rw [h]; ring
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 16 * (p : ℤ) ^ 2)
+    (by have := hp.pos; positivity) (s := s) (z := z) (by rw [h]; push_cast; ring) hs
+  have h2p : a ∣ 2 * (p : ℤ) :=
+    (ha.dvd_pow_iff_dvd (n := 4) (by norm_num)).mp (hdvd.trans ⟨(p : ℤ) ^ 2, by ring⟩)
+  rcases leadR_pos_dvd_two_mul_prime hp hpos h2p with rfl | rfl | rfl | rfl
+  · simpa using hsq
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2) two_ne_zero (by simpa using hsq)
+    exact leadS_quartic_2_8pp hp h8 v _
+      (leadR_quartic_point (a := 2) (B' := 8 * (p : ℚ) ^ 2) two_ne_zero (by ring) h' hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (p : ℚ)) hp0 (by simpa using hsq)
+    exact leadS_quartic_p_16p hp h8 v _
+      (leadR_quartic_point (a := (p : ℚ)) (B' := 16 * (p : ℚ)) hp0 (by ring) h' hs hv)
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := 2 * (p : ℚ)) h2p0 (by simpa using hsq)
+    exact leadS_quartic_2p_8p h8 v _
+      (leadR_quartic_point (a := 2 * (p : ℚ)) (B' := 8 * (p : ℚ)) h2p0 (by ring) h' hs hv)
+
+/-- If `p ≡ 5` modulo `8`, a rational number `x ≠ 0` such that `x (x² + p²)` is a square is a
+square. -/
+lemma leadS_pclass_prime {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) (x z : ℚ)
+    (h : z ^ 2 = x * (x ^ 2 + (p : ℚ) ^ 2)) (hx : x ≠ 0) : IsSquare x := by
+  have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have hpZ : (0 : ℤ) < p := by exact_mod_cast hp.pos
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := (p : ℤ) ^ 2)
+    (by positivity) (s := x) (z := z) (by rw [h]; push_cast; ring) hx
+  have hp' : a ∣ (p : ℤ) := (ha.dvd_pow_iff_dvd two_ne_zero).mp hdvd
+  rcases leadR_int_dvd_prime hp hp' with rfl | rfl | rfl | rfl
+  · simpa using hsq
+  · omega
+  · exfalso
+    obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare (a := (p : ℚ)) hp0 (by simpa using hsq)
+    exact leadS_quartic_p_p hp h8 v _
+      (leadR_quartic_point (a := (p : ℚ)) (B' := (p : ℚ)) hp0 (by ring) h hx hv)
+  · omega
+
+/-! ### The ranks -/
+
+/-- The curve `y² = x³ - (2 p)² x` is the congruent number curve of `2 p`. -/
+lemma leadS_isCong_two_prime {p : ℕ} (hp : p.Prime) :
+    leadR_IsCong (⟨0, 0, 0, -(2 * (p : ℚ)) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ) (2 * (p : ℚ)) :=
+  ⟨rfl, rfl, rfl, mul_ne_zero two_ne_zero (Nat.cast_ne_zero.mpr hp.ne_zero)⟩
+
+/-- The curve `y² = x³ - (2 p)² x` is elliptic. -/
+theorem leadS_isElliptic_two_prime {p : ℕ} (hp : p.Prime) :
+    (⟨0, 0, 0, -(2 * (p : ℚ)) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_isElliptic rfl rfl (leadS_isCong_two_prime hp)
+
+/-- **Genocchi.** If the prime number `p` is congruent to `5` modulo `8`, then the group of
+rational points of the congruent number curve `C_{2p} : y² = x³ - (2 p)² x` has rank `0`. -/
+theorem finrank_two_prime {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -(2 * (p : ℚ)) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  haveI := leadS_isElliptic_two_prime hp
+  haveI : ((⟨0, 0, 0, -(2 * (p : ℚ)) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ) :
+      WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadR_finrank_zero (leadS_isCong_two_prime hp) (leadS_not_isSquare_two_mul h8)
+    (leadS_not_isSquare_neg_two_mul hp) (leadS_xclass_two_prime hp h8)
+    (leadS_sclass_two_prime hp h8)
+
+/-- If the prime number `p` is congruent to `5` modulo `8`, the twist
+`ETw 4 p = C_{2p} : y² = x³ - 4 p² x` has rank `0`. -/
+theorem finrank_ETw_four_prime {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) :
+    Module.finrank ℤ (OMATW.ETw 4 p).Point = 0 := by
+  rw [leadR_ETw_eq (b := -(2 * (p : ℚ)) ^ 2) (by push_cast; ring)]
+  exact finrank_two_prime hp h8
+
+/-- The curve `y² = x³ + p² x` in the form used by the descent. -/
+lemma leadS_isPos_prime {p : ℕ} (hp : p.Prime) :
+    leadR_IsPos (⟨0, 0, 0, (p : ℚ) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ) (p : ℚ) :=
+  ⟨rfl, rfl, rfl, Nat.cast_ne_zero.mpr hp.ne_zero⟩
+
+/-- The curve `y² = x³ + p² x` is elliptic. -/
+theorem leadS_isElliptic_prime_iso {p : ℕ} (hp : p.Prime) :
+    (⟨0, 0, 0, (p : ℚ) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_pos_isElliptic rfl rfl (leadS_isPos_prime hp)
+
+/-- If the prime number `p` is congruent to `5` modulo `8`, then the group of rational points of
+the curve `y² = x³ + p² x`, which is 2-isogenous to `C_{2p}`, has rank `0`. (The rational numbers
+`s` such that `s (s² - 4 p²)` is a square are the `x`-coordinates of the rational points of
+`C_{2p}`.) -/
+theorem finrank_two_prime_iso {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, (p : ℚ) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  haveI := leadS_isElliptic_prime_iso hp
+  haveI : ((⟨0, 0, 0, (p : ℚ) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ) :
+      WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  refine leadR_pos_finrank_zero (leadS_isPos_prime hp) (leadS_pclass_prime hp h8)
+    (fun s z h hs ↦ ?_)
+  exact leadS_xclass_two_prime hp h8 s z (by rw [h]; ring) hs
+
+/-- If the prime number `p` is congruent to `5` modulo `8`, the twist
+`ETw (-1) p : y² = x³ + p² x` has rank `0`. -/
+theorem finrank_ETw_neg_one_prime {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5) :
+    Module.finrank ℤ (OMATW.ETw (-1) p).Point = 0 := by
+  rw [leadR_ETw_eq (b := (p : ℚ) ^ 2) (by push_cast; ring)]
+  exact finrank_two_prime_iso hp h8
+
+end OMARS
+
+namespace OMARS
+
+/-! Part B (supplement): tools for the congruent number curves of `p q` and `2 p q`, where `p` and
+`q` are distinct primes.
+
+* Divisors of `p q` and `2 p q` (`leadS_int_dvd_mul_primes`, `leadS_pos_dvd_two_mul_primes`,
+  `leadS_int_dvd_two_mul_primes`).
+* Congruences modulo a prime (`leadS_nonsq_of_eq`, `leadS_zmod_sub_sq`, `leadS_zmod_add_sq`,
+  `leadS_zmod_add_fourth`): the equations `a⁴ = k² b⁴`, `a⁴ + k² b⁴ = 0`, `a⁴ + (k b)⁴ = 0` have
+  only the trivial solution when `k` and `-k` are not squares, resp. `-1` is not a square, resp.
+  `-1` is not a fourth power.
+* Quartics `w² = α u⁴ + β` without rational points, with rational coefficients given up to a proof
+  of equality (`leadS_quartic_one`, `leadS_quartic_two`, `leadS_quartic_sixteen`), and the
+  exclusion of a class of rational numbers by such a quartic (`leadS_no_class`).
+-/
+
+open OMARK
+
+/-! ### Divisors -/
+
+/-- The positive integer divisors of a product of two primes. -/
+lemma leadS_pos_dvd_mul_primes {p q : ℕ} (hp : p.Prime) (hq : q.Prime) {a : ℤ} (ha : 0 < a)
+    (h : a ∣ (p : ℤ) * q) : a = 1 ∨ a = p ∨ a = q ∨ a = p * q := by
+  have h1 : a.natAbs ∣ p * q := by
+    have h2 := Int.natAbs_dvd_natAbs.mpr h
+    rwa [Int.natAbs_mul, Int.natAbs_natCast, Int.natAbs_natCast] at h2
+  obtain ⟨b, c, hb, hc, hbc⟩ := Nat.dvd_mul.mp h1
+  have e : (a.natAbs : ℤ) = a := Int.natAbs_of_nonneg ha.le
+  have hbc' : (b : ℤ) * c = a := by rw [← e, ← hbc]; push_cast; ring
+  rcases (Nat.dvd_prime hp).mp hb with hb1 | hb1 <;>
+    rcases (Nat.dvd_prime hq).mp hc with hc1 | hc1 <;> subst hb1 hc1
+  · exact Or.inl (by rw [← hbc']; simp)
+  · exact Or.inr (Or.inr (Or.inl (by rw [← hbc']; simp)))
+  · exact Or.inr (Or.inl (by rw [← hbc']; simp))
+  · exact Or.inr (Or.inr (Or.inr hbc'.symm))
+
+/-- The integer divisors of a product of two primes. -/
+lemma leadS_int_dvd_mul_primes {p q : ℕ} (hp : p.Prime) (hq : q.Prime) {a : ℤ}
+    (h : a ∣ (p : ℤ) * q) :
+    a = 1 ∨ a = -1 ∨ a = p * q ∨ a = -(p * q) ∨ a = p ∨ a = -p ∨ a = q ∨ a = -q := by
+  have hp0 : (0 : ℤ) < p := by exact_mod_cast hp.pos
+  have hq0 : (0 : ℤ) < q := by exact_mod_cast hq.pos
+  have h0 : a ≠ 0 := by
+    rintro rfl
+    rw [zero_dvd_iff] at h
+    exact (mul_pos hp0 hq0).ne' h
+  rcases lt_or_gt_of_ne h0 with hneg | hpos
+  · rcases leadS_pos_dvd_mul_primes hp hq (a := -a) (by omega) ((neg_dvd).mpr h) with
+      h1 | h1 | h1 | h1
+    · exact Or.inr (Or.inl (by linarith))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (by linarith))))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (by linarith)))))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inl (by linarith))))
+  · rcases leadS_pos_dvd_mul_primes hp hq hpos h with h1 | h1 | h1 | h1
+    · exact Or.inl h1
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h1))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h1))))))
+    · exact Or.inr (Or.inr (Or.inl h1))
+
+/-- The positive integer divisors of twice a product of two primes. -/
+lemma leadS_pos_dvd_two_mul_primes {p q : ℕ} (hp : p.Prime) (hq : q.Prime) {a : ℤ} (ha : 0 < a)
+    (h : a ∣ 2 * ((p : ℤ) * q)) :
+    a = 1 ∨ a = 2 ∨ a = p ∨ a = q ∨ a = 2 * p ∨ a = 2 * q ∨ a = p * q ∨ a = 2 * (p * q) := by
+  have h1 : a.natAbs ∣ 2 * (p * q) := by
+    have h2 := Int.natAbs_dvd_natAbs.mpr h
+    rwa [Int.natAbs_mul, Int.natAbs_mul, Int.natAbs_natCast, Int.natAbs_natCast] at h2
+  obtain ⟨b, c, hb, hc, hbc⟩ := Nat.dvd_mul.mp h1
+  obtain ⟨d, e, hd, he, hde⟩ := Nat.dvd_mul.mp hc
+  have ea : (a.natAbs : ℤ) = a := Int.natAbs_of_nonneg ha.le
+  have hbc' : (b : ℤ) * ((d : ℤ) * e) = a := by rw [← ea, ← hbc, ← hde]; push_cast; ring
+  rcases (Nat.dvd_prime Nat.prime_two).mp hb with hb1 | hb1 <;>
+    rcases (Nat.dvd_prime hp).mp hd with hd1 | hd1 <;>
+    rcases (Nat.dvd_prime hq).mp he with he1 | he1 <;> subst hb1 hd1 he1
+  · exact Or.inl (by rw [← hbc']; simp)
+  · exact Or.inr (Or.inr (Or.inr (Or.inl (by rw [← hbc']; simp))))
+  · exact Or.inr (Or.inr (Or.inl (by rw [← hbc']; simp)))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (by rw [← hbc']; simp)))))))
+  · exact Or.inr (Or.inl (by rw [← hbc']; simp))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (by rw [← hbc']; simp))))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (by rw [← hbc']; simp)))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
+      (by rw [← hbc']; simp)))))))
+
+/-- The integer divisors of twice a product of two primes: the positive ones and their
+opposites. -/
+lemma leadS_int_dvd_two_mul_primes {p q : ℕ} (hp : p.Prime) (hq : q.Prime) {a : ℤ}
+    (h : a ∣ 2 * ((p : ℤ) * q)) :
+    (a = 1 ∨ a = 2 ∨ a = p ∨ a = q ∨ a = 2 * p ∨ a = 2 * q ∨ a = p * q ∨ a = 2 * (p * q)) ∨
+    (a = -1 ∨ a = -2 ∨ a = -p ∨ a = -q ∨ a = -(2 * p) ∨ a = -(2 * q) ∨ a = -(p * q) ∨
+      a = -(2 * (p * q))) := by
+  have hp0 : (0 : ℤ) < p := by exact_mod_cast hp.pos
+  have hq0 : (0 : ℤ) < q := by exact_mod_cast hq.pos
+  have h0 : a ≠ 0 := by
+    rintro rfl
+    rw [zero_dvd_iff] at h
+    exact (mul_pos two_pos (mul_pos hp0 hq0)).ne' h
+  rcases lt_or_gt_of_ne h0 with hneg | hpos
+  · right
+    rcases leadS_pos_dvd_two_mul_primes hp hq (a := -a) (by omega) ((neg_dvd).mpr h) with
+      h1 | h1 | h1 | h1 | h1 | h1 | h1 | h1
+    · exact Or.inl (by linarith)
+    · exact Or.inr (Or.inl (by linarith))
+    · exact Or.inr (Or.inr (Or.inl (by linarith)))
+    · exact Or.inr (Or.inr (Or.inr (Or.inl (by linarith))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (by linarith)))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (by linarith))))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (by linarith)))))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (by linarith)))))))
+  · exact Or.inl (leadS_pos_dvd_two_mul_primes hp hq hpos h)
+
+/-- Transport of `IsSquare` along an equality. -/
+lemma leadS_isSquare_congr {a b : ℚ} (h : a = b) (hsq : IsSquare a) : IsSquare b := h ▸ hsq
+
+/-- The product of two distinct primes is not a rational square. -/
+lemma leadS_not_isSquare_mul_primes {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) :
+    ¬ IsSquare ((p : ℚ) * q) := by
+  have e : (p : ℚ) * q = ((p * q : ℕ) : ℚ) := by push_cast; ring
+  rw [e, Rat.isSquare_natCast_iff]
+  rintro ⟨r, hr⟩
+  have h1 : p ∣ r := by
+    have h2 : p ∣ r * r := ⟨q, hr.symm⟩
+    exact (hp.dvd_mul.mp h2).elim id id
+  obtain ⟨r', rfl⟩ := h1
+  have h3 : q = r' * (p * r') := by
+    refine Nat.eq_of_mul_eq_mul_left hp.pos ?_
+    rw [hr]
+    ring
+  have h4 : p ∣ q := ⟨r' * r', by rw [h3]; ring⟩
+  exact hpq ((Nat.prime_dvd_prime_iff_eq hp hq).mp h4)
+
+/-- The opposite of a product of two primes is not a rational square. -/
+lemma leadS_not_isSquare_neg_mul_primes {p q : ℕ} (hp : p.Prime) (hq : q.Prime) :
+    ¬ IsSquare (-((p : ℚ) * q)) := by
+  rintro ⟨r, hr⟩
+  have h1 : (0 : ℚ) < p := by exact_mod_cast hp.pos
+  have h2 : (0 : ℚ) < q := by exact_mod_cast hq.pos
+  nlinarith [mul_self_nonneg r, mul_pos h1 h2]
+
+/-- Twice a product of two odd numbers is not a rational square. -/
+lemma leadS_not_isSquare_two_mul_odd {p q : ℕ} (hp2 : p % 2 = 1) (hq2 : q % 2 = 1) :
+    ¬ IsSquare (2 * (p : ℚ) * q) := by
+  have e : 2 * (p : ℚ) * q = ((2 * (p * q) : ℕ) : ℚ) := by push_cast; ring
+  rw [e, Rat.isSquare_natCast_iff]
+  rintro ⟨r, hr⟩
+  have h2 : 2 ∣ r := by
+    have h3 : 2 ∣ r * r := ⟨p * q, hr.symm⟩
+    exact (Nat.prime_two.dvd_mul.mp h3).elim id id
+  obtain ⟨r', rfl⟩ := h2
+  have h4 : p * q = 2 * (r' * r') := by
+    refine Nat.eq_of_mul_eq_mul_left two_pos ?_
+    rw [hr]
+    ring
+  have h5 : (p * q) % 2 = 1 := by rw [Nat.mul_mod, hp2, hq2]
+  omega
+
+/-- The opposite of twice a product of two primes is not a rational square. -/
+lemma leadS_not_isSquare_neg_two_mul_primes {p q : ℕ} (hp : p.Prime) (hq : q.Prime) :
+    ¬ IsSquare (-(2 * (p : ℚ) * q)) := by
+  rintro ⟨r, hr⟩
+  have h1 : (0 : ℚ) < p := by exact_mod_cast hp.pos
+  have h2 : (0 : ℚ) < q := by exact_mod_cast hq.pos
+  nlinarith [mul_self_nonneg r, mul_pos h1 h2]
+
+/-! ### Congruences modulo a prime -/
+
+section leadS_zmod2
+
+variable {p : ℕ} [Fact p.Prime]
+
+/-- A nonsquare times a nonzero square is not a square. -/
+lemma leadS_nonsq_of_eq {x y r : ZMod p} (hx : ¬ IsSquare x) (hr : r ≠ 0) (h : y = x * r ^ 2) :
+    ¬ IsSquare y := by
+  rintro ⟨s, hs⟩
+  refine hx ⟨s / r, ?_⟩
+  rw [div_mul_div_comm, eq_div_iff (mul_ne_zero hr hr)]
+  linear_combination hs - h
+
+/-- A second prime number is not zero modulo `p`. -/
+lemma leadS_zmod_prime_ne_zero {q : ℕ} (hq : q.Prime) (hpq : p ≠ q) : (q : ZMod p) ≠ 0 := by
+  haveI := Fact.mk hq
+  exact ZMod.prime_ne_zero p q hpq
+
+/-- If neither `k` nor `-k` is a square modulo `p`, then `a⁴ = k² b⁴` has only the trivial
+solution modulo `p`. -/
+lemma leadS_zmod_sub_sq {c k : ZMod p} (hk1 : ¬ IsSquare k) (hk2 : ¬ IsSquare (-k)) (hc : c ≠ 0)
+    (a b : ZMod p) (h : c * (a ^ 4 - k ^ 2 * b ^ 4) = 0) : a = 0 ∧ b = 0 := by
+  have h' : a ^ 4 - k ^ 2 * b ^ 4 = 0 := (mul_eq_zero.mp h).resolve_left hc
+  have hb : b = 0 := by
+    by_contra hb
+    have hfac : (a ^ 2 - k * b ^ 2) * (a ^ 2 + k * b ^ 2) = 0 := by linear_combination h'
+    rcases mul_eq_zero.mp hfac with h1 | h1
+    · refine hk1 ⟨a / b, ?_⟩
+      rw [div_mul_div_comm, eq_div_iff (mul_ne_zero hb hb)]
+      linear_combination -h1
+    · refine hk2 ⟨a / b, ?_⟩
+      rw [div_mul_div_comm, eq_div_iff (mul_ne_zero hb hb)]
+      linear_combination -h1
+  subst hb
+  have ha : a ^ 4 = 0 := by linear_combination h'
+  exact ⟨pow_eq_zero_iff (by norm_num) |>.mp ha, rfl⟩
+
+/-- If `-1` is not a square modulo `p`, then `a⁴ + k² b⁴ = 0` with `k ≠ 0` has only the trivial
+solution modulo `p`. -/
+lemma leadS_zmod_add_sq {c k : ZMod p} (hm1 : ¬ IsSquare (-1 : ZMod p)) (hc : c ≠ 0) (hk : k ≠ 0)
+    (a b : ZMod p) (h : c * (a ^ 4 + k ^ 2 * b ^ 4) = 0) : a = 0 ∧ b = 0 := by
+  have h' : a ^ 4 + k ^ 2 * b ^ 4 = 0 := (mul_eq_zero.mp h).resolve_left hc
+  have hb : b = 0 := by
+    by_contra hb
+    have hd : k * b ^ 2 ≠ 0 := mul_ne_zero hk (pow_ne_zero 2 hb)
+    refine hm1 ⟨a ^ 2 / (k * b ^ 2), ?_⟩
+    rw [div_mul_div_comm, eq_div_iff (mul_ne_zero hd hd)]
+    linear_combination -h'
+  subst hb
+  have ha : a ^ 4 = 0 := by linear_combination h'
+  exact ⟨pow_eq_zero_iff (by norm_num) |>.mp ha, rfl⟩
+
+/-- If `-1` is not a fourth power modulo `p`, then `a⁴ + (k b)⁴ = 0` with `k ≠ 0` has only the
+trivial solution modulo `p`. -/
+lemma leadS_zmod_add_fourth {c k : ZMod p} (h4 : ∀ x : ZMod p, x ^ 4 ≠ -1) (hc : c ≠ 0)
+    (hk : k ≠ 0) (a b : ZMod p) (h : c * (a ^ 4 + (k * b) ^ 4) = 0) : a = 0 ∧ b = 0 := by
+  have h' : a ^ 4 + (k * b) ^ 4 = 0 := (mul_eq_zero.mp h).resolve_left hc
+  have hb : b = 0 := by
+    by_contra hb
+    refine h4 (a / (k * b)) ?_
+    rw [div_pow, div_eq_iff (pow_ne_zero 4 (mul_ne_zero hk hb))]
+    linear_combination h'
+  subst hb
+  have ha : a ^ 4 = 0 := by linear_combination h'
+  exact ⟨pow_eq_zero_iff (by norm_num) |>.mp ha, rfl⟩
+
+/-- `-1` is a square modulo a prime `p ≡ 5` modulo `8`: there is `i ≠ 0` with `i² = -1`. -/
+lemma leadS_exists_sq_neg_one (h8 : p % 8 = 5) : ∃ i : ZMod p, i ≠ 0 ∧ i ^ 2 = -1 := by
+  have h : IsSquare (-1 : ZMod p) := by
+    rw [ZMod.exists_sq_eq_neg_one_iff]
+    omega
+  obtain ⟨i, hi⟩ := h
+  refine ⟨i, ?_, by rw [hi]; ring⟩
+  rintro rfl
+  have h0 : (1 : ZMod p) = 0 := by linear_combination -hi
+  exact one_ne_zero h0
+
+/-- `2` is not a square modulo a prime `p ≡ 3` modulo `8`. -/
+lemma leadS_two_nonsq_three (h8 : p % 8 = 3) : ¬ IsSquare (2 : ZMod p) := by
+  have hp2 : p ≠ 2 := by
+    rintro rfl
+    omega
+  rw [ZMod.exists_sq_eq_two_iff hp2]
+  omega
+
+/-- `-1` is not a square modulo a prime `p ≡ 3` modulo `8`. -/
+lemma leadS_neg_one_nonsq_three (h8 : p % 8 = 3) : ¬ IsSquare (-1 : ZMod p) := by
+  rw [ZMod.exists_sq_eq_neg_one_iff]
+  omega
+
+end leadS_zmod2
+
+/-! ### Quartics without rational points -/
+
+/-- First criterion modulo a prime `p`, for a quartic `w² = α u⁴ + β` with `α = p A'`,
+`β = p B'`. -/
+lemma leadS_quartic_one {p : ℕ} (hp : p.Prime) {A' B' : ℤ}
+    (hmod : ∀ a b : ZMod p, (A' : ZMod p) * a ^ 4 + (B' : ZMod p) * b ^ 4 = 0 → a = 0 ∧ b = 0)
+    {α β : ℚ} (hα : α = (p : ℚ) * A') (hβ : β = (p : ℚ) * B') (u w : ℚ) :
+    w ^ 2 ≠ α * u ^ 4 + β := by
+  have h := leadR_quartic_one hp hmod u w
+  intro hw
+  exact h (by rw [hw, hα, hβ]; push_cast; ring)
+
+/-- Second criterion modulo a prime `p`, for a quartic `w² = α u⁴ + β` with `α = A`,
+`β = p² B'`, where `A` and `B'` are not squares modulo `p`. -/
+lemma leadS_quartic_two {p : ℕ} (hp : p.Prime) {A B' : ℤ} (hA : ¬ IsSquare ((A : ℤ) : ZMod p))
+    (hB : ¬ IsSquare ((B' : ℤ) : ZMod p)) {α β : ℚ} (hα : α = A) (hβ : β = (p : ℚ) ^ 2 * B')
+    (u w : ℚ) : w ^ 2 ≠ α * u ^ 4 + β := by
+  haveI := Fact.mk hp
+  have h := leadR_quartic_two hp (leadS_zmod_sq_eq A hA) (leadS_zmod_sq_eq B' hB) u w
+  intro hw
+  exact h (by rw [hw, hα, hβ]; push_cast; ring)
+
+/-- Criterion modulo `16`, for a quartic `w² = α u⁴ + β` with integer coefficients `α = P`,
+`β = Q` of given classes `P'`, `Q'` modulo `16`. -/
+lemma leadS_quartic_sixteen {P Q : ℤ} {P' Q' : ZMod 16} (hP : ((P : ℤ) : ZMod 16) = P')
+    (hQ : ((Q : ℤ) : ZMod 16) = Q')
+    (h16 : ∀ a b c : ZMod 16, c ^ 2 = P' * a ^ 4 + Q' * b ^ 4 → 8 * a = 0 ∧ 8 * b = 0)
+    {α β : ℚ} (hα : α = P) (hβ : β = Q) (u w : ℚ) : w ^ 2 ≠ α * u ^ 4 + β := by
+  subst hP hQ hα hβ
+  exact OMACM8.cm8R8_quartic_no_rat_point (OMACM8.cm8R8_even_of_zmod16 h16) u w
+
+/-- A rational number `x ≠ 0` such that `x (x² + B)` is a square is not in the class of `a`
+modulo squares, if the quartic `w² = a u⁴ + B / a` has no rational point. -/
+lemma leadS_no_class {a B B' x z : ℚ} (ha : a ≠ 0) (hB : B = a * B')
+    (h : z ^ 2 = x * (x ^ 2 + B)) (hx : x ≠ 0) (hq : ∀ u w : ℚ, w ^ 2 ≠ a * u ^ 4 + B')
+    (hsq : IsSquare (a * x)) : False := by
+  obtain ⟨v, hv⟩ := leadR_eq_mul_sq_of_isSquare ha hsq
+  exact hq v _ (leadR_quartic_point ha hB h hx hv)
+
+/-! ### Classes modulo `16` -/
+
+/-- The class modulo `16` of a natural number `p ≡ 3` modulo `8`. -/
+lemma leadS_zmod16_of_three {p : ℕ} (h8 : p % 8 = 3) :
+    (p : ZMod 16) = 3 ∨ (p : ZMod 16) = 11 := by
+  have h : p % 16 = 3 ∨ p % 16 = 11 := by omega
+  rcases h with h | h
+  · left
+    rw [← ZMod.natCast_mod p 16, h]
+    rfl
+  · right
+    rw [← ZMod.natCast_mod p 16, h]
+    rfl
+
+/-- The class modulo `16` of a natural number `p ≡ 5` modulo `8`. -/
+lemma leadS_zmod16_of_five {p : ℕ} (h8 : p % 8 = 5) :
+    (p : ZMod 16) = 5 ∨ (p : ZMod 16) = 13 := by
+  have h : p % 16 = 5 ∨ p % 16 = 13 := by omega
+  rcases h with h | h
+  · left
+    rw [← ZMod.natCast_mod p 16, h]
+    rfl
+  · right
+    rw [← ZMod.natCast_mod p 16, h]
+    rfl
+
+/-- Modulo `16`: if `P ≡ 3, 5` modulo `8`, then `P a⁴ - 9 P b⁴` is a square only if `a` and `b`
+are even. -/
+lemma leadS_h16_three (P : ZMod 16) (hP : P = 3 ∨ P = 11 ∨ P = 5 ∨ P = 13) :
+    ∀ a b c : ZMod 16, c ^ 2 = P * a ^ 4 + (-(9 * P)) * b ^ 4 → 8 * a = 0 ∧ 8 * b = 0 := by
+  rcases hP with rfl | rfl | rfl | rfl <;> decide
+
+/-- Modulo `16`: `10 a⁴ + 8 b⁴` is a square only if `a` and `b` are even. -/
+lemma leadS_h16_ten_eight :
+    ∀ a b c : ZMod 16, c ^ 2 = 10 * a ^ 4 + 8 * b ^ 4 → 8 * a = 0 ∧ 8 * b = 0 := by
+  decide
+
+/-- Modulo `16`: `2 a⁴ + 8 b⁴` is a square only if `a` and `b` are even. -/
+lemma leadS_h16_two_eight :
+    ∀ a b c : ZMod 16, c ^ 2 = 2 * a ^ 4 + 8 * b ^ 4 → 8 * a = 0 ∧ 8 * b = 0 := by
+  decide
+
+end OMARS
+
+namespace OMARS
+
+/-! Part C (supplement): the congruent number curve `C_{pq} : y² = x³ - (p q)² x` of two distinct
+primes `p ≡ q ≡ 3` modulo `8` has rank `0` (Genocchi; for instance `33 = 3 · 11` is not a
+congruent number), and so has the 2-isogenous curve `y² = x³ + 4 (p q)² x`. No condition on the
+Legendre symbol of `p` modulo `q` is needed.
+
+* `leadS_finrank_pq`: the rank of `y² = x³ - (p q)² x` is `0`;
+* `leadS_finrank_pq_iso`: the rank of `y² = x³ + 4 (p q)² x` is `0`;
+* `leadS_finrank_ETw_one_pq`, `leadS_finrank_ETw_neg_four_pq`: the same for the twists
+  `OMATW.ETw 1 (p q)` and `OMATW.ETw (-4) (p q)` of the library.
+
+The facts on rational numbers:
+
+* `leadS_xclass_pq`: if `x (x² - p² q²)` is a square and `x ≠ 0`, then `x` is, up to squares, one
+  of `1`, `-1`, `p q`, `-p q`. The classes `p`, `-p`, `q`, `-q` lead to rational points on the
+  quartics `w² = ±(p u⁴ - p q²)`, `w² = ±(q u⁴ - q p²)`, which have no point modulo `16`.
+* `leadS_sclass_pq`: if `s (s² + 4 p² q²)` is a square and `s ≠ 0`, then `s` is a square. The
+  classes `2`, `p`, `q`, `2 p`, `2 q`, `p q`, `2 p q` lead to rational points on the quartics
+  `w² = a u⁴ + 4 p² q² / a`, which have no point modulo `p` (or modulo `q` for the classes `q`
+  and `2 q`), because neither `2` nor `-1` is a square modulo `p`.
+-/
+
+open OMARK
+
+/-! ### The classes of `x` -/
+
+/-- The quartic `w² = p u⁴ - p q²` has no rational point if `p ≡ q ≡ 3` modulo `8`: modulo `16`,
+`p a⁴ - 9 p b⁴` is a square only if `a` and `b` are even. -/
+lemma leadS_quartic_pq_pos {p q : ℕ} (hp8 : p % 8 = 3) (hq8 : q % 8 = 3) (u w : ℚ) :
+    w ^ 2 ≠ (p : ℚ) * u ^ 4 + (-((p : ℚ) * (q : ℚ) ^ 2)) := by
+  have hq16 : (q : ZMod 16) ^ 2 = 9 := by
+    rcases leadS_zmod16_of_three hq8 with h | h <;> rw [h] <;> decide
+  refine leadS_quartic_sixteen (P := (p : ℤ)) (Q := -((p : ℤ) * (q : ℤ) ^ 2))
+    (P' := (p : ZMod 16)) (Q' := -(9 * (p : ZMod 16))) (by push_cast; ring)
+    (by push_cast; rw [hq16]; ring) (leadS_h16_three _ ?_) (by push_cast; ring)
+    (by push_cast; ring) u w
+  rcases leadS_zmod16_of_three hp8 with h | h
+  · exact Or.inl h
+  · exact Or.inr (Or.inl h)
+
+/-- The quartic `w² = -p u⁴ + p q²` has no rational point if `p ≡ q ≡ 3` modulo `8`. -/
+lemma leadS_quartic_pq_neg {p q : ℕ} (hp8 : p % 8 = 3) (hq8 : q % 8 = 3) (u w : ℚ) :
+    w ^ 2 ≠ (-(p : ℚ)) * u ^ 4 + (p : ℚ) * (q : ℚ) ^ 2 := by
+  have hq16 : (q : ZMod 16) ^ 2 = 9 := by
+    rcases leadS_zmod16_of_three hq8 with h | h <;> rw [h] <;> decide
+  refine leadS_quartic_sixteen (P := -(p : ℤ)) (Q := (p : ℤ) * (q : ℤ) ^ 2)
+    (P' := -(p : ZMod 16)) (Q' := -(9 * -(p : ZMod 16))) (by push_cast; ring)
+    (by push_cast; rw [hq16]; ring) (leadS_h16_three _ ?_) (by push_cast; ring)
+    (by push_cast; ring) u w
+  rcases leadS_zmod16_of_three hp8 with h | h <;> rw [h] <;> decide
+
+/-- If `p ≡ q ≡ 3` modulo `8`, the `x`-coordinate of a rational point of `y² = x³ - (p q)² x`
+with `x ≠ 0` is, up to squares, one of `1`, `-1`, `p q`, `-p q`. -/
+lemma leadS_xclass_pq {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 3)
+    (hq8 : q % 8 = 3) (x y : ℚ) (h : y ^ 2 = x ^ 3 - ((p : ℚ) * q) ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare ((p : ℚ) * q * x) ∨ IsSquare (-((p : ℚ) * q * x)) := by
+  have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have hq0 : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hq.ne_zero
+  have h' : y ^ 2 = x * (x ^ 2 + (-((p : ℚ) * q) ^ 2)) := by rw [h]; ring
+  obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -((p : ℤ) * q) ^ 2) (x := x)
+    (z := y) (by rw [h]; push_cast; ring) hx
+  have hpq' : a ∣ (p : ℤ) * q :=
+    (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans ⟨-1, by ring⟩)
+  rcases leadS_int_dvd_mul_primes hp hq hpq' with
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact Or.inl (leadS_isSquare_congr (by push_cast; ring) hsq)
+  · exact Or.inr (Or.inl (leadS_isSquare_congr (by push_cast; ring) hsq))
+  · exact Or.inr (Or.inr (Or.inl (leadS_isSquare_congr (by push_cast; ring) hsq)))
+  · exact Or.inr (Or.inr (Or.inr (leadS_isSquare_congr (by push_cast; ring) hsq)))
+  · exact (leadS_no_class (a := (p : ℚ)) (B' := -((p : ℚ) * (q : ℚ) ^ 2)) hp0 (by ring) h' hx
+      (leadS_quartic_pq_pos hp8 hq8) (leadS_isSquare_congr (by push_cast; ring) hsq)).elim
+  · exact (leadS_no_class (a := -(p : ℚ)) (B' := (p : ℚ) * (q : ℚ) ^ 2) (neg_ne_zero.mpr hp0)
+      (by ring) h' hx (leadS_quartic_pq_neg hp8 hq8)
+      (leadS_isSquare_congr (by push_cast; ring) hsq)).elim
+  · exact (leadS_no_class (a := (q : ℚ)) (B' := -((q : ℚ) * (p : ℚ) ^ 2)) hq0 (by ring) h' hx
+      (leadS_quartic_pq_pos hq8 hp8) (leadS_isSquare_congr (by push_cast; ring) hsq)).elim
+  · exact (leadS_no_class (a := -(q : ℚ)) (B' := (q : ℚ) * (p : ℚ) ^ 2) (neg_ne_zero.mpr hq0)
+      (by ring) h' hx (leadS_quartic_pq_neg hq8 hp8)
+      (leadS_isSquare_congr (by push_cast; ring) hsq)).elim
+
+/-! ### The classes of `s` -/
+
+/-- For primes `p ≡ 3` modulo `8` and `q ≠ p`: a rational number `s ≠ 0` such that `s (s² + B)`
+is a square, `B = 4 (p q)²`, is not in the classes of `p` and `2 p`. -/
+lemma leadS_spq_aux {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 3) (hpq : p ≠ q)
+    {B s z : ℚ} (hB : B = 4 * ((p : ℚ) * q) ^ 2) (h : z ^ 2 = s * (s ^ 2 + B)) (hs : s ≠ 0) :
+    ¬ IsSquare ((p : ℚ) * s) ∧ ¬ IsSquare (2 * (p : ℚ) * s) := by
+  haveI := Fact.mk hp
+  have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have hp2 : p ≠ 2 := by
+    rintro rfl
+    omega
+  have h2p : (2 : ZMod p) ≠ 0 := leadR_zmod_two_ne_zero hp2
+  have hqp : (q : ZMod p) ≠ 0 := leadS_zmod_prime_ne_zero hq hpq
+  have hm1 := leadS_neg_one_nonsq_three (p := p) hp8
+  refine ⟨fun hsq ↦ ?_, fun hsq ↦ ?_⟩
+  · -- the class of `p`: `w² = p u⁴ + 4 p q²`
+    refine leadS_no_class (a := (p : ℚ)) (B' := 4 * (p : ℚ) * (q : ℚ) ^ 2) hp0
+      (by rw [hB]; ring) h hs ?_ hsq
+    exact leadS_quartic_one hp (A' := 1) (B' := 4 * (q : ℤ) ^ 2)
+      (fun a b hab ↦ leadS_zmod_add_sq (c := 1) (k := 2 * (q : ZMod p)) hm1 one_ne_zero
+        (mul_ne_zero h2p hqp) a b (by push_cast at hab; linear_combination hab))
+      (by push_cast; ring) (by push_cast; ring)
+  · -- the class of `2 p`: `w² = 2 p u⁴ + 2 p q²`
+    refine leadS_no_class (a := 2 * (p : ℚ)) (B' := 2 * (p : ℚ) * (q : ℚ) ^ 2)
+      (mul_ne_zero two_ne_zero hp0) (by rw [hB]; ring) h hs ?_ hsq
+    exact leadS_quartic_one hp (A' := 2) (B' := 2 * (q : ℤ) ^ 2)
+      (fun a b hab ↦ leadS_zmod_add_sq (c := 2) (k := (q : ZMod p)) hm1 h2p hqp a b
+        (by push_cast at hab; linear_combination hab))
+      (by push_cast; ring) (by push_cast; ring)
+
+/-- If `p ≡ q ≡ 3` modulo `8` are distinct primes, a rational number `s ≠ 0` such that
+`s (s² + 4 (p q)²)` is a square is a square. -/
+lemma leadS_sclass_pq {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 3)
+    (hq8 : q % 8 = 3) (hpq : p ≠ q) (s z : ℚ)
+    (h : z ^ 2 = s * (s ^ 2 + 4 * ((p : ℚ) * q) ^ 2)) (hs : s ≠ 0) : IsSquare s := by
+  haveI := Fact.mk hp
+  have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have hq0 : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hq.ne_zero
+  have hp2 : p ≠ 2 := by
+    rintro rfl
+    omega
+  have h2p : (2 : ZMod p) ≠ 0 := leadR_zmod_two_ne_zero hp2
+  have hqp : (q : ZMod p) ≠ 0 := leadS_zmod_prime_ne_zero hq hpq
+  have hm1 := leadS_neg_one_nonsq_three (p := p) hp8
+  have h2n := leadS_two_nonsq_three (p := p) hp8
+  obtain ⟨hP1, hP2⟩ := leadS_spq_aux hp hq hp8 hpq rfl h hs
+  obtain ⟨hQ1, hQ2⟩ := leadS_spq_aux hq hp hq8 (Ne.symm hpq) (B := 4 * ((p : ℚ) * q) ^ 2)
+    (by ring) h hs
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 4 * ((p : ℤ) * q) ^ 2)
+    (by have := hp.pos; have := hq.pos; positivity) (s := s) (z := z)
+    (by rw [h]; push_cast; ring) hs
+  have h2pq : a ∣ 2 * ((p : ℤ) * q) :=
+    (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans ⟨1, by ring⟩)
+  rcases leadS_pos_dvd_two_mul_primes hp hq hpos h2pq with
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact leadS_isSquare_congr (by push_cast; ring) hsq
+  · -- the class of `2`: `w² = 2 u⁴ + 2 p² q²`
+    exfalso
+    refine leadS_no_class (a := 2) (B' := 2 * ((p : ℚ) * q) ^ 2) two_ne_zero (by ring) h hs ?_
+      (leadS_isSquare_congr (by push_cast; ring) hsq)
+    refine leadS_quartic_two hp (A := 2) (B' := 2 * (q : ℤ) ^ 2) ?_ ?_
+      (by push_cast; ring) (by push_cast; ring)
+    · push_cast
+      exact h2n
+    · push_cast
+      exact leadS_nonsq_of_eq h2n hqp rfl
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hP1
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hQ1
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hP2
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hQ2
+  · -- the class of `p q`: `w² = p q u⁴ + 4 p q`
+    exfalso
+    refine leadS_no_class (a := (p : ℚ) * q) (B' := 4 * ((p : ℚ) * q)) (mul_ne_zero hp0 hq0)
+      (by ring) h hs ?_ (leadS_isSquare_congr (by push_cast; ring) hsq)
+    exact leadS_quartic_one hp (A' := (q : ℤ)) (B' := 4 * (q : ℤ))
+      (fun a b hab ↦ leadS_zmod_add_sq (c := (q : ZMod p)) (k := 2) hm1 hqp h2p a b
+        (by push_cast at hab; linear_combination hab))
+      (by push_cast; ring) (by push_cast; ring)
+  · -- the class of `2 p q`: `w² = 2 p q u⁴ + 2 p q`
+    exfalso
+    refine leadS_no_class (a := 2 * ((p : ℚ) * q)) (B' := 2 * ((p : ℚ) * q))
+      (mul_ne_zero two_ne_zero (mul_ne_zero hp0 hq0)) (by ring) h hs ?_
+      (leadS_isSquare_congr (by push_cast; ring) hsq)
+    exact leadS_quartic_one hp (A' := 2 * (q : ℤ)) (B' := 2 * (q : ℤ))
+      (fun a b hab ↦ leadS_zmod_add_sq (c := 2 * (q : ZMod p)) (k := 1) hm1
+        (mul_ne_zero h2p hqp) one_ne_zero a b (by push_cast at hab; linear_combination hab))
+      (by push_cast; ring) (by push_cast; ring)
+
+/-! ### The ranks -/
+
+/-- The curve `y² = x³ - (p q)² x` is the congruent number curve of `p q`. -/
+lemma leadS_isCong_pq {p q : ℕ} (hp : p.Prime) (hq : q.Prime) :
+    leadR_IsCong (⟨0, 0, 0, -((p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ) ((p : ℚ) * q) :=
+  ⟨rfl, rfl, rfl,
+    mul_ne_zero (Nat.cast_ne_zero.mpr hp.ne_zero) (Nat.cast_ne_zero.mpr hq.ne_zero)⟩
+
+/-- The curve `y² = x³ - (p q)² x` is elliptic. -/
+theorem leadS_isElliptic_pq {p q : ℕ} (hp : p.Prime) (hq : q.Prime) :
+    (⟨0, 0, 0, -((p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_isElliptic rfl rfl (leadS_isCong_pq hp hq)
+
+/-- **Genocchi.** If `p` and `q` are distinct prime numbers congruent to `3` modulo `8`, then the
+group of rational points of the congruent number curve `C_{pq} : y² = x³ - (p q)² x` has rank
+`0`. -/
+theorem leadS_finrank_pq {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 3)
+    (hq8 : q % 8 = 3) (hpq : p ≠ q) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -((p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  haveI := leadS_isElliptic_pq hp hq
+  haveI : ((⟨0, 0, 0, -((p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ) :
+      WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadR_finrank_zero (leadS_isCong_pq hp hq) (leadS_not_isSquare_mul_primes hp hq hpq)
+    (leadS_not_isSquare_neg_mul_primes hp hq) (leadS_xclass_pq hp hq hp8 hq8)
+    (leadS_sclass_pq hp hq hp8 hq8 hpq)
+
+/-- If `p` and `q` are distinct prime numbers congruent to `3` modulo `8`, then the group of
+rational points of the curve `y² = x³ + 4 (p q)² x`, which is 2-isogenous to `C_{pq}`, has rank
+`0`. -/
+theorem leadS_finrank_pq_iso {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 3)
+    (hq8 : q % 8 = 3) (hpq : p ≠ q) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 4 * ((p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have hW : leadR_IsPos (⟨0, 0, 0, 4 * ((p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)
+      (2 * ((p : ℚ) * q)) :=
+    leadR_isPos_of_eq (mul_ne_zero two_ne_zero
+      (mul_ne_zero (Nat.cast_ne_zero.mpr hp.ne_zero) (Nat.cast_ne_zero.mpr hq.ne_zero)))
+      (by ring)
+  haveI := leadR_pos_isElliptic rfl rfl hW
+  haveI : ((⟨0, 0, 0, 4 * ((p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ) :
+      WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadR_iso_finrank_zero hW (leadS_xclass_pq hp hq hp8 hq8)
+    (leadS_sclass_pq hp hq hp8 hq8 hpq)
+
+/-- If `p` and `q` are distinct prime numbers congruent to `3` modulo `8`, the twist
+`ETw 1 (p q) = C_{pq}` has rank `0`. -/
+theorem leadS_finrank_ETw_one_pq {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 3)
+    (hq8 : q % 8 = 3) (hpq : p ≠ q) :
+    Module.finrank ℤ (OMATW.ETw 1 ((p : ℤ) * q)).Point = 0 := by
+  rw [leadR_ETw_eq (b := -((p : ℚ) * q) ^ 2) (by push_cast; ring)]
+  exact leadS_finrank_pq hp hq hp8 hq8 hpq
+
+/-- If `p` and `q` are distinct prime numbers congruent to `3` modulo `8`, the twist
+`ETw (-4) (p q) : y² = x³ + 4 (p q)² x` has rank `0`. -/
+theorem leadS_finrank_ETw_neg_four_pq {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 3)
+    (hq8 : q % 8 = 3) (hpq : p ≠ q) :
+    Module.finrank ℤ (OMATW.ETw (-4) ((p : ℤ) * q)).Point = 0 := by
+  rw [leadR_ETw_eq (b := 4 * ((p : ℚ) * q) ^ 2) (by push_cast; ring)]
+  exact leadS_finrank_pq_iso hp hq hp8 hq8 hpq
+
+end OMARS
+
+namespace OMARS
+
+/-! Part D (supplement): the congruent number curve `C_{2pq} : y² = x³ - (2 p q)² x` of two
+distinct primes `p ≡ q ≡ 5` modulo `8` has rank `0` (Genocchi; for instance `130 = 2 · 5 · 13` is
+not a congruent number), and so has the 2-isogenous curve `y² = x³ + (p q)² x`. No condition on
+the Legendre symbol of `p` modulo `q` is needed, but the proof distinguishes two cases, and uses
+the quadratic reciprocity law (`q` is a square modulo `p` iff `p` is a square modulo `q`).
+
+* `leadS_finrank_two_pq`: the rank of `y² = x³ - (2 p q)² x` is `0`;
+* `leadS_finrank_two_pq_iso`: the rank of `y² = x³ + (p q)² x` is `0`;
+* `leadS_finrank_ETw_four_pq`, `leadS_finrank_ETw_neg_one_pq`: the same for the twists
+  `OMATW.ETw 4 (p q)` and `OMATW.ETw (-1) (p q)` of the library.
+
+The facts on rational numbers:
+
+* `leadS_xclass_two_pq`: if `x (x² - 4 p² q²)` is a square and `x ≠ 0`, then `x` is, up to
+  squares, one of `1`, `-1`, `2 p q`, `-2 p q`. The classes `±2`, `±p q` are excluded modulo `p`.
+  The classes `±p`, `±2 q` are excluded modulo `p` if `q` is a square modulo `p`, and modulo `q`
+  otherwise (`leadS_x2pq_aux`); the classes `±q`, `±2 p` by symmetry.
+* `leadS_sclass_two_pq`: if `s (s² + 16 p² q²)` is a square and `s ≠ 0`, then `s` is a square.
+  The classes `2`, `p q` are excluded modulo `p`, the classes `2 p`, `2 q`, `2 p q` modulo `16`,
+  the class `p` modulo `p` if `q` is a square modulo `p` and modulo `q` otherwise
+  (`leadS_s2pq_aux`), the class `q` by symmetry.
+* `leadS_pclass_pq`: if `x (x² + p² q²)` is a square and `x ≠ 0`, then `x` is a square.
+-/
+
+open OMARK
+
+/-! ### The classes of `x` -/
+
+/-- For distinct primes `p ≡ q ≡ 5` modulo `8`: a rational number `x ≠ 0` such that `x (x² + B)`
+is a square, `B = -4 (p q)²`, is not in the classes of `p`, `-p`, `2 q`, `-2 q`. -/
+lemma leadS_x2pq_aux {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 5) (hq8 : q % 8 = 5)
+    (hpq : p ≠ q) {B x z : ℚ} (hB : B = -(4 * ((p : ℚ) * q) ^ 2)) (h : z ^ 2 = x * (x ^ 2 + B))
+    (hx : x ≠ 0) :
+    ¬ IsSquare ((p : ℚ) * x) ∧ ¬ IsSquare (-(p : ℚ) * x) ∧ ¬ IsSquare (2 * (q : ℚ) * x) ∧
+      ¬ IsSquare (-(2 * (q : ℚ)) * x) := by
+  haveI := Fact.mk hp
+  haveI := Fact.mk hq
+  have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have hq0 : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hq.ne_zero
+  have h2q0 : 2 * (q : ℚ) ≠ 0 := mul_ne_zero two_ne_zero hq0
+  have hp2 : p ≠ 2 := leadS_ne_two hp8
+  have hq2 : q ≠ 2 := leadS_ne_two hq8
+  have h2q : (2 : ZMod q) ≠ 0 := leadR_zmod_two_ne_zero hq2
+  have hqp : (q : ZMod p) ≠ 0 := leadS_zmod_prime_ne_zero hq hpq
+  have hrec : IsSquare (q : ZMod p) ↔ IsSquare (p : ZMod q) :=
+    ZMod.exists_sq_eq_prime_iff_of_mod_four_eq_one (by omega) hq2
+  by_cases hR : IsSquare (q : ZMod p)
+  · -- `q` is a square modulo `p`: then `2 q` and `-2 q` are not, and all four classes are
+    -- excluded modulo `p`
+    obtain ⟨r, hr⟩ := hR
+    have hr0 : r ≠ 0 := by
+      rintro rfl
+      exact hqp (by rw [hr]; ring)
+    have hk1 : ¬ IsSquare (2 * (q : ZMod p)) :=
+      leadS_nonsq_of_eq (leadS_two_nonsq hp8) hr0 (by rw [hr]; ring)
+    have hk2 : ¬ IsSquare (-(2 * (q : ZMod p))) :=
+      leadS_nonsq_of_eq (leadS_neg_two_nonsq hp8) hr0 (by rw [hr]; ring)
+    refine ⟨fun hsq ↦ ?_, fun hsq ↦ ?_, fun hsq ↦ ?_, fun hsq ↦ ?_⟩
+    · -- `w² = p u⁴ - 4 p q²`
+      refine leadS_no_class (a := (p : ℚ)) (B' := -(4 * (p : ℚ) * (q : ℚ) ^ 2)) hp0
+        (by rw [hB]; ring) h hx ?_ hsq
+      exact leadS_quartic_one hp (A' := 1) (B' := -(4 * (q : ℤ) ^ 2))
+        (fun a b hab ↦ leadS_zmod_sub_sq (c := 1) hk1 hk2 one_ne_zero a b
+          (by push_cast at hab; linear_combination hab))
+        (by push_cast; ring) (by push_cast; ring)
+    · -- `w² = -p u⁴ + 4 p q²`
+      refine leadS_no_class (a := -(p : ℚ)) (B' := 4 * (p : ℚ) * (q : ℚ) ^ 2)
+        (neg_ne_zero.mpr hp0) (by rw [hB]; ring) h hx ?_ hsq
+      exact leadS_quartic_one hp (A' := -1) (B' := 4 * (q : ℤ) ^ 2)
+        (fun a b hab ↦ leadS_zmod_sub_sq (c := -1) hk1 hk2 (neg_ne_zero.mpr one_ne_zero) a b
+          (by push_cast at hab; linear_combination hab))
+        (by push_cast; ring) (by push_cast; ring)
+    · -- `w² = 2 q u⁴ - 2 p² q`
+      refine leadS_no_class (a := 2 * (q : ℚ)) (B' := -(2 * (p : ℚ) ^ 2 * (q : ℚ))) h2q0
+        (by rw [hB]; ring) h hx ?_ hsq
+      refine leadS_quartic_two hp (A := 2 * (q : ℤ)) (B' := -(2 * (q : ℤ))) ?_ ?_
+        (by push_cast; ring) (by push_cast; ring)
+      · push_cast
+        exact hk1
+      · push_cast
+        exact hk2
+    · -- `w² = -2 q u⁴ + 2 p² q`
+      refine leadS_no_class (a := -(2 * (q : ℚ))) (B' := 2 * (p : ℚ) ^ 2 * (q : ℚ))
+        (neg_ne_zero.mpr h2q0) (by rw [hB]; ring) h hx ?_ hsq
+      refine leadS_quartic_two hp (A := -(2 * (q : ℤ))) (B' := 2 * (q : ℤ)) ?_ ?_
+        (by push_cast; ring) (by push_cast; ring)
+      · push_cast
+        exact hk2
+      · push_cast
+        exact hk1
+  · -- `q` is not a square modulo `p`: then neither `p` nor `-p` is a square modulo `q`, and all
+    -- four classes are excluded modulo `q`
+    have hN : ¬ IsSquare (p : ZMod q) := fun h1 ↦ hR (hrec.mpr h1)
+    obtain ⟨i, hi0, hi⟩ := leadS_exists_sq_neg_one (p := q) hq8
+    have hN' : ¬ IsSquare (-(p : ZMod q)) := leadS_nonsq_of_eq hN hi0 (by rw [hi]; ring)
+    refine ⟨fun hsq ↦ ?_, fun hsq ↦ ?_, fun hsq ↦ ?_, fun hsq ↦ ?_⟩
+    · -- `w² = p u⁴ - 4 p q²`
+      refine leadS_no_class (a := (p : ℚ)) (B' := -(4 * (p : ℚ) * (q : ℚ) ^ 2)) hp0
+        (by rw [hB]; ring) h hx ?_ hsq
+      refine leadS_quartic_two hq (A := (p : ℤ)) (B' := -(4 * (p : ℤ))) ?_ ?_
+        (by push_cast; ring) (by push_cast; ring)
+      · push_cast
+        exact hN
+      · push_cast
+        exact leadS_nonsq_of_eq hN' h2q (by ring)
+    · -- `w² = -p u⁴ + 4 p q²`
+      refine leadS_no_class (a := -(p : ℚ)) (B' := 4 * (p : ℚ) * (q : ℚ) ^ 2)
+        (neg_ne_zero.mpr hp0) (by rw [hB]; ring) h hx ?_ hsq
+      refine leadS_quartic_two hq (A := -(p : ℤ)) (B' := 4 * (p : ℤ)) ?_ ?_
+        (by push_cast; ring) (by push_cast; ring)
+      · push_cast
+        exact hN'
+      · push_cast
+        exact leadS_nonsq_of_eq hN h2q (by ring)
+    · -- `w² = 2 q u⁴ - 2 p² q`
+      refine leadS_no_class (a := 2 * (q : ℚ)) (B' := -(2 * (p : ℚ) ^ 2 * (q : ℚ))) h2q0
+        (by rw [hB]; ring) h hx ?_ hsq
+      exact leadS_quartic_one hq (A' := 2) (B' := -(2 * (p : ℤ) ^ 2))
+        (fun a b hab ↦ leadS_zmod_sub_sq (c := 2) hN hN' h2q a b
+          (by push_cast at hab; linear_combination hab))
+        (by push_cast; ring) (by push_cast; ring)
+    · -- `w² = -2 q u⁴ + 2 p² q`
+      refine leadS_no_class (a := -(2 * (q : ℚ))) (B' := 2 * (p : ℚ) ^ 2 * (q : ℚ))
+        (neg_ne_zero.mpr h2q0) (by rw [hB]; ring) h hx ?_ hsq
+      exact leadS_quartic_one hq (A' := -2) (B' := 2 * (p : ℤ) ^ 2)
+        (fun a b hab ↦ leadS_zmod_sub_sq (c := -2) hN hN' (neg_ne_zero.mpr h2q) a b
+          (by push_cast at hab; linear_combination hab))
+        (by push_cast; ring) (by push_cast; ring)
+
+/-- If `p ≡ q ≡ 5` modulo `8` are distinct primes, the `x`-coordinate of a rational point of
+`y² = x³ - (2 p q)² x` with `x ≠ 0` is, up to squares, one of `1`, `-1`, `2 p q`, `-2 p q`. -/
+lemma leadS_xclass_two_pq {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 5)
+    (hq8 : q % 8 = 5) (hpq : p ≠ q) (x y : ℚ)
+    (h : y ^ 2 = x ^ 3 - (2 * (p : ℚ) * q) ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (2 * (p : ℚ) * q * x) ∨
+      IsSquare (-(2 * (p : ℚ) * q * x)) := by
+  haveI := Fact.mk hp
+  have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have hq0 : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hq.ne_zero
+  have hpq0 : (p : ℚ) * q ≠ 0 := mul_ne_zero hp0 hq0
+  have hqp : (q : ZMod p) ≠ 0 := leadS_zmod_prime_ne_zero hq hpq
+  have h2n := leadS_two_nonsq (p := p) hp8
+  have hn2n := leadS_neg_two_nonsq (p := p) hp8
+  have h' : y ^ 2 = x * (x ^ 2 + (-(4 * ((p : ℚ) * q) ^ 2))) := by rw [h]; ring
+  obtain ⟨hP1, hP2, hP3, hP4⟩ := leadS_x2pq_aux hp hq hp8 hq8 hpq rfl h' hx
+  obtain ⟨hQ1, hQ2, hQ3, hQ4⟩ := leadS_x2pq_aux hq hp hq8 hp8 (Ne.symm hpq)
+    (B := -(4 * ((p : ℚ) * q) ^ 2)) (by ring) h' hx
+  obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -(2 * ((p : ℤ) * q)) ^ 2) (x := x)
+    (z := y) (by rw [h]; push_cast; ring) hx
+  have h2pq : a ∣ 2 * ((p : ℤ) * q) :=
+    (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans ⟨-1, by ring⟩)
+  rcases leadS_int_dvd_two_mul_primes hp hq h2pq with
+    (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl) |
+    (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
+  · -- `1`
+    exact Or.inl (leadS_isSquare_congr (by push_cast; ring) hsq)
+  · -- `2`: `w² = 2 u⁴ - 2 p² q²`
+    exfalso
+    refine leadS_no_class (a := 2) (B' := -(2 * ((p : ℚ) * q) ^ 2)) two_ne_zero (by ring) h' hx
+      ?_ (leadS_isSquare_congr (by push_cast; ring) hsq)
+    refine leadS_quartic_two hp (A := 2) (B' := -(2 * (q : ℤ) ^ 2)) ?_ ?_
+      (by push_cast; ring) (by push_cast; ring)
+    · push_cast
+      exact h2n
+    · push_cast
+      exact leadS_nonsq_of_eq hn2n hqp (by ring)
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hP1
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hQ1
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hQ3
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hP3
+  · -- `p q`: `w² = p q u⁴ - 4 p q`
+    exfalso
+    refine leadS_no_class (a := (p : ℚ) * q) (B' := -(4 * ((p : ℚ) * q))) hpq0 (by ring) h' hx
+      ?_ (leadS_isSquare_congr (by push_cast; ring) hsq)
+    exact leadS_quartic_one hp (A' := (q : ℤ)) (B' := -(4 * (q : ℤ)))
+      (fun a b hab ↦ leadS_zmod_sub_sq (c := (q : ZMod p)) (k := 2) h2n hn2n hqp a b
+        (by push_cast at hab; linear_combination hab))
+      (by push_cast; ring) (by push_cast; ring)
+  · -- `2 p q`
+    exact Or.inr (Or.inr (Or.inl (leadS_isSquare_congr (by push_cast; ring) hsq)))
+  · -- `-1`
+    exact Or.inr (Or.inl (leadS_isSquare_congr (by push_cast; ring) hsq))
+  · -- `-2`: `w² = -2 u⁴ + 2 p² q²`
+    exfalso
+    refine leadS_no_class (a := -2) (B' := 2 * ((p : ℚ) * q) ^ 2) (by norm_num) (by ring) h' hx
+      ?_ (leadS_isSquare_congr (by push_cast; ring) hsq)
+    refine leadS_quartic_two hp (A := -2) (B' := 2 * (q : ℤ) ^ 2) ?_ ?_
+      (by push_cast; ring) (by push_cast; ring)
+    · push_cast
+      exact hn2n
+    · push_cast
+      exact leadS_nonsq_of_eq h2n hqp (by ring)
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hP2
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hQ2
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hQ4
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hP4
+  · -- `-p q`: `w² = -p q u⁴ + 4 p q`
+    exfalso
+    refine leadS_no_class (a := -((p : ℚ) * q)) (B' := 4 * ((p : ℚ) * q)) (neg_ne_zero.mpr hpq0)
+      (by ring) h' hx ?_ (leadS_isSquare_congr (by push_cast; ring) hsq)
+    exact leadS_quartic_one hp (A' := -(q : ℤ)) (B' := 4 * (q : ℤ))
+      (fun a b hab ↦ leadS_zmod_sub_sq (c := -(q : ZMod p)) (k := 2) h2n hn2n
+        (neg_ne_zero.mpr hqp) a b (by push_cast at hab; linear_combination hab))
+      (by push_cast; ring) (by push_cast; ring)
+  · -- `-2 p q`
+    exact Or.inr (Or.inr (Or.inr (leadS_isSquare_congr (by push_cast; ring) hsq)))
+
+/-! ### The classes of `s` -/
+
+/-- For distinct primes `p ≡ q ≡ 5` modulo `8`: a rational number `s ≠ 0` such that `s (s² + B)`
+is a square, `B = 16 (p q)²`, is not in the classes of `p` and `2 p`. -/
+lemma leadS_s2pq_aux {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 5) (hq8 : q % 8 = 5)
+    (hpq : p ≠ q) {B s z : ℚ} (hB : B = 16 * ((p : ℚ) * q) ^ 2) (h : z ^ 2 = s * (s ^ 2 + B))
+    (hs : s ≠ 0) : ¬ IsSquare ((p : ℚ) * s) ∧ ¬ IsSquare (2 * (p : ℚ) * s) := by
+  haveI := Fact.mk hp
+  haveI := Fact.mk hq
+  have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have hp2 : p ≠ 2 := leadS_ne_two hp8
+  have hq2 : q ≠ 2 := leadS_ne_two hq8
+  have h2p : (2 : ZMod p) ≠ 0 := leadR_zmod_two_ne_zero hp2
+  have h2q : (2 : ZMod q) ≠ 0 := leadR_zmod_two_ne_zero hq2
+  have hqp : (q : ZMod p) ≠ 0 := leadS_zmod_prime_ne_zero hq hpq
+  have hrec : IsSquare (q : ZMod p) ↔ IsSquare (p : ZMod q) :=
+    ZMod.exists_sq_eq_prime_iff_of_mod_four_eq_one (by omega) hq2
+  refine ⟨fun hsq ↦ ?_, fun hsq ↦ ?_⟩
+  · -- the class of `p`: `w² = p u⁴ + 16 p q²`
+    refine leadS_no_class (a := (p : ℚ)) (B' := 16 * (p : ℚ) * (q : ℚ) ^ 2) hp0
+      (by rw [hB]; ring) h hs ?_ hsq
+    by_cases hR : IsSquare (q : ZMod p)
+    · -- `q = r²` modulo `p`: `a⁴ + (2 r b)⁴ = 0` has only the trivial solution
+      obtain ⟨r, hr⟩ := hR
+      have hr0 : r ≠ 0 := by
+        rintro rfl
+        exact hqp (by rw [hr]; ring)
+      exact leadS_quartic_one hp (A' := 1) (B' := 16 * (q : ℤ) ^ 2)
+        (fun a b hab ↦ leadS_zmod_add_fourth (c := 1) (k := 2 * r)
+          (leadR_zmod_fourth_of_five_mod_eight hp8) one_ne_zero (mul_ne_zero h2p hr0) a b
+          (by push_cast at hab; rw [hr] at hab; linear_combination hab))
+        (by push_cast; ring) (by push_cast; ring)
+    · -- `p` is not a square modulo `q`
+      have hN : ¬ IsSquare (p : ZMod q) := fun h1 ↦ hR (hrec.mpr h1)
+      refine leadS_quartic_two hq (A := (p : ℤ)) (B' := 16 * (p : ℤ)) ?_ ?_
+        (by push_cast; ring) (by push_cast; ring)
+      · push_cast
+        exact hN
+      · push_cast
+        exact leadS_nonsq_of_eq hN (mul_ne_zero h2q h2q) (by ring)
+  · -- the class of `2 p`: `w² = 2 p u⁴ + 8 p q²`, modulo `16`
+    refine leadS_no_class (a := 2 * (p : ℚ)) (B' := 8 * (p : ℚ) * (q : ℚ) ^ 2)
+      (mul_ne_zero two_ne_zero hp0) (by rw [hB]; ring) h hs ?_ hsq
+    refine leadS_quartic_sixteen (P := 2 * (p : ℤ)) (Q := 8 * ((p : ℤ) * (q : ℤ) ^ 2))
+      (P' := 10) (Q' := 8) ?_ ?_ leadS_h16_ten_eight (by push_cast; ring) (by push_cast; ring)
+    · push_cast
+      rcases leadS_zmod16_of_five hp8 with h1 | h1 <;> rw [h1] <;> decide
+    · push_cast
+      rcases leadS_zmod16_of_five hp8 with h1 | h1 <;>
+        rcases leadS_zmod16_of_five hq8 with h2 | h2 <;> rw [h1, h2] <;> decide
+
+/-- If `p ≡ q ≡ 5` modulo `8` are distinct primes, a rational number `s ≠ 0` such that
+`s (s² + 4 (2 p q)²)` is a square is a square. -/
+lemma leadS_sclass_two_pq {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 5)
+    (hq8 : q % 8 = 5) (hpq : p ≠ q) (s z : ℚ)
+    (h : z ^ 2 = s * (s ^ 2 + 4 * (2 * (p : ℚ) * q) ^ 2)) (hs : s ≠ 0) : IsSquare s := by
+  haveI := Fact.mk hp
+  have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have hq0 : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hq.ne_zero
+  have hpq0 : (p : ℚ) * q ≠ 0 := mul_ne_zero hp0 hq0
+  have hp2 : p ≠ 2 := leadS_ne_two hp8
+  have h2p : (2 : ZMod p) ≠ 0 := leadR_zmod_two_ne_zero hp2
+  have hqp : (q : ZMod p) ≠ 0 := leadS_zmod_prime_ne_zero hq hpq
+  have h2n := leadS_two_nonsq (p := p) hp8
+  have h' : z ^ 2 = s * (s ^ 2 + 16 * ((p : ℚ) * q) ^ 2) := by rw [h]; ring
+  obtain ⟨hP1, hP2⟩ := leadS_s2pq_aux hp hq hp8 hq8 hpq rfl h' hs
+  obtain ⟨hQ1, hQ2⟩ := leadS_s2pq_aux hq hp hq8 hp8 (Ne.symm hpq)
+    (B := 16 * ((p : ℚ) * q) ^ 2) (by ring) h' hs
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 16 * ((p : ℤ) * q) ^ 2)
+    (by have := hp.pos; have := hq.pos; positivity) (s := s) (z := z)
+    (by rw [h]; push_cast; ring) hs
+  have h2pq : a ∣ 2 * ((p : ℤ) * q) :=
+    (ha.dvd_pow_iff_dvd (n := 4) (by norm_num)).mp
+      (hdvd.trans ⟨((p : ℤ) * q) ^ 2, by ring⟩)
+  rcases leadS_pos_dvd_two_mul_primes hp hq hpos h2pq with
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact leadS_isSquare_congr (by push_cast; ring) hsq
+  · -- the class of `2`: `w² = 2 u⁴ + 8 p² q²`
+    exfalso
+    refine leadS_no_class (a := 2) (B' := 8 * ((p : ℚ) * q) ^ 2) two_ne_zero (by ring) h' hs ?_
+      (leadS_isSquare_congr (by push_cast; ring) hsq)
+    refine leadS_quartic_two hp (A := 2) (B' := 8 * (q : ℤ) ^ 2) ?_ ?_
+      (by push_cast; ring) (by push_cast; ring)
+    · push_cast
+      exact h2n
+    · push_cast
+      exact leadS_nonsq_of_eq h2n (mul_ne_zero h2p hqp) (by ring)
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hP1
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hQ1
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hP2
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hQ2
+  · -- the class of `p q`: `w² = p q u⁴ + 16 p q`
+    exfalso
+    refine leadS_no_class (a := (p : ℚ) * q) (B' := 16 * ((p : ℚ) * q)) hpq0 (by ring) h' hs ?_
+      (leadS_isSquare_congr (by push_cast; ring) hsq)
+    exact leadS_quartic_one hp (A' := (q : ℤ)) (B' := 16 * (q : ℤ))
+      (fun a b hab ↦ leadS_zmod_add_fourth (c := (q : ZMod p)) (k := 2)
+        (leadR_zmod_fourth_of_five_mod_eight hp8) hqp h2p a b
+        (by push_cast at hab; linear_combination hab))
+      (by push_cast; ring) (by push_cast; ring)
+  · -- the class of `2 p q`: `w² = 2 p q u⁴ + 8 p q`, modulo `16`
+    exfalso
+    refine leadS_no_class (a := 2 * ((p : ℚ) * q)) (B' := 8 * ((p : ℚ) * q))
+      (mul_ne_zero two_ne_zero hpq0) (by ring) h' hs ?_
+      (leadS_isSquare_congr (by push_cast; ring) hsq)
+    refine leadS_quartic_sixteen (P := 2 * ((p : ℤ) * q)) (Q := 8 * ((p : ℤ) * q))
+      (P' := 2) (Q' := 8) ?_ ?_ leadS_h16_two_eight (by push_cast; ring) (by push_cast; ring)
+    · push_cast
+      rcases leadS_zmod16_of_five hp8 with h1 | h1 <;>
+        rcases leadS_zmod16_of_five hq8 with h2 | h2 <;> rw [h1, h2] <;> decide
+    · push_cast
+      rcases leadS_zmod16_of_five hp8 with h1 | h1 <;>
+        rcases leadS_zmod16_of_five hq8 with h2 | h2 <;> rw [h1, h2] <;> decide
+
+/-! ### The classes of `x` for the isogenous curve -/
+
+/-- For distinct primes `p ≡ q ≡ 5` modulo `8`: a rational number `x ≠ 0` such that
+`x (x² + (p q)²)` is a square is not in the class of `p`. -/
+lemma leadS_ppq_aux {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 5) (hq8 : q % 8 = 5)
+    (hpq : p ≠ q) {B x z : ℚ} (hB : B = ((p : ℚ) * q) ^ 2) (h : z ^ 2 = x * (x ^ 2 + B))
+    (hx : x ≠ 0) : ¬ IsSquare ((p : ℚ) * x) := by
+  haveI := Fact.mk hp
+  haveI := Fact.mk hq
+  have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have hq2 : q ≠ 2 := leadS_ne_two hq8
+  have hqp : (q : ZMod p) ≠ 0 := leadS_zmod_prime_ne_zero hq hpq
+  have hrec : IsSquare (q : ZMod p) ↔ IsSquare (p : ZMod q) :=
+    ZMod.exists_sq_eq_prime_iff_of_mod_four_eq_one (by omega) hq2
+  intro hsq
+  -- `w² = p u⁴ + p q²`
+  refine leadS_no_class (a := (p : ℚ)) (B' := (p : ℚ) * (q : ℚ) ^ 2) hp0
+    (by rw [hB]; ring) h hx ?_ hsq
+  by_cases hR : IsSquare (q : ZMod p)
+  · obtain ⟨r, hr⟩ := hR
+    have hr0 : r ≠ 0 := by
+      rintro rfl
+      exact hqp (by rw [hr]; ring)
+    exact leadS_quartic_one hp (A' := 1) (B' := (q : ℤ) ^ 2)
+      (fun a b hab ↦ leadS_zmod_add_fourth (c := 1) (k := r)
+        (leadR_zmod_fourth_of_five_mod_eight hp8) one_ne_zero hr0 a b
+        (by push_cast at hab; rw [hr] at hab; linear_combination hab))
+      (by push_cast; ring) (by push_cast; ring)
+  · have hN : ¬ IsSquare (p : ZMod q) := fun h1 ↦ hR (hrec.mpr h1)
+    refine leadS_quartic_two hq (A := (p : ℤ)) (B' := (p : ℤ)) ?_ ?_
+      (by push_cast; ring) (by push_cast; ring)
+    · push_cast
+      exact hN
+    · push_cast
+      exact hN
+
+/-- If `p ≡ q ≡ 5` modulo `8` are distinct primes, a rational number `x ≠ 0` such that
+`x (x² + (p q)²)` is a square is a square. -/
+lemma leadS_pclass_pq {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 5)
+    (hq8 : q % 8 = 5) (hpq : p ≠ q) (x z : ℚ)
+    (h : z ^ 2 = x * (x ^ 2 + ((p : ℚ) * q) ^ 2)) (hx : x ≠ 0) : IsSquare x := by
+  haveI := Fact.mk hp
+  have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have hq0 : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hq.ne_zero
+  have hpq0 : (p : ℚ) * q ≠ 0 := mul_ne_zero hp0 hq0
+  have hqp : (q : ZMod p) ≠ 0 := leadS_zmod_prime_ne_zero hq hpq
+  have hP := leadS_ppq_aux hp hq hp8 hq8 hpq rfl h hx
+  have hQ := leadS_ppq_aux hq hp hq8 hp8 (Ne.symm hpq) (B := ((p : ℚ) * q) ^ 2) (by ring) h hx
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := ((p : ℤ) * q) ^ 2)
+    (by have := hp.pos; have := hq.pos; positivity) (s := x) (z := z)
+    (by rw [h]; push_cast; ring) hx
+  have hpq' : a ∣ (p : ℤ) * q := (ha.dvd_pow_iff_dvd two_ne_zero).mp hdvd
+  rcases leadS_pos_dvd_mul_primes hp hq hpos hpq' with rfl | rfl | rfl | rfl
+  · exact leadS_isSquare_congr (by push_cast; ring) hsq
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hP
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hQ
+  · -- the class of `p q`: `w² = p q u⁴ + p q`
+    exfalso
+    refine leadS_no_class (a := (p : ℚ) * q) (B' := (p : ℚ) * q) hpq0 (by ring) h hx ?_
+      (leadS_isSquare_congr (by push_cast; ring) hsq)
+    exact leadS_quartic_one hp (A' := (q : ℤ)) (B' := (q : ℤ))
+      (fun a b hab ↦ leadS_zmod_add_fourth (c := (q : ZMod p)) (k := 1)
+        (leadR_zmod_fourth_of_five_mod_eight hp8) hqp one_ne_zero a b
+        (by push_cast at hab; linear_combination hab))
+      (by push_cast; ring) (by push_cast; ring)
+
+/-! ### The ranks -/
+
+/-- The curve `y² = x³ - (2 p q)² x` is the congruent number curve of `2 p q`. -/
+lemma leadS_isCong_two_pq {p q : ℕ} (hp : p.Prime) (hq : q.Prime) :
+    leadR_IsCong (⟨0, 0, 0, -(2 * (p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)
+      (2 * (p : ℚ) * q) :=
+  ⟨rfl, rfl, rfl, mul_ne_zero (mul_ne_zero two_ne_zero (Nat.cast_ne_zero.mpr hp.ne_zero))
+    (Nat.cast_ne_zero.mpr hq.ne_zero)⟩
+
+/-- The curve `y² = x³ - (2 p q)² x` is elliptic. -/
+theorem leadS_isElliptic_two_pq {p q : ℕ} (hp : p.Prime) (hq : q.Prime) :
+    (⟨0, 0, 0, -(2 * (p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ).IsElliptic :=
+  leadR_isElliptic rfl rfl (leadS_isCong_two_pq hp hq)
+
+/-- **Genocchi.** If `p` and `q` are distinct prime numbers congruent to `5` modulo `8`, then the
+group of rational points of the congruent number curve `C_{2pq} : y² = x³ - (2 p q)² x` has rank
+`0`. -/
+theorem leadS_finrank_two_pq {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 5)
+    (hq8 : q % 8 = 5) (hpq : p ≠ q) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -(2 * (p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  haveI := leadS_isElliptic_two_pq hp hq
+  haveI : ((⟨0, 0, 0, -(2 * (p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ) :
+      WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadR_finrank_zero (leadS_isCong_two_pq hp hq)
+    (leadS_not_isSquare_two_mul_odd (by omega) (by omega))
+    (leadS_not_isSquare_neg_two_mul_primes hp hq) (leadS_xclass_two_pq hp hq hp8 hq8 hpq)
+    (leadS_sclass_two_pq hp hq hp8 hq8 hpq)
+
+/-- The curve `y² = x³ + (p q)² x` in the form used by the descent. -/
+lemma leadS_isPos_pq {p q : ℕ} (hp : p.Prime) (hq : q.Prime) :
+    leadR_IsPos (⟨0, 0, 0, ((p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ) ((p : ℚ) * q) :=
+  ⟨rfl, rfl, rfl,
+    mul_ne_zero (Nat.cast_ne_zero.mpr hp.ne_zero) (Nat.cast_ne_zero.mpr hq.ne_zero)⟩
+
+/-- If `p` and `q` are distinct prime numbers congruent to `5` modulo `8`, then the group of
+rational points of the curve `y² = x³ + (p q)² x`, which is 2-isogenous to `C_{2pq}`, has rank
+`0`. -/
+theorem leadS_finrank_two_pq_iso {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 5)
+    (hq8 : q % 8 = 5) (hpq : p ≠ q) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, ((p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  haveI := leadR_pos_isElliptic rfl rfl (leadS_isPos_pq hp hq)
+  haveI : ((⟨0, 0, 0, ((p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ) :
+      WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  refine leadR_pos_finrank_zero (leadS_isPos_pq hp hq) (leadS_pclass_pq hp hq hp8 hq8 hpq)
+    (fun s z h hs ↦ ?_)
+  rcases leadS_xclass_two_pq hp hq hp8 hq8 hpq s z (by rw [h]; ring) hs with h1 | h1 | h1 | h1
+  · exact Or.inl h1
+  · exact Or.inr (Or.inl h1)
+  · exact Or.inr (Or.inr (Or.inl (leadS_isSquare_congr (by ring) h1)))
+  · exact Or.inr (Or.inr (Or.inr (leadS_isSquare_congr (by ring) h1)))
+
+/-- If `p` and `q` are distinct prime numbers congruent to `5` modulo `8`, the twist
+`ETw 4 (p q) = C_{2pq}` has rank `0`. -/
+theorem leadS_finrank_ETw_four_pq {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 5)
+    (hq8 : q % 8 = 5) (hpq : p ≠ q) :
+    Module.finrank ℤ (OMATW.ETw 4 ((p : ℤ) * q)).Point = 0 := by
+  rw [leadR_ETw_eq (b := -(2 * (p : ℚ) * q) ^ 2) (by push_cast; ring)]
+  exact leadS_finrank_two_pq hp hq hp8 hq8 hpq
+
+/-- If `p` and `q` are distinct prime numbers congruent to `5` modulo `8`, the twist
+`ETw (-1) (p q) : y² = x³ + (p q)² x` has rank `0`. -/
+theorem leadS_finrank_ETw_neg_one_pq {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 5)
+    (hq8 : q % 8 = 5) (hpq : p ≠ q) :
+    Module.finrank ℤ (OMATW.ETw (-1) ((p : ℤ) * q)).Point = 0 := by
+  rw [leadR_ETw_eq (b := ((p : ℚ) * q) ^ 2) (by push_cast; ring)]
+  exact leadS_finrank_two_pq_iso hp hq hp8 hq8 hpq
+
+end OMARS
+
+namespace OMARS
+
+/-! Part E (supplement): two families of Lagrange. Let `p` and `q` be primes such that `p` is not
+a square modulo `q`, and
+
+* `p ≡ 1`, `q ≡ 3` modulo `8` (for instance `51 = 3 · 17`), or
+* `p ≡ 5`, `q ≡ 7` modulo `8` (for instance `35 = 5 · 7`).
+
+Then the congruent number curve `C_{pq} : y² = x³ - (p q)² x` has rank `0`, and so has the
+2-isogenous curve `y² = x³ + 4 (p q)² x`.
+
+* `leadS_finrank_pq_one_three`, `leadS_finrank_pq_one_three_iso`, and the twists
+  `leadS_finrank_ETw_one_pq_one_three`, `leadS_finrank_ETw_neg_four_pq_one_three`;
+* `leadS_finrank_pq_five_seven`, `leadS_finrank_pq_five_seven_iso`, and the twists
+  `leadS_finrank_ETw_one_pq_five_seven`, `leadS_finrank_ETw_neg_four_pq_five_seven`.
+
+The facts on rational numbers:
+
+* `leadS_xclass_pq_nonsq`: if `p ≡ 1` modulo `4` and `q` is not a square modulo `p`, and
+  `x (x² - p² q²)` is a square, `x ≠ 0`, then `x` is, up to squares, one of `1`, `-1`, `p q`,
+  `-p q`: the classes `±p`, `±q` are excluded modulo `p`.
+* `leadS_s_aux_three_mod_four`: if `q ≡ 3` modulo `4` and `s (s² + 4 p² q²)` is a square, then
+  `s` is not in the classes of `q`, `2 q`, `p q`, `2 p q` (excluded modulo `q`).
+* `leadS_sclass_pq_one_three`, `leadS_sclass_pq_five_seven`: the remaining classes `2`, `p`,
+  `2 p`.
+-/
+
+open OMARK
+
+/-! ### Congruences modulo a prime -/
+
+section leadS_zmod3
+
+variable {p : ℕ} [Fact p.Prime]
+
+/-- `-1` is a square modulo a prime `p ≡ 1` modulo `4`: there is `i ≠ 0` with `i² = -1`. -/
+lemma leadS_exists_sq_neg_one_of_one_mod_four (h4 : p % 4 = 1) :
+    ∃ i : ZMod p, i ≠ 0 ∧ i ^ 2 = -1 := by
+  have h : IsSquare (-1 : ZMod p) := by
+    rw [ZMod.exists_sq_eq_neg_one_iff]
+    omega
+  obtain ⟨i, hi⟩ := h
+  refine ⟨i, ?_, by rw [hi]; ring⟩
+  rintro rfl
+  have h0 : (1 : ZMod p) = 0 := by linear_combination -hi
+  exact one_ne_zero h0
+
+/-- If `p ≡ 1` modulo `4` and `k` is not a square modulo `p`, then `-k` is not a square. -/
+lemma leadS_neg_nonsq (h4 : p % 4 = 1) {k : ZMod p} (hk : ¬ IsSquare k) : ¬ IsSquare (-k) := by
+  obtain ⟨i, hi0, hi⟩ := leadS_exists_sq_neg_one_of_one_mod_four (p := p) h4
+  exact leadS_nonsq_of_eq hk hi0 (by rw [hi]; ring)
+
+/-- `-1` is a fourth power modulo a prime `p ≡ 1` modulo `8`: if `i² = -1` and `t² = 2`, then
+`((1 + i) / t)⁴ = -1`. -/
+lemma leadS_exists_fourth_neg_one (h8 : p % 8 = 1) : ∃ j : ZMod p, j ≠ 0 ∧ j ^ 4 = -1 := by
+  have hp2 : p ≠ 2 := by
+    rintro rfl
+    omega
+  have h2 := leadR_zmod_two_ne_zero hp2
+  have hi : IsSquare (-1 : ZMod p) := by
+    rw [ZMod.exists_sq_eq_neg_one_iff]
+    omega
+  have ht : IsSquare (2 : ZMod p) := by
+    rw [ZMod.exists_sq_eq_two_iff hp2]
+    omega
+  obtain ⟨i, hi⟩ := hi
+  obtain ⟨t, ht⟩ := ht
+  have ht0 : t ≠ 0 := by
+    rintro rfl
+    exact h2 (by rw [ht]; ring)
+  have hj : ((1 + i) / t) ^ 4 = -1 := by
+    rw [div_pow, div_eq_iff (pow_ne_zero 4 ht0)]
+    have e1 : t ^ 4 = 4 := by linear_combination (-(t * t + 2)) * ht
+    have e2 : (1 + i) ^ 4 = -4 := by linear_combination (-(i * i + 4 * i + 5)) * hi
+    rw [e1, e2]
+    ring
+  refine ⟨(1 + i) / t, ?_, hj⟩
+  intro h0
+  rw [h0] at hj
+  have h1 : (1 : ZMod p) = 0 := by linear_combination hj
+  exact one_ne_zero h1
+
+/-- If `-1 = j⁴` is a fourth power modulo `p` and neither `k` nor `-k` is a square, then
+`a⁴ + k² b⁴ = 0` has only the trivial solution modulo `p`. -/
+lemma leadS_zmod_add_sq_of_fourth {c k j : ZMod p} (hj0 : j ≠ 0) (hj : j ^ 4 = -1)
+    (hk1 : ¬ IsSquare k) (hk2 : ¬ IsSquare (-k)) (hc : c ≠ 0) (a b : ZMod p)
+    (h : c * (a ^ 4 + k ^ 2 * b ^ 4) = 0) : a = 0 ∧ b = 0 :=
+  leadS_zmod_sub_sq (k := j ^ 2 * k) (leadS_nonsq_of_eq hk1 hj0 (by ring))
+    (leadS_nonsq_of_eq hk2 hj0 (by ring)) hc a b
+    (by linear_combination h - c * k ^ 2 * b ^ 4 * hj)
+
+end leadS_zmod3
+
+/-! ### The classes of `x` -/
+
+/-- If `p ≡ 1` modulo `4` and the prime `q` is not a square modulo `p`, the `x`-coordinate of a
+rational point of `y² = x³ - (p q)² x` with `x ≠ 0` is, up to squares, one of `1`, `-1`, `p q`,
+`-p q`. -/
+lemma leadS_xclass_pq_nonsq {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp4 : p % 4 = 1)
+    (hN : ¬ IsSquare (q : ZMod p)) (x y : ℚ) (h : y ^ 2 = x ^ 3 - ((p : ℚ) * q) ^ 2 * x)
+    (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare ((p : ℚ) * q * x) ∨ IsSquare (-((p : ℚ) * q * x)) := by
+  haveI := Fact.mk hp
+  have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have hq0 : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hq.ne_zero
+  have hN' : ¬ IsSquare (-(q : ZMod p)) := leadS_neg_nonsq hp4 hN
+  have h' : y ^ 2 = x * (x ^ 2 + (-((p : ℚ) * q) ^ 2)) := by rw [h]; ring
+  obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -((p : ℤ) * q) ^ 2) (x := x)
+    (z := y) (by rw [h]; push_cast; ring) hx
+  have hpq' : a ∣ (p : ℤ) * q :=
+    (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans ⟨-1, by ring⟩)
+  rcases leadS_int_dvd_mul_primes hp hq hpq' with
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact Or.inl (leadS_isSquare_congr (by push_cast; ring) hsq)
+  · exact Or.inr (Or.inl (leadS_isSquare_congr (by push_cast; ring) hsq))
+  · exact Or.inr (Or.inr (Or.inl (leadS_isSquare_congr (by push_cast; ring) hsq)))
+  · exact Or.inr (Or.inr (Or.inr (leadS_isSquare_congr (by push_cast; ring) hsq)))
+  · -- the class of `p`: `w² = p u⁴ - p q²`
+    exfalso
+    refine leadS_no_class (a := (p : ℚ)) (B' := -((p : ℚ) * (q : ℚ) ^ 2)) hp0 (by ring) h' hx ?_
+      (leadS_isSquare_congr (by push_cast; ring) hsq)
+    exact leadS_quartic_one hp (A' := 1) (B' := -((q : ℤ) ^ 2))
+      (fun a b hab ↦ leadS_zmod_sub_sq (c := 1) hN hN' one_ne_zero a b
+        (by push_cast at hab; linear_combination hab))
+      (by push_cast; ring) (by push_cast; ring)
+  · -- the class of `-p`: `w² = -p u⁴ + p q²`
+    exfalso
+    refine leadS_no_class (a := -(p : ℚ)) (B' := (p : ℚ) * (q : ℚ) ^ 2) (neg_ne_zero.mpr hp0)
+      (by ring) h' hx ?_ (leadS_isSquare_congr (by push_cast; ring) hsq)
+    exact leadS_quartic_one hp (A' := -1) (B' := (q : ℤ) ^ 2)
+      (fun a b hab ↦ leadS_zmod_sub_sq (c := -1) hN hN' (neg_ne_zero.mpr one_ne_zero) a b
+        (by push_cast at hab; linear_combination hab))
+      (by push_cast; ring) (by push_cast; ring)
+  · -- the class of `q`: `w² = q u⁴ - q p²`
+    exfalso
+    refine leadS_no_class (a := (q : ℚ)) (B' := -((q : ℚ) * (p : ℚ) ^ 2)) hq0 (by ring) h' hx ?_
+      (leadS_isSquare_congr (by push_cast; ring) hsq)
+    refine leadS_quartic_two hp (A := (q : ℤ)) (B' := -(q : ℤ)) ?_ ?_
+      (by push_cast; ring) (by push_cast; ring)
+    · push_cast
+      exact hN
+    · push_cast
+      exact hN'
+  · -- the class of `-q`: `w² = -q u⁴ + q p²`
+    exfalso
+    refine leadS_no_class (a := -(q : ℚ)) (B' := (q : ℚ) * (p : ℚ) ^ 2) (neg_ne_zero.mpr hq0)
+      (by ring) h' hx ?_ (leadS_isSquare_congr (by push_cast; ring) hsq)
+    refine leadS_quartic_two hp (A := -(q : ℤ)) (B' := (q : ℤ)) ?_ ?_
+      (by push_cast; ring) (by push_cast; ring)
+    · push_cast
+      exact hN'
+    · push_cast
+      exact hN
+
+/-! ### The classes of `s` -/
+
+/-- For primes `p ≠ q` with `q ≡ 3` modulo `4`: a rational number `s ≠ 0` such that `s (s² + B)`
+is a square, `B = 4 (p q)²`, is not in the classes of `q`, `2 q`, `p q`, `2 p q`: the
+corresponding quartics have no point modulo `q`, because `-1` is not a square modulo `q`. -/
+lemma leadS_s_aux_three_mod_four {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hq4 : q % 4 = 3)
+    (hpq : p ≠ q) {B s z : ℚ} (hB : B = 4 * ((p : ℚ) * q) ^ 2) (h : z ^ 2 = s * (s ^ 2 + B))
+    (hs : s ≠ 0) :
+    ¬ IsSquare ((q : ℚ) * s) ∧ ¬ IsSquare (2 * (q : ℚ) * s) ∧ ¬ IsSquare ((p : ℚ) * q * s) ∧
+      ¬ IsSquare (2 * ((p : ℚ) * q) * s) := by
+  haveI := Fact.mk hq
+  have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have hq0 : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hq.ne_zero
+  have hq2 : q ≠ 2 := by
+    rintro rfl
+    omega
+  have h2q : (2 : ZMod q) ≠ 0 := leadR_zmod_two_ne_zero hq2
+  have hpq0 : (p : ZMod q) ≠ 0 := leadS_zmod_prime_ne_zero hp (Ne.symm hpq)
+  have hm1 : ¬ IsSquare (-1 : ZMod q) := by
+    rw [ZMod.exists_sq_eq_neg_one_iff]
+    omega
+  refine ⟨fun hsq ↦ ?_, fun hsq ↦ ?_, fun hsq ↦ ?_, fun hsq ↦ ?_⟩
+  · -- the class of `q`: `w² = q u⁴ + 4 q p²`
+    refine leadS_no_class (a := (q : ℚ)) (B' := 4 * (q : ℚ) * (p : ℚ) ^ 2) hq0
+      (by rw [hB]; ring) h hs ?_ hsq
+    exact leadS_quartic_one hq (A' := 1) (B' := 4 * (p : ℤ) ^ 2)
+      (fun a b hab ↦ leadS_zmod_add_sq (c := 1) (k := 2 * (p : ZMod q)) hm1 one_ne_zero
+        (mul_ne_zero h2q hpq0) a b (by push_cast at hab; linear_combination hab))
+      (by push_cast; ring) (by push_cast; ring)
+  · -- the class of `2 q`: `w² = 2 q u⁴ + 2 q p²`
+    refine leadS_no_class (a := 2 * (q : ℚ)) (B' := 2 * (q : ℚ) * (p : ℚ) ^ 2)
+      (mul_ne_zero two_ne_zero hq0) (by rw [hB]; ring) h hs ?_ hsq
+    exact leadS_quartic_one hq (A' := 2) (B' := 2 * (p : ℤ) ^ 2)
+      (fun a b hab ↦ leadS_zmod_add_sq (c := 2) (k := (p : ZMod q)) hm1 h2q hpq0 a b
+        (by push_cast at hab; linear_combination hab))
+      (by push_cast; ring) (by push_cast; ring)
+  · -- the class of `p q`: `w² = p q u⁴ + 4 p q`
+    refine leadS_no_class (a := (p : ℚ) * q) (B' := 4 * ((p : ℚ) * q)) (mul_ne_zero hp0 hq0)
+      (by rw [hB]; ring) h hs ?_ hsq
+    exact leadS_quartic_one hq (A' := (p : ℤ)) (B' := 4 * (p : ℤ))
+      (fun a b hab ↦ leadS_zmod_add_sq (c := (p : ZMod q)) (k := 2) hm1 hpq0 h2q a b
+        (by push_cast at hab; linear_combination hab))
+      (by push_cast; ring) (by push_cast; ring)
+  · -- the class of `2 p q`: `w² = 2 p q u⁴ + 2 p q`
+    refine leadS_no_class (a := 2 * ((p : ℚ) * q)) (B' := 2 * ((p : ℚ) * q))
+      (mul_ne_zero two_ne_zero (mul_ne_zero hp0 hq0)) (by rw [hB]; ring) h hs ?_ hsq
+    exact leadS_quartic_one hq (A' := 2 * (p : ℤ)) (B' := 2 * (p : ℤ))
+      (fun a b hab ↦ leadS_zmod_add_sq (c := 2 * (p : ZMod q)) (k := 1) hm1
+        (mul_ne_zero h2q hpq0) one_ne_zero a b (by push_cast at hab; linear_combination hab))
+      (by push_cast; ring) (by push_cast; ring)
+
+/-- If `p ≡ 1`, `q ≡ 3` modulo `8` are primes and `p` is not a square modulo `q`, a rational
+number `s ≠ 0` such that `s (s² + 4 (p q)²)` is a square is a square. -/
+lemma leadS_sclass_pq_one_three {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 1)
+    (hq8 : q % 8 = 3) (hN : ¬ IsSquare (p : ZMod q)) (s z : ℚ)
+    (h : z ^ 2 = s * (s ^ 2 + 4 * ((p : ℚ) * q) ^ 2)) (hs : s ≠ 0) : IsSquare s := by
+  haveI := Fact.mk hp
+  haveI := Fact.mk hq
+  have hpq : p ≠ q := by
+    rintro rfl
+    omega
+  have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have hp2 : p ≠ 2 := by
+    rintro rfl
+    omega
+  have hq2 : q ≠ 2 := by
+    rintro rfl
+    omega
+  have h2p : (2 : ZMod p) ≠ 0 := leadR_zmod_two_ne_zero hp2
+  have h2q : (2 : ZMod q) ≠ 0 := leadR_zmod_two_ne_zero hq2
+  have hpq0 : (p : ZMod q) ≠ 0 := leadS_zmod_prime_ne_zero hp (Ne.symm hpq)
+  have h2nq := leadS_two_nonsq_three (p := q) hq8
+  have hrec : IsSquare (q : ZMod p) ↔ IsSquare (p : ZMod q) :=
+    ZMod.exists_sq_eq_prime_iff_of_mod_four_eq_one (by omega) hq2
+  have hNq : ¬ IsSquare (q : ZMod p) := fun h1 ↦ hN (hrec.mp h1)
+  have hNq' : ¬ IsSquare (-(q : ZMod p)) := leadS_neg_nonsq (by omega) hNq
+  obtain ⟨j, hj0, hj⟩ := leadS_exists_fourth_neg_one (p := p) hp8
+  obtain ⟨hQ1, hQ2, hQ3, hQ4⟩ := leadS_s_aux_three_mod_four hp hq (by omega) hpq rfl h hs
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 4 * ((p : ℤ) * q) ^ 2)
+    (by have := hp.pos; have := hq.pos; positivity) (s := s) (z := z)
+    (by rw [h]; push_cast; ring) hs
+  have h2pq : a ∣ 2 * ((p : ℤ) * q) :=
+    (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans ⟨1, by ring⟩)
+  rcases leadS_pos_dvd_two_mul_primes hp hq hpos h2pq with
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact leadS_isSquare_congr (by push_cast; ring) hsq
+  · -- the class of `2`: `w² = 2 u⁴ + 2 p² q²`, modulo `q`
+    exfalso
+    refine leadS_no_class (a := 2) (B' := 2 * ((p : ℚ) * q) ^ 2) two_ne_zero (by ring) h hs ?_
+      (leadS_isSquare_congr (by push_cast; ring) hsq)
+    refine leadS_quartic_two hq (A := 2) (B' := 2 * (p : ℤ) ^ 2) ?_ ?_
+      (by push_cast; ring) (by push_cast; ring)
+    · push_cast
+      exact h2nq
+    · push_cast
+      exact leadS_nonsq_of_eq h2nq hpq0 rfl
+  · -- the class of `p`: `w² = p u⁴ + 4 p q²`, modulo `q`
+    exfalso
+    refine leadS_no_class (a := (p : ℚ)) (B' := 4 * (p : ℚ) * (q : ℚ) ^ 2) hp0 (by ring) h hs ?_
+      (leadS_isSquare_congr (by push_cast; ring) hsq)
+    refine leadS_quartic_two hq (A := (p : ℤ)) (B' := 4 * (p : ℤ)) ?_ ?_
+      (by push_cast; ring) (by push_cast; ring)
+    · push_cast
+      exact hN
+    · push_cast
+      exact leadS_nonsq_of_eq hN h2q (by ring)
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hQ1
+  · -- the class of `2 p`: `w² = 2 p u⁴ + 2 p q²`, modulo `p`
+    exfalso
+    refine leadS_no_class (a := 2 * (p : ℚ)) (B' := 2 * (p : ℚ) * (q : ℚ) ^ 2)
+      (mul_ne_zero two_ne_zero hp0) (by ring) h hs ?_
+      (leadS_isSquare_congr (by push_cast; ring) hsq)
+    exact leadS_quartic_one hp (A' := 2) (B' := 2 * (q : ℤ) ^ 2)
+      (fun a b hab ↦ leadS_zmod_add_sq_of_fourth (c := 2) hj0 hj hNq hNq' h2p a b
+        (by push_cast at hab; linear_combination hab))
+      (by push_cast; ring) (by push_cast; ring)
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hQ2
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hQ3
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hQ4
+
+/-- If `p ≡ 5`, `q ≡ 7` modulo `8` are primes and `p` is not a square modulo `q`, a rational
+number `s ≠ 0` such that `s (s² + 4 (p q)²)` is a square is a square. -/
+lemma leadS_sclass_pq_five_seven {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 5)
+    (hq8 : q % 8 = 7) (hN : ¬ IsSquare (p : ZMod q)) (s z : ℚ)
+    (h : z ^ 2 = s * (s ^ 2 + 4 * ((p : ℚ) * q) ^ 2)) (hs : s ≠ 0) : IsSquare s := by
+  haveI := Fact.mk hp
+  haveI := Fact.mk hq
+  have hpq : p ≠ q := by
+    rintro rfl
+    omega
+  have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have hq2 : q ≠ 2 := by
+    rintro rfl
+    omega
+  have h2q : (2 : ZMod q) ≠ 0 := leadR_zmod_two_ne_zero hq2
+  have hqp : (q : ZMod p) ≠ 0 := leadS_zmod_prime_ne_zero hq hpq
+  have h2np := leadS_two_nonsq (p := p) hp8
+  have ht : IsSquare (2 : ZMod q) := by
+    rw [ZMod.exists_sq_eq_two_iff hq2]
+    omega
+  obtain ⟨t, ht⟩ := ht
+  have ht0 : t ≠ 0 := by
+    rintro rfl
+    exact h2q (by rw [ht]; ring)
+  obtain ⟨hQ1, hQ2, hQ3, hQ4⟩ := leadS_s_aux_three_mod_four hp hq (by omega) hpq rfl h hs
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 4 * ((p : ℤ) * q) ^ 2)
+    (by have := hp.pos; have := hq.pos; positivity) (s := s) (z := z)
+    (by rw [h]; push_cast; ring) hs
+  have h2pq : a ∣ 2 * ((p : ℤ) * q) :=
+    (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans ⟨1, by ring⟩)
+  rcases leadS_pos_dvd_two_mul_primes hp hq hpos h2pq with
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact leadS_isSquare_congr (by push_cast; ring) hsq
+  · -- the class of `2`: `w² = 2 u⁴ + 2 p² q²`, modulo `p`
+    exfalso
+    refine leadS_no_class (a := 2) (B' := 2 * ((p : ℚ) * q) ^ 2) two_ne_zero (by ring) h hs ?_
+      (leadS_isSquare_congr (by push_cast; ring) hsq)
+    refine leadS_quartic_two hp (A := 2) (B' := 2 * (q : ℤ) ^ 2) ?_ ?_
+      (by push_cast; ring) (by push_cast; ring)
+    · push_cast
+      exact h2np
+    · push_cast
+      exact leadS_nonsq_of_eq h2np hqp rfl
+  · -- the class of `p`: `w² = p u⁴ + 4 p q²`, modulo `q`
+    exfalso
+    refine leadS_no_class (a := (p : ℚ)) (B' := 4 * (p : ℚ) * (q : ℚ) ^ 2) hp0 (by ring) h hs ?_
+      (leadS_isSquare_congr (by push_cast; ring) hsq)
+    refine leadS_quartic_two hq (A := (p : ℤ)) (B' := 4 * (p : ℤ)) ?_ ?_
+      (by push_cast; ring) (by push_cast; ring)
+    · push_cast
+      exact hN
+    · push_cast
+      exact leadS_nonsq_of_eq hN h2q (by ring)
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hQ1
+  · -- the class of `2 p`: `w² = 2 p u⁴ + 2 p q²`, modulo `q` (`2` is a square modulo `q`)
+    exfalso
+    refine leadS_no_class (a := 2 * (p : ℚ)) (B' := 2 * (p : ℚ) * (q : ℚ) ^ 2)
+      (mul_ne_zero two_ne_zero hp0) (by ring) h hs ?_
+      (leadS_isSquare_congr (by push_cast; ring) hsq)
+    have h2p : ¬ IsSquare (2 * (p : ZMod q)) :=
+      leadS_nonsq_of_eq hN ht0 (by linear_combination (p : ZMod q) * ht)
+    refine leadS_quartic_two hq (A := 2 * (p : ℤ)) (B' := 2 * (p : ℤ)) ?_ ?_
+      (by push_cast; ring) (by push_cast; ring)
+    · push_cast
+      exact h2p
+    · push_cast
+      exact h2p
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hQ2
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hQ3
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hQ4
+
+/-! ### The ranks -/
+
+/-- The rank of `y² = x³ - (p q)² x` and of `y² = x³ + 4 (p q)² x` from the two facts on rational
+numbers, for two distinct primes `p`, `q`. -/
+theorem leadS_finrank_pq_of_classes {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)
+    (hX : ∀ x y : ℚ, y ^ 2 = x ^ 3 - ((p : ℚ) * q) ^ 2 * x → x ≠ 0 →
+      IsSquare x ∨ IsSquare (-x) ∨ IsSquare ((p : ℚ) * q * x) ∨ IsSquare (-((p : ℚ) * q * x)))
+    (hS : ∀ s z : ℚ, z ^ 2 = s * (s ^ 2 + 4 * ((p : ℚ) * q) ^ 2) → s ≠ 0 → IsSquare s) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -((p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 ∧
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 4 * ((p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have hpq0 : (p : ℚ) * q ≠ 0 :=
+    mul_ne_zero (Nat.cast_ne_zero.mpr hp.ne_zero) (Nat.cast_ne_zero.mpr hq.ne_zero)
+  have hW1 : leadR_IsCong (⟨0, 0, 0, -((p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)
+      ((p : ℚ) * q) := ⟨rfl, rfl, rfl, hpq0⟩
+  have hW2 : leadR_IsPos (⟨0, 0, 0, 4 * ((p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)
+      (2 * ((p : ℚ) * q)) := leadR_isPos_of_eq (mul_ne_zero two_ne_zero hpq0) (by ring)
+  constructor
+  · haveI := leadR_isElliptic rfl rfl hW1
+    haveI : ((⟨0, 0, 0, -((p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ) :
+        WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+    exact leadR_finrank_zero hW1 (leadS_not_isSquare_mul_primes hp hq hpq)
+      (leadS_not_isSquare_neg_mul_primes hp hq) hX hS
+  · haveI := leadR_pos_isElliptic rfl rfl hW2
+    haveI : ((⟨0, 0, 0, 4 * ((p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ) :
+        WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+    exact leadR_iso_finrank_zero hW2 hX hS
+
+/-- **Lagrange.** If `p ≡ 1` and `q ≡ 3` modulo `8` are prime numbers and `p` is not a square
+modulo `q`, then the group of rational points of the congruent number curve
+`C_{pq} : y² = x³ - (p q)² x` has rank `0`. -/
+theorem leadS_finrank_pq_one_three {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 1)
+    (hq8 : q % 8 = 3) (hN : ¬ IsSquare (p : ZMod q)) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -((p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  haveI := Fact.mk hp
+  haveI := Fact.mk hq
+  have hpq : p ≠ q := by
+    rintro rfl
+    omega
+  have hq2 : q ≠ 2 := by
+    rintro rfl
+    omega
+  have hrec : IsSquare (q : ZMod p) ↔ IsSquare (p : ZMod q) :=
+    ZMod.exists_sq_eq_prime_iff_of_mod_four_eq_one (by omega) hq2
+  exact (leadS_finrank_pq_of_classes hp hq hpq
+    (leadS_xclass_pq_nonsq hp hq (by omega) (fun h1 ↦ hN (hrec.mp h1)))
+    (leadS_sclass_pq_one_three hp hq hp8 hq8 hN)).1
+
+/-- If `p ≡ 1` and `q ≡ 3` modulo `8` are prime numbers and `p` is not a square modulo `q`, then
+the group of rational points of the curve `y² = x³ + 4 (p q)² x`, which is 2-isogenous to
+`C_{pq}`, has rank `0`. -/
+theorem leadS_finrank_pq_one_three_iso {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp8 : p % 8 = 1) (hq8 : q % 8 = 3) (hN : ¬ IsSquare (p : ZMod q)) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 4 * ((p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  haveI := Fact.mk hp
+  haveI := Fact.mk hq
+  have hpq : p ≠ q := by
+    rintro rfl
+    omega
+  have hq2 : q ≠ 2 := by
+    rintro rfl
+    omega
+  have hrec : IsSquare (q : ZMod p) ↔ IsSquare (p : ZMod q) :=
+    ZMod.exists_sq_eq_prime_iff_of_mod_four_eq_one (by omega) hq2
+  exact (leadS_finrank_pq_of_classes hp hq hpq
+    (leadS_xclass_pq_nonsq hp hq (by omega) (fun h1 ↦ hN (hrec.mp h1)))
+    (leadS_sclass_pq_one_three hp hq hp8 hq8 hN)).2
+
+/-- **Lagrange.** If `p ≡ 5` and `q ≡ 7` modulo `8` are prime numbers and `p` is not a square
+modulo `q`, then the group of rational points of the congruent number curve
+`C_{pq} : y² = x³ - (p q)² x` has rank `0`. -/
+theorem leadS_finrank_pq_five_seven {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 5)
+    (hq8 : q % 8 = 7) (hN : ¬ IsSquare (p : ZMod q)) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -((p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  haveI := Fact.mk hp
+  haveI := Fact.mk hq
+  have hpq : p ≠ q := by
+    rintro rfl
+    omega
+  have hq2 : q ≠ 2 := by
+    rintro rfl
+    omega
+  have hrec : IsSquare (q : ZMod p) ↔ IsSquare (p : ZMod q) :=
+    ZMod.exists_sq_eq_prime_iff_of_mod_four_eq_one (by omega) hq2
+  exact (leadS_finrank_pq_of_classes hp hq hpq
+    (leadS_xclass_pq_nonsq hp hq (by omega) (fun h1 ↦ hN (hrec.mp h1)))
+    (leadS_sclass_pq_five_seven hp hq hp8 hq8 hN)).1
+
+/-- If `p ≡ 5` and `q ≡ 7` modulo `8` are prime numbers and `p` is not a square modulo `q`, then
+the group of rational points of the curve `y² = x³ + 4 (p q)² x`, which is 2-isogenous to
+`C_{pq}`, has rank `0`. -/
+theorem leadS_finrank_pq_five_seven_iso {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp8 : p % 8 = 5) (hq8 : q % 8 = 7) (hN : ¬ IsSquare (p : ZMod q)) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 4 * ((p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  haveI := Fact.mk hp
+  haveI := Fact.mk hq
+  have hpq : p ≠ q := by
+    rintro rfl
+    omega
+  have hq2 : q ≠ 2 := by
+    rintro rfl
+    omega
+  have hrec : IsSquare (q : ZMod p) ↔ IsSquare (p : ZMod q) :=
+    ZMod.exists_sq_eq_prime_iff_of_mod_four_eq_one (by omega) hq2
+  exact (leadS_finrank_pq_of_classes hp hq hpq
+    (leadS_xclass_pq_nonsq hp hq (by omega) (fun h1 ↦ hN (hrec.mp h1)))
+    (leadS_sclass_pq_five_seven hp hq hp8 hq8 hN)).2
+
+/-- The twist `ETw 1 (p q) = C_{pq}` has rank `0` if `p ≡ 1`, `q ≡ 3` modulo `8` are primes and
+`p` is not a square modulo `q`. -/
+theorem leadS_finrank_ETw_one_pq_one_three {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp8 : p % 8 = 1) (hq8 : q % 8 = 3) (hN : ¬ IsSquare (p : ZMod q)) :
+    Module.finrank ℤ (OMATW.ETw 1 ((p : ℤ) * q)).Point = 0 := by
+  rw [leadR_ETw_eq (b := -((p : ℚ) * q) ^ 2) (by push_cast; ring)]
+  exact leadS_finrank_pq_one_three hp hq hp8 hq8 hN
+
+/-- The twist `ETw (-4) (p q) : y² = x³ + 4 (p q)² x` has rank `0` if `p ≡ 1`, `q ≡ 3` modulo `8`
+are primes and `p` is not a square modulo `q`. -/
+theorem leadS_finrank_ETw_neg_four_pq_one_three {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp8 : p % 8 = 1) (hq8 : q % 8 = 3) (hN : ¬ IsSquare (p : ZMod q)) :
+    Module.finrank ℤ (OMATW.ETw (-4) ((p : ℤ) * q)).Point = 0 := by
+  rw [leadR_ETw_eq (b := 4 * ((p : ℚ) * q) ^ 2) (by push_cast; ring)]
+  exact leadS_finrank_pq_one_three_iso hp hq hp8 hq8 hN
+
+/-- The twist `ETw 1 (p q) = C_{pq}` has rank `0` if `p ≡ 5`, `q ≡ 7` modulo `8` are primes and
+`p` is not a square modulo `q`. -/
+theorem leadS_finrank_ETw_one_pq_five_seven {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp8 : p % 8 = 5) (hq8 : q % 8 = 7) (hN : ¬ IsSquare (p : ZMod q)) :
+    Module.finrank ℤ (OMATW.ETw 1 ((p : ℤ) * q)).Point = 0 := by
+  rw [leadR_ETw_eq (b := -((p : ℚ) * q) ^ 2) (by push_cast; ring)]
+  exact leadS_finrank_pq_five_seven hp hq hp8 hq8 hN
+
+/-- The twist `ETw (-4) (p q) : y² = x³ + 4 (p q)² x` has rank `0` if `p ≡ 5`, `q ≡ 7` modulo `8`
+are primes and `p` is not a square modulo `q`. -/
+theorem leadS_finrank_ETw_neg_four_pq_five_seven {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp8 : p % 8 = 5) (hq8 : q % 8 = 7) (hN : ¬ IsSquare (p : ZMod q)) :
+    Module.finrank ℤ (OMATW.ETw (-4) ((p : ℤ) * q)).Point = 0 := by
+  rw [leadR_ETw_eq (b := 4 * ((p : ℚ) * q) ^ 2) (by push_cast; ring)]
+  exact leadS_finrank_pq_five_seven_iso hp hq hp8 hq8 hN
+
+end OMARS
+
+namespace OMARS
+
+/-! Part F (supplement): a third family of Lagrange. Let `p ≡ 1` and `q ≡ 5` modulo `8` be primes
+such that `p` is not a square modulo `q` (for instance `170 = 2 · 5 · 17`). Then the congruent
+number curve `C_{2pq} : y² = x³ - (2 p q)² x` has rank `0`, and so has the 2-isogenous curve
+`y² = x³ + (p q)² x`.
+
+* `leadS_finrank_two_pq_one_five`, `leadS_finrank_two_pq_one_five_iso`, and the twists
+  `leadS_finrank_ETw_four_pq_one_five`, `leadS_finrank_ETw_neg_one_pq_one_five`.
+
+The facts on rational numbers:
+
+* `leadS_xN_aux`: for primes `p`, `q` with `q ≡ 1` modulo `4` and `p` not a square modulo `q`, a
+  rational number `x ≠ 0` such that `x (x² - 4 p² q²)` is a square is not in the classes of `±p`,
+  `±2 q` (excluded modulo `q`);
+* `leadS_xclass_two_pq_one_five`: the classes of `x` are `1`, `-1`, `2 p q`, `-2 p q`;
+* `leadS_sclass_two_pq_one_five`: if `s (s² + 16 p² q²)` is a square, `s ≠ 0`, then `s` is a
+  square (the classes `2`, `p`, `p q` are excluded modulo `q`, the class `q` modulo `p`, the
+  classes `2 p`, `2 q`, `2 p q` modulo `16`);
+* `leadS_pclass_pq_one_five`: if `x (x² + p² q²)` is a square, `x ≠ 0`, then `x` is a square.
+-/
+
+open OMARK
+
+/-- The class modulo `16` of a natural number `p ≡ 1` modulo `8`. -/
+lemma leadS_zmod16_of_one {p : ℕ} (h8 : p % 8 = 1) :
+    (p : ZMod 16) = 1 ∨ (p : ZMod 16) = 9 := by
+  have h : p % 16 = 1 ∨ p % 16 = 9 := by omega
+  rcases h with h | h
+  · left
+    rw [← ZMod.natCast_mod p 16, h]
+    rfl
+  · right
+    rw [← ZMod.natCast_mod p 16, h]
+    rfl
+
+/-! ### The classes of `x` -/
+
+/-- For primes `p`, `q` with `q ≡ 1` modulo `4` and `p` not a square modulo `q`: a rational
+number `x ≠ 0` such that `x (x² + B)` is a square, `B = -4 (p q)²`, is not in the classes of `p`,
+`-p`, `2 q`, `-2 q`: the corresponding quartics have no point modulo `q`. -/
+lemma leadS_xN_aux {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hq4 : q % 4 = 1)
+    (hN : ¬ IsSquare (p : ZMod q)) {B x z : ℚ} (hB : B = -(4 * ((p : ℚ) * q) ^ 2))
+    (h : z ^ 2 = x * (x ^ 2 + B)) (hx : x ≠ 0) :
+    ¬ IsSquare ((p : ℚ) * x) ∧ ¬ IsSquare (-(p : ℚ) * x) ∧ ¬ IsSquare (2 * (q : ℚ) * x) ∧
+      ¬ IsSquare (-(2 * (q : ℚ)) * x) := by
+  haveI := Fact.mk hq
+  have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have hq0 : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hq.ne_zero
+  have h2q0 : 2 * (q : ℚ) ≠ 0 := mul_ne_zero two_ne_zero hq0
+  have hq2 : q ≠ 2 := by
+    rintro rfl
+    omega
+  have h2q : (2 : ZMod q) ≠ 0 := leadR_zmod_two_ne_zero hq2
+  have hN' : ¬ IsSquare (-(p : ZMod q)) := leadS_neg_nonsq hq4 hN
+  refine ⟨fun hsq ↦ ?_, fun hsq ↦ ?_, fun hsq ↦ ?_, fun hsq ↦ ?_⟩
+  · -- `w² = p u⁴ - 4 p q²`
+    refine leadS_no_class (a := (p : ℚ)) (B' := -(4 * (p : ℚ) * (q : ℚ) ^ 2)) hp0
+      (by rw [hB]; ring) h hx ?_ hsq
+    refine leadS_quartic_two hq (A := (p : ℤ)) (B' := -(4 * (p : ℤ))) ?_ ?_
+      (by push_cast; ring) (by push_cast; ring)
+    · push_cast
+      exact hN
+    · push_cast
+      exact leadS_nonsq_of_eq hN' h2q (by ring)
+  · -- `w² = -p u⁴ + 4 p q²`
+    refine leadS_no_class (a := -(p : ℚ)) (B' := 4 * (p : ℚ) * (q : ℚ) ^ 2)
+      (neg_ne_zero.mpr hp0) (by rw [hB]; ring) h hx ?_ hsq
+    refine leadS_quartic_two hq (A := -(p : ℤ)) (B' := 4 * (p : ℤ)) ?_ ?_
+      (by push_cast; ring) (by push_cast; ring)
+    · push_cast
+      exact hN'
+    · push_cast
+      exact leadS_nonsq_of_eq hN h2q (by ring)
+  · -- `w² = 2 q u⁴ - 2 p² q`
+    refine leadS_no_class (a := 2 * (q : ℚ)) (B' := -(2 * (p : ℚ) ^ 2 * (q : ℚ))) h2q0
+      (by rw [hB]; ring) h hx ?_ hsq
+    exact leadS_quartic_one hq (A' := 2) (B' := -(2 * (p : ℤ) ^ 2))
+      (fun a b hab ↦ leadS_zmod_sub_sq (c := 2) hN hN' h2q a b
+        (by push_cast at hab; linear_combination hab))
+      (by push_cast; ring) (by push_cast; ring)
+  · -- `w² = -2 q u⁴ + 2 p² q`
+    refine leadS_no_class (a := -(2 * (q : ℚ))) (B' := 2 * (p : ℚ) ^ 2 * (q : ℚ))
+      (neg_ne_zero.mpr h2q0) (by rw [hB]; ring) h hx ?_ hsq
+    exact leadS_quartic_one hq (A' := -2) (B' := 2 * (p : ℤ) ^ 2)
+      (fun a b hab ↦ leadS_zmod_sub_sq (c := -2) hN hN' (neg_ne_zero.mpr h2q) a b
+        (by push_cast at hab; linear_combination hab))
+      (by push_cast; ring) (by push_cast; ring)
+
+/-- If `p ≡ 1`, `q ≡ 5` modulo `8` are primes and `p` is not a square modulo `q`, the
+`x`-coordinate of a rational point of `y² = x³ - (2 p q)² x` with `x ≠ 0` is, up to squares, one
+of `1`, `-1`, `2 p q`, `-2 p q`. -/
+lemma leadS_xclass_two_pq_one_five {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 1)
+    (hq8 : q % 8 = 5) (hN : ¬ IsSquare (p : ZMod q)) (x y : ℚ)
+    (h : y ^ 2 = x ^ 3 - (2 * (p : ℚ) * q) ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (2 * (p : ℚ) * q * x) ∨
+      IsSquare (-(2 * (p : ℚ) * q * x)) := by
+  haveI := Fact.mk hp
+  haveI := Fact.mk hq
+  have hpq : p ≠ q := by
+    rintro rfl
+    omega
+  have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have hq0 : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hq.ne_zero
+  have hpq0 : (p : ℚ) * q ≠ 0 := mul_ne_zero hp0 hq0
+  have hq2 : q ≠ 2 := leadS_ne_two hq8
+  have hpq' : (p : ZMod q) ≠ 0 := leadS_zmod_prime_ne_zero hp (Ne.symm hpq)
+  have h2n := leadS_two_nonsq (p := q) hq8
+  have hn2n := leadS_neg_two_nonsq (p := q) hq8
+  have hrec : IsSquare (q : ZMod p) ↔ IsSquare (p : ZMod q) :=
+    ZMod.exists_sq_eq_prime_iff_of_mod_four_eq_one (by omega) hq2
+  have hNq : ¬ IsSquare (q : ZMod p) := fun h1 ↦ hN (hrec.mp h1)
+  have h' : y ^ 2 = x * (x ^ 2 + (-(4 * ((p : ℚ) * q) ^ 2))) := by rw [h]; ring
+  obtain ⟨hP1, hP2, hP3, hP4⟩ := leadS_xN_aux hp hq (by omega) hN rfl h' hx
+  obtain ⟨hQ1, hQ2, hQ3, hQ4⟩ := leadS_xN_aux hq hp (by omega) hNq
+    (B := -(4 * ((p : ℚ) * q) ^ 2)) (by ring) h' hx
+  obtain ⟨a, ha, hdvd, hsq⟩ := leadR_rat_class (α := 1) (β := -(2 * ((p : ℤ) * q)) ^ 2) (x := x)
+    (z := y) (by rw [h]; push_cast; ring) hx
+  have h2pq : a ∣ 2 * ((p : ℤ) * q) :=
+    (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans ⟨-1, by ring⟩)
+  rcases leadS_int_dvd_two_mul_primes hp hq h2pq with
+    (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl) |
+    (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
+  · -- `1`
+    exact Or.inl (leadS_isSquare_congr (by push_cast; ring) hsq)
+  · -- `2`: `w² = 2 u⁴ - 2 p² q²`, modulo `q`
+    exfalso
+    refine leadS_no_class (a := 2) (B' := -(2 * ((p : ℚ) * q) ^ 2)) two_ne_zero (by ring) h' hx
+      ?_ (leadS_isSquare_congr (by push_cast; ring) hsq)
+    refine leadS_quartic_two hq (A := 2) (B' := -(2 * (p : ℤ) ^ 2)) ?_ ?_
+      (by push_cast; ring) (by push_cast; ring)
+    · push_cast
+      exact h2n
+    · push_cast
+      exact leadS_nonsq_of_eq hn2n hpq' (by ring)
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hP1
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hQ1
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hQ3
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hP3
+  · -- `p q`: `w² = p q u⁴ - 4 p q`, modulo `q`
+    exfalso
+    refine leadS_no_class (a := (p : ℚ) * q) (B' := -(4 * ((p : ℚ) * q))) hpq0 (by ring) h' hx
+      ?_ (leadS_isSquare_congr (by push_cast; ring) hsq)
+    exact leadS_quartic_one hq (A' := (p : ℤ)) (B' := -(4 * (p : ℤ)))
+      (fun a b hab ↦ leadS_zmod_sub_sq (c := (p : ZMod q)) (k := 2) h2n hn2n hpq' a b
+        (by push_cast at hab; linear_combination hab))
+      (by push_cast; ring) (by push_cast; ring)
+  · -- `2 p q`
+    exact Or.inr (Or.inr (Or.inl (leadS_isSquare_congr (by push_cast; ring) hsq)))
+  · -- `-1`
+    exact Or.inr (Or.inl (leadS_isSquare_congr (by push_cast; ring) hsq))
+  · -- `-2`: `w² = -2 u⁴ + 2 p² q²`, modulo `q`
+    exfalso
+    refine leadS_no_class (a := -2) (B' := 2 * ((p : ℚ) * q) ^ 2) (by norm_num) (by ring) h' hx
+      ?_ (leadS_isSquare_congr (by push_cast; ring) hsq)
+    refine leadS_quartic_two hq (A := -2) (B' := 2 * (p : ℤ) ^ 2) ?_ ?_
+      (by push_cast; ring) (by push_cast; ring)
+    · push_cast
+      exact hn2n
+    · push_cast
+      exact leadS_nonsq_of_eq h2n hpq' (by ring)
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hP2
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hQ2
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hQ4
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hP4
+  · -- `-p q`: `w² = -p q u⁴ + 4 p q`, modulo `q`
+    exfalso
+    refine leadS_no_class (a := -((p : ℚ) * q)) (B' := 4 * ((p : ℚ) * q)) (neg_ne_zero.mpr hpq0)
+      (by ring) h' hx ?_ (leadS_isSquare_congr (by push_cast; ring) hsq)
+    exact leadS_quartic_one hq (A' := -(p : ℤ)) (B' := 4 * (p : ℤ))
+      (fun a b hab ↦ leadS_zmod_sub_sq (c := -(p : ZMod q)) (k := 2) h2n hn2n
+        (neg_ne_zero.mpr hpq') a b (by push_cast at hab; linear_combination hab))
+      (by push_cast; ring) (by push_cast; ring)
+  · -- `-2 p q`
+    exact Or.inr (Or.inr (Or.inr (leadS_isSquare_congr (by push_cast; ring) hsq)))
+
+/-! ### The classes of `s` -/
+
+/-- If `p ≡ 1`, `q ≡ 5` modulo `8` are primes and `p` is not a square modulo `q`, a rational
+number `s ≠ 0` such that `s (s² + 4 (2 p q)²)` is a square is a square. -/
+lemma leadS_sclass_two_pq_one_five {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 1)
+    (hq8 : q % 8 = 5) (hN : ¬ IsSquare (p : ZMod q)) (s z : ℚ)
+    (h : z ^ 2 = s * (s ^ 2 + 4 * (2 * (p : ℚ) * q) ^ 2)) (hs : s ≠ 0) : IsSquare s := by
+  haveI := Fact.mk hp
+  haveI := Fact.mk hq
+  have hpq : p ≠ q := by
+    rintro rfl
+    omega
+  have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have hq0 : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hq.ne_zero
+  have hpq0 : (p : ℚ) * q ≠ 0 := mul_ne_zero hp0 hq0
+  have hp2 : p ≠ 2 := by
+    rintro rfl
+    omega
+  have hq2 : q ≠ 2 := leadS_ne_two hq8
+  have h2p : (2 : ZMod p) ≠ 0 := leadR_zmod_two_ne_zero hp2
+  have h2q : (2 : ZMod q) ≠ 0 := leadR_zmod_two_ne_zero hq2
+  have hpq' : (p : ZMod q) ≠ 0 := leadS_zmod_prime_ne_zero hp (Ne.symm hpq)
+  have h2n := leadS_two_nonsq (p := q) hq8
+  have hrec : IsSquare (q : ZMod p) ↔ IsSquare (p : ZMod q) :=
+    ZMod.exists_sq_eq_prime_iff_of_mod_four_eq_one (by omega) hq2
+  have hNq : ¬ IsSquare (q : ZMod p) := fun h1 ↦ hN (hrec.mp h1)
+  have h' : z ^ 2 = s * (s ^ 2 + 16 * ((p : ℚ) * q) ^ 2) := by rw [h]; ring
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 16 * ((p : ℤ) * q) ^ 2)
+    (by have := hp.pos; have := hq.pos; positivity) (s := s) (z := z)
+    (by rw [h]; push_cast; ring) hs
+  have h2pq : a ∣ 2 * ((p : ℤ) * q) :=
+    (ha.dvd_pow_iff_dvd (n := 4) (by norm_num)).mp
+      (hdvd.trans ⟨((p : ℤ) * q) ^ 2, by ring⟩)
+  rcases leadS_pos_dvd_two_mul_primes hp hq hpos h2pq with
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact leadS_isSquare_congr (by push_cast; ring) hsq
+  · -- the class of `2`: `w² = 2 u⁴ + 8 p² q²`, modulo `q`
+    exfalso
+    refine leadS_no_class (a := 2) (B' := 8 * ((p : ℚ) * q) ^ 2) two_ne_zero (by ring) h' hs ?_
+      (leadS_isSquare_congr (by push_cast; ring) hsq)
+    refine leadS_quartic_two hq (A := 2) (B' := 8 * (p : ℤ) ^ 2) ?_ ?_
+      (by push_cast; ring) (by push_cast; ring)
+    · push_cast
+      exact h2n
+    · push_cast
+      exact leadS_nonsq_of_eq h2n (mul_ne_zero h2q hpq') (by ring)
+  · -- the class of `p`: `w² = p u⁴ + 16 p q²`, modulo `q`
+    exfalso
+    refine leadS_no_class (a := (p : ℚ)) (B' := 16 * (p : ℚ) * (q : ℚ) ^ 2) hp0 (by ring) h' hs
+      ?_ (leadS_isSquare_congr (by push_cast; ring) hsq)
+    refine leadS_quartic_two hq (A := (p : ℤ)) (B' := 16 * (p : ℤ)) ?_ ?_
+      (by push_cast; ring) (by push_cast; ring)
+    · push_cast
+      exact hN
+    · push_cast
+      exact leadS_nonsq_of_eq hN (mul_ne_zero h2q h2q) (by ring)
+  · -- the class of `q`: `w² = q u⁴ + 16 q p²`, modulo `p`
+    exfalso
+    refine leadS_no_class (a := (q : ℚ)) (B' := 16 * (q : ℚ) * (p : ℚ) ^ 2) hq0 (by ring) h' hs
+      ?_ (leadS_isSquare_congr (by push_cast; ring) hsq)
+    refine leadS_quartic_two hp (A := (q : ℤ)) (B' := 16 * (q : ℤ)) ?_ ?_
+      (by push_cast; ring) (by push_cast; ring)
+    · push_cast
+      exact hNq
+    · push_cast
+      exact leadS_nonsq_of_eq hNq (mul_ne_zero h2p h2p) (by ring)
+  · -- the class of `2 p`: `w² = 2 p u⁴ + 8 p q²`, modulo `16`
+    exfalso
+    refine leadS_no_class (a := 2 * (p : ℚ)) (B' := 8 * (p : ℚ) * (q : ℚ) ^ 2)
+      (mul_ne_zero two_ne_zero hp0) (by ring) h' hs ?_
+      (leadS_isSquare_congr (by push_cast; ring) hsq)
+    refine leadS_quartic_sixteen (P := 2 * (p : ℤ)) (Q := 8 * ((p : ℤ) * (q : ℤ) ^ 2))
+      (P' := 2) (Q' := 8) ?_ ?_ leadS_h16_two_eight (by push_cast; ring) (by push_cast; ring)
+    · push_cast
+      rcases leadS_zmod16_of_one hp8 with h1 | h1 <;> rw [h1] <;> decide
+    · push_cast
+      rcases leadS_zmod16_of_one hp8 with h1 | h1 <;>
+        rcases leadS_zmod16_of_five hq8 with h2 | h2 <;> rw [h1, h2] <;> decide
+  · -- the class of `2 q`: `w² = 2 q u⁴ + 8 q p²`, modulo `16`
+    exfalso
+    refine leadS_no_class (a := 2 * (q : ℚ)) (B' := 8 * (q : ℚ) * (p : ℚ) ^ 2)
+      (mul_ne_zero two_ne_zero hq0) (by ring) h' hs ?_
+      (leadS_isSquare_congr (by push_cast; ring) hsq)
+    refine leadS_quartic_sixteen (P := 2 * (q : ℤ)) (Q := 8 * ((q : ℤ) * (p : ℤ) ^ 2))
+      (P' := 10) (Q' := 8) ?_ ?_ leadS_h16_ten_eight (by push_cast; ring) (by push_cast; ring)
+    · push_cast
+      rcases leadS_zmod16_of_five hq8 with h2 | h2 <;> rw [h2] <;> decide
+    · push_cast
+      rcases leadS_zmod16_of_one hp8 with h1 | h1 <;>
+        rcases leadS_zmod16_of_five hq8 with h2 | h2 <;> rw [h1, h2] <;> decide
+  · -- the class of `p q`: `w² = p q u⁴ + 16 p q`, modulo `q`
+    exfalso
+    refine leadS_no_class (a := (p : ℚ) * q) (B' := 16 * ((p : ℚ) * q)) hpq0 (by ring) h' hs ?_
+      (leadS_isSquare_congr (by push_cast; ring) hsq)
+    exact leadS_quartic_one hq (A' := (p : ℤ)) (B' := 16 * (p : ℤ))
+      (fun a b hab ↦ leadS_zmod_add_fourth (c := (p : ZMod q)) (k := 2)
+        (leadR_zmod_fourth_of_five_mod_eight hq8) hpq' h2q a b
+        (by push_cast at hab; linear_combination hab))
+      (by push_cast; ring) (by push_cast; ring)
+  · -- the class of `2 p q`: `w² = 2 p q u⁴ + 8 p q`, modulo `16`
+    exfalso
+    refine leadS_no_class (a := 2 * ((p : ℚ) * q)) (B' := 8 * ((p : ℚ) * q))
+      (mul_ne_zero two_ne_zero hpq0) (by ring) h' hs ?_
+      (leadS_isSquare_congr (by push_cast; ring) hsq)
+    refine leadS_quartic_sixteen (P := 2 * ((p : ℤ) * q)) (Q := 8 * ((p : ℤ) * q))
+      (P' := 10) (Q' := 8) ?_ ?_ leadS_h16_ten_eight (by push_cast; ring) (by push_cast; ring)
+    · push_cast
+      rcases leadS_zmod16_of_one hp8 with h1 | h1 <;>
+        rcases leadS_zmod16_of_five hq8 with h2 | h2 <;> rw [h1, h2] <;> decide
+    · push_cast
+      rcases leadS_zmod16_of_one hp8 with h1 | h1 <;>
+        rcases leadS_zmod16_of_five hq8 with h2 | h2 <;> rw [h1, h2] <;> decide
+
+/-! ### The classes of `x` for the isogenous curve -/
+
+/-- If `p ≡ 1`, `q ≡ 5` modulo `8` are primes and `p` is not a square modulo `q`, a rational
+number `x ≠ 0` such that `x (x² + (p q)²)` is a square is a square. -/
+lemma leadS_pclass_pq_one_five {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 1)
+    (hq8 : q % 8 = 5) (hN : ¬ IsSquare (p : ZMod q)) (x z : ℚ)
+    (h : z ^ 2 = x * (x ^ 2 + ((p : ℚ) * q) ^ 2)) (hx : x ≠ 0) : IsSquare x := by
+  haveI := Fact.mk hp
+  haveI := Fact.mk hq
+  have hpq : p ≠ q := by
+    rintro rfl
+    omega
+  have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have hq0 : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hq.ne_zero
+  have hpq0 : (p : ℚ) * q ≠ 0 := mul_ne_zero hp0 hq0
+  have hq2 : q ≠ 2 := leadS_ne_two hq8
+  have hpq' : (p : ZMod q) ≠ 0 := leadS_zmod_prime_ne_zero hp (Ne.symm hpq)
+  have hrec : IsSquare (q : ZMod p) ↔ IsSquare (p : ZMod q) :=
+    ZMod.exists_sq_eq_prime_iff_of_mod_four_eq_one (by omega) hq2
+  have hNq : ¬ IsSquare (q : ZMod p) := fun h1 ↦ hN (hrec.mp h1)
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := ((p : ℤ) * q) ^ 2)
+    (by have := hp.pos; have := hq.pos; positivity) (s := x) (z := z)
+    (by rw [h]; push_cast; ring) hx
+  have hpq'' : a ∣ (p : ℤ) * q := (ha.dvd_pow_iff_dvd two_ne_zero).mp hdvd
+  rcases leadS_pos_dvd_mul_primes hp hq hpos hpq'' with rfl | rfl | rfl | rfl
+  · exact leadS_isSquare_congr (by push_cast; ring) hsq
+  · -- the class of `p`: `w² = p u⁴ + p q²`, modulo `q`
+    exfalso
+    refine leadS_no_class (a := (p : ℚ)) (B' := (p : ℚ) * (q : ℚ) ^ 2) hp0 (by ring) h hx ?_
+      (leadS_isSquare_congr (by push_cast; ring) hsq)
+    refine leadS_quartic_two hq (A := (p : ℤ)) (B' := (p : ℤ)) ?_ ?_
+      (by push_cast; ring) (by push_cast; ring)
+    · push_cast
+      exact hN
+    · push_cast
+      exact hN
+  · -- the class of `q`: `w² = q u⁴ + q p²`, modulo `p`
+    exfalso
+    refine leadS_no_class (a := (q : ℚ)) (B' := (q : ℚ) * (p : ℚ) ^ 2) hq0 (by ring) h hx ?_
+      (leadS_isSquare_congr (by push_cast; ring) hsq)
+    refine leadS_quartic_two hp (A := (q : ℤ)) (B' := (q : ℤ)) ?_ ?_
+      (by push_cast; ring) (by push_cast; ring)
+    · push_cast
+      exact hNq
+    · push_cast
+      exact hNq
+  · -- the class of `p q`: `w² = p q u⁴ + p q`, modulo `q`
+    exfalso
+    refine leadS_no_class (a := (p : ℚ) * q) (B' := (p : ℚ) * q) hpq0 (by ring) h hx ?_
+      (leadS_isSquare_congr (by push_cast; ring) hsq)
+    exact leadS_quartic_one hq (A' := (p : ℤ)) (B' := (p : ℤ))
+      (fun a b hab ↦ leadS_zmod_add_fourth (c := (p : ZMod q)) (k := 1)
+        (leadR_zmod_fourth_of_five_mod_eight hq8) hpq' one_ne_zero a b
+        (by push_cast at hab; linear_combination hab))
+      (by push_cast; ring) (by push_cast; ring)
+
+/-! ### The ranks -/
+
+/-- The rank of `y² = x³ - (2 p q)² x` and of `y² = x³ + (p q)² x` from the three facts on
+rational numbers, for two odd primes `p`, `q`. -/
+theorem leadS_finrank_two_pq_of_classes {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp2 : p % 2 = 1) (hq2 : q % 2 = 1)
+    (hX : ∀ x y : ℚ, y ^ 2 = x ^ 3 - (2 * (p : ℚ) * q) ^ 2 * x → x ≠ 0 →
+      IsSquare x ∨ IsSquare (-x) ∨ IsSquare (2 * (p : ℚ) * q * x) ∨
+        IsSquare (-(2 * (p : ℚ) * q * x)))
+    (hS : ∀ s z : ℚ, z ^ 2 = s * (s ^ 2 + 4 * (2 * (p : ℚ) * q) ^ 2) → s ≠ 0 → IsSquare s)
+    (hP : ∀ x z : ℚ, z ^ 2 = x * (x ^ 2 + ((p : ℚ) * q) ^ 2) → x ≠ 0 → IsSquare x) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -(2 * (p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 ∧
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, ((p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have hq0 : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hq.ne_zero
+  have hW1 : leadR_IsCong (⟨0, 0, 0, -(2 * (p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)
+      (2 * (p : ℚ) * q) := ⟨rfl, rfl, rfl, mul_ne_zero (mul_ne_zero two_ne_zero hp0) hq0⟩
+  have hW2 : leadR_IsPos (⟨0, 0, 0, ((p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)
+      ((p : ℚ) * q) := ⟨rfl, rfl, rfl, mul_ne_zero hp0 hq0⟩
+  constructor
+  · haveI := leadR_isElliptic rfl rfl hW1
+    haveI : ((⟨0, 0, 0, -(2 * (p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ) :
+        WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+    exact leadR_finrank_zero hW1 (leadS_not_isSquare_two_mul_odd hp2 hq2)
+      (leadS_not_isSquare_neg_two_mul_primes hp hq) hX hS
+  · haveI := leadR_pos_isElliptic rfl rfl hW2
+    haveI : ((⟨0, 0, 0, ((p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ) :
+        WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+    refine leadR_pos_finrank_zero hW2 hP (fun s z h hs ↦ ?_)
+    rcases hX s z (by rw [h]; ring) hs with h1 | h1 | h1 | h1
+    · exact Or.inl h1
+    · exact Or.inr (Or.inl h1)
+    · exact Or.inr (Or.inr (Or.inl (leadS_isSquare_congr (by ring) h1)))
+    · exact Or.inr (Or.inr (Or.inr (leadS_isSquare_congr (by ring) h1)))
+
+/-- **Lagrange.** If `p ≡ 1` and `q ≡ 5` modulo `8` are prime numbers and `p` is not a square
+modulo `q`, then the group of rational points of the congruent number curve
+`C_{2pq} : y² = x³ - (2 p q)² x` has rank `0`. -/
+theorem leadS_finrank_two_pq_one_five {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 1)
+    (hq8 : q % 8 = 5) (hN : ¬ IsSquare (p : ZMod q)) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -(2 * (p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 :=
+  (leadS_finrank_two_pq_of_classes hp hq (by omega) (by omega)
+    (leadS_xclass_two_pq_one_five hp hq hp8 hq8 hN)
+    (leadS_sclass_two_pq_one_five hp hq hp8 hq8 hN)
+    (leadS_pclass_pq_one_five hp hq hp8 hq8 hN)).1
+
+/-- If `p ≡ 1` and `q ≡ 5` modulo `8` are prime numbers and `p` is not a square modulo `q`, then
+the group of rational points of the curve `y² = x³ + (p q)² x`, which is 2-isogenous to
+`C_{2pq}`, has rank `0`. -/
+theorem leadS_finrank_two_pq_one_five_iso {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp8 : p % 8 = 1) (hq8 : q % 8 = 5) (hN : ¬ IsSquare (p : ZMod q)) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, ((p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 :=
+  (leadS_finrank_two_pq_of_classes hp hq (by omega) (by omega)
+    (leadS_xclass_two_pq_one_five hp hq hp8 hq8 hN)
+    (leadS_sclass_two_pq_one_five hp hq hp8 hq8 hN)
+    (leadS_pclass_pq_one_five hp hq hp8 hq8 hN)).2
+
+/-- The twist `ETw 4 (p q) = C_{2pq}` has rank `0` if `p ≡ 1`, `q ≡ 5` modulo `8` are primes and
+`p` is not a square modulo `q`. -/
+theorem leadS_finrank_ETw_four_pq_one_five {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp8 : p % 8 = 1) (hq8 : q % 8 = 5) (hN : ¬ IsSquare (p : ZMod q)) :
+    Module.finrank ℤ (OMATW.ETw 4 ((p : ℤ) * q)).Point = 0 := by
+  rw [leadR_ETw_eq (b := -(2 * (p : ℚ) * q) ^ 2) (by push_cast; ring)]
+  exact leadS_finrank_two_pq_one_five hp hq hp8 hq8 hN
+
+/-- The twist `ETw (-1) (p q) : y² = x³ + (p q)² x` has rank `0` if `p ≡ 1`, `q ≡ 5` modulo `8`
+are primes and `p` is not a square modulo `q`. -/
+theorem leadS_finrank_ETw_neg_one_pq_one_five {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp8 : p % 8 = 1) (hq8 : q % 8 = 5) (hN : ¬ IsSquare (p : ZMod q)) :
+    Module.finrank ℤ (OMATW.ETw (-1) ((p : ℤ) * q)).Point = 0 := by
+  rw [leadR_ETw_eq (b := ((p : ℚ) * q) ^ 2) (by push_cast; ring)]
+  exact leadS_finrank_two_pq_one_five_iso hp hq hp8 hq8 hN
+
+end OMARS
+
+namespace OMARS
+
+/-! Part G (supplement): from the ranks to the weak Birch and Swinnerton-Dyer conjecture.
+
+The L-function side of the library produces, for a twist `OMATW.ETw D n`, statements of the form
+
+  `∃ L, Differentiable ℂ L ∧ HasseWeil.HasMeromorphicContinuation (OMATW.ETw D n) L ∧
+    meromorphicOrderAt L 1 = 0`
+
+(the conclusion of `OMARN.leadN_twist_order_zero`). This part combines such a statement with the
+ranks of Parts A, C, D, E, F:
+
+* `leadS_weakBSD_of_order_zero`: rank `0` and order `0` at `s = 1` give weak BSD;
+* `leadS_LFunction_ETw_neg_one`, `leadS_LFunction_ETw_neg_four`: the twists `ETw (-1) n` and
+  `ETw 4 n`, resp. `ETw (-4) n` and `ETw 1 n` (2-isogenous curves), have the same L-function;
+* `leadS_weakBSD_pair_four`, `leadS_weakBSD_pair_one`: weak BSD for `ETw 4 n` and `ETw (-1) n`,
+  resp. `ETw 1 n` and `ETw (-4) n`, from the order `0` of the L-function of `ETw 4 n`, resp.
+  `ETw 1 n`, when both curves have rank `0`;
+* the families: `leadS_weakBSD_two_prime` (`n = p ≡ 5` modulo `8`: the curves `C_{2p}` and
+  `y² = x³ + p² x`), `leadS_weakBSD_prime_three` (`n = p ≡ 3` modulo `8`: `C_p` and
+  `y² = x³ + 4 p² x`, with the rank of the package `OMARK`), `leadS_weakBSD_pq`,
+  `leadS_weakBSD_two_pq`, `leadS_weakBSD_pq_one_three`, `leadS_weakBSD_pq_five_seven`,
+  `leadS_weakBSD_two_pq_one_five`.
+
+In each of them the only hypothesis left is the analytic one: the L-function of the curve has
+order `0` at `s = 1`.
+-/
+
+open OMARK
+
+/-- Rank `0` and an entire continuation of order `0` at `s = 1` give the weak Birch and
+Swinnerton-Dyer conjecture. -/
+theorem leadS_weakBSD_of_order_zero (E : WeierstrassCurve.Affine ℚ)
+    (hrank : Module.finrank ℤ E.Point = 0)
+    (hL : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧ HasseWeil.HasMeromorphicContinuation E L ∧
+      meromorphicOrderAt L 1 = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD E := by
+  obtain ⟨L, -, hmc, hord⟩ := hL
+  refine ⟨L, hmc, ?_⟩
+  rw [hrank, hord]
+  rfl
+
+/-- The twists `ETw (-1) n` and `ETw 4 n` have the same L-function. -/
+theorem leadS_LFunction_ETw_neg_one (n : ℤ) (hn : Squarefree n) (hodd : Odd n) (m : ℕ) :
+    (OMATW.ETw (-1) n).LFunction m = (OMATW.ETw 4 n).LFunction m := by
+  have e : OMATW.baseCoeff (-1) = OMATW.baseCoeff 4 := by norm_num [OMATW.baseCoeff]
+  rw [OMATW.LFunction_ETw (-1) (by decide) n hn hodd, OMATW.LFunction_ETw 4 (by decide) n hn hodd,
+    OMATW.twCoeff, OMATW.twCoeff, e]
+
+/-- The twists `ETw (-4) n` and `ETw 1 n` have the same L-function. -/
+theorem leadS_LFunction_ETw_neg_four (n : ℤ) (hn : Squarefree n) (hodd : Odd n) (m : ℕ) :
+    (OMATW.ETw (-4) n).LFunction m = (OMATW.ETw 1 n).LFunction m := by
+  have e : OMATW.baseCoeff (-4) = OMATW.baseCoeff 1 := by norm_num [OMATW.baseCoeff]
+  rw [OMATW.LFunction_ETw (-4) (by decide) n hn hodd, OMATW.LFunction_ETw 1 (by decide) n hn hodd,
+    OMATW.twCoeff, OMATW.twCoeff, e]
+
+/-- Weak BSD for the twists `ETw 4 n` and `ETw (-1) n` (`n` odd and squarefree) of rank `0`, if
+the L-function of `ETw 4 n` has order `0` at `s = 1`. -/
+theorem leadS_weakBSD_pair_four (n : ℤ) (hn : Squarefree n) (hodd : Odd n)
+    (hr : Module.finrank ℤ (OMATW.ETw 4 n).Point = 0)
+    (hr' : Module.finrank ℤ (OMATW.ETw (-1) n).Point = 0)
+    (hL : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation (OMATW.ETw 4 n) L ∧ meromorphicOrderAt L 1 = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 4 n) ∧
+      WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw (-1) n) := by
+  have h := leadS_weakBSD_of_order_zero _ hr hL
+  exact ⟨h, OMACM8.weakBSD_of_LFunction_eq _ _ (leadS_LFunction_ETw_neg_one n hn hodd)
+    (by rw [hr', hr]) h⟩
+
+/-- Weak BSD for the twists `ETw 1 n` and `ETw (-4) n` (`n` odd and squarefree) of rank `0`, if
+the L-function of `ETw 1 n` has order `0` at `s = 1`. -/
+theorem leadS_weakBSD_pair_one (n : ℤ) (hn : Squarefree n) (hodd : Odd n)
+    (hr : Module.finrank ℤ (OMATW.ETw 1 n).Point = 0)
+    (hr' : Module.finrank ℤ (OMATW.ETw (-4) n).Point = 0)
+    (hL : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation (OMATW.ETw 1 n) L ∧ meromorphicOrderAt L 1 = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 1 n) ∧
+      WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw (-4) n) := by
+  have h := leadS_weakBSD_of_order_zero _ hr hL
+  exact ⟨h, OMACM8.weakBSD_of_LFunction_eq _ _ (leadS_LFunction_ETw_neg_four n hn hodd)
+    (by rw [hr', hr]) h⟩
+
+/-! ### Squarefree odd integers -/
+
+/-- An odd prime number, as an integer, is squarefree and odd. -/
+lemma leadS_squarefree_odd_prime {p : ℕ} (hp : p.Prime) (h2 : p % 2 = 1) :
+    Squarefree (p : ℤ) ∧ Odd (p : ℤ) :=
+  ⟨Int.squarefree_natCast.mpr hp.squarefree, ⟨((p / 2 : ℕ) : ℤ), by omega⟩⟩
+
+/-- The product of two distinct odd prime numbers, as an integer, is squarefree and odd. -/
+lemma leadS_squarefree_odd_mul_primes {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)
+    (hp2 : p % 2 = 1) (hq2 : q % 2 = 1) :
+    Squarefree ((p : ℤ) * q) ∧ Odd ((p : ℤ) * q) := by
+  have e : (p : ℤ) * q = ((p * q : ℕ) : ℤ) := by push_cast; ring
+  refine ⟨?_, (leadS_squarefree_odd_prime hp hp2).2.mul (leadS_squarefree_odd_prime hq hq2).2⟩
+  rw [e, Int.squarefree_natCast, Nat.squarefree_mul_iff]
+  exact ⟨(Nat.coprime_primes hp hq).mpr hpq, hp.squarefree, hq.squarefree⟩
+
+/-! ### The families -/
+
+/-- **Weak BSD for the congruent number curves `C_{2p}`, `p ≡ 5` modulo `8`**, and for the
+2-isogenous curves `y² = x³ + p² x`, as soon as the L-function of `C_{2p} = ETw 4 p` has order
+`0` at `s = 1`. -/
+theorem leadS_weakBSD_two_prime {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5)
+    (hL : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation (OMATW.ETw 4 p) L ∧ meromorphicOrderAt L 1 = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 4 p) ∧
+      WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw (-1) p) := by
+  obtain ⟨hsq, hodd⟩ := leadS_squarefree_odd_prime hp (by omega)
+  exact leadS_weakBSD_pair_four p hsq hodd (finrank_ETw_four_prime hp h8)
+    (finrank_ETw_neg_one_prime hp h8) hL
+
+/-- The statement `leadS_weakBSD_two_prime` for the curves written `y² = x³ - (2 p)² x` and
+`y² = x³ + p² x`. -/
+theorem leadS_weakBSD_two_prime' {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5)
+    (hL : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, -(2 * (p : ℚ)) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      meromorphicOrderAt L 1 = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+        (⟨0, 0, 0, -(2 * (p : ℚ)) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ) ∧
+      WeierstrassCurve.Affine.NumberField.WeakBSD
+        (⟨0, 0, 0, (p : ℚ) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  have e1 := leadR_ETw_eq (D := 4) (n := (p : ℤ)) (b := -(2 * (p : ℚ)) ^ 2) (by push_cast; ring)
+  have e2 := leadR_ETw_eq (D := -1) (n := (p : ℤ)) (b := (p : ℚ) ^ 2) (by push_cast; ring)
+  rw [← e1] at hL ⊢
+  rw [← e2]
+  exact leadS_weakBSD_two_prime hp h8 hL
+
+/-- Weak BSD for the congruent number curves `C_p`, `p ≡ 3` modulo `8`, and for the 2-isogenous
+curves `y² = x³ + 4 p² x`, as soon as the L-function of `C_p = ETw 1 p` has order `0` at `s = 1`
+(the ranks are those of the package `OMARK`). -/
+theorem leadS_weakBSD_prime_three {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 3)
+    (hL : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation (OMATW.ETw 1 p) L ∧ meromorphicOrderAt L 1 = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 1 p) ∧
+      WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw (-4) p) := by
+  obtain ⟨hsq, hodd⟩ := leadS_squarefree_odd_prime hp (by omega)
+  exact leadS_weakBSD_pair_one p hsq hodd (leadR_finrank_ETw_one_prime hp h8)
+    (leadR_finrank_ETw_neg_four_prime hp h8) hL
+
+/-- Weak BSD for the congruent number curves `C_{pq}`, `p ≡ q ≡ 3` modulo `8` distinct primes, and
+for the 2-isogenous curves, as soon as the L-function of `C_{pq} = ETw 1 (p q)` has order `0` at
+`s = 1`. -/
+theorem leadS_weakBSD_pq {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 3)
+    (hq8 : q % 8 = 3) (hpq : p ≠ q)
+    (hL : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation (OMATW.ETw 1 ((p : ℤ) * q)) L ∧
+      meromorphicOrderAt L 1 = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 1 ((p : ℤ) * q)) ∧
+      WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw (-4) ((p : ℤ) * q)) := by
+  obtain ⟨hsq, hodd⟩ := leadS_squarefree_odd_mul_primes hp hq hpq (by omega) (by omega)
+  exact leadS_weakBSD_pair_one _ hsq hodd (leadS_finrank_ETw_one_pq hp hq hp8 hq8 hpq)
+    (leadS_finrank_ETw_neg_four_pq hp hq hp8 hq8 hpq) hL
+
+/-- Weak BSD for the congruent number curves `C_{2pq}`, `p ≡ q ≡ 5` modulo `8` distinct primes,
+and for the 2-isogenous curves, as soon as the L-function of `C_{2pq} = ETw 4 (p q)` has order `0`
+at `s = 1`. -/
+theorem leadS_weakBSD_two_pq {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 5)
+    (hq8 : q % 8 = 5) (hpq : p ≠ q)
+    (hL : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation (OMATW.ETw 4 ((p : ℤ) * q)) L ∧
+      meromorphicOrderAt L 1 = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 4 ((p : ℤ) * q)) ∧
+      WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw (-1) ((p : ℤ) * q)) := by
+  obtain ⟨hsq, hodd⟩ := leadS_squarefree_odd_mul_primes hp hq hpq (by omega) (by omega)
+  exact leadS_weakBSD_pair_four _ hsq hodd (leadS_finrank_ETw_four_pq hp hq hp8 hq8 hpq)
+    (leadS_finrank_ETw_neg_one_pq hp hq hp8 hq8 hpq) hL
+
+/-- Weak BSD for the congruent number curves `C_{pq}`, `p ≡ 1`, `q ≡ 3` modulo `8` primes with
+`p` not a square modulo `q`, and for the 2-isogenous curves, as soon as the L-function of
+`C_{pq} = ETw 1 (p q)` has order `0` at `s = 1`. -/
+theorem leadS_weakBSD_pq_one_three {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 1)
+    (hq8 : q % 8 = 3) (hN : ¬ IsSquare (p : ZMod q))
+    (hL : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation (OMATW.ETw 1 ((p : ℤ) * q)) L ∧
+      meromorphicOrderAt L 1 = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 1 ((p : ℤ) * q)) ∧
+      WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw (-4) ((p : ℤ) * q)) := by
+  have hpq : p ≠ q := by
+    rintro rfl
+    omega
+  obtain ⟨hsq, hodd⟩ := leadS_squarefree_odd_mul_primes hp hq hpq (by omega) (by omega)
+  exact leadS_weakBSD_pair_one _ hsq hodd (leadS_finrank_ETw_one_pq_one_three hp hq hp8 hq8 hN)
+    (leadS_finrank_ETw_neg_four_pq_one_three hp hq hp8 hq8 hN) hL
+
+/-- Weak BSD for the congruent number curves `C_{pq}`, `p ≡ 5`, `q ≡ 7` modulo `8` primes with
+`p` not a square modulo `q`, and for the 2-isogenous curves, as soon as the L-function of
+`C_{pq} = ETw 1 (p q)` has order `0` at `s = 1`. -/
+theorem leadS_weakBSD_pq_five_seven {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 5)
+    (hq8 : q % 8 = 7) (hN : ¬ IsSquare (p : ZMod q))
+    (hL : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation (OMATW.ETw 1 ((p : ℤ) * q)) L ∧
+      meromorphicOrderAt L 1 = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 1 ((p : ℤ) * q)) ∧
+      WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw (-4) ((p : ℤ) * q)) := by
+  have hpq : p ≠ q := by
+    rintro rfl
+    omega
+  obtain ⟨hsq, hodd⟩ := leadS_squarefree_odd_mul_primes hp hq hpq (by omega) (by omega)
+  exact leadS_weakBSD_pair_one _ hsq hodd (leadS_finrank_ETw_one_pq_five_seven hp hq hp8 hq8 hN)
+    (leadS_finrank_ETw_neg_four_pq_five_seven hp hq hp8 hq8 hN) hL
+
+/-- Weak BSD for the congruent number curves `C_{2pq}`, `p ≡ 1`, `q ≡ 5` modulo `8` primes with
+`p` not a square modulo `q`, and for the 2-isogenous curves, as soon as the L-function of
+`C_{2pq} = ETw 4 (p q)` has order `0` at `s = 1`. -/
+theorem leadS_weakBSD_two_pq_one_five {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 1)
+    (hq8 : q % 8 = 5) (hN : ¬ IsSquare (p : ZMod q))
+    (hL : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation (OMATW.ETw 4 ((p : ℤ) * q)) L ∧
+      meromorphicOrderAt L 1 = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 4 ((p : ℤ) * q)) ∧
+      WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw (-1) ((p : ℤ) * q)) := by
+  have hpq : p ≠ q := by
+    rintro rfl
+    omega
+  obtain ⟨hsq, hodd⟩ := leadS_squarefree_odd_mul_primes hp hq hpq (by omega) (by omega)
+  exact leadS_weakBSD_pair_four _ hsq hodd (leadS_finrank_ETw_four_pq_one_five hp hq hp8 hq8 hN)
+    (leadS_finrank_ETw_neg_one_pq_one_five hp hq hp8 hq8 hN) hL
+
+/-! ### The twists with a natural number as parameter -/
+
+/-- The twist by a product of natural numbers, written with the product in `ℕ` or in `ℤ`. -/
+lemma leadS_ETw_natCast_mul (D : ℤ) (p q : ℕ) :
+    OMATW.ETw D ((p * q : ℕ) : ℤ) = OMATW.ETw D ((p : ℤ) * q) := by
+  rw [Nat.cast_mul]
+
+end OMARS
+
+namespace OMARS
+
+/-! Part H (supplement): weak BSD for the families of rank `0`, reduced to the positivity of an
+explicit series.
+
+By the functional equations `OMARN.theta_fe_even` and `OMARN.theta_fe_odd` of the library (sign
+`+1` for `C_{2n}` if `n ≡ 1` modulo `4`, and for `C_n` if `n ≡ 1, 3` modulo `8`) and the criterion
+`OMARN.leadN_twist_order_zero`, the L-function of the curve has order `0` at `s = 1` as soon as
+
+  `0 < ∑' m, twCoeff D n m * exp (-κ m) / m`,
+
+with `D = 4`, `κ = π / (4 n)` for `C_{2n}`, and `D = 1`, `κ = π / (n √8)` for `C_n`
+(`leadS_order_zero_even_of_pos`, `leadS_order_zero_odd_of_pos`). With the ranks of this file, weak
+BSD follows for the curve and for its 2-isogenous companion:
+
+* `leadS_weakBSD_two_prime_of_pos`: `C_{2p}` and `y² = x³ + p² x`, `p ≡ 5` modulo `8`;
+* `leadS_weakBSD_prime_three_of_pos`: `C_p` and `y² = x³ + 4 p² x`, `p ≡ 3` modulo `8`;
+* `leadS_weakBSD_pq_of_pos`: `C_{pq}`, `p ≡ q ≡ 3` modulo `8`;
+* `leadS_weakBSD_two_pq_of_pos`: `C_{2pq}`, `p ≡ q ≡ 5` modulo `8`;
+* `leadS_weakBSD_pq_one_three_of_pos`, `leadS_weakBSD_two_pq_one_five_of_pos`: the families of
+  Lagrange with sign `+1` (`p q ≡ 3` modulo `8`, resp. `p q ≡ 1` modulo `4`).
+
+The only hypothesis left in each statement is the positivity of the series.
+-/
+
+open OMARK
+
+/-- The L-function of `C_{2n} = ETw 4 n`, `n ≡ 1` modulo `4` squarefree, has order `0` at `s = 1`
+if the series `∑ twCoeff 4 n m * exp (-π m / (4 n)) / m` is positive. -/
+theorem leadS_order_zero_even_of_pos (n : ℕ) (hn : Squarefree n) (h4 : n % 4 = 1)
+    (hpos : 0 < ∑' m : ℕ, ((OMATW.twCoeff 4 (n : ℤ) m : ℤ) : ℝ) *
+      Real.exp (-(Real.pi / (4 * n)) * m) / m) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation (OMATW.ETw 4 (n : ℤ)) L ∧
+      meromorphicOrderAt L 1 = 0 := by
+  have hodd : Odd n := Nat.odd_iff.mpr (by omega)
+  have hbase : OMATW.baseCoeff 4 = OMACM.cmCoeff := by norm_num [OMATW.baseCoeff]
+  have hb : ∀ m : ℕ, |OMATW.baseCoeff 4 m| ≤ 3 * m := fun m ↦ by
+    rw [hbase]
+    exact OMACM.abs_cmCoeff_le m
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hodd.pos
+  have hκ : 0 < Real.pi / (4 * (n : ℝ)) := by positivity
+  exact OMARN.leadN_twist_order_zero 4 (by decide) (n : ℤ) (Int.squarefree_natCast.mpr hn)
+    (by exact_mod_cast hodd) hb (Real.pi / (4 * (n : ℝ))) hκ
+    (fun t ht ↦ by rw [OMARN.theta_fe_even n hn hodd ht, if_pos h4, one_mul]) hpos
+
+/-- The L-function of `C_n = ETw 1 n`, `n ≡ 1, 3` modulo `8` squarefree, has order `0` at `s = 1`
+if the series `∑ twCoeff 1 n m * exp (-π m / (n √8)) / m` is positive. -/
+theorem leadS_order_zero_odd_of_pos (n : ℕ) (hn : Squarefree n) (h8 : n % 8 = 1 ∨ n % 8 = 3)
+    (hpos : 0 < ∑' m : ℕ, ((OMATW.twCoeff 1 (n : ℤ) m : ℤ) : ℝ) *
+      Real.exp (-(Real.pi / (n * Real.sqrt 8)) * m) / m) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation (OMATW.ETw 1 (n : ℤ)) L ∧
+      meromorphicOrderAt L 1 = 0 := by
+  have hodd : Odd n := Nat.odd_iff.mpr (by omega)
+  have hbase : OMATW.baseCoeff 1 = OMACM8.cmTw := by norm_num [OMATW.baseCoeff]
+  have hb : ∀ m : ℕ, |OMATW.baseCoeff 1 m| ≤ 3 * m := fun m ↦ by
+    rw [hbase]
+    exact OMACM8.abs_cmTw_le m
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hodd.pos
+  have hs8 : 0 < Real.sqrt 8 := Real.sqrt_pos.mpr (by norm_num)
+  have hκ : 0 < Real.pi / ((n : ℝ) * Real.sqrt 8) := by positivity
+  exact OMARN.leadN_twist_order_zero 1 (by decide) (n : ℤ) (Int.squarefree_natCast.mpr hn)
+    (by exact_mod_cast hodd) hb (Real.pi / ((n : ℝ) * Real.sqrt 8)) hκ
+    (fun t ht ↦ by rw [OMARN.theta_fe_odd n hn hodd ht, if_pos h8, one_mul]) hpos
+
+/-- **Weak BSD for the congruent number curve `C_{2p}`, `p ≡ 5` modulo `8` prime**, and for the
+2-isogenous curve `y² = x³ + p² x`, if the series `∑ twCoeff 4 p m * exp (-π m / (4 p)) / m` is
+positive. -/
+theorem leadS_weakBSD_two_prime_of_pos {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 5)
+    (hpos : 0 < ∑' m : ℕ, ((OMATW.twCoeff 4 (p : ℤ) m : ℤ) : ℝ) *
+      Real.exp (-(Real.pi / (4 * p)) * m) / m) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 4 p) ∧
+      WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw (-1) p) :=
+  leadS_weakBSD_two_prime hp h8
+    (leadS_order_zero_even_of_pos p hp.squarefree (by omega) hpos)
+
+/-- Weak BSD for the congruent number curve `C_p`, `p ≡ 3` modulo `8` prime, and for the
+2-isogenous curve `y² = x³ + 4 p² x`, if the series `∑ twCoeff 1 p m * exp (-π m / (p √8)) / m`
+is positive. -/
+theorem leadS_weakBSD_prime_three_of_pos {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 3)
+    (hpos : 0 < ∑' m : ℕ, ((OMATW.twCoeff 1 (p : ℤ) m : ℤ) : ℝ) *
+      Real.exp (-(Real.pi / (p * Real.sqrt 8)) * m) / m) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 1 p) ∧
+      WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw (-4) p) :=
+  leadS_weakBSD_prime_three hp h8
+    (leadS_order_zero_odd_of_pos p hp.squarefree (Or.inr h8) hpos)
+
+/-- The product of two distinct primes is squarefree. -/
+lemma leadS_squarefree_mul_primes {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) :
+    Squarefree (p * q) :=
+  Nat.squarefree_mul_iff.mpr ⟨(Nat.coprime_primes hp hq).mpr hpq, hp.squarefree, hq.squarefree⟩
+
+/-- Weak BSD for the congruent number curve `C_{pq}`, `p ≡ q ≡ 3` modulo `8` distinct primes, and
+for the 2-isogenous curve, if the series `∑ twCoeff 1 (p q) m * exp (-π m / (p q √8)) / m` is
+positive. -/
+theorem leadS_weakBSD_pq_of_pos {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 3)
+    (hq8 : q % 8 = 3) (hpq : p ≠ q)
+    (hpos : 0 < ∑' m : ℕ, ((OMATW.twCoeff 1 ((p * q : ℕ) : ℤ) m : ℤ) : ℝ) *
+      Real.exp (-(Real.pi / ((p * q : ℕ) * Real.sqrt 8)) * m) / m) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 1 ((p : ℤ) * q)) ∧
+      WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw (-4) ((p : ℤ) * q)) := by
+  have h8 : (p * q) % 8 = 1 := by rw [Nat.mul_mod, hp8, hq8]
+  have h := leadS_order_zero_odd_of_pos (p * q) (leadS_squarefree_mul_primes hp hq hpq)
+    (Or.inl h8) hpos
+  rw [leadS_ETw_natCast_mul] at h
+  exact leadS_weakBSD_pq hp hq hp8 hq8 hpq h
+
+/-- Weak BSD for the congruent number curve `C_{2pq}`, `p ≡ q ≡ 5` modulo `8` distinct primes,
+and for the 2-isogenous curve, if the series `∑ twCoeff 4 (p q) m * exp (-π m / (4 p q)) / m` is
+positive. -/
+theorem leadS_weakBSD_two_pq_of_pos {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 5)
+    (hq8 : q % 8 = 5) (hpq : p ≠ q)
+    (hpos : 0 < ∑' m : ℕ, ((OMATW.twCoeff 4 ((p * q : ℕ) : ℤ) m : ℤ) : ℝ) *
+      Real.exp (-(Real.pi / (4 * (p * q : ℕ))) * m) / m) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 4 ((p : ℤ) * q)) ∧
+      WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw (-1) ((p : ℤ) * q)) := by
+  have h4 : (p * q) % 4 = 1 := by
+    have h1 : p % 4 = 1 := by omega
+    have h2 : q % 4 = 1 := by omega
+    rw [Nat.mul_mod, h1, h2]
+  have h := leadS_order_zero_even_of_pos (p * q) (leadS_squarefree_mul_primes hp hq hpq) h4 hpos
+  rw [leadS_ETw_natCast_mul] at h
+  exact leadS_weakBSD_two_pq hp hq hp8 hq8 hpq h
+
+/-- Weak BSD for the congruent number curve `C_{pq}`, `p ≡ 1`, `q ≡ 3` modulo `8` primes with `p`
+not a square modulo `q`, and for the 2-isogenous curve, if the series
+`∑ twCoeff 1 (p q) m * exp (-π m / (p q √8)) / m` is positive. -/
+theorem leadS_weakBSD_pq_one_three_of_pos {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp8 : p % 8 = 1) (hq8 : q % 8 = 3) (hN : ¬ IsSquare (p : ZMod q))
+    (hpos : 0 < ∑' m : ℕ, ((OMATW.twCoeff 1 ((p * q : ℕ) : ℤ) m : ℤ) : ℝ) *
+      Real.exp (-(Real.pi / ((p * q : ℕ) * Real.sqrt 8)) * m) / m) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 1 ((p : ℤ) * q)) ∧
+      WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw (-4) ((p : ℤ) * q)) := by
+  have hpq : p ≠ q := by
+    rintro rfl
+    omega
+  have h8 : (p * q) % 8 = 3 := by rw [Nat.mul_mod, hp8, hq8]
+  have h := leadS_order_zero_odd_of_pos (p * q) (leadS_squarefree_mul_primes hp hq hpq)
+    (Or.inr h8) hpos
+  rw [leadS_ETw_natCast_mul] at h
+  exact leadS_weakBSD_pq_one_three hp hq hp8 hq8 hN h
+
+/-- Weak BSD for the congruent number curve `C_{pq}`, `p ≡ 5`, `q ≡ 7` modulo `8` primes with `p`
+not a square modulo `q`, and for the 2-isogenous curve, if the series
+`∑ twCoeff 1 (p q) m * exp (-π m / (p q √8)) / m` is positive. -/
+theorem leadS_weakBSD_pq_five_seven_of_pos {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp8 : p % 8 = 5) (hq8 : q % 8 = 7) (hN : ¬ IsSquare (p : ZMod q))
+    (hpos : 0 < ∑' m : ℕ, ((OMATW.twCoeff 1 ((p * q : ℕ) : ℤ) m : ℤ) : ℝ) *
+      Real.exp (-(Real.pi / ((p * q : ℕ) * Real.sqrt 8)) * m) / m) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 1 ((p : ℤ) * q)) ∧
+      WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw (-4) ((p : ℤ) * q)) := by
+  have hpq : p ≠ q := by
+    rintro rfl
+    omega
+  have h8 : (p * q) % 8 = 3 := by rw [Nat.mul_mod, hp8, hq8]
+  have h := leadS_order_zero_odd_of_pos (p * q) (leadS_squarefree_mul_primes hp hq hpq)
+    (Or.inr h8) hpos
+  rw [leadS_ETw_natCast_mul] at h
+  exact leadS_weakBSD_pq_five_seven hp hq hp8 hq8 hN h
+
+/-- Weak BSD for the congruent number curve `C_{2pq}`, `p ≡ 1`, `q ≡ 5` modulo `8` primes with
+`p` not a square modulo `q`, and for the 2-isogenous curve, if the series
+`∑ twCoeff 4 (p q) m * exp (-π m / (4 p q)) / m` is positive. -/
+theorem leadS_weakBSD_two_pq_one_five_of_pos {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp8 : p % 8 = 1) (hq8 : q % 8 = 5) (hN : ¬ IsSquare (p : ZMod q))
+    (hpos : 0 < ∑' m : ℕ, ((OMATW.twCoeff 4 ((p * q : ℕ) : ℤ) m : ℤ) : ℝ) *
+      Real.exp (-(Real.pi / (4 * (p * q : ℕ))) * m) / m) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 4 ((p : ℤ) * q)) ∧
+      WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw (-1) ((p : ℤ) * q)) := by
+  have hpq : p ≠ q := by
+    rintro rfl
+    omega
+  have h4 : (p * q) % 4 = 1 := by
+    have h1 : p % 4 = 1 := by omega
+    have h2 : q % 4 = 1 := by omega
+    rw [Nat.mul_mod, h1, h2]
+  have h := leadS_order_zero_even_of_pos (p * q) (leadS_squarefree_mul_primes hp hq hpq) h4 hpos
+  rw [leadS_ETw_natCast_mul] at h
+  exact leadS_weakBSD_two_pq_one_five hp hq hp8 hq8 hN h
+
+end OMARS
+
+namespace OMARS
+
+/-! Part I (supplement): the local condition of the complete 2-descent at an odd prime.
+
+Let `n = ℓ m` with `ℓ` an odd prime not dividing `m`, and let `(x, y)` be a rational point of
+`y² = x (x - n) (x + n)` with `y ≠ 0`. Write the classes of `x` and `x - n` modulo squares as
+`ℓ ^ α * a'` and `ℓ ^ β * b'` with `α, β ≤ 1` and `ℓ ∤ a' b'`. Then
+
+  `(a' / ℓ) = (-1 / ℓ) ^ β * (m / ℓ) ^ α`,   `(b' / ℓ) = (-1 / ℓ) ^ β * (2 / ℓ) ^ α * (m / ℓ) ^ β`
+
+(Legendre symbols): the pair of classes is, `ℓ`-adically, the pair of one of the four points
+killed by `2`, namely `(1, 1)`, `(-1, -n)`, `(n, 2)`, `(-n, -2 n)`.
+
+* `leadS_rat_class3`: the descent step for `x * (α x² + γ x + β)` (used for `x - n`);
+* `leadS_exists_pow_mul`, `leadS_sq_local`: `ℓ`-adic valuation and unit part of an integer; a
+  perfect square has even valuation and its unit part is a square modulo `ℓ`;
+* `leadS_local_int`, `leadS_local_rat`: the local condition, for integers and for rational
+  numbers.
+-/
+
+open OMARK
+
+/-- Descent step with a general quadratic factor: if `x * (α * x ^ 2 + γ * x + β)` is a rational
+square and `x ≠ 0`, then `a * x` is a rational square for some squarefree integer `a` dividing
+`α * β`. -/
+lemma leadS_rat_class3 {α γ β : ℤ} {x z : ℚ} (h : z ^ 2 = x * (α * x ^ 2 + γ * x + β))
+    (hx : x ≠ 0) : ∃ a : ℤ, Squarefree a ∧ a ∣ α * β ∧ IsSquare ((a : ℚ) * x) := by
+  have hb : (x.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr x.den_ne_zero
+  have key : (z * (x.den : ℚ) ^ 2) ^ 2 =
+      ((x.num * (x.den : ℤ) * (α * x.num ^ 2 + γ * x.num * (x.den : ℤ) +
+        β * (x.den : ℤ) ^ 2) : ℤ) : ℚ) := by
+    push_cast
+    rw [← Rat.mul_den_eq_num x]
+    linear_combination ((x.den : ℚ) ^ 4) * h
+  obtain ⟨c, hc⟩ := OMACM8.cm8Rn8_rat_eq_int_of_sq_eq_int key
+  rw [hc] at key
+  have keyZ : x.num * (x.den : ℤ) * (α * x.num ^ 2 + γ * x.num * (x.den : ℤ) +
+      β * (x.den : ℤ) ^ 2) = c ^ 2 := by
+    exact_mod_cast key.symm
+  have hm : x.num * (x.den : ℤ) ≠ 0 :=
+    mul_ne_zero (Rat.num_ne_zero.mpr hx) (Int.natCast_ne_zero.mpr x.den_ne_zero)
+  obtain ⟨a, ha, ha1, ha2, r, hr⟩ := leadR_int_class keyZ hm
+  have ha3 : a ∣ α * x.num ^ 2 + β * (x.den : ℤ) ^ 2 := by
+    have e : α * x.num ^ 2 + β * (x.den : ℤ) ^ 2 =
+        (α * x.num ^ 2 + γ * x.num * (x.den : ℤ) + β * (x.den : ℤ) ^ 2) -
+          γ * (x.num * (x.den : ℤ)) := by ring
+    rw [e]
+    exact dvd_sub ha2 (Dvd.dvd.mul_left ha1 _)
+  refine ⟨a, ha, leadR_dvd_mul_of_coprime x.isCoprime_num_den ha1 ha3, (r : ℚ) / x.den, ?_⟩
+  have hr' : (a : ℚ) * ((x.num : ℚ) * (x.den : ℚ)) = (r : ℚ) * r := by exact_mod_cast hr
+  rw [div_mul_div_comm, eq_div_iff (mul_ne_zero hb hb)]
+  linear_combination ((a : ℚ) * x.den) * (Rat.mul_den_eq_num x) + hr'
+
+/-- If `x * y = 1` and `y² = 1` in the integers, then `x = y`. -/
+lemma leadS_pm_inv {x y : ℤ} (hy : y ^ 2 = 1) (h : x * y = 1) : x = y := by
+  linear_combination y * h - x * hy
+
+section leadS_local
+
+variable {ℓ : ℕ} [Fact ℓ.Prime]
+
+/-- An integer not divisible by `ℓ` is not zero modulo `ℓ`. -/
+lemma leadS_zmod_ne_zero_of_not_dvd {u : ℤ} (h : ¬ (ℓ : ℤ) ∣ u) : (u : ZMod ℓ) ≠ 0 :=
+  fun h0 ↦ h ((ZMod.intCast_zmod_eq_zero_iff_dvd u ℓ).mp h0)
+
+/-- The Legendre symbol of an integer not divisible by `ℓ` has square `1`. -/
+lemma leadS_legendre_sq {u : ℤ} (h : ¬ (ℓ : ℤ) ∣ u) : legendreSym ℓ u ^ 2 = 1 :=
+  legendreSym.sq_one ℓ (leadS_zmod_ne_zero_of_not_dvd h)
+
+/-- The Legendre symbol depends only on the class modulo `ℓ`. -/
+lemma leadS_legendre_congr {u v : ℤ} (h : (ℓ : ℤ) ∣ u - v) :
+    legendreSym ℓ u = legendreSym ℓ v := by
+  have e : (u : ZMod ℓ) = (v : ZMod ℓ) := by
+    have h0 := (ZMod.intCast_zmod_eq_zero_iff_dvd (u - v) ℓ).mpr h
+    push_cast at h0
+    exact sub_eq_zero.mp h0
+  unfold legendreSym
+  rw [e]
+
+/-- The Legendre symbol of a power. -/
+lemma leadS_legendre_pow (x : ℤ) (k : ℕ) : legendreSym ℓ (x ^ k) = legendreSym ℓ x ^ k := by
+  induction k with
+  | zero => rw [pow_zero, pow_zero, legendreSym.at_one]
+  | succ k ih => rw [pow_succ, legendreSym.mul, ih, pow_succ]
+
+/-- Every nonzero integer is `ℓ ^ i * u` with `u` not divisible by `ℓ`. -/
+lemma leadS_exists_pow_mul (N : ℤ) (hN : N ≠ 0) :
+    ∃ (i : ℕ) (u : ℤ), N = (ℓ : ℤ) ^ i * u ∧ ¬ (ℓ : ℤ) ∣ u := by
+  have hℓ : ℓ ≠ 1 := (Fact.out : ℓ.Prime).ne_one
+  obtain ⟨e, n', hn', he⟩ :=
+    Nat.exists_eq_pow_mul_and_not_dvd (Int.natAbs_ne_zero.mpr hN) ℓ hℓ
+  have he' : (N.natAbs : ℤ) = (ℓ : ℤ) ^ e * (n' : ℤ) := by exact_mod_cast he
+  have hn'' : ¬ (ℓ : ℤ) ∣ (n' : ℤ) := by exact_mod_cast hn'
+  rcases Int.natAbs_eq N with h | h
+  · exact ⟨e, n', h.trans he', hn''⟩
+  · refine ⟨e, -n', ?_, ?_⟩
+    · rw [h, he']
+      ring
+    · rw [dvd_neg]
+      exact hn''
+
+/-- If `ℓ ^ e * w` is a perfect square and `ℓ` does not divide `w`, then `e` is even and `w` is a
+square modulo `ℓ`. -/
+lemma leadS_sq_local {e : ℕ} {w c : ℤ} (hw : ¬ (ℓ : ℤ) ∣ w) (h : (ℓ : ℤ) ^ e * w = c ^ 2) :
+    Even e ∧ legendreSym ℓ w = 1 := by
+  have hL : Prime (ℓ : ℤ) := Nat.prime_iff_prime_int.mp Fact.out
+  have hc : c ≠ 0 := by
+    rintro rfl
+    have h0 : (ℓ : ℤ) ^ e * w = 0 := by rw [h]; ring
+    rcases mul_eq_zero.mp h0 with h1 | h1
+    · exact pow_ne_zero e hL.ne_zero h1
+    · exact hw (h1 ▸ dvd_zero _)
+  obtain ⟨i, c', hc', hc'ℓ⟩ := leadS_exists_pow_mul (ℓ := ℓ) c hc
+  have key : (ℓ : ℤ) ^ e * w = (ℓ : ℤ) ^ (2 * i) * c' ^ 2 := by
+    rw [h, hc']
+    ring
+  have he : e = 2 * i := by
+    rcases lt_trichotomy e (2 * i) with hlt | heq | hgt
+    · exfalso
+      obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_lt hlt
+      have h2 : (ℓ : ℤ) ^ e * w = (ℓ : ℤ) ^ e * ((ℓ : ℤ) ^ (d + 1) * c' ^ 2) := by
+        rw [key, hd]
+        ring
+      have h3 : w = (ℓ : ℤ) ^ (d + 1) * c' ^ 2 :=
+        mul_left_cancel₀ (pow_ne_zero e hL.ne_zero) h2
+      exact hw ⟨(ℓ : ℤ) ^ d * c' ^ 2, by rw [h3]; ring⟩
+    · exact heq
+    · exfalso
+      obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_lt hgt
+      have h2 : (ℓ : ℤ) ^ (2 * i) * c' ^ 2 =
+          (ℓ : ℤ) ^ (2 * i) * ((ℓ : ℤ) ^ (d + 1) * w) := by
+        rw [← key, hd]
+        ring
+      have h3 : c' ^ 2 = (ℓ : ℤ) ^ (d + 1) * w :=
+        mul_left_cancel₀ (pow_ne_zero _ hL.ne_zero) h2
+      have h4 : (ℓ : ℤ) ∣ c' ^ 2 := ⟨(ℓ : ℤ) ^ d * w, by rw [h3]; ring⟩
+      exact hc'ℓ (hL.dvd_of_dvd_pow h4)
+  rw [he] at key
+  have hw' : w = c' ^ 2 := mul_left_cancel₀ (pow_ne_zero _ hL.ne_zero) key
+  refine ⟨⟨i, by rw [he]; ring⟩, ?_⟩
+  rw [hw']
+  exact legendreSym.sq_one' ℓ (leadS_zmod_ne_zero_of_not_dvd hc'ℓ)
+
+/-- **The local condition at an odd prime `ℓ`**, for integers. Let `n = ℓ m` with `ℓ ∤ m`, and let
+`N₁`, `N₂ = N₁ - n B²`, `N₃ = N₁ + n B²` be integers whose product is a nonzero square, such that
+`ℓ ^ α a' N₁` and `ℓ ^ β b' N₂` are squares, with `α, β ≤ 1` and `ℓ ∤ a' b'`. Then the Legendre
+symbols of `a'` and `b'` are those of the classes of one of the four points killed by `2`. -/
+theorem leadS_local_int (hℓ2 : ℓ ≠ 2) {m n : ℤ} (hn : n = (ℓ : ℤ) * m) (hm : ¬ (ℓ : ℤ) ∣ m)
+    {N1 B c1 c2 c3 a' b' : ℤ} {α β : ℕ} (hα : α ≤ 1) (hβ : β ≤ 1)
+    (ha' : ¬ (ℓ : ℤ) ∣ a') (hb' : ¬ (ℓ : ℤ) ∣ b') (hB : B ≠ 0) (hc3 : c3 ≠ 0)
+    (h1 : (ℓ : ℤ) ^ α * a' * N1 = c1 ^ 2)
+    (h2 : (ℓ : ℤ) ^ β * b' * (N1 - n * B ^ 2) = c2 ^ 2)
+    (h3 : N1 * (N1 - n * B ^ 2) * (N1 + n * B ^ 2) = c3 ^ 2) :
+    legendreSym ℓ a' = legendreSym ℓ (-1) ^ β * legendreSym ℓ m ^ α ∧
+      legendreSym ℓ b' =
+        legendreSym ℓ (-1) ^ β * legendreSym ℓ 2 ^ α * legendreSym ℓ m ^ β := by
+  have hL : Prime (ℓ : ℤ) := Nat.prime_iff_prime_int.mp Fact.out
+  have hL0 : (ℓ : ℤ) ≠ 0 := hL.ne_zero
+  have h2ℓ : ¬ (ℓ : ℤ) ∣ 2 := by
+    intro h
+    have h' : ℓ ∣ 2 := by exact_mod_cast h
+    exact hℓ2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp h')
+  have hm1 : ¬ (ℓ : ℤ) ∣ -1 := by
+    intro h
+    have h' : ℓ ∣ 1 := by exact_mod_cast (dvd_neg.mp h)
+    exact (Fact.out : ℓ.Prime).not_dvd_one h'
+  -- the three numbers are not zero
+  have hN : N1 ≠ 0 ∧ N1 - n * B ^ 2 ≠ 0 ∧ N1 + n * B ^ 2 ≠ 0 := by
+    have h0 : N1 * (N1 - n * B ^ 2) * (N1 + n * B ^ 2) ≠ 0 := by
+      rw [h3]
+      exact pow_ne_zero 2 hc3
+    exact ⟨left_ne_zero_of_mul (left_ne_zero_of_mul h0),
+      right_ne_zero_of_mul (left_ne_zero_of_mul h0), right_ne_zero_of_mul h0⟩
+  obtain ⟨hN1, hN2, hN3⟩ := hN
+  -- valuations and unit parts
+  obtain ⟨k, B', hB', hB'ℓ⟩ := leadS_exists_pow_mul (ℓ := ℓ) B hB
+  obtain ⟨i, u, hu', huℓ⟩ := leadS_exists_pow_mul (ℓ := ℓ) N1 hN1
+  have hwℓ : ¬ (ℓ : ℤ) ∣ m * B' ^ 2 := by
+    intro h
+    rcases hL.dvd_mul.mp h with h | h
+    · exact hm h
+    · exact hB'ℓ (hL.dvd_of_dvd_pow h)
+  have enK : n * B ^ 2 = (ℓ : ℤ) ^ (2 * k + 1) * (m * B' ^ 2) := by
+    rw [hn, hB']
+    ring
+  have hχw : legendreSym ℓ (m * B' ^ 2) = legendreSym ℓ m := by
+    rw [legendreSym.mul, legendreSym.sq_one' ℓ (leadS_zmod_ne_zero_of_not_dvd hB'ℓ), mul_one]
+  have hσ := leadS_legendre_sq hm1
+  have hτ := leadS_legendre_sq h2ℓ
+  have hμ := leadS_legendre_sq hm
+  have hχu := leadS_legendre_sq huℓ
+  generalize hw : m * B' ^ 2 = w at hwℓ enK hχw
+  rw [hu', enK] at h2 h3
+  rw [hu'] at h1
+  rcases lt_trichotomy i (2 * k + 1) with hlt | heq | hgt
+  · -- the valuation of `N₁` is smaller: all three numbers are in the class of `1`
+    obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_lt hlt
+    have hu2 : ¬ (ℓ : ℤ) ∣ u - (ℓ : ℤ) ^ (d + 1) * w := by
+      intro h
+      apply huℓ
+      have e : u = (u - (ℓ : ℤ) ^ (d + 1) * w) + (ℓ : ℤ) * ((ℓ : ℤ) ^ d * w) := by ring
+      rw [e]
+      exact dvd_add h (dvd_mul_right _ _)
+    have hu3 : ¬ (ℓ : ℤ) ∣ u + (ℓ : ℤ) ^ (d + 1) * w := by
+      intro h
+      apply huℓ
+      have e : u = (u + (ℓ : ℤ) ^ (d + 1) * w) - (ℓ : ℤ) * ((ℓ : ℤ) ^ d * w) := by ring
+      rw [e]
+      exact dvd_sub h (dvd_mul_right _ _)
+    have χ2 : legendreSym ℓ (u - (ℓ : ℤ) ^ (d + 1) * w) = legendreSym ℓ u :=
+      leadS_legendre_congr ⟨-((ℓ : ℤ) ^ d * w), by ring⟩
+    have χ3 : legendreSym ℓ (u + (ℓ : ℤ) ^ (d + 1) * w) = legendreSym ℓ u :=
+      leadS_legendre_congr ⟨(ℓ : ℤ) ^ d * w, by ring⟩
+    have h3' : (ℓ : ℤ) ^ (3 * i) * (u * (u - (ℓ : ℤ) ^ (d + 1) * w) *
+        (u + (ℓ : ℤ) ^ (d + 1) * w)) = c3 ^ 2 := by
+      rw [← h3, hd]
+      ring
+    have h1' : (ℓ : ℤ) ^ (α + i) * (a' * u) = c1 ^ 2 := by
+      rw [← h1]
+      ring
+    have h2' : (ℓ : ℤ) ^ (β + i) * (b' * (u - (ℓ : ℤ) ^ (d + 1) * w)) = c2 ^ 2 := by
+      rw [← h2, hd]
+      ring
+    obtain ⟨e3, x3⟩ := leadS_sq_local (fun h ↦ by
+      rcases hL.dvd_mul.mp h with h | h
+      · rcases hL.dvd_mul.mp h with h | h
+        · exact huℓ h
+        · exact hu2 h
+      · exact hu3 h) h3'
+    obtain ⟨e1, x1⟩ := leadS_sq_local (fun h ↦ by
+      rcases hL.dvd_mul.mp h with h | h
+      · exact ha' h
+      · exact huℓ h) h1'
+    obtain ⟨e2, x2⟩ := leadS_sq_local (fun h ↦ by
+      rcases hL.dvd_mul.mp h with h | h
+      · exact hb' h
+      · exact hu2 h) h2'
+    rw [legendreSym.mul, legendreSym.mul, χ2, χ3] at x3
+    rw [legendreSym.mul] at x1
+    rw [legendreSym.mul, χ2] at x2
+    have xu : legendreSym ℓ u = 1 := by linear_combination x3 - legendreSym ℓ u * hχu
+    rw [xu, mul_one] at x1 x2
+    rw [Nat.even_iff] at e1 e2 e3
+    obtain rfl : α = 0 := by omega
+    obtain rfl : β = 0 := by omega
+    simp only [pow_zero, mul_one]
+    exact ⟨x1, x2⟩
+  · -- the valuations of `N₁` and `n B²` are equal
+    rw [heq] at h1 h2 h3
+    by_cases hd2 : (ℓ : ℤ) ∣ u - w
+    · -- `x ≡ n`: the classes of the point `(n, 0)`
+      have hd3 : ¬ (ℓ : ℤ) ∣ u + w := by
+        intro h
+        have h' : (ℓ : ℤ) ∣ 2 * w := by
+          have e : 2 * w = (u + w) - (u - w) := by ring
+          rw [e]
+          exact dvd_sub h hd2
+        rcases hL.dvd_mul.mp h' with h'' | h''
+        · exact h2ℓ h''
+        · exact hwℓ h''
+      have hd20 : u - w ≠ 0 := by
+        intro h0
+        apply hN2
+        rw [hu', enK, heq, ← mul_sub, h0, mul_zero]
+      obtain ⟨j, u2, hj, hu2⟩ := leadS_exists_pow_mul (ℓ := ℓ) (u - w) hd20
+      have hj0 : j ≠ 0 := by
+        rintro rfl
+        rw [pow_zero, one_mul] at hj
+        exact hu2 (hj ▸ hd2)
+      have χu : legendreSym ℓ u = legendreSym ℓ m := by
+        rw [← hχw]
+        exact leadS_legendre_congr hd2
+      have χd3 : legendreSym ℓ (u + w) = legendreSym ℓ 2 * legendreSym ℓ m := by
+        rw [← hχw, ← legendreSym.mul]
+        exact leadS_legendre_congr (by
+          have e : u + w - 2 * w = u - w := by ring
+          rw [e]
+          exact hd2)
+      have h3' : (ℓ : ℤ) ^ ((2 * k + 1) + ((2 * k + 1) + j) + (2 * k + 1)) *
+          (u * u2 * (u + w)) = c3 ^ 2 := by
+        rw [← h3]
+        have e : (ℓ : ℤ) ^ (2 * k + 1) * u - (ℓ : ℤ) ^ (2 * k + 1) * w =
+            (ℓ : ℤ) ^ (2 * k + 1) * ((ℓ : ℤ) ^ j * u2) := by
+          rw [← hj]
+          ring
+        rw [e]
+        ring
+      have h1' : (ℓ : ℤ) ^ (α + (2 * k + 1)) * (a' * u) = c1 ^ 2 := by
+        rw [← h1]
+        ring
+      have h2' : (ℓ : ℤ) ^ (β + (2 * k + 1) + j) * (b' * u2) = c2 ^ 2 := by
+        rw [← h2]
+        have e : (ℓ : ℤ) ^ (2 * k + 1) * u - (ℓ : ℤ) ^ (2 * k + 1) * w =
+            (ℓ : ℤ) ^ (2 * k + 1) * ((ℓ : ℤ) ^ j * u2) := by
+          rw [← hj]
+          ring
+        rw [e]
+        ring
+      obtain ⟨e3, x3⟩ := leadS_sq_local (fun h ↦ by
+        rcases hL.dvd_mul.mp h with h | h
+        · rcases hL.dvd_mul.mp h with h | h
+          · exact huℓ h
+          · exact hu2 h
+        · exact hd3 h) h3'
+      obtain ⟨e1, x1⟩ := leadS_sq_local (fun h ↦ by
+        rcases hL.dvd_mul.mp h with h | h
+        · exact ha' h
+        · exact huℓ h) h1'
+      obtain ⟨e2, x2⟩ := leadS_sq_local (fun h ↦ by
+        rcases hL.dvd_mul.mp h with h | h
+        · exact hb' h
+        · exact hu2 h) h2'
+      rw [legendreSym.mul, legendreSym.mul, χu, χd3] at x3
+      rw [legendreSym.mul, χu] at x1
+      rw [legendreSym.mul] at x2
+      have xu2 : legendreSym ℓ u2 * legendreSym ℓ 2 = 1 := by
+        linear_combination x3 - legendreSym ℓ u2 * legendreSym ℓ 2 * hμ
+      have xb : legendreSym ℓ b' = legendreSym ℓ 2 := by
+        have h4 := leadS_pm_inv (leadS_legendre_sq hu2) x2
+        have h5 := leadS_pm_inv hτ xu2
+        rw [h4, h5]
+      rw [Nat.even_iff] at e1 e2 e3
+      obtain rfl : α = 1 := by omega
+      obtain rfl : β = 0 := by omega
+      simp only [pow_zero, pow_one, one_mul, mul_one]
+      exact ⟨leadS_pm_inv hμ x1, xb⟩
+    · by_cases hd3 : (ℓ : ℤ) ∣ u + w
+      · -- `x ≡ -n`: the classes of the point `(-n, 0)`
+        have χu : legendreSym ℓ u = legendreSym ℓ (-1) * legendreSym ℓ m := by
+          rw [← hχw, ← legendreSym.mul]
+          exact leadS_legendre_congr (by
+            have e : u - -1 * w = u + w := by ring
+            rw [e]
+            exact hd3)
+        have χd2 : legendreSym ℓ (u - w) =
+            legendreSym ℓ (-1) * (legendreSym ℓ 2 * legendreSym ℓ m) := by
+          rw [← hχw, ← legendreSym.mul, ← legendreSym.mul]
+          exact leadS_legendre_congr (by
+            have e : u - w - -1 * (2 * w) = u + w := by ring
+            rw [e]
+            exact hd3)
+        have h1' : (ℓ : ℤ) ^ (α + (2 * k + 1)) * (a' * u) = c1 ^ 2 := by
+          rw [← h1]
+          ring
+        have h2' : (ℓ : ℤ) ^ (β + (2 * k + 1)) * (b' * (u - w)) = c2 ^ 2 := by
+          rw [← h2]
+          ring
+        obtain ⟨e1, x1⟩ := leadS_sq_local (fun h ↦ by
+          rcases hL.dvd_mul.mp h with h | h
+          · exact ha' h
+          · exact huℓ h) h1'
+        obtain ⟨e2, x2⟩ := leadS_sq_local (fun h ↦ by
+          rcases hL.dvd_mul.mp h with h | h
+          · exact hb' h
+          · exact hd2 h) h2'
+        rw [legendreSym.mul] at x1 x2
+        have xa := leadS_pm_inv hχu x1
+        have xb := leadS_pm_inv (leadS_legendre_sq hd2) x2
+        rw [Nat.even_iff] at e1 e2
+        obtain rfl : α = 1 := by omega
+        obtain rfl : β = 1 := by omega
+        simp only [pow_one]
+        refine ⟨by rw [xa, χu], ?_⟩
+        rw [xb, χd2]
+        ring
+      · -- three numbers of the same odd valuation: impossible
+        exfalso
+        have h3' : (ℓ : ℤ) ^ (3 * (2 * k + 1)) * (u * (u - w) * (u + w)) = c3 ^ 2 := by
+          rw [← h3]
+          ring
+        obtain ⟨e3, -⟩ := leadS_sq_local (fun h ↦ by
+          rcases hL.dvd_mul.mp h with h | h
+          · rcases hL.dvd_mul.mp h with h | h
+            · exact huℓ h
+            · exact hd2 h
+          · exact hd3 h) h3'
+        rw [Nat.even_iff] at e3
+        omega
+  · -- the valuation of `N₁` is larger: the classes of the point `(0, 0)`
+    obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_lt hgt
+    have hu2 : ¬ (ℓ : ℤ) ∣ (ℓ : ℤ) ^ (d + 1) * u - w := by
+      intro h
+      apply hwℓ
+      have e : w = (ℓ : ℤ) * ((ℓ : ℤ) ^ d * u) - ((ℓ : ℤ) ^ (d + 1) * u - w) := by ring
+      rw [e]
+      exact dvd_sub (dvd_mul_right _ _) h
+    have hu3 : ¬ (ℓ : ℤ) ∣ (ℓ : ℤ) ^ (d + 1) * u + w := by
+      intro h
+      apply hwℓ
+      have e : w = ((ℓ : ℤ) ^ (d + 1) * u + w) - (ℓ : ℤ) * ((ℓ : ℤ) ^ d * u) := by ring
+      rw [e]
+      exact dvd_sub h (dvd_mul_right _ _)
+    have χ2 : legendreSym ℓ ((ℓ : ℤ) ^ (d + 1) * u - w) =
+        legendreSym ℓ (-1) * legendreSym ℓ m := by
+      rw [← hχw, ← legendreSym.mul]
+      exact leadS_legendre_congr ⟨(ℓ : ℤ) ^ d * u, by ring⟩
+    have χ3 : legendreSym ℓ ((ℓ : ℤ) ^ (d + 1) * u + w) = legendreSym ℓ m := by
+      rw [← hχw]
+      exact leadS_legendre_congr ⟨(ℓ : ℤ) ^ d * u, by ring⟩
+    have h3' : (ℓ : ℤ) ^ (i + (2 * k + 1) + (2 * k + 1)) *
+        (u * ((ℓ : ℤ) ^ (d + 1) * u - w) * ((ℓ : ℤ) ^ (d + 1) * u + w)) = c3 ^ 2 := by
+      rw [← h3, hd]
+      ring
+    have h1' : (ℓ : ℤ) ^ (α + i) * (a' * u) = c1 ^ 2 := by
+      rw [← h1]
+      ring
+    have h2' : (ℓ : ℤ) ^ (β + (2 * k + 1)) * (b' * ((ℓ : ℤ) ^ (d + 1) * u - w)) = c2 ^ 2 := by
+      rw [← h2, hd]
+      ring
+    obtain ⟨e3, x3⟩ := leadS_sq_local (fun h ↦ by
+      rcases hL.dvd_mul.mp h with h | h
+      · rcases hL.dvd_mul.mp h with h | h
+        · exact huℓ h
+        · exact hu2 h
+      · exact hu3 h) h3'
+    obtain ⟨e1, x1⟩ := leadS_sq_local (fun h ↦ by
+      rcases hL.dvd_mul.mp h with h | h
+      · exact ha' h
+      · exact huℓ h) h1'
+    obtain ⟨e2, x2⟩ := leadS_sq_local (fun h ↦ by
+      rcases hL.dvd_mul.mp h with h | h
+      · exact hb' h
+      · exact hu2 h) h2'
+    rw [legendreSym.mul, legendreSym.mul, χ2, χ3] at x3
+    rw [legendreSym.mul] at x1
+    rw [legendreSym.mul, χ2] at x2
+    have xu : legendreSym ℓ u * legendreSym ℓ (-1) = 1 := by
+      linear_combination x3 - legendreSym ℓ u * legendreSym ℓ (-1) * hμ
+    have xu' := leadS_pm_inv hσ xu
+    have xa := leadS_pm_inv hχu x1
+    have hσμ : (legendreSym ℓ (-1) * legendreSym ℓ m) ^ 2 = 1 := by
+      linear_combination legendreSym ℓ m ^ 2 * hσ + hμ
+    have xb := leadS_pm_inv hσμ x2
+    rw [Nat.even_iff] at e1 e2 e3
+    obtain rfl : α = 0 := by omega
+    obtain rfl : β = 1 := by omega
+    simp only [pow_zero, pow_one, mul_one]
+    exact ⟨by rw [xa, xu'], xb⟩
+
+/-- **The local condition at an odd prime `ℓ`**, for a rational point `(x, y)` with `y ≠ 0` of
+`y² = x (x - n) (x + n)`, `n = ℓ m`, `ℓ ∤ m`: if `ℓ ^ α a' x` and `ℓ ^ β b' (x - n)` are rational
+squares with `α, β ≤ 1` and `ℓ ∤ a' b'`, then `(a' / ℓ) = (-1 / ℓ) ^ β (m / ℓ) ^ α` and
+`(b' / ℓ) = (-1 / ℓ) ^ β (2 / ℓ) ^ α (m / ℓ) ^ β`. -/
+theorem leadS_local_rat (hℓ2 : ℓ ≠ 2) {m n : ℤ} (hn : n = (ℓ : ℤ) * m) (hm : ¬ (ℓ : ℤ) ∣ m)
+    {x y : ℚ} (h : y ^ 2 = x * (x - n) * (x + n)) (hy : y ≠ 0)
+    {a' b' : ℤ} {α β : ℕ} (hα : α ≤ 1) (hβ : β ≤ 1)
+    (ha' : ¬ (ℓ : ℤ) ∣ a') (hb' : ¬ (ℓ : ℤ) ∣ b')
+    (hsa : IsSquare ((((ℓ : ℤ) ^ α * a' : ℤ) : ℚ) * x))
+    (hsb : IsSquare ((((ℓ : ℤ) ^ β * b' : ℤ) : ℚ) * (x - n))) :
+    legendreSym ℓ a' = legendreSym ℓ (-1) ^ β * legendreSym ℓ m ^ α ∧
+      legendreSym ℓ b' =
+        legendreSym ℓ (-1) ^ β * legendreSym ℓ 2 ^ α * legendreSym ℓ m ^ β := by
+  obtain ⟨r1, hr1⟩ := hsa
+  obtain ⟨r2, hr2⟩ := hsb
+  push_cast at hr1 hr2
+  have hd : (x.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr x.den_ne_zero
+  have hx : (x.num : ℚ) = x * x.den := (Rat.mul_den_eq_num x).symm
+  have k1 : (r1 * x.den) ^ 2 =
+      (((ℓ : ℤ) ^ α * a' * (x.num * (x.den : ℤ)) : ℤ) : ℚ) := by
+    push_cast
+    rw [hx]
+    linear_combination (-(x.den : ℚ) ^ 2) * hr1
+  have k2 : (r2 * x.den) ^ 2 =
+      (((ℓ : ℤ) ^ β * b' * (x.num * (x.den : ℤ) - n * (x.den : ℤ) ^ 2) : ℤ) : ℚ) := by
+    push_cast
+    rw [hx]
+    linear_combination (-(x.den : ℚ) ^ 2) * hr2
+  have k3 : (y * (x.den : ℚ) ^ 3) ^ 2 =
+      ((x.num * (x.den : ℤ) * (x.num * (x.den : ℤ) - n * (x.den : ℤ) ^ 2) *
+        (x.num * (x.den : ℤ) + n * (x.den : ℤ) ^ 2) : ℤ) : ℚ) := by
+    push_cast
+    rw [hx]
+    linear_combination ((x.den : ℚ) ^ 6) * h
+  obtain ⟨c1, hc1⟩ := OMACM8.cm8Rn8_rat_eq_int_of_sq_eq_int k1
+  obtain ⟨c2, hc2⟩ := OMACM8.cm8Rn8_rat_eq_int_of_sq_eq_int k2
+  obtain ⟨c3, hc3⟩ := OMACM8.cm8Rn8_rat_eq_int_of_sq_eq_int k3
+  rw [hc1] at k1
+  rw [hc2] at k2
+  rw [hc3] at k3
+  have hc30 : c3 ≠ 0 := by
+    rintro rfl
+    rw [Int.cast_zero] at hc3
+    rcases mul_eq_zero.mp hc3 with h0 | h0
+    · exact hy h0
+    · exact hd (pow_eq_zero_iff (by norm_num) |>.mp h0)
+  exact leadS_local_int hℓ2 hn hm hα hβ ha' hb' (B := (x.den : ℤ))
+    (N1 := x.num * (x.den : ℤ)) (Int.natCast_ne_zero.mpr x.den_ne_zero) hc30
+    (by exact_mod_cast k1.symm) (by exact_mod_cast k2.symm) (by exact_mod_cast k3.symm)
+
+end leadS_local
+
+end OMARS
+
+namespace OMARS
+
+/-! Part J (supplement): the complete 2-descent on `C_{2pq} : y² = x (x - n) (x + n)`, `n = 2 p q`,
+for two distinct odd primes `p`, `q`.
+
+For a rational point `(x, y)` with `y ≠ 0`, the classes of `x` and of `x - n` modulo squares are
+squarefree divisors of `2 p q`, written `(-1) ^ s * 2 ^ e₂ * p ^ e_p * q ^ e_q` with exponents in
+`Fin 2` (`leadS_class_form`).
+
+* `leadS_sign`: the two classes have the same sign.
+* `leadS_pair_two_pq`: the eight exponents satisfy the sign condition and four equations between
+  Legendre symbols, the local conditions at `p` and at `q` (`leadS_local_rat`).
+* `leadS_two_adic`: a pair of classes `(a, b)` is impossible as soon as the system
+  `b (a U² - n D²) = V²`, `a b (a U² + n D²) = W²` has no solution modulo `16` with `U` or `D` odd.
+-/
+
+open OMARK
+
+/-! ### Exponent vectors -/
+
+/-- A squarefree divisor of `2 p q`, in the form `(-1) ^ s * 2 ^ e₂ * p ^ e_p * q ^ e_q`. -/
+lemma leadS_class_form {p q : ℕ} {a : ℤ}
+    (h : (a = 1 ∨ a = 2 ∨ a = p ∨ a = q ∨ a = 2 * p ∨ a = 2 * q ∨ a = p * q ∨
+        a = 2 * (p * q)) ∨
+      (a = -1 ∨ a = -2 ∨ a = -p ∨ a = -q ∨ a = -(2 * p) ∨ a = -(2 * q) ∨ a = -(p * q) ∨
+        a = -(2 * (p * q)))) :
+    ∃ s e2 ep eq : Fin 2,
+      a = (-1) ^ (s : ℕ) * 2 ^ (e2 : ℕ) * (p : ℤ) ^ (ep : ℕ) * (q : ℤ) ^ (eq : ℕ) := by
+  rcases h with (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl) |
+    (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
+  · exact ⟨0, 0, 0, 0, by simp only [Fin.val_zero]; ring⟩
+  · exact ⟨0, 1, 0, 0, by simp only [Fin.val_zero, Fin.val_one]; ring⟩
+  · exact ⟨0, 0, 1, 0, by simp only [Fin.val_zero, Fin.val_one]; ring⟩
+  · exact ⟨0, 0, 0, 1, by simp only [Fin.val_zero, Fin.val_one]; ring⟩
+  · exact ⟨0, 1, 1, 0, by simp only [Fin.val_zero, Fin.val_one]; ring⟩
+  · exact ⟨0, 1, 0, 1, by simp only [Fin.val_zero, Fin.val_one]; ring⟩
+  · exact ⟨0, 0, 1, 1, by simp only [Fin.val_zero, Fin.val_one]; ring⟩
+  · exact ⟨0, 1, 1, 1, by simp only [Fin.val_zero, Fin.val_one]; ring⟩
+  · exact ⟨1, 0, 0, 0, by simp only [Fin.val_zero, Fin.val_one]; ring⟩
+  · exact ⟨1, 1, 0, 0, by simp only [Fin.val_zero, Fin.val_one]; ring⟩
+  · exact ⟨1, 0, 1, 0, by simp only [Fin.val_zero, Fin.val_one]; ring⟩
+  · exact ⟨1, 0, 0, 1, by simp only [Fin.val_zero, Fin.val_one]; ring⟩
+  · exact ⟨1, 1, 1, 0, by simp only [Fin.val_zero, Fin.val_one]; ring⟩
+  · exact ⟨1, 1, 0, 1, by simp only [Fin.val_zero, Fin.val_one]; ring⟩
+  · exact ⟨1, 0, 1, 1, by simp only [Fin.val_zero, Fin.val_one]; ring⟩
+  · exact ⟨1, 1, 1, 1, by simp only [Fin.val_one]; ring⟩
+
+/-- Two signs `(-1) ^ s`, `(-1) ^ t` with exponents in `Fin 2` which are positive together are
+equal. -/
+lemma leadS_fin_two_eq_of_sign :
+    ∀ s t : Fin 2, (0 < (-1 : ℤ) ^ (s : ℕ) ↔ 0 < (-1 : ℤ) ^ (t : ℕ)) → s = t := by
+  decide
+
+/-- The sign of `(-1) ^ s * 2 ^ e₂ * p ^ e_p * q ^ e_q`. -/
+lemma leadS_class_pos_iff {p q : ℕ} (hp : 0 < p) (hq : 0 < q) (s e2 ep eq : ℕ) :
+    0 < (((-1) ^ s * 2 ^ e2 * (p : ℤ) ^ ep * (q : ℤ) ^ eq : ℤ) : ℚ) ↔ 0 < (-1 : ℤ) ^ s := by
+  have hp' : (0 : ℤ) < p := by exact_mod_cast hp
+  have hq' : (0 : ℤ) < q := by exact_mod_cast hq
+  rw [Int.cast_pos, mul_pos_iff_of_pos_right (pow_pos hq' eq),
+    mul_pos_iff_of_pos_right (pow_pos hp' ep), mul_pos_iff_of_pos_right (pow_pos two_pos e2)]
+
+/-- A class `(-1) ^ s * 2 ^ e₂ * p ^ e_p * q ^ e_q` is not zero. -/
+lemma leadS_class_ne_zero {p q : ℕ} (hp : 0 < p) (hq : 0 < q) (s e2 ep eq : ℕ) :
+    (((-1) ^ s * 2 ^ e2 * (p : ℤ) ^ ep * (q : ℤ) ^ eq : ℤ) : ℚ) ≠ 0 := by
+  have hp' : (p : ℤ) ≠ 0 := by exact_mod_cast hp.ne'
+  have hq' : (q : ℤ) ≠ 0 := by exact_mod_cast hq.ne'
+  exact Int.cast_ne_zero.mpr (mul_ne_zero (mul_ne_zero (mul_ne_zero
+    (pow_ne_zero _ (by norm_num)) (pow_ne_zero _ two_ne_zero)) (pow_ne_zero _ hp'))
+    (pow_ne_zero _ hq'))
+
+/-! ### The sign condition -/
+
+/-- For a rational point `(x, y)` with `y ≠ 0` of `y² = x (x - n) (x + n)`, `n > 0`: if `A x` and
+`B (x - n)` are squares, then `A` and `B` have the same sign. -/
+lemma leadS_sign {x y n A B : ℚ} (hn : 0 < n) (h : y ^ 2 = x * (x - n) * (x + n)) (hy : y ≠ 0)
+    (hA : A ≠ 0) (hB : B ≠ 0) (hsa : IsSquare (A * x)) (hsb : IsSquare (B * (x - n))) :
+    0 < A ↔ 0 < B := by
+  have hy2 : 0 < y ^ 2 := by positivity
+  have hx0 : x ≠ 0 := by
+    rintro rfl
+    rw [zero_mul, zero_mul] at h
+    exact hy (pow_eq_zero_iff two_ne_zero |>.mp h)
+  have hxn : x - n ≠ 0 := by
+    intro h0
+    rw [h0, mul_zero, zero_mul] at h
+    exact hy (pow_eq_zero_iff two_ne_zero |>.mp h)
+  obtain ⟨r1, hr1⟩ := hsa
+  obtain ⟨r2, hr2⟩ := hsb
+  have h1 : 0 < A * x := by
+    rw [hr1]
+    refine mul_self_pos.mpr ?_
+    rintro rfl
+    rw [mul_zero] at hr1
+    exact mul_ne_zero hA hx0 hr1
+  have h2 : 0 < B * (x - n) := by
+    rw [hr2]
+    refine mul_self_pos.mpr ?_
+    rintro rfl
+    rw [mul_zero] at hr2
+    exact mul_ne_zero hB hxn hr2
+  -- `x` and `x - n` have the same sign
+  have hsame : 0 < x * (x - n) := by
+    by_contra hneg
+    have hlt : x * (x - n) < 0 := lt_of_le_of_ne (not_lt.mp hneg) (mul_ne_zero hx0 hxn)
+    have hxpos : 0 < x := by
+      by_contra hx'
+      have hx'' : x < 0 := lt_of_le_of_ne (not_lt.mp hx') hx0
+      have h3 : 0 < x * (x - n) := mul_pos_of_neg_of_neg hx'' (by linarith)
+      linarith
+    have h3 : x * (x - n) * (x + n) < 0 := mul_neg_of_neg_of_pos hlt (by linarith)
+    linarith
+  constructor
+  · intro hA'
+    have hx : 0 < x := by
+      by_contra hx'
+      have hx'' : x < 0 := lt_of_le_of_ne (not_lt.mp hx') hx0
+      have h3 : A * x < 0 := mul_neg_of_pos_of_neg hA' hx''
+      linarith
+    have hxn' : 0 < x - n := by
+      by_contra hc
+      have hc' : x - n < 0 := lt_of_le_of_ne (not_lt.mp hc) hxn
+      have h3 : x * (x - n) < 0 := mul_neg_of_pos_of_neg hx hc'
+      linarith
+    by_contra hB'
+    have hB'' : B < 0 := lt_of_le_of_ne (not_lt.mp hB') hB
+    have h3 : B * (x - n) < 0 := mul_neg_of_neg_of_pos hB'' hxn'
+    linarith
+  · intro hB'
+    have hxn' : 0 < x - n := by
+      by_contra hc
+      have hc' : x - n < 0 := lt_of_le_of_ne (not_lt.mp hc) hxn
+      have h3 : B * (x - n) < 0 := mul_neg_of_pos_of_neg hB' hc'
+      linarith
+    have hx : 0 < x := by linarith
+    by_contra hA'
+    have hA'' : A < 0 := lt_of_le_of_ne (not_lt.mp hA') hA
+    have h3 : A * x < 0 := mul_neg_of_neg_of_pos hA'' hx
+    linarith
+
+/-! ### The local conditions at `p`, `q` and at infinity -/
+
+section leadS_pair
+
+variable {p q : ℕ} [hp : Fact p.Prime] [hq : Fact q.Prime]
+
+/-- The part prime to `p` of a class is not divisible by `p`. -/
+lemma leadS_not_dvd_unit_part (hp2 : p ≠ 2) (hpq : p ≠ q) (s e2 eq : ℕ) :
+    ¬ (p : ℤ) ∣ (-1) ^ s * 2 ^ e2 * (q : ℤ) ^ eq := by
+  have hL : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp.out
+  intro h
+  rcases hL.dvd_mul.mp h with h | h
+  · rcases hL.dvd_mul.mp h with h | h
+    · have h1 : (p : ℤ) ∣ -1 := hL.dvd_of_dvd_pow h
+      have h2 : p ∣ 1 := by exact_mod_cast (dvd_neg.mp h1)
+      exact hp.out.not_dvd_one h2
+    · have h1 : (p : ℤ) ∣ 2 := hL.dvd_of_dvd_pow h
+      have h2 : p ∣ 2 := by exact_mod_cast h1
+      exact hp2 ((Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_two).mp h2)
+  · have h1 : (p : ℤ) ∣ (q : ℤ) := hL.dvd_of_dvd_pow h
+    have h2 : p ∣ q := by exact_mod_cast h1
+    exact hpq ((Nat.prime_dvd_prime_iff_eq hp.out hq.out).mp h2)
+
+omit hq in
+/-- The Legendre symbol of the part prime to `p` of a class. -/
+lemma leadS_legendre_unit_part (s e2 eq : ℕ) :
+    legendreSym p ((-1) ^ s * 2 ^ e2 * (q : ℤ) ^ eq) =
+      legendreSym p (-1) ^ s * legendreSym p 2 ^ e2 * legendreSym p q ^ eq := by
+  rw [legendreSym.mul, legendreSym.mul, leadS_legendre_pow, leadS_legendre_pow,
+    leadS_legendre_pow]
+
+/-- **The complete 2-descent on `C_{2pq}`: the conditions at `p`, `q` and at infinity.** For a
+rational point `(x, y)` with `y ≠ 0` of `y² = x (x - n) (x + n)`, `n = 2 p q`, the classes of `x`
+and `x - n` are `(-1) ^ s_a 2 ^ a₂ p ^ a_p q ^ a_q` and `(-1) ^ s_b 2 ^ b₂ p ^ b_p q ^ b_q` with
+`s_a = s_b` and four equations between Legendre symbols. -/
+theorem leadS_pair_two_pq (hp2 : p ≠ 2) (hq2 : q ≠ 2) (hpq : p ≠ q) {x y : ℚ}
+    (h : y ^ 2 = x * (x - ((2 * ((p : ℤ) * q) : ℤ) : ℚ)) * (x + ((2 * ((p : ℤ) * q) : ℤ) : ℚ)))
+    (hy : y ≠ 0) :
+    ∃ sa a2 ap aq sb b2 bp bq : Fin 2,
+      IsSquare ((((-1) ^ (sa : ℕ) * 2 ^ (a2 : ℕ) * (p : ℤ) ^ (ap : ℕ) * (q : ℤ) ^ (aq : ℕ) : ℤ) :
+        ℚ) * x) ∧
+      IsSquare ((((-1) ^ (sb : ℕ) * 2 ^ (b2 : ℕ) * (p : ℤ) ^ (bp : ℕ) * (q : ℤ) ^ (bq : ℕ) : ℤ) :
+        ℚ) * (x - ((2 * ((p : ℤ) * q) : ℤ) : ℚ))) ∧
+      sa = sb ∧
+      legendreSym p (-1) ^ (sa : ℕ) * legendreSym p 2 ^ (a2 : ℕ) * legendreSym p q ^ (aq : ℕ) =
+        legendreSym p (-1) ^ (bp : ℕ) * (legendreSym p 2 * legendreSym p q) ^ (ap : ℕ) ∧
+      legendreSym p (-1) ^ (sb : ℕ) * legendreSym p 2 ^ (b2 : ℕ) * legendreSym p q ^ (bq : ℕ) =
+        legendreSym p (-1) ^ (bp : ℕ) * legendreSym p 2 ^ (ap : ℕ) *
+          (legendreSym p 2 * legendreSym p q) ^ (bp : ℕ) ∧
+      legendreSym q (-1) ^ (sa : ℕ) * legendreSym q 2 ^ (a2 : ℕ) * legendreSym q p ^ (ap : ℕ) =
+        legendreSym q (-1) ^ (bq : ℕ) * (legendreSym q 2 * legendreSym q p) ^ (aq : ℕ) ∧
+      legendreSym q (-1) ^ (sb : ℕ) * legendreSym q 2 ^ (b2 : ℕ) * legendreSym q p ^ (bp : ℕ) =
+        legendreSym q (-1) ^ (bq : ℕ) * legendreSym q 2 ^ (aq : ℕ) *
+          (legendreSym q 2 * legendreSym q p) ^ (bq : ℕ) := by
+  have hp0 : 0 < p := hp.out.pos
+  have hq0 : 0 < q := hq.out.pos
+  have hx0 : x ≠ 0 := by
+    rintro rfl
+    rw [zero_mul, zero_mul] at h
+    exact hy (pow_eq_zero_iff two_ne_zero |>.mp h)
+  have hxn : x - ((2 * ((p : ℤ) * q) : ℤ) : ℚ) ≠ 0 := by
+    intro h0
+    rw [h0, mul_zero, zero_mul] at h
+    exact hy (pow_eq_zero_iff two_ne_zero |>.mp h)
+  have hnpos : (0 : ℚ) < ((2 * ((p : ℤ) * q) : ℤ) : ℚ) := by
+    have h1 : (0 : ℤ) < 2 * ((p : ℤ) * q) := by positivity
+    exact_mod_cast h1
+  -- the class of `x`
+  obtain ⟨a, ha, hadvd, hsqa⟩ := leadR_rat_class (α := 1) (β := -(2 * ((p : ℤ) * q)) ^ 2)
+    (x := x) (z := y) (by rw [h]; push_cast; ring) hx0
+  have ha' : a ∣ 2 * ((p : ℤ) * q) :=
+    (ha.dvd_pow_iff_dvd two_ne_zero).mp (hadvd.trans ⟨-1, by ring⟩)
+  obtain ⟨sa, a2, ap, aq, rfl⟩ :=
+    leadS_class_form (leadS_int_dvd_two_mul_primes hp.out hq.out ha')
+  -- the class of `x - n`
+  obtain ⟨b, hb, hbdvd, hsqb⟩ := leadS_rat_class3 (α := 1) (γ := 3 * (2 * ((p : ℤ) * q)))
+    (β := 2 * (2 * ((p : ℤ) * q)) ^ 2) (x := x - ((2 * ((p : ℤ) * q) : ℤ) : ℚ)) (z := y)
+    (by rw [h]; push_cast; ring) hxn
+  have hb' : b ∣ 2 * ((p : ℤ) * q) :=
+    (hb.dvd_pow_iff_dvd (n := 4) (by norm_num)).mp
+      (hbdvd.trans ⟨2 * ((p : ℤ) * q) ^ 2, by ring⟩)
+  obtain ⟨sb, b2, bp, bq, rfl⟩ :=
+    leadS_class_form (leadS_int_dvd_two_mul_primes hp.out hq.out hb')
+  refine ⟨sa, a2, ap, aq, sb, b2, bp, bq, hsqa, hsqb, ?_, ?_⟩
+  · -- the signs
+    refine leadS_fin_two_eq_of_sign sa sb ?_
+    rw [← leadS_class_pos_iff hp0 hq0 sa a2 ap aq, ← leadS_class_pos_iff hp0 hq0 sb b2 bp bq]
+    exact leadS_sign hnpos h hy (leadS_class_ne_zero hp0 hq0 _ _ _ _)
+      (leadS_class_ne_zero hp0 hq0 _ _ _ _) hsqa hsqb
+  · -- the conditions at `p` and at `q`
+    have hmp : ¬ (p : ℤ) ∣ 2 * (q : ℤ) := by
+      have h1 := leadS_not_dvd_unit_part (p := p) (q := q) hp2 hpq 0 1 1
+      rwa [pow_zero, one_mul, pow_one, pow_one] at h1
+    have hmq : ¬ (q : ℤ) ∣ 2 * (p : ℤ) := by
+      have h1 := leadS_not_dvd_unit_part (p := q) (q := p) hq2 (Ne.symm hpq) 0 1 1
+      rwa [pow_zero, one_mul, pow_one, pow_one] at h1
+    obtain ⟨e1, e2⟩ := leadS_local_rat (ℓ := p) hp2 (m := 2 * (q : ℤ))
+      (n := 2 * ((p : ℤ) * q)) (by ring) hmp h hy (α := (ap : ℕ)) (β := (bp : ℕ))
+      (a' := (-1) ^ (sa : ℕ) * 2 ^ (a2 : ℕ) * (q : ℤ) ^ (aq : ℕ))
+      (b' := (-1) ^ (sb : ℕ) * 2 ^ (b2 : ℕ) * (q : ℤ) ^ (bq : ℕ))
+      (Nat.le_of_lt_succ ap.isLt) (Nat.le_of_lt_succ bp.isLt)
+      (leadS_not_dvd_unit_part hp2 hpq _ _ _) (leadS_not_dvd_unit_part hp2 hpq _ _ _)
+      (leadS_isSquare_congr (by push_cast; ring) hsqa)
+      (leadS_isSquare_congr (by push_cast; ring) hsqb)
+    obtain ⟨e3, e4⟩ := leadS_local_rat (ℓ := q) hq2 (m := 2 * (p : ℤ))
+      (n := 2 * ((p : ℤ) * q)) (by ring) hmq h hy (α := (aq : ℕ)) (β := (bq : ℕ))
+      (a' := (-1) ^ (sa : ℕ) * 2 ^ (a2 : ℕ) * (p : ℤ) ^ (ap : ℕ))
+      (b' := (-1) ^ (sb : ℕ) * 2 ^ (b2 : ℕ) * (p : ℤ) ^ (bp : ℕ))
+      (Nat.le_of_lt_succ aq.isLt) (Nat.le_of_lt_succ bq.isLt)
+      (leadS_not_dvd_unit_part hq2 (Ne.symm hpq) _ _ _)
+      (leadS_not_dvd_unit_part hq2 (Ne.symm hpq) _ _ _)
+      (leadS_isSquare_congr (by push_cast; ring) hsqa)
+      (leadS_isSquare_congr (by push_cast; ring) hsqb)
+    rw [leadS_legendre_unit_part, legendreSym.mul] at e1 e2 e3 e4
+    exact ⟨e1, e2, e3, e4⟩
+
+end leadS_pair
+
+/-! ### The condition at `2` -/
+
+/-- A pair of classes `(a, b)` of `(x, x - n)` is impossible for a rational point `(x, y)` with
+`y ≠ 0` of `y² = x (x - n) (x + n)` if, modulo `16`, the system `b (a U² - n D²) = V²`,
+`a b (a U² + n D²) = W²` has only solutions with `U` and `D` even. -/
+lemma leadS_two_adic {a b n : ℤ} (ha : a ≠ 0) (hb : b ≠ 0)
+    (h16 : ∀ U D : ZMod 16,
+      (∃ V : ZMod 16, V ^ 2 = (b : ZMod 16) * ((a : ZMod 16) * U ^ 2 - (n : ZMod 16) * D ^ 2)) →
+      (∃ W : ZMod 16, W ^ 2 =
+        (a : ZMod 16) * (b : ZMod 16) * ((a : ZMod 16) * U ^ 2 + (n : ZMod 16) * D ^ 2)) →
+      8 * U = 0 ∧ 8 * D = 0)
+    {x y : ℚ} (h : y ^ 2 = x * (x - n) * (x + n)) (hy : y ≠ 0)
+    (hsa : IsSquare ((a : ℚ) * x)) (hsb : IsSquare ((b : ℚ) * (x - n))) : False := by
+  obtain ⟨r1, hr1⟩ := hsa
+  obtain ⟨r2, hr2⟩ := hsb
+  have ha' : (a : ℚ) ≠ 0 := Int.cast_ne_zero.mpr ha
+  have hb' : (b : ℚ) ≠ 0 := Int.cast_ne_zero.mpr hb
+  have hx0 : x ≠ 0 := by
+    rintro rfl
+    rw [zero_mul, zero_mul] at h
+    exact hy (pow_eq_zero_iff two_ne_zero |>.mp h)
+  have hxn : x - n ≠ 0 := by
+    intro h0
+    rw [h0, mul_zero, zero_mul] at h
+    exact hy (pow_eq_zero_iff two_ne_zero |>.mp h)
+  have hr10 : r1 ≠ 0 := by
+    rintro rfl
+    rw [mul_zero] at hr1
+    exact mul_ne_zero ha' hx0 hr1
+  have hr20 : r2 ≠ 0 := by
+    rintro rfl
+    rw [mul_zero] at hr2
+    exact mul_ne_zero hb' hxn hr2
+  -- `x = a u²`, with `u = U / D` in lowest terms
+  have hxu : x = a * (r1 / a) ^ 2 := by
+    field_simp
+    linear_combination hr1
+  generalize r1 / (a : ℚ) = u at hxu
+  have hd : (u.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr u.den_ne_zero
+  have hun : (u.num : ℚ) = u * u.den := (Rat.mul_den_eq_num u).symm
+  have k1 : (r2 * u.den) ^ 2 =
+      ((b * (a * u.num ^ 2 - n * (u.den : ℤ) ^ 2) : ℤ) : ℚ) := by
+    push_cast
+    rw [hun]
+    linear_combination (-(u.den : ℚ) ^ 2) * hr2 + (b : ℚ) * (u.den : ℚ) ^ 2 * hxu
+  have k2 : (a * b * y * u.den / (r1 * r2)) ^ 2 =
+      ((a * b * (a * u.num ^ 2 + n * (u.den : ℤ) ^ 2) : ℤ) : ℚ) := by
+    push_cast
+    rw [hun, div_pow, div_eq_iff (pow_ne_zero 2 (mul_ne_zero hr10 hr20))]
+    linear_combination ((a : ℚ) ^ 2 * (b : ℚ) ^ 2 * (u.den : ℚ) ^ 2) * h +
+      ((a : ℚ) * b * (x + n) * (u.den : ℚ) ^ 2 * b * (x - n)) * hr1 +
+      ((a : ℚ) * b * (x + n) * (u.den : ℚ) ^ 2 * r1 ^ 2) * hr2 +
+      ((a : ℚ) * b * (u.den : ℚ) ^ 2 * r1 ^ 2 * r2 ^ 2) * hxu
+  obtain ⟨V, hV⟩ := OMACM8.cm8Rn8_rat_eq_int_of_sq_eq_int k1
+  obtain ⟨W, hW⟩ := OMACM8.cm8Rn8_rat_eq_int_of_sq_eq_int k2
+  rw [hV] at k1
+  rw [hW] at k2
+  have k1Z : V ^ 2 = b * (a * u.num ^ 2 - n * (u.den : ℤ) ^ 2) := by exact_mod_cast k1
+  have k2Z : W ^ 2 = a * b * (a * u.num ^ 2 + n * (u.den : ℤ) ^ 2) := by exact_mod_cast k2
+  have z1 : (V : ZMod 16) ^ 2 = (b : ZMod 16) *
+      ((a : ZMod 16) * (u.num : ZMod 16) ^ 2 - (n : ZMod 16) * ((u.den : ℤ) : ZMod 16) ^ 2) := by
+    exact_mod_cast congrArg (Int.cast : ℤ → ZMod 16) k1Z
+  have z2 : (W : ZMod 16) ^ 2 = (a : ZMod 16) * (b : ZMod 16) *
+      ((a : ZMod 16) * (u.num : ZMod 16) ^ 2 + (n : ZMod 16) * ((u.den : ℤ) : ZMod 16) ^ 2) := by
+    exact_mod_cast congrArg (Int.cast : ℤ → ZMod 16) k2Z
+  obtain ⟨h1, h2⟩ := h16 _ _ ⟨_, z1⟩ ⟨_, z2⟩
+  have e : ∀ N : ℤ, 8 * (N : ZMod 16) = 0 → 2 ∣ N := by
+    intro N hN
+    have h8 : ((8 * N : ℤ) : ZMod 16) = 0 := by
+      push_cast
+      exact hN
+    rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at h8
+    omega
+  exact Int.prime_two.not_isUnit (u.isCoprime_num_den.isUnit_of_dvd' (e _ h1) (e _ h2))
+
+end OMARS
+
+namespace OMARS
+
+/-! Part K (supplement): two families that need the complete 2-descent. Let `p`, `q` be primes
+with
+
+* `p ≡ q ≡ 3` modulo `8`, `p ≠ q` (for instance `66 = 2 · 3 · 11`), or
+* `p ≡ 3`, `q ≡ 7` modulo `8` and `p` not a square modulo `q` (for instance `42 = 2 · 3 · 7`).
+
+Then the congruent number curve `C_{2pq} : y² = x³ - (2 p q)² x` has rank `0`, and so has the
+2-isogenous curve `y² = x³ + (p q)² x`.
+
+* `leadS_finrank_two_pq_three_three`, `leadS_finrank_two_pq_three_three_iso`,
+  `leadS_finrank_ETw_four_pq_three_three`, `leadS_finrank_ETw_neg_one_pq_three_three`;
+* `leadS_finrank_two_pq_three_seven`, `leadS_finrank_two_pq_three_seven_iso`,
+  `leadS_finrank_ETw_four_pq_three_seven`, `leadS_finrank_ETw_neg_one_pq_three_seven`;
+* `leadS_weakBSD_two_pq_three_three`, `leadS_weakBSD_two_pq_three_seven` and their `_of_pos`
+  versions: weak BSD from the order `0` of the L-function at `s = 1`.
+
+Here the quartics `w² = a u⁴ - 4 p² q² / a` have points everywhere locally for all sixteen classes
+`a` of `x`, and the class of `x - n` is needed (`n = 2 p q`). By `leadS_pair_two_pq`, the eight
+exponents of the two classes satisfy four equations between Legendre symbols and the sign
+condition; the solutions are the classes of the four points killed by `2` and four more pairs
+(`leadS_table_three_three`, `leadS_table_three_seven`, by enumeration), which are excluded
+modulo `16` (`leadS_two_adic`, `leadS_two_adic_33_one`, ..., `leadS_two_adic_37_four`). The rational numbers `s` such that `s (s² + 16 p² q²)` is a
+square are squares by the quartics, as before (`leadS_sclass_two_pq_three`).
+-/
+
+open OMARK
+
+/-! ### The finite tables -/
+
+/-- The code of eight exponents in `Fin 2`. -/
+lemma leadS_decode {sa a2 ap aq sb b2 bp bq ta t2 tp tq ub u2 up uq : Fin 2}
+    (h : (sa : ℕ) + 2 * (a2 : ℕ) + 4 * (ap : ℕ) + 8 * (aq : ℕ) + 16 * (sb : ℕ) + 32 * (b2 : ℕ) +
+        64 * (bp : ℕ) + 128 * (bq : ℕ) =
+      (ta : ℕ) + 2 * (t2 : ℕ) + 4 * (tp : ℕ) + 8 * (tq : ℕ) + 16 * (ub : ℕ) + 32 * (u2 : ℕ) +
+        64 * (up : ℕ) + 128 * (uq : ℕ)) :
+    sa = ta ∧ a2 = t2 ∧ ap = tp ∧ aq = tq ∧ sb = ub ∧ b2 = u2 ∧ bp = up ∧ bq = uq := by
+  have h1 := sa.isLt
+  have h2 := a2.isLt
+  have h3 := ap.isLt
+  have h4 := aq.isLt
+  have h5 := sb.isLt
+  have h6 := b2.isLt
+  have h7 := bp.isLt
+  have h8 := bq.isLt
+  have k1 := ta.isLt
+  have k2 := t2.isLt
+  have k3 := tp.isLt
+  have k4 := tq.isLt
+  have k5 := ub.isLt
+  have k6 := u2.isLt
+  have k7 := up.isLt
+  have k8 := uq.isLt
+  refine ⟨Fin.ext ?_, Fin.ext ?_, Fin.ext ?_, Fin.ext ?_, Fin.ext ?_, Fin.ext ?_, Fin.ext ?_,
+    Fin.ext ?_⟩ <;> omega
+
+/-- The solutions of the local conditions at `p`, `q` and infinity for `p ≡ q ≡ 3` modulo `8`:
+the class of `x` is that of a point killed by `2`, or the pair of classes is one of
+`(p q, 2 p q)`, `(2, p q)`, `(-p q, -1)`, `(-2, -2)` (given by the codes `236`, `194`, `29`,
+`51` of the eight exponents). -/
+lemma leadS_table_three_three (σp τp ρp σq τq ρq : ℤ) (h1 : σp = -1) (h2 : τp = -1)
+    (h3 : σq = -1) (h4 : τq = -1) (h5 : ρp = 1 ∨ ρp = -1) (h6 : ρq = -ρp) :
+    ∀ sa a2 ap aq sb b2 bp bq : Fin 2,
+      σp ^ (sa : ℕ) * τp ^ (a2 : ℕ) * ρp ^ (aq : ℕ) = σp ^ (bp : ℕ) * (τp * ρp) ^ (ap : ℕ) →
+      σp ^ (sb : ℕ) * τp ^ (b2 : ℕ) * ρp ^ (bq : ℕ) =
+        σp ^ (bp : ℕ) * τp ^ (ap : ℕ) * (τp * ρp) ^ (bp : ℕ) →
+      σq ^ (sa : ℕ) * τq ^ (a2 : ℕ) * ρq ^ (ap : ℕ) = σq ^ (bq : ℕ) * (τq * ρq) ^ (aq : ℕ) →
+      σq ^ (sb : ℕ) * τq ^ (b2 : ℕ) * ρq ^ (bp : ℕ) =
+        σq ^ (bq : ℕ) * τq ^ (aq : ℕ) * (τq * ρq) ^ (bq : ℕ) →
+      sa = sb →
+      (a2 = ap ∧ ap = aq) ∨
+      (sa : ℕ) + 2 * (a2 : ℕ) + 4 * (ap : ℕ) + 8 * (aq : ℕ) + 16 * (sb : ℕ) + 32 * (b2 : ℕ) +
+        64 * (bp : ℕ) + 128 * (bq : ℕ) = 236 ∨
+      (sa : ℕ) + 2 * (a2 : ℕ) + 4 * (ap : ℕ) + 8 * (aq : ℕ) + 16 * (sb : ℕ) + 32 * (b2 : ℕ) +
+        64 * (bp : ℕ) + 128 * (bq : ℕ) = 194 ∨
+      (sa : ℕ) + 2 * (a2 : ℕ) + 4 * (ap : ℕ) + 8 * (aq : ℕ) + 16 * (sb : ℕ) + 32 * (b2 : ℕ) +
+        64 * (bp : ℕ) + 128 * (bq : ℕ) = 29 ∨
+      (sa : ℕ) + 2 * (a2 : ℕ) + 4 * (ap : ℕ) + 8 * (aq : ℕ) + 16 * (sb : ℕ) + 32 * (b2 : ℕ) +
+        64 * (bp : ℕ) + 128 * (bq : ℕ) = 51 := by
+  subst h1 h2 h3 h4 h6
+  rcases h5 with rfl | rfl <;> decide
+
+/-- The solutions of the local conditions at `p`, `q` and infinity for `p ≡ 3`, `q ≡ 7` modulo
+`8` and `p` not a square modulo `q`: the class of `x` is that of a point killed by `2`, or the
+pair of classes is one of `(q, q)`, `(2 p, 2 q)`, `(-q, -2 p)`, `(-2 p, -p)` (given by the codes
+`136`, `166`, `121`, `87` of the eight exponents). -/
+lemma leadS_table_three_seven (σp τp ρp σq τq ρq : ℤ) (h1 : σp = -1) (h2 : τp = -1)
+    (h3 : σq = -1) (h4 : τq = 1) (h5 : ρp = 1) (h6 : ρq = -1) :
+    ∀ sa a2 ap aq sb b2 bp bq : Fin 2,
+      σp ^ (sa : ℕ) * τp ^ (a2 : ℕ) * ρp ^ (aq : ℕ) = σp ^ (bp : ℕ) * (τp * ρp) ^ (ap : ℕ) →
+      σp ^ (sb : ℕ) * τp ^ (b2 : ℕ) * ρp ^ (bq : ℕ) =
+        σp ^ (bp : ℕ) * τp ^ (ap : ℕ) * (τp * ρp) ^ (bp : ℕ) →
+      σq ^ (sa : ℕ) * τq ^ (a2 : ℕ) * ρq ^ (ap : ℕ) = σq ^ (bq : ℕ) * (τq * ρq) ^ (aq : ℕ) →
+      σq ^ (sb : ℕ) * τq ^ (b2 : ℕ) * ρq ^ (bp : ℕ) =
+        σq ^ (bq : ℕ) * τq ^ (aq : ℕ) * (τq * ρq) ^ (bq : ℕ) →
+      sa = sb →
+      (a2 = ap ∧ ap = aq) ∨
+      (sa : ℕ) + 2 * (a2 : ℕ) + 4 * (ap : ℕ) + 8 * (aq : ℕ) + 16 * (sb : ℕ) + 32 * (b2 : ℕ) +
+        64 * (bp : ℕ) + 128 * (bq : ℕ) = 136 ∨
+      (sa : ℕ) + 2 * (a2 : ℕ) + 4 * (ap : ℕ) + 8 * (aq : ℕ) + 16 * (sb : ℕ) + 32 * (b2 : ℕ) +
+        64 * (bp : ℕ) + 128 * (bq : ℕ) = 166 ∨
+      (sa : ℕ) + 2 * (a2 : ℕ) + 4 * (ap : ℕ) + 8 * (aq : ℕ) + 16 * (sb : ℕ) + 32 * (b2 : ℕ) +
+        64 * (bp : ℕ) + 128 * (bq : ℕ) = 121 ∨
+      (sa : ℕ) + 2 * (a2 : ℕ) + 4 * (ap : ℕ) + 8 * (aq : ℕ) + 16 * (sb : ℕ) + 32 * (b2 : ℕ) +
+        64 * (bp : ℕ) + 128 * (bq : ℕ) = 87 := by
+  subst h1 h2 h3 h4 h5 h6
+  decide
+
+/-- Modulo `16`, for `R = p q ≡ 1, 9` and `n = 2 R`: the system of the pair `(R, 2 R)` has only
+solutions with `U` and `D` even. -/
+lemma leadS_two_adic_33_one (R : ZMod 16) (hR : R = 1 ∨ R = 9) :
+    ∀ U D : ZMod 16, (∃ V : ZMod 16, V ^ 2 = (2 * R) * (R * U ^ 2 - (2 * R) * D ^ 2)) →
+      (∃ W : ZMod 16, W ^ 2 = R * (2 * R) * (R * U ^ 2 + (2 * R) * D ^ 2)) →
+      8 * U = 0 ∧ 8 * D = 0 := by
+  rcases hR with rfl | rfl <;> decide
+
+/-- The same for the pair `(2, R)`. -/
+lemma leadS_two_adic_33_two (R : ZMod 16) (hR : R = 1 ∨ R = 9) :
+    ∀ U D : ZMod 16, (∃ V : ZMod 16, V ^ 2 = R * (2 * U ^ 2 - (2 * R) * D ^ 2)) →
+      (∃ W : ZMod 16, W ^ 2 = 2 * R * (2 * U ^ 2 + (2 * R) * D ^ 2)) →
+      8 * U = 0 ∧ 8 * D = 0 := by
+  rcases hR with rfl | rfl <;> decide
+
+/-- The same for the pair `(-R, -1)`. -/
+lemma leadS_two_adic_33_three (R : ZMod 16) (hR : R = 1 ∨ R = 9) :
+    ∀ U D : ZMod 16, (∃ V : ZMod 16, V ^ 2 = (-1) * ((-R) * U ^ 2 - (2 * R) * D ^ 2)) →
+      (∃ W : ZMod 16, W ^ 2 = (-R) * (-1) * ((-R) * U ^ 2 + (2 * R) * D ^ 2)) →
+      8 * U = 0 ∧ 8 * D = 0 := by
+  rcases hR with rfl | rfl <;> decide
+
+/-- The same for the pair `(-2, -2)`. -/
+lemma leadS_two_adic_33_four (R : ZMod 16) (hR : R = 1 ∨ R = 9) :
+    ∀ U D : ZMod 16, (∃ V : ZMod 16, V ^ 2 = (-2) * ((-2) * U ^ 2 - (2 * R) * D ^ 2)) →
+      (∃ W : ZMod 16, W ^ 2 = (-2) * (-2) * ((-2) * U ^ 2 + (2 * R) * D ^ 2)) →
+      8 * U = 0 ∧ 8 * D = 0 := by
+  rcases hR with rfl | rfl <;> decide
+
+/-- Modulo `16`, for `P ≡ 3`, `Q ≡ 7` modulo `8` and `n = 2 P Q`: the system of the pair `(Q, Q)`
+has only solutions with `U` and `D` even. -/
+lemma leadS_two_adic_37_one (P Q : ZMod 16) (hP : P = 3 ∨ P = 11) (hQ : Q = 7 ∨ Q = 15) :
+    ∀ U D : ZMod 16, (∃ V : ZMod 16, V ^ 2 = Q * (Q * U ^ 2 - (2 * (P * Q)) * D ^ 2)) →
+      (∃ W : ZMod 16, W ^ 2 = Q * Q * (Q * U ^ 2 + (2 * (P * Q)) * D ^ 2)) →
+      8 * U = 0 ∧ 8 * D = 0 := by
+  rcases hP with rfl | rfl <;> rcases hQ with rfl | rfl <;> decide
+
+/-- The same for the pair `(2 P, 2 Q)`. -/
+lemma leadS_two_adic_37_two (P Q : ZMod 16) (hP : P = 3 ∨ P = 11) (hQ : Q = 7 ∨ Q = 15) :
+    ∀ U D : ZMod 16,
+      (∃ V : ZMod 16, V ^ 2 = (2 * Q) * ((2 * P) * U ^ 2 - (2 * (P * Q)) * D ^ 2)) →
+      (∃ W : ZMod 16, W ^ 2 = (2 * P) * (2 * Q) * ((2 * P) * U ^ 2 + (2 * (P * Q)) * D ^ 2)) →
+      8 * U = 0 ∧ 8 * D = 0 := by
+  rcases hP with rfl | rfl <;> rcases hQ with rfl | rfl <;> decide
+
+/-- The same for the pair `(-Q, -2 P)`. -/
+lemma leadS_two_adic_37_three (P Q : ZMod 16) (hP : P = 3 ∨ P = 11) (hQ : Q = 7 ∨ Q = 15) :
+    ∀ U D : ZMod 16,
+      (∃ V : ZMod 16, V ^ 2 = (-(2 * P)) * ((-Q) * U ^ 2 - (2 * (P * Q)) * D ^ 2)) →
+      (∃ W : ZMod 16, W ^ 2 = (-Q) * (-(2 * P)) * ((-Q) * U ^ 2 + (2 * (P * Q)) * D ^ 2)) →
+      8 * U = 0 ∧ 8 * D = 0 := by
+  rcases hP with rfl | rfl <;> rcases hQ with rfl | rfl <;> decide
+
+/-- The same for the pair `(-2 P, -P)`. -/
+lemma leadS_two_adic_37_four (P Q : ZMod 16) (hP : P = 3 ∨ P = 11) (hQ : Q = 7 ∨ Q = 15) :
+    ∀ U D : ZMod 16,
+      (∃ V : ZMod 16, V ^ 2 = (-P) * ((-(2 * P)) * U ^ 2 - (2 * (P * Q)) * D ^ 2)) →
+      (∃ W : ZMod 16, W ^ 2 =
+        (-(2 * P)) * (-P) * ((-(2 * P)) * U ^ 2 + (2 * (P * Q)) * D ^ 2)) →
+      8 * U = 0 ∧ 8 * D = 0 := by
+  rcases hP with rfl | rfl <;> rcases hQ with rfl | rfl <;> decide
+
+/-- The class modulo `16` of a natural number `q ≡ 7` modulo `8`. -/
+lemma leadS_zmod16_of_seven {q : ℕ} (h8 : q % 8 = 7) :
+    (q : ZMod 16) = 7 ∨ (q : ZMod 16) = 15 := by
+  have h : q % 16 = 7 ∨ q % 16 = 15 := by omega
+  rcases h with h | h
+  · left
+    rw [← ZMod.natCast_mod q 16, h]
+    rfl
+  · right
+    rw [← ZMod.natCast_mod q 16, h]
+    rfl
+
+/-- The condition at `2` with the classes modulo `16` given up to a proof of equality. -/
+lemma leadS_two_adic' {a b n : ℤ} {a' b' n' : ZMod 16} (ha : a ≠ 0) (hb : b ≠ 0)
+    (ea : (a : ZMod 16) = a') (eb : (b : ZMod 16) = b') (en : (n : ZMod 16) = n')
+    (h16 : ∀ U D : ZMod 16, (∃ V : ZMod 16, V ^ 2 = b' * (a' * U ^ 2 - n' * D ^ 2)) →
+      (∃ W : ZMod 16, W ^ 2 = a' * b' * (a' * U ^ 2 + n' * D ^ 2)) → 8 * U = 0 ∧ 8 * D = 0)
+    {x y : ℚ} (h : y ^ 2 = x * (x - n) * (x + n)) (hy : y ≠ 0)
+    (hsa : IsSquare ((a : ℚ) * x)) (hsb : IsSquare ((b : ℚ) * (x - n))) : False := by
+  subst ea eb en
+  exact leadS_two_adic ha hb h16 h hy hsa hsb
+
+/-! ### The classes of `x` -/
+
+/-- A rational point with `y = 0` and `x ≠ 0` of `y² = x³ - n² x` has `x = n` or `x = -n`. -/
+lemma leadS_xclass_of_y_eq_zero {n x : ℚ} (h : (0 : ℚ) ^ 2 = x ^ 3 - n ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (n * x) ∨ IsSquare (-(n * x)) := by
+  have h1 : x * ((x - n) * (x + n)) = 0 := by linear_combination -h
+  rcases mul_eq_zero.mp h1 with h0 | h0
+  · exact absurd h0 hx
+  · rcases mul_eq_zero.mp h0 with h2 | h2
+    · exact Or.inr (Or.inr (Or.inl ⟨n, by rw [sub_eq_zero.mp h2]⟩))
+    · exact Or.inr (Or.inr (Or.inr ⟨n, by rw [eq_neg_of_add_eq_zero_left h2]; ring⟩))
+
+/-- A class of `x` with the same exponents of `2`, `p`, `q` is the class of a point killed by
+`2`. -/
+lemma leadS_torsion_class {p q : ℕ} {x : ℚ} (s e : Fin 2)
+    (hsq : IsSquare ((((-1) ^ (s : ℕ) * 2 ^ (e : ℕ) * (p : ℤ) ^ (e : ℕ) * (q : ℤ) ^ (e : ℕ) : ℤ) :
+      ℚ) * x)) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (2 * (p : ℚ) * q * x) ∨
+      IsSquare (-(2 * (p : ℚ) * q * x)) := by
+  have hs : (s : ℕ) = 0 ∨ (s : ℕ) = 1 := by
+    have h := s.isLt
+    omega
+  have he : (e : ℕ) = 0 ∨ (e : ℕ) = 1 := by
+    have h := e.isLt
+    omega
+  rcases hs with hs | hs <;> rcases he with he | he <;> rw [hs, he] at hsq
+  · exact Or.inl (leadS_isSquare_congr (by push_cast; ring) hsq)
+  · exact Or.inr (Or.inr (Or.inl (leadS_isSquare_congr (by push_cast; ring) hsq)))
+  · exact Or.inr (Or.inl (leadS_isSquare_congr (by push_cast; ring) hsq))
+  · exact Or.inr (Or.inr (Or.inr (leadS_isSquare_congr (by push_cast; ring) hsq)))
+
+/-- If `p ≡ q ≡ 3` modulo `8` are distinct primes, the `x`-coordinate of a rational point of
+`y² = x³ - (2 p q)² x` with `x ≠ 0` is, up to squares, one of `1`, `-1`, `2 p q`, `-2 p q`. -/
+lemma leadS_xclass_two_pq_three_three {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 3)
+    (hq8 : q % 8 = 3) (hpq : p ≠ q) (x y : ℚ)
+    (h : y ^ 2 = x ^ 3 - (2 * (p : ℚ) * q) ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (2 * (p : ℚ) * q * x) ∨
+      IsSquare (-(2 * (p : ℚ) * q * x)) := by
+  haveI := Fact.mk hp
+  haveI := Fact.mk hq
+  have hp2 : p ≠ 2 := by
+    rintro rfl
+    omega
+  have hq2 : q ≠ 2 := by
+    rintro rfl
+    omega
+  by_cases hy : y = 0
+  · rw [hy] at h
+    exact leadS_xclass_of_y_eq_zero h hx
+  · have hpZ : (p : ℤ) ≠ 0 := by exact_mod_cast hp.ne_zero
+    have hqZ : (q : ℤ) ≠ 0 := by exact_mod_cast hq.ne_zero
+    have h' : y ^ 2 = x * (x - ((2 * ((p : ℤ) * q) : ℤ) : ℚ)) *
+        (x + ((2 * ((p : ℤ) * q) : ℤ) : ℚ)) := by
+      rw [h]
+      push_cast
+      ring
+    obtain ⟨sa, a2, ap, aq, sb, b2, bp, bq, hsqa, hsqb, hs, e1, e2, e3, e4⟩ :=
+      leadS_pair_two_pq hp2 hq2 hpq h' hy
+    have hσp : legendreSym p (-1) = -1 :=
+      (legendreSym.eq_neg_one_iff p).mpr (by push_cast; exact leadS_neg_one_nonsq_three hp8)
+    have hτp : legendreSym p 2 = -1 :=
+      (legendreSym.eq_neg_one_iff p).mpr (by push_cast; exact leadS_two_nonsq_three hp8)
+    have hσq : legendreSym q (-1) = -1 :=
+      (legendreSym.eq_neg_one_iff q).mpr (by push_cast; exact leadS_neg_one_nonsq_three hq8)
+    have hτq : legendreSym q 2 = -1 :=
+      (legendreSym.eq_neg_one_iff q).mpr (by push_cast; exact leadS_two_nonsq_three hq8)
+    have hρ : legendreSym p q = 1 ∨ legendreSym p q = -1 :=
+      legendreSym.eq_one_or_neg_one p (by push_cast; exact leadS_zmod_prime_ne_zero hq hpq)
+    have hQR : legendreSym q p = -legendreSym p q :=
+      legendreSym.quadratic_reciprocity_three_mod_four (by omega) (by omega)
+    have hR : (p : ZMod 16) * (q : ZMod 16) = 1 ∨ (p : ZMod 16) * (q : ZMod 16) = 9 := by
+      rcases leadS_zmod16_of_three hp8 with h1 | h1 <;>
+        rcases leadS_zmod16_of_three hq8 with h2 | h2 <;> rw [h1, h2] <;> decide
+    have t1 := leadS_two_adic_33_one ((p : ZMod 16) * (q : ZMod 16)) hR
+    have t2 := leadS_two_adic_33_two ((p : ZMod 16) * (q : ZMod 16)) hR
+    have t3 := leadS_two_adic_33_three ((p : ZMod 16) * (q : ZMod 16)) hR
+    have t4 := leadS_two_adic_33_four ((p : ZMod 16) * (q : ZMod 16)) hR
+    rcases leadS_table_three_three _ _ _ _ _ _ hσp hτp hσq hτq hρ hQR sa a2 ap aq sb b2 bp bq
+      e1 e2 e3 e4 hs with ⟨h1, h2⟩ | hc | hc | hc | hc
+    · rw [h1, h2] at hsqa
+      exact leadS_torsion_class sa aq hsqa
+    · -- the pair `(p q, 2 p q)`
+      exfalso
+      obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ := leadS_decode (ta := 0) (t2 := 0)
+        (tp := 1) (tq := 1) (ub := 0) (u2 := 1) (up := 1) (uq := 1) (hc.trans (by decide))
+      exact leadS_two_adic' (a := (p : ℤ) * q) (b := 2 * ((p : ℤ) * q))
+        (n := 2 * ((p : ℤ) * q)) (mul_ne_zero hpZ hqZ)
+        (mul_ne_zero two_ne_zero (mul_ne_zero hpZ hqZ)) (by push_cast; ring)
+        (by push_cast; ring) (by push_cast; ring) t1 h' hy
+        (leadS_isSquare_congr (by simp only [Fin.val_zero, Fin.val_one]; push_cast; ring) hsqa)
+        (leadS_isSquare_congr (by simp only [Fin.val_zero, Fin.val_one]; push_cast; ring) hsqb)
+    · -- the pair `(2, p q)`
+      exfalso
+      obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ := leadS_decode (ta := 0) (t2 := 1)
+        (tp := 0) (tq := 0) (ub := 0) (u2 := 0) (up := 1) (uq := 1) (hc.trans (by decide))
+      exact leadS_two_adic' (a := 2) (b := (p : ℤ) * q) (n := 2 * ((p : ℤ) * q)) two_ne_zero
+        (mul_ne_zero hpZ hqZ) (by push_cast; ring) (by push_cast; ring) (by push_cast; ring)
+        t2 h' hy
+        (leadS_isSquare_congr (by simp only [Fin.val_zero, Fin.val_one]; push_cast; ring) hsqa)
+        (leadS_isSquare_congr (by simp only [Fin.val_zero, Fin.val_one]; push_cast; ring) hsqb)
+    · -- the pair `(-p q, -1)`
+      exfalso
+      obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ := leadS_decode (ta := 1) (t2 := 0)
+        (tp := 1) (tq := 1) (ub := 1) (u2 := 0) (up := 0) (uq := 0) (hc.trans (by decide))
+      exact leadS_two_adic' (a := -((p : ℤ) * q)) (b := -1) (n := 2 * ((p : ℤ) * q))
+        (neg_ne_zero.mpr (mul_ne_zero hpZ hqZ)) (by norm_num) (by push_cast; ring)
+        (by push_cast; ring) (by push_cast; ring) t3 h' hy
+        (leadS_isSquare_congr (by simp only [Fin.val_zero, Fin.val_one]; push_cast; ring) hsqa)
+        (leadS_isSquare_congr (by simp only [Fin.val_zero, Fin.val_one]; push_cast; ring) hsqb)
+    · -- the pair `(-2, -2)`
+      exfalso
+      obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ := leadS_decode (ta := 1) (t2 := 1)
+        (tp := 0) (tq := 0) (ub := 1) (u2 := 1) (up := 0) (uq := 0) (hc.trans (by decide))
+      exact leadS_two_adic' (a := -2) (b := -2) (n := 2 * ((p : ℤ) * q)) (by norm_num)
+        (by norm_num) (by push_cast; ring) (by push_cast; ring) (by push_cast; ring) t4 h' hy
+        (leadS_isSquare_congr (by simp only [Fin.val_zero, Fin.val_one]; push_cast; ring) hsqa)
+        (leadS_isSquare_congr (by simp only [Fin.val_zero, Fin.val_one]; push_cast; ring) hsqb)
+
+/-- If `p ≡ 3`, `q ≡ 7` modulo `8` are primes and `p` is not a square modulo `q`, the
+`x`-coordinate of a rational point of `y² = x³ - (2 p q)² x` with `x ≠ 0` is, up to squares, one
+of `1`, `-1`, `2 p q`, `-2 p q`. -/
+lemma leadS_xclass_two_pq_three_seven {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 3)
+    (hq8 : q % 8 = 7) (hN : ¬ IsSquare (p : ZMod q)) (x y : ℚ)
+    (h : y ^ 2 = x ^ 3 - (2 * (p : ℚ) * q) ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (2 * (p : ℚ) * q * x) ∨
+      IsSquare (-(2 * (p : ℚ) * q * x)) := by
+  haveI := Fact.mk hp
+  haveI := Fact.mk hq
+  have hpq : p ≠ q := by
+    rintro rfl
+    omega
+  have hp2 : p ≠ 2 := by
+    rintro rfl
+    omega
+  have hq2 : q ≠ 2 := by
+    rintro rfl
+    omega
+  by_cases hy : y = 0
+  · rw [hy] at h
+    exact leadS_xclass_of_y_eq_zero h hx
+  · have hpZ : (p : ℤ) ≠ 0 := by exact_mod_cast hp.ne_zero
+    have hqZ : (q : ℤ) ≠ 0 := by exact_mod_cast hq.ne_zero
+    have h' : y ^ 2 = x * (x - ((2 * ((p : ℤ) * q) : ℤ) : ℚ)) *
+        (x + ((2 * ((p : ℤ) * q) : ℤ) : ℚ)) := by
+      rw [h]
+      push_cast
+      ring
+    obtain ⟨sa, a2, ap, aq, sb, b2, bp, bq, hsqa, hsqb, hs, e1, e2, e3, e4⟩ :=
+      leadS_pair_two_pq hp2 hq2 hpq h' hy
+    have hσp : legendreSym p (-1) = -1 :=
+      (legendreSym.eq_neg_one_iff p).mpr (by push_cast; exact leadS_neg_one_nonsq_three hp8)
+    have hτp : legendreSym p 2 = -1 :=
+      (legendreSym.eq_neg_one_iff p).mpr (by push_cast; exact leadS_two_nonsq_three hp8)
+    have hσq : legendreSym q (-1) = -1 :=
+      (legendreSym.eq_neg_one_iff q).mpr (by
+        push_cast
+        rw [ZMod.exists_sq_eq_neg_one_iff]
+        omega)
+    have hτq : legendreSym q 2 = 1 :=
+      (legendreSym.eq_one_iff q (by push_cast; exact leadR_zmod_two_ne_zero hq2)).mpr (by
+        push_cast
+        rw [ZMod.exists_sq_eq_two_iff hq2]
+        omega)
+    have hρq : legendreSym q p = -1 := (legendreSym.eq_neg_one_iff' q).mpr hN
+    have hQR : legendreSym q p = -legendreSym p q :=
+      legendreSym.quadratic_reciprocity_three_mod_four (by omega) (by omega)
+    have hρp : legendreSym p q = 1 := by linarith
+    have hP16 := leadS_zmod16_of_three hp8
+    have hQ16 := leadS_zmod16_of_seven hq8
+    have t1 := leadS_two_adic_37_one (p : ZMod 16) (q : ZMod 16) hP16 hQ16
+    have t2 := leadS_two_adic_37_two (p : ZMod 16) (q : ZMod 16) hP16 hQ16
+    have t3 := leadS_two_adic_37_three (p : ZMod 16) (q : ZMod 16) hP16 hQ16
+    have t4 := leadS_two_adic_37_four (p : ZMod 16) (q : ZMod 16) hP16 hQ16
+    rcases leadS_table_three_seven _ _ _ _ _ _ hσp hτp hσq hτq hρp hρq sa a2 ap aq sb b2 bp bq
+      e1 e2 e3 e4 hs with ⟨h1, h2⟩ | hc | hc | hc | hc
+    · rw [h1, h2] at hsqa
+      exact leadS_torsion_class sa aq hsqa
+    · -- the pair `(q, q)`
+      exfalso
+      obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ := leadS_decode (ta := 0) (t2 := 0)
+        (tp := 0) (tq := 1) (ub := 0) (u2 := 0) (up := 0) (uq := 1) (hc.trans (by decide))
+      exact leadS_two_adic' (a := (q : ℤ)) (b := (q : ℤ)) (n := 2 * ((p : ℤ) * q)) hqZ hqZ
+        (by push_cast; ring) (by push_cast; ring) (by push_cast; ring) t1 h' hy
+        (leadS_isSquare_congr (by simp only [Fin.val_zero, Fin.val_one]; push_cast; ring) hsqa)
+        (leadS_isSquare_congr (by simp only [Fin.val_zero, Fin.val_one]; push_cast; ring) hsqb)
+    · -- the pair `(2 p, 2 q)`
+      exfalso
+      obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ := leadS_decode (ta := 0) (t2 := 1)
+        (tp := 1) (tq := 0) (ub := 0) (u2 := 1) (up := 0) (uq := 1) (hc.trans (by decide))
+      exact leadS_two_adic' (a := 2 * (p : ℤ)) (b := 2 * (q : ℤ)) (n := 2 * ((p : ℤ) * q))
+        (mul_ne_zero two_ne_zero hpZ) (mul_ne_zero two_ne_zero hqZ) (by push_cast; ring)
+        (by push_cast; ring) (by push_cast; ring) t2 h' hy
+        (leadS_isSquare_congr (by simp only [Fin.val_zero, Fin.val_one]; push_cast; ring) hsqa)
+        (leadS_isSquare_congr (by simp only [Fin.val_zero, Fin.val_one]; push_cast; ring) hsqb)
+    · -- the pair `(-q, -2 p)`
+      exfalso
+      obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ := leadS_decode (ta := 1) (t2 := 0)
+        (tp := 0) (tq := 1) (ub := 1) (u2 := 1) (up := 1) (uq := 0) (hc.trans (by decide))
+      exact leadS_two_adic' (a := -(q : ℤ)) (b := -(2 * (p : ℤ))) (n := 2 * ((p : ℤ) * q))
+        (neg_ne_zero.mpr hqZ) (neg_ne_zero.mpr (mul_ne_zero two_ne_zero hpZ))
+        (by push_cast; ring) (by push_cast; ring) (by push_cast; ring) t3 h' hy
+        (leadS_isSquare_congr (by simp only [Fin.val_zero, Fin.val_one]; push_cast; ring) hsqa)
+        (leadS_isSquare_congr (by simp only [Fin.val_zero, Fin.val_one]; push_cast; ring) hsqb)
+    · -- the pair `(-2 p, -p)`
+      exfalso
+      obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ := leadS_decode (ta := 1) (t2 := 1)
+        (tp := 1) (tq := 0) (ub := 1) (u2 := 0) (up := 1) (uq := 0) (hc.trans (by decide))
+      exact leadS_two_adic' (a := -(2 * (p : ℤ))) (b := -(p : ℤ)) (n := 2 * ((p : ℤ) * q))
+        (neg_ne_zero.mpr (mul_ne_zero two_ne_zero hpZ)) (neg_ne_zero.mpr hpZ)
+        (by push_cast; ring) (by push_cast; ring) (by push_cast; ring) t4 h' hy
+        (leadS_isSquare_congr (by simp only [Fin.val_zero, Fin.val_one]; push_cast; ring) hsqa)
+        (leadS_isSquare_congr (by simp only [Fin.val_zero, Fin.val_one]; push_cast; ring) hsqb)
+
+/-! ### The classes of `s` and the isogenous curve -/
+
+/-- For primes `p ≠ q` with `q ≡ 3` modulo `4`: a rational number `s ≠ 0` such that `s (s² + B)`
+is a square, `B = 16 (p q)²`, is not in the classes of `q`, `2 q`, `p q`, `2 p q`. -/
+lemma leadS_s16_aux_three_mod_four {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hq4 : q % 4 = 3)
+    (hpq : p ≠ q) {B s z : ℚ} (hB : B = 16 * ((p : ℚ) * q) ^ 2) (h : z ^ 2 = s * (s ^ 2 + B))
+    (hs : s ≠ 0) :
+    ¬ IsSquare ((q : ℚ) * s) ∧ ¬ IsSquare (2 * (q : ℚ) * s) ∧ ¬ IsSquare ((p : ℚ) * q * s) ∧
+      ¬ IsSquare (2 * ((p : ℚ) * q) * s) := by
+  haveI := Fact.mk hq
+  have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have hq0 : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hq.ne_zero
+  have hq2 : q ≠ 2 := by
+    rintro rfl
+    omega
+  have h2q : (2 : ZMod q) ≠ 0 := leadR_zmod_two_ne_zero hq2
+  have hpq0 : (p : ZMod q) ≠ 0 := leadS_zmod_prime_ne_zero hp (Ne.symm hpq)
+  have hm1 : ¬ IsSquare (-1 : ZMod q) := by
+    rw [ZMod.exists_sq_eq_neg_one_iff]
+    omega
+  refine ⟨fun hsq ↦ ?_, fun hsq ↦ ?_, fun hsq ↦ ?_, fun hsq ↦ ?_⟩
+  · -- the class of `q`: `w² = q u⁴ + 16 q p²`
+    refine leadS_no_class (a := (q : ℚ)) (B' := 16 * (q : ℚ) * (p : ℚ) ^ 2) hq0
+      (by rw [hB]; ring) h hs ?_ hsq
+    exact leadS_quartic_one hq (A' := 1) (B' := 16 * (p : ℤ) ^ 2)
+      (fun a b hab ↦ leadS_zmod_add_sq (c := 1) (k := 2 * 2 * (p : ZMod q)) hm1 one_ne_zero
+        (mul_ne_zero (mul_ne_zero h2q h2q) hpq0) a b
+        (by push_cast at hab; linear_combination hab))
+      (by push_cast; ring) (by push_cast; ring)
+  · -- the class of `2 q`: `w² = 2 q u⁴ + 8 q p²`
+    refine leadS_no_class (a := 2 * (q : ℚ)) (B' := 8 * (q : ℚ) * (p : ℚ) ^ 2)
+      (mul_ne_zero two_ne_zero hq0) (by rw [hB]; ring) h hs ?_ hsq
+    exact leadS_quartic_one hq (A' := 2) (B' := 8 * (p : ℤ) ^ 2)
+      (fun a b hab ↦ leadS_zmod_add_sq (c := 2) (k := 2 * (p : ZMod q)) hm1 h2q
+        (mul_ne_zero h2q hpq0) a b (by push_cast at hab; linear_combination hab))
+      (by push_cast; ring) (by push_cast; ring)
+  · -- the class of `p q`: `w² = p q u⁴ + 16 p q`
+    refine leadS_no_class (a := (p : ℚ) * q) (B' := 16 * ((p : ℚ) * q)) (mul_ne_zero hp0 hq0)
+      (by rw [hB]; ring) h hs ?_ hsq
+    exact leadS_quartic_one hq (A' := (p : ℤ)) (B' := 16 * (p : ℤ))
+      (fun a b hab ↦ leadS_zmod_add_sq (c := (p : ZMod q)) (k := 2 * 2) hm1 hpq0
+        (mul_ne_zero h2q h2q) a b (by push_cast at hab; linear_combination hab))
+      (by push_cast; ring) (by push_cast; ring)
+  · -- the class of `2 p q`: `w² = 2 p q u⁴ + 8 p q`
+    refine leadS_no_class (a := 2 * ((p : ℚ) * q)) (B' := 8 * ((p : ℚ) * q))
+      (mul_ne_zero two_ne_zero (mul_ne_zero hp0 hq0)) (by rw [hB]; ring) h hs ?_ hsq
+    exact leadS_quartic_one hq (A' := 2 * (p : ℤ)) (B' := 8 * (p : ℤ))
+      (fun a b hab ↦ leadS_zmod_add_sq (c := 2 * (p : ZMod q)) (k := 2) hm1
+        (mul_ne_zero h2q hpq0) h2q a b (by push_cast at hab; linear_combination hab))
+      (by push_cast; ring) (by push_cast; ring)
+
+/-- If `p ≡ 3` modulo `8` and `q ≡ 3` modulo `4` are distinct primes, a rational number `s ≠ 0`
+such that `s (s² + 4 (2 p q)²)` is a square is a square. -/
+lemma leadS_sclass_two_pq_three {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp8 : p % 8 = 3)
+    (hq4 : q % 4 = 3) (hpq : p ≠ q) (s z : ℚ)
+    (h : z ^ 2 = s * (s ^ 2 + 4 * (2 * (p : ℚ) * q) ^ 2)) (hs : s ≠ 0) : IsSquare s := by
+  haveI := Fact.mk hp
+  have hp2 : p ≠ 2 := by
+    rintro rfl
+    omega
+  have h2p : (2 : ZMod p) ≠ 0 := leadR_zmod_two_ne_zero hp2
+  have hqp : (q : ZMod p) ≠ 0 := leadS_zmod_prime_ne_zero hq hpq
+  have h2n := leadS_two_nonsq_three (p := p) hp8
+  have h' : z ^ 2 = s * (s ^ 2 + 16 * ((p : ℚ) * q) ^ 2) := by rw [h]; ring
+  obtain ⟨hQ1, hQ2, hQ3, hQ4⟩ := leadS_s16_aux_three_mod_four hp hq hq4 hpq rfl h' hs
+  obtain ⟨hP1, hP2, -, -⟩ := leadS_s16_aux_three_mod_four hq hp (by omega) (Ne.symm hpq)
+    (B := 16 * ((p : ℚ) * q) ^ 2) (by ring) h' hs
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 16 * ((p : ℤ) * q) ^ 2)
+    (by have := hp.pos; have := hq.pos; positivity) (s := s) (z := z)
+    (by rw [h]; push_cast; ring) hs
+  have h2pq : a ∣ 2 * ((p : ℤ) * q) :=
+    (ha.dvd_pow_iff_dvd (n := 4) (by norm_num)).mp
+      (hdvd.trans ⟨((p : ℤ) * q) ^ 2, by ring⟩)
+  rcases leadS_pos_dvd_two_mul_primes hp hq hpos h2pq with
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact leadS_isSquare_congr (by push_cast; ring) hsq
+  · -- the class of `2`: `w² = 2 u⁴ + 8 p² q²`, modulo `p`
+    exfalso
+    refine leadS_no_class (a := 2) (B' := 8 * ((p : ℚ) * q) ^ 2) two_ne_zero (by ring) h' hs ?_
+      (leadS_isSquare_congr (by push_cast; ring) hsq)
+    refine leadS_quartic_two hp (A := 2) (B' := 8 * (q : ℤ) ^ 2) ?_ ?_
+      (by push_cast; ring) (by push_cast; ring)
+    · push_cast
+      exact h2n
+    · push_cast
+      exact leadS_nonsq_of_eq h2n (mul_ne_zero h2p hqp) (by ring)
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hP1
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hQ1
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hP2
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hQ2
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hQ3
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hQ4
+
+/-- For primes `p ≠ q` with `q ≡ 3` modulo `4`: a rational number `x ≠ 0` such that `x (x² + B)`
+is a square, `B = (p q)²`, is not in the classes of `q` and `p q`. -/
+lemma leadS_p_aux_three_mod_four {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hq4 : q % 4 = 3)
+    (hpq : p ≠ q) {B x z : ℚ} (hB : B = ((p : ℚ) * q) ^ 2) (h : z ^ 2 = x * (x ^ 2 + B))
+    (hx : x ≠ 0) : ¬ IsSquare ((q : ℚ) * x) ∧ ¬ IsSquare ((p : ℚ) * q * x) := by
+  haveI := Fact.mk hq
+  have hp0 : (p : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  have hq0 : (q : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hq.ne_zero
+  have hpq0 : (p : ZMod q) ≠ 0 := leadS_zmod_prime_ne_zero hp (Ne.symm hpq)
+  have hm1 : ¬ IsSquare (-1 : ZMod q) := by
+    rw [ZMod.exists_sq_eq_neg_one_iff]
+    omega
+  refine ⟨fun hsq ↦ ?_, fun hsq ↦ ?_⟩
+  · -- the class of `q`: `w² = q u⁴ + q p²`
+    refine leadS_no_class (a := (q : ℚ)) (B' := (q : ℚ) * (p : ℚ) ^ 2) hq0
+      (by rw [hB]; ring) h hx ?_ hsq
+    exact leadS_quartic_one hq (A' := 1) (B' := (p : ℤ) ^ 2)
+      (fun a b hab ↦ leadS_zmod_add_sq (c := 1) (k := (p : ZMod q)) hm1 one_ne_zero hpq0 a b
+        (by push_cast at hab; linear_combination hab))
+      (by push_cast; ring) (by push_cast; ring)
+  · -- the class of `p q`: `w² = p q u⁴ + p q`
+    refine leadS_no_class (a := (p : ℚ) * q) (B' := (p : ℚ) * q) (mul_ne_zero hp0 hq0)
+      (by rw [hB]; ring) h hx ?_ hsq
+    exact leadS_quartic_one hq (A' := (p : ℤ)) (B' := (p : ℤ))
+      (fun a b hab ↦ leadS_zmod_add_sq (c := (p : ZMod q)) (k := 1) hm1 hpq0 one_ne_zero a b
+        (by push_cast at hab; linear_combination hab))
+      (by push_cast; ring) (by push_cast; ring)
+
+/-- If `p ≡ q ≡ 3` modulo `4` are distinct primes, a rational number `x ≠ 0` such that
+`x (x² + (p q)²)` is a square is a square. -/
+lemma leadS_pclass_pq_three {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hp4 : p % 4 = 3)
+    (hq4 : q % 4 = 3) (hpq : p ≠ q) (x z : ℚ)
+    (h : z ^ 2 = x * (x ^ 2 + ((p : ℚ) * q) ^ 2)) (hx : x ≠ 0) : IsSquare x := by
+  obtain ⟨hQ1, hQ2⟩ := leadS_p_aux_three_mod_four hp hq hq4 hpq rfl h hx
+  obtain ⟨hP1, -⟩ := leadS_p_aux_three_mod_four hq hp hp4 (Ne.symm hpq)
+    (B := ((p : ℚ) * q) ^ 2) (by ring) h hx
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := ((p : ℤ) * q) ^ 2)
+    (by have := hp.pos; have := hq.pos; positivity) (s := x) (z := z)
+    (by rw [h]; push_cast; ring) hx
+  have hpq' : a ∣ (p : ℤ) * q := (ha.dvd_pow_iff_dvd two_ne_zero).mp hdvd
+  rcases leadS_pos_dvd_mul_primes hp hq hpos hpq' with rfl | rfl | rfl | rfl
+  · exact leadS_isSquare_congr (by push_cast; ring) hsq
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hP1
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hQ1
+  · exact absurd (leadS_isSquare_congr (by push_cast; ring) hsq) hQ2
+
+/-! ### The ranks -/
+
+/-- **Lagrange.** If `p` and `q` are distinct prime numbers congruent to `3` modulo `8`, then the
+group of rational points of the congruent number curve `C_{2pq} : y² = x³ - (2 p q)² x` has rank
+`0`. -/
+theorem leadS_finrank_two_pq_three_three {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp8 : p % 8 = 3) (hq8 : q % 8 = 3) (hpq : p ≠ q) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -(2 * (p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 :=
+  (leadS_finrank_two_pq_of_classes hp hq (by omega) (by omega)
+    (leadS_xclass_two_pq_three_three hp hq hp8 hq8 hpq)
+    (leadS_sclass_two_pq_three hp hq hp8 (by omega) hpq)
+    (leadS_pclass_pq_three hp hq (by omega) (by omega) hpq)).1
+
+/-- If `p` and `q` are distinct prime numbers congruent to `3` modulo `8`, then the group of
+rational points of the curve `y² = x³ + (p q)² x`, which is 2-isogenous to `C_{2pq}`, has rank
+`0`. -/
+theorem leadS_finrank_two_pq_three_three_iso {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp8 : p % 8 = 3) (hq8 : q % 8 = 3) (hpq : p ≠ q) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, ((p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 :=
+  (leadS_finrank_two_pq_of_classes hp hq (by omega) (by omega)
+    (leadS_xclass_two_pq_three_three hp hq hp8 hq8 hpq)
+    (leadS_sclass_two_pq_three hp hq hp8 (by omega) hpq)
+    (leadS_pclass_pq_three hp hq (by omega) (by omega) hpq)).2
+
+/-- **Lagrange.** If `p ≡ 3` and `q ≡ 7` modulo `8` are prime numbers and `p` is not a square
+modulo `q`, then the group of rational points of the congruent number curve
+`C_{2pq} : y² = x³ - (2 p q)² x` has rank `0`. -/
+theorem leadS_finrank_two_pq_three_seven {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp8 : p % 8 = 3) (hq8 : q % 8 = 7) (hN : ¬ IsSquare (p : ZMod q)) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -(2 * (p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have hpq : p ≠ q := by
+    rintro rfl
+    omega
+  exact (leadS_finrank_two_pq_of_classes hp hq (by omega) (by omega)
+    (leadS_xclass_two_pq_three_seven hp hq hp8 hq8 hN)
+    (leadS_sclass_two_pq_three hp hq hp8 (by omega) hpq)
+    (leadS_pclass_pq_three hp hq (by omega) (by omega) hpq)).1
+
+/-- If `p ≡ 3` and `q ≡ 7` modulo `8` are prime numbers and `p` is not a square modulo `q`, then
+the group of rational points of the curve `y² = x³ + (p q)² x`, which is 2-isogenous to
+`C_{2pq}`, has rank `0`. -/
+theorem leadS_finrank_two_pq_three_seven_iso {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp8 : p % 8 = 3) (hq8 : q % 8 = 7) (hN : ¬ IsSquare (p : ZMod q)) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, ((p : ℚ) * q) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have hpq : p ≠ q := by
+    rintro rfl
+    omega
+  exact (leadS_finrank_two_pq_of_classes hp hq (by omega) (by omega)
+    (leadS_xclass_two_pq_three_seven hp hq hp8 hq8 hN)
+    (leadS_sclass_two_pq_three hp hq hp8 (by omega) hpq)
+    (leadS_pclass_pq_three hp hq (by omega) (by omega) hpq)).2
+
+/-- The twist `ETw 4 (p q) = C_{2pq}` has rank `0` if `p ≡ q ≡ 3` modulo `8` are distinct
+primes. -/
+theorem leadS_finrank_ETw_four_pq_three_three {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp8 : p % 8 = 3) (hq8 : q % 8 = 3) (hpq : p ≠ q) :
+    Module.finrank ℤ (OMATW.ETw 4 ((p : ℤ) * q)).Point = 0 := by
+  rw [leadR_ETw_eq (b := -(2 * (p : ℚ) * q) ^ 2) (by push_cast; ring)]
+  exact leadS_finrank_two_pq_three_three hp hq hp8 hq8 hpq
+
+/-- The twist `ETw (-1) (p q) : y² = x³ + (p q)² x` has rank `0` if `p ≡ q ≡ 3` modulo `8` are
+distinct primes. -/
+theorem leadS_finrank_ETw_neg_one_pq_three_three {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp8 : p % 8 = 3) (hq8 : q % 8 = 3) (hpq : p ≠ q) :
+    Module.finrank ℤ (OMATW.ETw (-1) ((p : ℤ) * q)).Point = 0 := by
+  rw [leadR_ETw_eq (b := ((p : ℚ) * q) ^ 2) (by push_cast; ring)]
+  exact leadS_finrank_two_pq_three_three_iso hp hq hp8 hq8 hpq
+
+/-- The twist `ETw 4 (p q) = C_{2pq}` has rank `0` if `p ≡ 3`, `q ≡ 7` modulo `8` are primes and
+`p` is not a square modulo `q`. -/
+theorem leadS_finrank_ETw_four_pq_three_seven {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp8 : p % 8 = 3) (hq8 : q % 8 = 7) (hN : ¬ IsSquare (p : ZMod q)) :
+    Module.finrank ℤ (OMATW.ETw 4 ((p : ℤ) * q)).Point = 0 := by
+  rw [leadR_ETw_eq (b := -(2 * (p : ℚ) * q) ^ 2) (by push_cast; ring)]
+  exact leadS_finrank_two_pq_three_seven hp hq hp8 hq8 hN
+
+/-- The twist `ETw (-1) (p q) : y² = x³ + (p q)² x` has rank `0` if `p ≡ 3`, `q ≡ 7` modulo `8`
+are primes and `p` is not a square modulo `q`. -/
+theorem leadS_finrank_ETw_neg_one_pq_three_seven {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp8 : p % 8 = 3) (hq8 : q % 8 = 7) (hN : ¬ IsSquare (p : ZMod q)) :
+    Module.finrank ℤ (OMATW.ETw (-1) ((p : ℤ) * q)).Point = 0 := by
+  rw [leadR_ETw_eq (b := ((p : ℚ) * q) ^ 2) (by push_cast; ring)]
+  exact leadS_finrank_two_pq_three_seven_iso hp hq hp8 hq8 hN
+
+/-! ### Weak BSD, given the order of the L-function -/
+
+/-- Weak BSD for the congruent number curves `C_{2pq}`, `p ≡ q ≡ 3` modulo `8` distinct primes,
+and for the 2-isogenous curves, as soon as the L-function of `C_{2pq} = ETw 4 (p q)` has order
+`0` at `s = 1`. -/
+theorem leadS_weakBSD_two_pq_three_three {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp8 : p % 8 = 3) (hq8 : q % 8 = 3) (hpq : p ≠ q)
+    (hL : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation (OMATW.ETw 4 ((p : ℤ) * q)) L ∧
+      meromorphicOrderAt L 1 = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 4 ((p : ℤ) * q)) ∧
+      WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw (-1) ((p : ℤ) * q)) := by
+  obtain ⟨hsq, hodd⟩ := leadS_squarefree_odd_mul_primes hp hq hpq (by omega) (by omega)
+  exact leadS_weakBSD_pair_four _ hsq hodd
+    (leadS_finrank_ETw_four_pq_three_three hp hq hp8 hq8 hpq)
+    (leadS_finrank_ETw_neg_one_pq_three_three hp hq hp8 hq8 hpq) hL
+
+/-- Weak BSD for the congruent number curves `C_{2pq}`, `p ≡ 3`, `q ≡ 7` modulo `8` primes with
+`p` not a square modulo `q`, and for the 2-isogenous curves, as soon as the L-function of
+`C_{2pq} = ETw 4 (p q)` has order `0` at `s = 1`. -/
+theorem leadS_weakBSD_two_pq_three_seven {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp8 : p % 8 = 3) (hq8 : q % 8 = 7) (hN : ¬ IsSquare (p : ZMod q))
+    (hL : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation (OMATW.ETw 4 ((p : ℤ) * q)) L ∧
+      meromorphicOrderAt L 1 = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 4 ((p : ℤ) * q)) ∧
+      WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw (-1) ((p : ℤ) * q)) := by
+  have hpq : p ≠ q := by
+    rintro rfl
+    omega
+  obtain ⟨hsq, hodd⟩ := leadS_squarefree_odd_mul_primes hp hq hpq (by omega) (by omega)
+  exact leadS_weakBSD_pair_four _ hsq hodd
+    (leadS_finrank_ETw_four_pq_three_seven hp hq hp8 hq8 hN)
+    (leadS_finrank_ETw_neg_one_pq_three_seven hp hq hp8 hq8 hN) hL
+
+/-- Weak BSD for the congruent number curve `C_{2pq}`, `p ≡ q ≡ 3` modulo `8` distinct primes,
+and for the 2-isogenous curve, if the series `∑ twCoeff 4 (p q) m * exp (-π m / (4 p q)) / m` is
+positive. -/
+theorem leadS_weakBSD_two_pq_three_three_of_pos {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp8 : p % 8 = 3) (hq8 : q % 8 = 3) (hpq : p ≠ q)
+    (hpos : 0 < ∑' m : ℕ, ((OMATW.twCoeff 4 ((p * q : ℕ) : ℤ) m : ℤ) : ℝ) *
+      Real.exp (-(Real.pi / (4 * (p * q : ℕ))) * m) / m) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 4 ((p : ℤ) * q)) ∧
+      WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw (-1) ((p : ℤ) * q)) := by
+  have h4 : (p * q) % 4 = 1 := by
+    have h1 : p % 4 = 3 := by omega
+    have h2 : q % 4 = 3 := by omega
+    rw [Nat.mul_mod, h1, h2]
+  have h := leadS_order_zero_even_of_pos (p * q) (leadS_squarefree_mul_primes hp hq hpq) h4 hpos
+  rw [leadS_ETw_natCast_mul] at h
+  exact leadS_weakBSD_two_pq_three_three hp hq hp8 hq8 hpq h
+
+/-- Weak BSD for the congruent number curve `C_{2pq}`, `p ≡ 3`, `q ≡ 7` modulo `8` primes with
+`p` not a square modulo `q`, and for the 2-isogenous curve, if the series
+`∑ twCoeff 4 (p q) m * exp (-π m / (4 p q)) / m` is positive. -/
+theorem leadS_weakBSD_two_pq_three_seven_of_pos {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
+    (hp8 : p % 8 = 3) (hq8 : q % 8 = 7) (hN : ¬ IsSquare (p : ZMod q))
+    (hpos : 0 < ∑' m : ℕ, ((OMATW.twCoeff 4 ((p * q : ℕ) : ℤ) m : ℤ) : ℝ) *
+      Real.exp (-(Real.pi / (4 * (p * q : ℕ))) * m) / m) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 4 ((p : ℤ) * q)) ∧
+      WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw (-1) ((p : ℤ) * q)) := by
+  have hpq : p ≠ q := by
+    rintro rfl
+    omega
+  have h4 : (p * q) % 4 = 1 := by
+    have h1 : p % 4 = 3 := by omega
+    have h2 : q % 4 = 3 := by omega
+    rw [Nat.mul_mod, h1, h2]
+  have h := leadS_order_zero_even_of_pos (p * q) (leadS_squarefree_mul_primes hp hq hpq) h4 hpos
+  rw [leadS_ETw_natCast_mul] at h
+  exact leadS_weakBSD_two_pq_three_seven hp hq hp8 hq8 hN h
+
+end OMARS
+
+namespace OMARS
+
+/-! Part L (supplement): tools for a product of arbitrarily many primes.
+
+* `leadS_class_form_fin`: a squarefree divisor of a product of primes `q 0 * ... * q (k-1)` is
+  `(-1) ^ e * ∏ i, q i ^ α i` with exponents `e, α i ≤ 1`.
+* `leadS_legendre_prod`: the Legendre symbol of a finite product.
+* `leadS_prod_lt`, `leadS_neg_one_pow_inj`, `leadS_iskra_parity`: counting and parities.
+* `leadS_s_not_class_of_dvd`: for a prime `P ≡ 3` modulo `4` and `n = P M` with `P ∤ 2 M`, a
+  rational number `s ≠ 0` such that `s (s² + 4 n²)` is a square is not in a class `P a''` with
+  `a''` dividing `2 M`.
+-/
+
+open OMARK
+
+/-! ### Squarefree divisors of a product of primes -/
+
+/-- A squarefree integer dividing a product of primes `∏ i, q i` is `(-1) ^ e * ∏ i, q i ^ α i`
+with `e ≤ 1` and `α i ≤ 1`. -/
+lemma leadS_class_form_fin : ∀ (k : ℕ) (q : Fin k → ℕ), (∀ i, (q i).Prime) → ∀ a : ℤ,
+    Squarefree a → a ∣ ∏ i, (q i : ℤ) →
+    ∃ (e : ℕ) (α : Fin k → ℕ), e ≤ 1 ∧ (∀ i, α i ≤ 1) ∧ a = (-1) ^ e * ∏ i, (q i : ℤ) ^ α i := by
+  intro k
+  induction k with
+  | zero =>
+    intro q _ a _ hdvd
+    rw [Finset.univ_eq_empty, Finset.prod_empty] at hdvd
+    rcases Int.isUnit_iff.mp (isUnit_of_dvd_one hdvd) with rfl | rfl
+    · exact ⟨0, fun _ ↦ 0, zero_le_one, fun i ↦ i.elim0, by simp⟩
+    · exact ⟨1, fun _ ↦ 0, le_rfl, fun i ↦ i.elim0, by simp⟩
+  | succ k ih =>
+    intro q hq a ha hdvd
+    rw [Fin.prod_univ_succ] at hdvd
+    have hL : Prime (q 0 : ℤ) := Nat.prime_iff_prime_int.mp (hq 0)
+    by_cases h0 : (q 0 : ℤ) ∣ a
+    · obtain ⟨a', rfl⟩ := h0
+      have hdvd' : a' ∣ ∏ i : Fin k, (q i.succ : ℤ) :=
+        (mul_dvd_mul_iff_left hL.ne_zero).mp hdvd
+      have ha' : Squarefree a' := Squarefree.squarefree_of_dvd (Dvd.intro_left _ rfl) ha
+      obtain ⟨e, α, he, hα, rfl⟩ := ih (fun i ↦ q i.succ) (fun i ↦ hq i.succ) a' ha' hdvd'
+      refine ⟨e, Fin.cons 1 α, he, fun i ↦ ?_, ?_⟩
+      · refine Fin.cases ?_ (fun j ↦ ?_) i
+        · rw [Fin.cons_zero]
+        · rw [Fin.cons_succ]
+          exact hα j
+      · rw [Fin.prod_univ_succ]
+        simp only [Fin.cons_zero, Fin.cons_succ, pow_one]
+        ring
+    · have hcop : IsCoprime a (q 0 : ℤ) := (hL.coprime_iff_not_dvd.mpr h0).symm
+      have hdvd' : a ∣ ∏ i : Fin k, (q i.succ : ℤ) := hcop.dvd_of_dvd_mul_left hdvd
+      obtain ⟨e, α, he, hα, hrep⟩ := ih (fun i ↦ q i.succ) (fun i ↦ hq i.succ) a ha hdvd'
+      refine ⟨e, Fin.cons 0 α, he, fun i ↦ ?_, ?_⟩
+      · refine Fin.cases ?_ (fun j ↦ ?_) i
+        · rw [Fin.cons_zero]
+          exact zero_le_one
+        · rw [Fin.cons_succ]
+          exact hα j
+      · rw [Fin.prod_univ_succ]
+        simp only [Fin.cons_zero, Fin.cons_succ, pow_zero, one_mul]
+        exact hrep
+
+/-! ### Legendre symbols of products, parities -/
+
+/-- The Legendre symbol of a finite product. -/
+lemma leadS_legendre_prod {ℓ : ℕ} [Fact ℓ.Prime] {ι : Type*} (s : Finset ι) (f : ι → ℤ) :
+    legendreSym ℓ (∏ j ∈ s, f j) = ∏ j ∈ s, legendreSym ℓ (f j) := by
+  classical
+  refine Finset.induction_on s ?_ ?_
+  · rw [Finset.prod_empty, Finset.prod_empty, legendreSym.at_one]
+  · intro a s ha ih
+    rw [Finset.prod_insert ha, Finset.prod_insert ha, legendreSym.mul, ih]
+
+/-- Two powers of `-1` are equal only if the exponents have the same parity. -/
+lemma leadS_neg_one_pow_inj {m k : ℕ} (h : (-1 : ℤ) ^ m = (-1) ^ k) : m % 2 = k % 2 := by
+  rcases Nat.even_or_odd m with hm | hm <;> rcases Nat.even_or_odd k with hk | hk
+  · rw [Nat.even_iff] at hm hk
+    omega
+  · rw [hm.neg_one_pow, hk.neg_one_pow] at h
+    norm_num at h
+  · rw [hm.neg_one_pow, hk.neg_one_pow] at h
+    norm_num at h
+  · rw [Nat.odd_iff] at hm hk
+    omega
+
+/-- The product over `j ≠ i` of `z` for `j < i` and `1` for `j > i` is `z ^ i`. -/
+lemma leadS_prod_lt {n : ℕ} (i : Fin n) (z : ℤ) :
+    ∏ j ∈ Finset.univ.erase i, (if j < i then z else 1) = z ^ (i : ℕ) := by
+  rw [Finset.prod_erase _ (by rw [if_neg (lt_irrefl i)]), ← Finset.prod_filter,
+    Finset.prod_const, Finset.filter_gt_eq_Iio, Fin.card_Iio]
+
+/-- The parities in the induction step of the descent: from the two local equations at the
+`i`-th prime, `a = c₀` and `b = e`. -/
+lemma leadS_iskra_parity {e c0 a b i : ℕ} (he : e ≤ 1) (hc : c0 ≤ 1) (ha : a ≤ 1) (hb : b ≤ 1)
+    (h1 : (e + c0 * i) % 2 = (b + i * a) % 2)
+    (h2 : (e + c0 + e * i) % 2 = (b + a + i * b) % 2) : a = c0 ∧ b = e := by
+  interval_cases e <;> interval_cases c0 <;> interval_cases a <;> interval_cases b <;> omega
+
+/-! ### The classes of `s` divisible by a prime `P ≡ 3` modulo `4` -/
+
+/-- If `-1` is not a square modulo `p` and `α γ = k²` with `α, k ≠ 0`, then `α a⁴ + γ b⁴ = 0`
+has only the trivial solution modulo `p`. -/
+lemma leadS_zmod_add_of_mul_sq {p : ℕ} [Fact p.Prime] (hm1 : ¬ IsSquare (-1 : ZMod p))
+    {α γ k : ZMod p} (hα : α ≠ 0) (hk : k ≠ 0) (hαγ : α * γ = k ^ 2) (a b : ZMod p)
+    (h : α * a ^ 4 + γ * b ^ 4 = 0) : a = 0 ∧ b = 0 := by
+  have hb : b = 0 := by
+    by_contra hb
+    have hd : k * b ^ 2 ≠ 0 := mul_ne_zero hk (pow_ne_zero 2 hb)
+    refine hm1 ⟨α * a ^ 2 / (k * b ^ 2), ?_⟩
+    rw [div_mul_div_comm, eq_div_iff (mul_ne_zero hd hd)]
+    linear_combination (-α) * h + b ^ 4 * hαγ
+  subst hb
+  have ha : α * a ^ 4 = 0 := by linear_combination h
+  have ha' : a ^ 4 = 0 := (mul_eq_zero.mp ha).resolve_left hα
+  exact ⟨pow_eq_zero_iff (by norm_num) |>.mp ha', rfl⟩
+
+/-- For a prime `P ≡ 3` modulo `4` and `n = P M` with `P ∤ 2 M`: a rational number `s ≠ 0` such
+that `s (s² + B)` is a square, `B = 4 n²`, is not in the class of `P a''` if `a''` divides
+`2 M`: the quartic `w² = P a'' u⁴ + P d (2 M)`, `a'' d = 2 M`, has no point modulo `P`. -/
+lemma leadS_s_not_class_of_dvd {P : ℕ} (hP : P.Prime) (hP4 : P % 4 = 3) {M a'' d : ℤ}
+    (hM : ¬ (P : ℤ) ∣ 2 * M) (had : a'' * d = 2 * M) {B s z : ℚ}
+    (hB : B = 4 * ((P : ℚ) * M) ^ 2) (h : z ^ 2 = s * (s ^ 2 + B)) (hs : s ≠ 0) :
+    ¬ IsSquare ((P : ℚ) * a'' * s) := by
+  haveI := Fact.mk hP
+  have hP0 : (P : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hP.ne_zero
+  have h2M : 2 * M ≠ 0 := by
+    intro h0
+    exact hM (h0 ▸ dvd_zero _)
+  have ha0 : a'' ≠ 0 := by
+    rintro rfl
+    rw [zero_mul] at had
+    exact h2M had.symm
+  have hadQ : (a'' : ℚ) * d = 2 * M := by exact_mod_cast had
+  have hm1 : ¬ IsSquare (-1 : ZMod P) := by
+    rw [ZMod.exists_sq_eq_neg_one_iff]
+    omega
+  have hk : (2 * (M : ZMod P)) ≠ 0 := by
+    intro h0
+    apply hM
+    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
+    push_cast
+    exact h0
+  have hα : (a'' : ZMod P) ≠ 0 := by
+    intro h0
+    apply hk
+    have h1 := congrArg (Int.cast : ℤ → ZMod P) had
+    push_cast at h1
+    rw [← h1, h0, zero_mul]
+  have hαγ : (a'' : ZMod P) * ((d : ZMod P) * (2 * (M : ZMod P))) = (2 * (M : ZMod P)) ^ 2 := by
+    have h1 := congrArg (Int.cast : ℤ → ZMod P) had
+    push_cast at h1
+    linear_combination (2 * (M : ZMod P)) * h1
+  intro hsq
+  refine leadS_no_class (a := (P : ℚ) * a'') (B' := (P : ℚ) * (d * (2 * M)))
+    (mul_ne_zero hP0 (Int.cast_ne_zero.mpr ha0))
+    (by rw [hB]; linear_combination (-2 * (P : ℚ) ^ 2 * M) * hadQ) h hs ?_ hsq
+  exact leadS_quartic_one hP (A' := a'') (B' := d * (2 * M))
+    (fun a b hab ↦ leadS_zmod_add_of_mul_sq hm1 hα hk hαγ a b (by push_cast at hab; exact hab))
+    (by push_cast; ring) (by push_cast; ring)
+
+end OMARS
+
+namespace OMARS
+
+/-! Part M (supplement): Iskra's theorem, congruent number curves of rank `0` with arbitrarily
+many prime factors.
+
+Let `p 0, ..., p t` be prime numbers congruent to `3` modulo `8` such that `p i` is not a square
+modulo `p j` for `i < j` (`leadS_IsIskra p`), and `n = p 0 * ... * p t`. Then the congruent number
+curve `C_n : y² = x³ - n² x` has rank `0`, and so has `y² = x³ + 4 n² x`.
+
+* `leadS_finrank_iskra`, `leadS_finrank_iskra_iso`, `leadS_finrank_ETw_one_iskra`,
+  `leadS_finrank_ETw_neg_four_iskra`;
+* `leadS_finrank_pqr`: three primes `p`, `q`, `r` with `p` not a square modulo `q` and `r`, and
+  `q` not a square modulo `r`;
+* `leadS_weakBSD_iskra`, `leadS_weakBSD_iskra_of_pos`: weak BSD from the order `0` of the
+  L-function at `s = 1`.
+
+The proof:
+
+* `leadS_sclass_iskra`: a rational number `s ≠ 0` such that `s (s² + 4 n²)` is a square is a
+  square. A class divisible by `p i` is excluded modulo `p i` (`leadS_s_not_class_of_dvd`), and
+  the class `2` modulo `p 0`.
+* `leadS_xclass_iskra`: the complete 2-descent. The classes of `x` and `x - n` are
+  `(-1) ^ e * ∏ p j ^ α j` and `(-1) ^ e * 2 ^ β₀ * ∏ p j ^ β j`. Modulo `p i`, the primes `p j`
+  with `j < i` are not squares and those with `j > i` are squares (quadratic reciprocity), and
+  the local conditions (`leadS_local_rat`) give, by induction on `i`, `α i = β₀` and `β i = e`.
+  Hence the class of `x` is `±1` or `±n`.
+-/
+
+open OMARK
+
+/-- Iskra's condition: primes congruent to `3` modulo `8`, each of which is not a square modulo
+the following ones. -/
+structure leadS_IsIskra {t : ℕ} (p : Fin (t + 1) → ℕ) : Prop where
+  prime : ∀ i, (p i).Prime
+  mod8 : ∀ i, p i % 8 = 3
+  nonsq : ∀ i j, i < j → ¬ IsSquare ((p i : ℕ) : ZMod (p j))
+
+/-- A prime does not divide a power of `-1`. -/
+lemma leadS_not_dvd_sign {P : ℕ} (hP : P.Prime) (s : ℕ) : ¬ (P : ℤ) ∣ (-1) ^ s := by
+  have hL : Prime (P : ℤ) := Nat.prime_iff_prime_int.mp hP
+  intro h
+  have h1 : (P : ℤ) ∣ -1 := hL.dvd_of_dvd_pow h
+  have h2 : P ∣ 1 := by exact_mod_cast (dvd_neg.mp h1)
+  exact hP.not_dvd_one h2
+
+/-- An odd prime does not divide `(-1) ^ s * 2 ^ k`. -/
+lemma leadS_not_dvd_sign_two {P : ℕ} (hP : P.Prime) (hP2 : P ≠ 2) (s k : ℕ) :
+    ¬ (P : ℤ) ∣ (-1) ^ s * 2 ^ k := by
+  have hL : Prime (P : ℤ) := Nat.prime_iff_prime_int.mp hP
+  intro h
+  rcases hL.dvd_mul.mp h with h | h
+  · exact leadS_not_dvd_sign hP s h
+  · have h1 : (P : ℤ) ∣ 2 := hL.dvd_of_dvd_pow h
+    have h2 : P ∣ 2 := by exact_mod_cast h1
+    exact hP2 ((Nat.prime_dvd_prime_iff_eq hP Nat.prime_two).mp h2)
+
+/-- The sign of `(-1) ^ e * P` for `P > 0` and `e ≤ 1`. -/
+lemma leadS_sign_exp {e : ℕ} (he : e ≤ 1) {P : ℤ} (hP : 0 < P) :
+    (0 : ℚ) < (((-1) ^ e * P : ℤ) : ℚ) ↔ e = 0 := by
+  rw [Int.cast_pos]
+  interval_cases e
+  · rw [pow_zero, one_mul]
+    exact ⟨fun _ ↦ rfl, fun _ ↦ hP⟩
+  · rw [pow_one]
+    constructor
+    · intro h
+      exfalso
+      linarith
+    · intro h
+      omega
+
+section leadS_iskra
+
+variable {t : ℕ} {p : Fin (t + 1) → ℕ}
+
+/-- The primes of an Iskra family are distinct. -/
+lemma leadS_iskra_injective (hI : leadS_IsIskra p) : Function.Injective p := by
+  intro i j hij
+  by_contra hne
+  rcases lt_or_gt_of_ne hne with h | h
+  · apply hI.nonsq i j h
+    rw [hij, ZMod.natCast_self]
+    exact ⟨0, (mul_zero 0).symm⟩
+  · apply hI.nonsq j i h
+    rw [← hij, ZMod.natCast_self]
+    exact ⟨0, (mul_zero 0).symm⟩
+
+/-- A prime of an Iskra family does not divide a product of powers of the other primes, times a
+number prime to it. -/
+lemma leadS_iskra_not_dvd (hI : leadS_IsIskra p) (i : Fin (t + 1)) {c : ℤ}
+    (hc : ¬ (p i : ℤ) ∣ c) (γ : Fin (t + 1) → ℕ) :
+    ¬ (p i : ℤ) ∣ c * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) ^ γ j := by
+  have hL : Prime (p i : ℤ) := Nat.prime_iff_prime_int.mp (hI.prime i)
+  intro h
+  rcases hL.dvd_mul.mp h with h | h
+  · exact hc h
+  · obtain ⟨j, hj, hdvd⟩ := (hL.dvd_finsetProd_iff _).mp h
+    have h1 : (p i : ℤ) ∣ (p j : ℤ) := hL.dvd_of_dvd_pow hdvd
+    have h2 : p i ∣ p j := by exact_mod_cast h1
+    have h3 : p i = p j := (Nat.prime_dvd_prime_iff_eq (hI.prime i) (hI.prime j)).mp h2
+    exact Finset.ne_of_mem_erase hj (leadS_iskra_injective hI h3).symm
+
+/-- A prime of an Iskra family does not divide the product of the other primes, times a number
+prime to it. -/
+lemma leadS_iskra_not_dvd' (hI : leadS_IsIskra p) (i : Fin (t + 1)) {c : ℤ}
+    (hc : ¬ (p i : ℤ) ∣ c) : ¬ (p i : ℤ) ∣ c * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) := by
+  have h1 := leadS_iskra_not_dvd hI i hc (fun _ ↦ 1)
+  simpa using h1
+
+/-- The product of the primes, with one of them in front. -/
+lemma leadS_iskra_prod_eq (p : Fin (t + 1) → ℕ) (i : Fin (t + 1)) :
+    (∏ j, (p j : ℤ)) = (p i : ℤ) * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) :=
+  (Finset.mul_prod_erase Finset.univ (fun j ↦ (p j : ℤ)) (Finset.mem_univ i)).symm
+
+section leadS_iskra_legendre
+
+variable [∀ i, Fact (p i).Prime]
+
+/-- Modulo `p i`, the primes `p j` with `j < i` are not squares. -/
+lemma leadS_iskra_legendre_lt (hI : leadS_IsIskra p) {i j : Fin (t + 1)} (h : j < i) :
+    legendreSym (p i) (p j) = -1 :=
+  (legendreSym.eq_neg_one_iff' (p i)).mpr (hI.nonsq j i h)
+
+/-- Modulo `p i`, the primes `p j` with `j > i` are squares, by the quadratic reciprocity
+law. -/
+lemma leadS_iskra_legendre_gt (hI : leadS_IsIskra p) {i j : Fin (t + 1)} (h : i < j) :
+    legendreSym (p i) (p j) = 1 := by
+  have h1 : legendreSym (p j) (p i) = -1 := leadS_iskra_legendre_lt hI h
+  have h2 : legendreSym (p i) (p j) = -legendreSym (p j) (p i) :=
+    legendreSym.quadratic_reciprocity_three_mod_four (p := p j) (q := p i)
+      (by have := hI.mod8 j; omega) (by have := hI.mod8 i; omega)
+  rw [h2, h1]
+  norm_num
+
+/-- The Legendre symbol modulo `p i` of a product over `j ≠ i` whose factors have symbol `z` for
+`j < i` and `1` for `j > i`. -/
+lemma leadS_iskra_legendre_prod (i : Fin (t + 1)) (f : Fin (t + 1) → ℤ) (z : ℤ)
+    (hlt : ∀ j, j < i → legendreSym (p i) (f j) = z)
+    (hgt : ∀ j, i < j → legendreSym (p i) (f j) = 1) :
+    legendreSym (p i) (∏ j ∈ Finset.univ.erase i, f j) = z ^ (i : ℕ) := by
+  rw [leadS_legendre_prod, ← leadS_prod_lt i z]
+  refine Finset.prod_congr rfl (fun j hj ↦ ?_)
+  have hne : j ≠ i := Finset.ne_of_mem_erase hj
+  rcases lt_or_gt_of_ne hne with h | h
+  · rw [if_pos h, hlt j h]
+  · rw [if_neg (not_lt.mpr h.le), hgt j h]
+
+end leadS_iskra_legendre
+
+/-- The product of the primes of an Iskra family is not a rational square. -/
+lemma leadS_iskra_not_isSquare (hI : leadS_IsIskra p) : ¬ IsSquare ((∏ i, p i : ℕ) : ℚ) := by
+  rw [Rat.isSquare_natCast_iff]
+  rintro ⟨r, hr⟩
+  rw [Fin.prod_univ_succ] at hr
+  have hp0 := hI.prime 0
+  have h1 : p 0 ∣ r := by
+    have h2 : p 0 ∣ r * r := ⟨_, hr.symm⟩
+    exact (hp0.dvd_mul.mp h2).elim id id
+  obtain ⟨r', rfl⟩ := h1
+  have h3 : ∏ i : Fin t, p i.succ = r' * (p 0 * r') := by
+    refine Nat.eq_of_mul_eq_mul_left hp0.pos ?_
+    rw [hr]
+    ring
+  have h4 : p 0 ∣ ∏ i : Fin t, p i.succ := ⟨r' * r', by rw [h3]; ring⟩
+  obtain ⟨j, -, hj⟩ := (hp0.prime.dvd_finsetProd_iff _).mp h4
+  have h5 : p 0 = p j.succ := (Nat.prime_dvd_prime_iff_eq hp0 (hI.prime j.succ)).mp hj
+  exact Fin.succ_ne_zero j (leadS_iskra_injective hI h5).symm
+
+/-- The opposite of the product of the primes is not a rational square. -/
+lemma leadS_iskra_not_isSquare_neg (hI : leadS_IsIskra p) :
+    ¬ IsSquare (-((∏ i, p i : ℕ) : ℚ)) := by
+  rintro ⟨r, hr⟩
+  have h1 : (0 : ℚ) < ((∏ i, p i : ℕ) : ℚ) := by
+    have h2 : 0 < ∏ i, p i := Finset.prod_pos (fun i _ ↦ (hI.prime i).pos)
+    exact_mod_cast h2
+  nlinarith [mul_self_nonneg r]
+
+/-- For an Iskra family with product `n`, a rational number `s ≠ 0` such that `s (s² + 4 n²)` is
+a square is a square. -/
+theorem leadS_sclass_iskra (hI : leadS_IsIskra p) (s z : ℚ)
+    (h : z ^ 2 = s * (s ^ 2 + 4 * ((∏ i, p i : ℕ) : ℚ) ^ 2)) (hs : s ≠ 0) : IsSquare s := by
+  have hNpos : (0 : ℤ) < ∏ i, (p i : ℤ) :=
+    Finset.prod_pos (fun i _ ↦ by exact_mod_cast (hI.prime i).pos)
+  have h' : z ^ 2 = s * (s ^ 2 + ((4 * (∏ i, (p i : ℤ)) ^ 2 : ℤ) : ℚ)) := by
+    rw [h]
+    push_cast
+    ring
+  obtain ⟨a, ha, hpos, hdvd, hsq⟩ := leadR_rat_class_pos (B := 4 * (∏ i, (p i : ℤ)) ^ 2)
+    (mul_pos (by norm_num) (pow_pos hNpos 2)) h' hs
+  have h2n : a ∣ 2 * ∏ i, (p i : ℤ) :=
+    (ha.dvd_pow_iff_dvd two_ne_zero).mp (hdvd.trans ⟨1, by ring⟩)
+  by_cases hdiv : ∃ i, (p i : ℤ) ∣ a
+  · -- a class divisible by `p i`
+    exfalso
+    obtain ⟨i, a'', rfl⟩ := hdiv
+    have hL : Prime (p i : ℤ) := Nat.prime_iff_prime_int.mp (hI.prime i)
+    have hn := leadS_iskra_prod_eq p i
+    have h2i : ¬ (p i : ℤ) ∣ 2 := by
+      have h1 := leadS_not_dvd_sign_two (hI.prime i)
+        (fun h2 ↦ by have := hI.mod8 i; omega) 0 1
+      rwa [pow_zero, one_mul, pow_one] at h1
+    have h3 : a'' ∣ 2 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) := by
+      have h4 : (p i : ℤ) * a'' ∣ (p i : ℤ) * (2 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ)) := by
+        have e : (p i : ℤ) * (2 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ)) =
+            2 * ∏ j, (p j : ℤ) := by
+          rw [hn]
+          ring
+        rw [e]
+        exact h2n
+      exact (mul_dvd_mul_iff_left hL.ne_zero).mp h4
+    obtain ⟨d, hd⟩ := h3
+    exact leadS_s_not_class_of_dvd (hI.prime i) (by have := hI.mod8 i; omega)
+      (leadS_iskra_not_dvd' hI i h2i) hd.symm
+      (B := ((4 * (∏ i, (p i : ℤ)) ^ 2 : ℤ) : ℚ)) (by rw [hn]; push_cast; ring) h' hs
+      (leadS_isSquare_congr (by push_cast; ring) hsq)
+  · -- a class prime to all the `p i`: it is `1` or `2`
+    have hcop : IsCoprime a (∏ i, (p i : ℤ)) :=
+      IsCoprime.prod_right (fun i _ ↦
+        ((Nat.prime_iff_prime_int.mp (hI.prime i)).coprime_iff_not_dvd.mpr
+          (fun hi ↦ hdiv ⟨i, hi⟩)).symm)
+    have h2 : a ∣ 2 := hcop.dvd_of_dvd_mul_right h2n
+    have hle : a ≤ 2 := Int.le_of_dvd two_pos h2
+    interval_cases a
+    · exact leadS_isSquare_congr (by push_cast; ring) hsq
+    · -- the class of `2`: `w² = 2 u⁴ + 2 n²`, modulo `p 0`
+      exfalso
+      haveI := Fact.mk (hI.prime 0)
+      have hn0 := leadS_iskra_prod_eq p 0
+      have h10 : ¬ (p 0 : ℤ) ∣ 1 := by
+        have h1 := leadS_not_dvd_sign (hI.prime 0) 0
+        rwa [pow_zero] at h1
+      have hm0 : ¬ (p 0 : ℤ) ∣ ∏ j ∈ Finset.univ.erase (0 : Fin (t + 1)), (p j : ℤ) := by
+        have h1 := leadS_iskra_not_dvd' hI 0 h10
+        rwa [one_mul] at h1
+      have hm0' := leadS_zmod_ne_zero_of_not_dvd hm0
+      push_cast at hm0'
+      have h2n0 := leadS_two_nonsq_three (p := p 0) (hI.mod8 0)
+      refine leadS_no_class (a := 2) (B' := 2 * ((∏ i, (p i : ℤ) : ℤ) : ℚ) ^ 2) two_ne_zero
+        (by push_cast; ring) h' hs ?_ (leadS_isSquare_congr (by push_cast; ring) hsq)
+      refine leadS_quartic_two (hI.prime 0) (A := 2)
+        (B' := 2 * (∏ j ∈ Finset.univ.erase (0 : Fin (t + 1)), (p j : ℤ)) ^ 2) ?_ ?_
+        (by push_cast; ring) (by rw [hn0]; push_cast; ring)
+      · push_cast
+        exact h2n0
+      · push_cast
+        exact leadS_nonsq_of_eq h2n0 hm0' rfl
+
+/-- For an Iskra family with product `n`, the `x`-coordinate of a rational point of
+`y² = x³ - n² x` with `x ≠ 0` is, up to squares, one of `1`, `-1`, `n`, `-n`. -/
+theorem leadS_xclass_iskra (hI : leadS_IsIskra p) (x y : ℚ)
+    (h : y ^ 2 = x ^ 3 - ((∏ i, p i : ℕ) : ℚ) ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (((∏ i, p i : ℕ) : ℚ) * x) ∨
+      IsSquare (-(((∏ i, p i : ℕ) : ℚ) * x)) := by
+  haveI : ∀ i, Fact (p i).Prime := fun i ↦ ⟨hI.prime i⟩
+  by_cases hy : y = 0
+  · rw [hy] at h
+    exact leadS_xclass_of_y_eq_zero h hx
+  · have hp2 : ∀ i, p i ≠ 2 := fun i h2 ↦ by
+      have := hI.mod8 i
+      omega
+    have hpos : ∀ i, (0 : ℤ) < p i := fun i ↦ by exact_mod_cast (hI.prime i).pos
+    have hNpos : (0 : ℤ) < ∏ i, (p i : ℤ) := Finset.prod_pos (fun i _ ↦ hpos i)
+    have h' : y ^ 2 = x * (x - ((∏ i, (p i : ℤ) : ℤ) : ℚ)) *
+        (x + ((∏ i, (p i : ℤ) : ℤ) : ℚ)) := by
+      rw [h]
+      push_cast
+      ring
+    have hxn : x - ((∏ i, (p i : ℤ) : ℤ) : ℚ) ≠ 0 := by
+      intro h0
+      rw [h0, mul_zero, zero_mul] at h'
+      exact hy (pow_eq_zero_iff two_ne_zero |>.mp h')
+    have hnpos : (0 : ℚ) < ((∏ i, (p i : ℤ) : ℤ) : ℚ) := by exact_mod_cast hNpos
+    -- the class of `x`
+    obtain ⟨a, ha, hadvd, hsqa⟩ := leadR_rat_class (α := 1) (β := -(∏ i, (p i : ℤ)) ^ 2)
+      (x := x) (z := y) (by rw [h']; push_cast; ring) hx
+    have ha' : a ∣ ∏ i, (p i : ℤ) :=
+      (ha.dvd_pow_iff_dvd two_ne_zero).mp (hadvd.trans ⟨-1, by ring⟩)
+    obtain ⟨e, α, he, hα, rfl⟩ := leadS_class_form_fin (t + 1) p hI.prime a ha ha'
+    -- the class of `x - n`
+    obtain ⟨b, hb, hbdvd, hsqb⟩ := leadS_rat_class3 (α := 1) (γ := 3 * ∏ i, (p i : ℤ))
+      (β := 2 * (∏ i, (p i : ℤ)) ^ 2) (x := x - ((∏ i, (p i : ℤ) : ℤ) : ℚ)) (z := y)
+      (by rw [h']; push_cast; ring) hxn
+    obtain ⟨q, hq⟩ : ∃ q : Fin (t + 2) → ℕ, q = Fin.cons 2 p := ⟨_, rfl⟩
+    have hq0 : q 0 = 2 := by rw [hq, Fin.cons_zero]
+    have hqs : ∀ i : Fin (t + 1), q i.succ = p i := fun i ↦ by rw [hq, Fin.cons_succ]
+    have hqp : ∀ i, (q i).Prime := fun i ↦ by
+      refine Fin.cases ?_ (fun j ↦ ?_) i
+      · rw [hq0]
+        exact Nat.prime_two
+      · rw [hqs]
+        exact hI.prime j
+    have hb' : b ∣ ∏ i, (q i : ℤ) := by
+      rw [Fin.prod_univ_succ]
+      simp only [hq0, hqs]
+      exact (hb.dvd_pow_iff_dvd two_ne_zero).mp (hbdvd.trans ⟨2, by push_cast; ring⟩)
+    obtain ⟨e', β', he', hβ', hbrep⟩ := leadS_class_form_fin (t + 2) q hqp b hb hb'
+    rw [Fin.prod_univ_succ] at hbrep
+    simp only [hq0, hqs] at hbrep
+    have hbrep' : b = (-1) ^ e' * 2 ^ β' 0 * ∏ j, (p j : ℤ) ^ β' j.succ := by
+      rw [hbrep]
+      push_cast
+      ring
+    rw [hbrep'] at hsqb hb
+    -- the signs
+    have hPa : (0 : ℤ) < ∏ j, (p j : ℤ) ^ α j := Finset.prod_pos (fun j _ ↦ pow_pos (hpos j) _)
+    have hPb : (0 : ℤ) < 2 ^ β' 0 * ∏ j, (p j : ℤ) ^ β' j.succ :=
+      mul_pos (pow_pos two_pos _) (Finset.prod_pos (fun j _ ↦ pow_pos (hpos j) _))
+    have hsign := leadS_sign hnpos h' hy (Int.cast_ne_zero.mpr ha.ne_zero)
+      (Int.cast_ne_zero.mpr hb.ne_zero) hsqa hsqb
+    rw [leadS_sign_exp he hPa, mul_assoc, leadS_sign_exp he' hPb] at hsign
+    obtain rfl : e = e' := by omega
+    -- the local conditions
+    have loc : ∀ i : Fin (t + 1),
+        legendreSym (p i) ((-1) ^ e * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) ^ α j) =
+          legendreSym (p i) (-1) ^ β' i.succ *
+            legendreSym (p i) (∏ j ∈ Finset.univ.erase i, (p j : ℤ)) ^ α i ∧
+        legendreSym (p i)
+            ((-1) ^ e * 2 ^ β' 0 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) ^ β' j.succ) =
+          legendreSym (p i) (-1) ^ β' i.succ * legendreSym (p i) 2 ^ α i *
+            legendreSym (p i) (∏ j ∈ Finset.univ.erase i, (p j : ℤ)) ^ β' i.succ := by
+      intro i
+      have h1i : ¬ (p i : ℤ) ∣ 1 := by
+        have h1 := leadS_not_dvd_sign (hI.prime i) 0
+        rwa [pow_zero] at h1
+      have hm : ¬ (p i : ℤ) ∣ ∏ j ∈ Finset.univ.erase i, (p j : ℤ) := by
+        have h1 := leadS_iskra_not_dvd' hI i h1i
+        rwa [one_mul] at h1
+      have ea : (-1) ^ e * ∏ j, (p j : ℤ) ^ α j =
+          (p i : ℤ) ^ α i * ((-1) ^ e * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) ^ α j) := by
+        rw [← Finset.mul_prod_erase Finset.univ (fun j ↦ (p j : ℤ) ^ α j) (Finset.mem_univ i)]
+        ring
+      have eb : (-1) ^ e * 2 ^ β' 0 * ∏ j, (p j : ℤ) ^ β' j.succ =
+          (p i : ℤ) ^ β' i.succ *
+            ((-1) ^ e * 2 ^ β' 0 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) ^ β' j.succ) := by
+        rw [← Finset.mul_prod_erase Finset.univ (fun j ↦ (p j : ℤ) ^ β' j.succ)
+          (Finset.mem_univ i)]
+        ring
+      exact leadS_local_rat (ℓ := p i) (hp2 i) (leadS_iskra_prod_eq p i) hm h' hy (hα i)
+        (hβ' i.succ) (leadS_iskra_not_dvd hI i (leadS_not_dvd_sign (hI.prime i) e) α)
+        (leadS_iskra_not_dvd hI i (leadS_not_dvd_sign_two (hI.prime i) (hp2 i) e (β' 0))
+          (fun j ↦ β' j.succ))
+        (by rw [← ea]; exact hsqa) (by rw [← eb]; exact hsqb)
+    -- the Legendre symbols
+    have hσ : ∀ i, legendreSym (p i) (-1) = -1 := fun i ↦
+      (legendreSym.eq_neg_one_iff (p i)).mpr
+        (by push_cast; exact leadS_neg_one_nonsq_three (hI.mod8 i))
+    have hτ : ∀ i, legendreSym (p i) 2 = -1 := fun i ↦
+      (legendreSym.eq_neg_one_iff (p i)).mpr
+        (by push_cast; exact leadS_two_nonsq_three (hI.mod8 i))
+    have hμ : ∀ i, legendreSym (p i) (∏ j ∈ Finset.univ.erase i, (p j : ℤ)) =
+        (-1) ^ (i : ℕ) := fun i ↦
+      leadS_iskra_legendre_prod i (fun j ↦ (p j : ℤ)) (-1)
+        (fun j hj ↦ leadS_iskra_legendre_lt hI hj) (fun j hj ↦ leadS_iskra_legendre_gt hI hj)
+    -- induction: `α i = β₀` and `β i = e`
+    have key : ∀ k : ℕ, ∀ i : Fin (t + 1), (i : ℕ) = k → α i = β' 0 ∧ β' i.succ = e := by
+      intro k
+      induction k using Nat.strong_induction_on with
+      | _ k ih =>
+        intro i hi
+        have IH : ∀ j : Fin (t + 1), j < i → α j = β' 0 ∧ β' j.succ = e :=
+          fun j hj ↦ ih (j : ℕ) (by rw [← hi]; exact hj) j rfl
+        obtain ⟨l1, l2⟩ := loc i
+        have ea' : legendreSym (p i) ((-1) ^ e * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) ^ α j) =
+            (-1) ^ e * ((-1) ^ β' 0) ^ (i : ℕ) := by
+          rw [legendreSym.mul, leadS_legendre_pow, hσ i]
+          congr 1
+          refine leadS_iskra_legendre_prod i (fun j ↦ (p j : ℤ) ^ α j) ((-1) ^ β' 0)
+            (fun j hj ↦ ?_) (fun j hj ↦ ?_)
+          · rw [leadS_legendre_pow, leadS_iskra_legendre_lt hI hj, (IH j hj).1]
+          · rw [leadS_legendre_pow, leadS_iskra_legendre_gt hI hj, one_pow]
+        have eb' : legendreSym (p i)
+            ((-1) ^ e * 2 ^ β' 0 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) ^ β' j.succ) =
+            (-1) ^ e * (-1) ^ β' 0 * ((-1) ^ e) ^ (i : ℕ) := by
+          rw [legendreSym.mul, legendreSym.mul, leadS_legendre_pow, leadS_legendre_pow, hσ i,
+            hτ i]
+          congr 1
+          refine leadS_iskra_legendre_prod i (fun j ↦ (p j : ℤ) ^ β' j.succ) ((-1) ^ e)
+            (fun j hj ↦ ?_) (fun j hj ↦ ?_)
+          · rw [leadS_legendre_pow, leadS_iskra_legendre_lt hI hj, (IH j hj).2]
+          · rw [leadS_legendre_pow, leadS_iskra_legendre_gt hI hj, one_pow]
+        rw [ea', hσ i, hμ i] at l1
+        rw [eb', hσ i, hτ i, hμ i] at l2
+        have p1 : (e + β' 0 * (i : ℕ)) % 2 = (β' i.succ + (i : ℕ) * α i) % 2 :=
+          leadS_neg_one_pow_inj (by simp only [pow_add, pow_mul]; exact l1)
+        have p2 : (e + β' 0 + e * (i : ℕ)) % 2 =
+            (β' i.succ + α i + (i : ℕ) * β' i.succ) % 2 :=
+          leadS_neg_one_pow_inj (by simp only [pow_add, pow_mul]; exact l2)
+        exact leadS_iskra_parity he (hβ' 0) (hα i) (hβ' i.succ) p1 p2
+    -- conclusion
+    have hall : ∀ i, α i = β' 0 := fun i ↦ (key (i : ℕ) i rfl).1
+    have eprod : ∏ j, (p j : ℤ) ^ α j = (∏ j, (p j : ℤ)) ^ β' 0 := by
+      rw [← Finset.prod_pow]
+      exact Finset.prod_congr rfl (fun j _ ↦ by rw [hall j])
+    rw [eprod] at hsqa
+    have h0 := hβ' 0
+    rcases (by omega : e = 0 ∨ e = 1) with rfl | rfl <;>
+      rcases (by omega : β' 0 = 0 ∨ β' 0 = 1) with h1 | h1 <;> rw [h1] at hsqa
+    · exact Or.inl (leadS_isSquare_congr (by push_cast; ring) hsqa)
+    · exact Or.inr (Or.inr (Or.inl (leadS_isSquare_congr (by push_cast; ring) hsqa)))
+    · exact Or.inr (Or.inl (leadS_isSquare_congr (by push_cast; ring) hsqa))
+    · exact Or.inr (Or.inr (Or.inr (leadS_isSquare_congr (by push_cast; ring) hsqa)))
+
+end leadS_iskra
+
+/-! ### The ranks -/
+
+/-- **Iskra.** Let `p 0, ..., p t` be prime numbers congruent to `3` modulo `8` such that `p i` is
+not a square modulo `p j` for `i < j`. Then the group of rational points of the congruent number
+curve `C_n : y² = x³ - n² x`, `n = p 0 * ... * p t`, has rank `0`. -/
+theorem leadS_finrank_iskra {t : ℕ} (p : Fin (t + 1) → ℕ) (hp : ∀ i, (p i).Prime)
+    (h8 : ∀ i, p i % 8 = 3) (hN : ∀ i j, i < j → ¬ IsSquare ((p i : ℕ) : ZMod (p j))) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -((∏ i, p i : ℕ) : ℚ) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have hI : leadS_IsIskra p := ⟨hp, h8, hN⟩
+  have hn0 : ((∏ i, p i : ℕ) : ℚ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (Finset.prod_ne_zero_iff.mpr (fun i _ ↦ (hp i).ne_zero))
+  have hW : leadR_IsCong (⟨0, 0, 0, -((∏ i, p i : ℕ) : ℚ) ^ 2, 0⟩ :
+      WeierstrassCurve.Affine ℚ) ((∏ i, p i : ℕ) : ℚ) := ⟨rfl, rfl, rfl, hn0⟩
+  haveI := leadR_isElliptic rfl rfl hW
+  haveI : ((⟨0, 0, 0, -((∏ i, p i : ℕ) : ℚ) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ) :
+      WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadR_finrank_zero hW (leadS_iskra_not_isSquare hI) (leadS_iskra_not_isSquare_neg hI)
+    (leadS_xclass_iskra hI) (leadS_sclass_iskra hI)
+
+/-- Under Iskra's condition, the group of rational points of the curve `y² = x³ + 4 n² x`, which
+is 2-isogenous to `C_n`, has rank `0`. -/
+theorem leadS_finrank_iskra_iso {t : ℕ} (p : Fin (t + 1) → ℕ) (hp : ∀ i, (p i).Prime)
+    (h8 : ∀ i, p i % 8 = 3) (hN : ∀ i j, i < j → ¬ IsSquare ((p i : ℕ) : ZMod (p j))) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 4 * ((∏ i, p i : ℕ) : ℚ) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have hI : leadS_IsIskra p := ⟨hp, h8, hN⟩
+  have hn0 : ((∏ i, p i : ℕ) : ℚ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (Finset.prod_ne_zero_iff.mpr (fun i _ ↦ (hp i).ne_zero))
+  have hW : leadR_IsPos (⟨0, 0, 0, 4 * ((∏ i, p i : ℕ) : ℚ) ^ 2, 0⟩ :
+      WeierstrassCurve.Affine ℚ) (2 * ((∏ i, p i : ℕ) : ℚ)) :=
+    leadR_isPos_of_eq (mul_ne_zero two_ne_zero hn0) (by ring)
+  haveI := leadR_pos_isElliptic rfl rfl hW
+  haveI : ((⟨0, 0, 0, 4 * ((∏ i, p i : ℕ) : ℚ) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ) :
+      WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadR_iso_finrank_zero hW (leadS_xclass_iskra hI) (leadS_sclass_iskra hI)
+
+/-- Under Iskra's condition, the twist `ETw 1 n = C_n`, `n = p 0 * ... * p t`, has rank `0`. -/
+theorem leadS_finrank_ETw_one_iskra {t : ℕ} (p : Fin (t + 1) → ℕ) (hp : ∀ i, (p i).Prime)
+    (h8 : ∀ i, p i % 8 = 3) (hN : ∀ i j, i < j → ¬ IsSquare ((p i : ℕ) : ZMod (p j))) :
+    Module.finrank ℤ (OMATW.ETw 1 ((∏ i, p i : ℕ) : ℤ)).Point = 0 := by
+  rw [leadR_ETw_eq (b := -((∏ i, p i : ℕ) : ℚ) ^ 2) (by push_cast; ring)]
+  exact leadS_finrank_iskra p hp h8 hN
+
+/-- Under Iskra's condition, the twist `ETw (-4) n : y² = x³ + 4 n² x` has rank `0`. -/
+theorem leadS_finrank_ETw_neg_four_iskra {t : ℕ} (p : Fin (t + 1) → ℕ)
+    (hp : ∀ i, (p i).Prime) (h8 : ∀ i, p i % 8 = 3)
+    (hN : ∀ i j, i < j → ¬ IsSquare ((p i : ℕ) : ZMod (p j))) :
+    Module.finrank ℤ (OMATW.ETw (-4) ((∏ i, p i : ℕ) : ℤ)).Point = 0 := by
+  rw [leadR_ETw_eq (b := 4 * ((∏ i, p i : ℕ) : ℚ) ^ 2) (by push_cast; ring)]
+  exact leadS_finrank_iskra_iso p hp h8 hN
+
+/-- Three primes: if `p`, `q`, `r` are prime numbers congruent to `3` modulo `8` such that `p` is
+not a square modulo `q` and modulo `r`, and `q` is not a square modulo `r`, then the group of
+rational points of the congruent number curve `C_{pqr} : y² = x³ - (p q r)² x` has rank `0`. -/
+theorem leadS_finrank_pqr {p q r : ℕ} (hp : p.Prime) (hq : q.Prime) (hr : r.Prime)
+    (hp8 : p % 8 = 3) (hq8 : q % 8 = 3) (hr8 : r % 8 = 3) (hpq : ¬ IsSquare (p : ZMod q))
+    (hpr : ¬ IsSquare (p : ZMod r)) (hqr : ¬ IsSquare (q : ZMod r)) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -((p : ℚ) * q * r) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have h := leadS_finrank_iskra (t := 2) ![p, q, r]
+    (fun i ↦ by fin_cases i <;> first | exact hp | exact hq | exact hr)
+    (fun i ↦ by fin_cases i <;> first | exact hp8 | exact hq8 | exact hr8)
+    (fun i j hij ↦ by
+      fin_cases i <;> fin_cases j <;>
+        first | exact hpq | exact hpr | exact hqr | exact absurd hij (by decide))
+  have e : ((∏ i, ![p, q, r] i : ℕ) : ℚ) = (p : ℚ) * q * r := by
+    rw [Fin.prod_univ_three]
+    push_cast
+    rfl
+  rw [e] at h
+  exact h
+
+/-! ### Weak BSD, given the order of the L-function -/
+
+/-- A product of natural numbers congruent to `3` modulo `8` is congruent to `1` or `3`. -/
+lemma leadS_prod_mod_eight : ∀ (k : ℕ) (f : Fin k → ℕ), (∀ i, f i % 8 = 3) →
+    (∏ i, f i) % 8 = 1 ∨ (∏ i, f i) % 8 = 3 := by
+  intro k
+  induction k with
+  | zero =>
+    intro f _
+    left
+    rw [Finset.univ_eq_empty, Finset.prod_empty]
+    rfl
+  | succ k ih =>
+    intro f hf
+    rw [Fin.prod_univ_succ, Nat.mul_mod, hf 0]
+    rcases ih (fun i ↦ f i.succ) (fun i ↦ hf i.succ) with h1 | h1 <;> rw [h1]
+    · right
+      rfl
+    · left
+      rfl
+
+/-- The product of the primes of an Iskra family is squarefree. -/
+lemma leadS_iskra_squarefree {t : ℕ} {p : Fin (t + 1) → ℕ} (hI : leadS_IsIskra p) :
+    Squarefree (∏ i, p i) := by
+  refine Finset.squarefree_prod_of_pairwise_isCoprime (fun i _ j _ hij ↦ ?_)
+    (fun i _ ↦ (hI.prime i).squarefree)
+  exact Nat.coprime_iff_isRelPrime.mp ((Nat.coprime_primes (hI.prime i) (hI.prime j)).mpr
+    (fun h ↦ hij (leadS_iskra_injective hI h)))
+
+/-- Weak BSD for the congruent number curve `C_n` of an Iskra family (`n = p 0 * ... * p t`) and
+for the 2-isogenous curve `y² = x³ + 4 n² x`, as soon as the L-function of `C_n = ETw 1 n` has
+order `0` at `s = 1`. -/
+theorem leadS_weakBSD_iskra {t : ℕ} (p : Fin (t + 1) → ℕ) (hp : ∀ i, (p i).Prime)
+    (h8 : ∀ i, p i % 8 = 3) (hN : ∀ i j, i < j → ¬ IsSquare ((p i : ℕ) : ZMod (p j)))
+    (hL : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation (OMATW.ETw 1 ((∏ i, p i : ℕ) : ℤ)) L ∧
+      meromorphicOrderAt L 1 = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 1 ((∏ i, p i : ℕ) : ℤ)) ∧
+      WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw (-4) ((∏ i, p i : ℕ) : ℤ)) := by
+  have hI : leadS_IsIskra p := ⟨hp, h8, hN⟩
+  have hsq : Squarefree ((∏ i, p i : ℕ) : ℤ) :=
+    Int.squarefree_natCast.mpr (leadS_iskra_squarefree hI)
+  have hodd : Odd ((∏ i, p i : ℕ) : ℤ) := by
+    have h1 := leadS_prod_mod_eight (t + 1) p h8
+    exact ⟨((∏ i, p i) / 2 : ℕ), by omega⟩
+  exact leadS_weakBSD_pair_one _ hsq hodd (leadS_finrank_ETw_one_iskra p hp h8 hN)
+    (leadS_finrank_ETw_neg_four_iskra p hp h8 hN) hL
+
+/-- Weak BSD for the congruent number curve `C_n` of an Iskra family and for the 2-isogenous
+curve, if the series `∑ twCoeff 1 n m * exp (-π m / (n √8)) / m` is positive. -/
+theorem leadS_weakBSD_iskra_of_pos {t : ℕ} (p : Fin (t + 1) → ℕ) (hp : ∀ i, (p i).Prime)
+    (h8 : ∀ i, p i % 8 = 3) (hN : ∀ i j, i < j → ¬ IsSquare ((p i : ℕ) : ZMod (p j)))
+    (hpos : 0 < ∑' m : ℕ, ((OMATW.twCoeff 1 ((∏ i, p i : ℕ) : ℤ) m : ℤ) : ℝ) *
+      Real.exp (-(Real.pi / ((∏ i, p i : ℕ) * Real.sqrt 8)) * m) / m) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 1 ((∏ i, p i : ℕ) : ℤ)) ∧
+      WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw (-4) ((∏ i, p i : ℕ) : ℤ)) :=
+  leadS_weakBSD_iskra p hp h8 hN
+    (leadS_order_zero_odd_of_pos (∏ i, p i) (leadS_iskra_squarefree ⟨hp, h8, hN⟩)
+      (leadS_prod_mod_eight (t + 1) p h8) hpos)
+
+end OMARS
+
+namespace OMARS
+
+/-! Part N (supplement): Genocchi's family `2 p` with arbitrarily many prime factors.
+
+Let `p 0, ..., p t` be distinct prime numbers congruent to `5` modulo `8` such that `p i` is a
+square modulo `p j` for `i < j` (hence, by the quadratic reciprocity law, each of them is a square
+modulo the others: `leadS_IsMutual p`), and `n = 2 * p 0 * ... * p t`. Then the congruent number
+curve `C_n : y² = x³ - n² x` has rank `0`, and so has `y² = x³ + (n / 2)² x`. For `t = 0` this is
+Part A.
+
+* `leadS_finrank_mutual`, `leadS_finrank_mutual_iso`, `leadS_finrank_ETw_four_mutual`,
+  `leadS_finrank_ETw_neg_one_mutual`, `leadS_weakBSD_mutual`, `leadS_weakBSD_mutual_of_pos`.
+
+The proof uses the two descents by 2-isogeny only. Write `N = p 0 * ... * p t`. A class of `x`
+is `± 2 ^ a₀ * ∏ p j ^ α j`. If it is odd and divisible by some `p i`, or even and prime to some
+`p i`, the corresponding quartic has no point modulo `p i` (`leadS_x_not_class_odd`,
+`leadS_x_not_class_even`: modulo `p i` the other primes and `-1` are squares, and `2` is not);
+otherwise the class is `±1` or `±n`. The classes of `s` are treated in the same way, with the
+class `2 N` excluded modulo `16`.
+-/
+
+open OMARK
+
+/-! ### Congruences modulo a prime -/
+
+section leadS_zmod5
+
+variable {P : ℕ} [Fact P.Prime]
+
+/-- If `α γ = m²` and neither `α m` nor `-α m` is a square modulo `P`, then `α a⁴ = γ b⁴` has
+only the trivial solution modulo `P`. -/
+lemma leadS_zmod_sub_of_mul_sq {α γ m : ZMod P} (hk1 : ¬ IsSquare (α * m))
+    (hk2 : ¬ IsSquare (-(α * m))) (hα : α ≠ 0) (hαγ : α * γ = m ^ 2) (a b : ZMod P)
+    (h : α * a ^ 4 - γ * b ^ 4 = 0) : a = 0 ∧ b = 0 := by
+  have hb : b = 0 := by
+    by_contra hb
+    have hfac : (α * a ^ 2 - m * b ^ 2) * (α * a ^ 2 + m * b ^ 2) = 0 := by
+      linear_combination α * h + b ^ 4 * hαγ
+    rcases mul_eq_zero.mp hfac with h1 | h1
+    · refine hk1 ⟨α * a / b, ?_⟩
+      rw [div_mul_div_comm, eq_div_iff (mul_ne_zero hb hb)]
+      linear_combination (-α) * h1
+    · refine hk2 ⟨α * a / b, ?_⟩
+      rw [div_mul_div_comm, eq_div_iff (mul_ne_zero hb hb)]
+      linear_combination (-α) * h1
+  subst hb
+  have ha : α * a ^ 4 = 0 := by linear_combination h
+  exact ⟨pow_eq_zero_iff (by norm_num) |>.mp ((mul_eq_zero.mp ha).resolve_left hα), rfl⟩
+
+/-- If `-1` is not a fourth power modulo `P`, `α γ = m²` and `α m = c²` with `α, m ≠ 0`, then
+`α a⁴ + γ b⁴ = 0` has only the trivial solution modulo `P`. -/
+lemma leadS_zmod_add_of_mul_fourth (h4 : ∀ x : ZMod P, x ^ 4 ≠ -1) {α γ m c : ZMod P}
+    (hα : α ≠ 0) (hm : m ≠ 0) (hc : α * m = c ^ 2) (hαγ : α * γ = m ^ 2) (a b : ZMod P)
+    (h : α * a ^ 4 + γ * b ^ 4 = 0) : a = 0 ∧ b = 0 := by
+  have hc0 : c ≠ 0 := by
+    rintro rfl
+    have h0 : α * m = 0 := by rw [hc]; ring
+    exact mul_ne_zero hα hm h0
+  have hb : b = 0 := by
+    by_contra hb
+    refine h4 (α * a / (c * b)) ?_
+    rw [div_pow, div_eq_iff (pow_ne_zero 4 (mul_ne_zero hc0 hb))]
+    linear_combination α ^ 3 * h - α ^ 2 * b ^ 4 * hαγ - (c ^ 2 + α * m) * b ^ 4 * hc
+  subst hb
+  have ha : α * a ^ 4 = 0 := by linear_combination h
+  exact ⟨pow_eq_zero_iff (by norm_num) |>.mp ((mul_eq_zero.mp ha).resolve_left hα), rfl⟩
+
+end leadS_zmod5
+
+/-! ### Classes excluded modulo a prime `P`, for `n = 2 P M` -/
+
+/-- `x (x² - n²)`, `n = 2 P M`: the class `P a''` with `a'' d = 2 M` is excluded if neither
+`a'' (2 M)` nor its opposite is a square modulo `P`. -/
+lemma leadS_x_not_class_odd {P : ℕ} (hP : P.Prime) {M a'' d : ℤ} (had : a'' * d = 2 * M)
+    (hk1 : ¬ IsSquare ((a'' * (2 * M) : ℤ) : ZMod P))
+    (hk2 : ¬ IsSquare ((-(a'' * (2 * M)) : ℤ) : ZMod P)) (hM : ¬ (P : ℤ) ∣ 2 * M) {B x z : ℚ}
+    (hB : B = -(2 * ((P : ℚ) * M)) ^ 2) (h : z ^ 2 = x * (x ^ 2 + B)) (hx : x ≠ 0) :
+    ¬ IsSquare ((P : ℚ) * a'' * x) := by
+  haveI := Fact.mk hP
+  have hP0 : (P : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hP.ne_zero
+  have h2M : 2 * M ≠ 0 := fun h0 ↦ hM (h0 ▸ dvd_zero _)
+  have ha0 : a'' ≠ 0 := by
+    rintro rfl
+    rw [zero_mul] at had
+    exact h2M had.symm
+  have hadQ : (a'' : ℚ) * d = 2 * M := by exact_mod_cast had
+  have h1 := congrArg (Int.cast : ℤ → ZMod P) had
+  push_cast at h1 hk1 hk2
+  have hk : (2 * (M : ZMod P)) ≠ 0 := by
+    intro h0
+    apply hM
+    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
+    push_cast
+    exact h0
+  have hα : (a'' : ZMod P) ≠ 0 := by
+    intro h0
+    apply hk
+    rw [← h1, h0, zero_mul]
+  have hαγ : (a'' : ZMod P) * ((d : ZMod P) * (2 * (M : ZMod P))) = (2 * (M : ZMod P)) ^ 2 := by
+    linear_combination (2 * (M : ZMod P)) * h1
+  intro hsq
+  refine leadS_no_class (a := (P : ℚ) * a'') (B' := (P : ℚ) * (-(d * (2 * M))))
+    (mul_ne_zero hP0 (Int.cast_ne_zero.mpr ha0))
+    (by rw [hB]; linear_combination (2 * (P : ℚ) ^ 2 * M) * hadQ) h hx ?_ hsq
+  exact leadS_quartic_one hP (A' := a'') (B' := -(d * (2 * M)))
+    (fun a b hab ↦ leadS_zmod_sub_of_mul_sq hk1 hk2 hα hαγ a b
+      (by push_cast at hab; linear_combination hab))
+    (by push_cast; ring) (by push_cast; ring)
+
+/-- `x (x² - n²)`, `n = 2 P M`: the class `a` with `a d = 2 M` is excluded if neither `a` nor
+`-d (2 M)` is a square modulo `P`. -/
+lemma leadS_x_not_class_even {P : ℕ} (hP : P.Prime) {M a d : ℤ} (had : a * d = 2 * M)
+    (ha0 : a ≠ 0) (hA : ¬ IsSquare ((a : ℤ) : ZMod P))
+    (hB' : ¬ IsSquare ((-(d * (2 * M)) : ℤ) : ZMod P)) {B x z : ℚ}
+    (hB : B = -(2 * ((P : ℚ) * M)) ^ 2) (h : z ^ 2 = x * (x ^ 2 + B)) (hx : x ≠ 0) :
+    ¬ IsSquare ((a : ℚ) * x) := by
+  have hadQ : (a : ℚ) * d = 2 * M := by exact_mod_cast had
+  intro hsq
+  refine leadS_no_class (a := (a : ℚ)) (B' := (P : ℚ) ^ 2 * (-(d * (2 * M))))
+    (Int.cast_ne_zero.mpr ha0)
+    (by rw [hB]; linear_combination (2 * (P : ℚ) ^ 2 * M) * hadQ) h hx ?_ hsq
+  exact leadS_quartic_two hP (A := a) (B' := -(d * (2 * M))) hA hB' rfl (by push_cast; ring)
+
+/-- `s (s² + 4 n²)`, `n = 2 P M`, `P ≡ 5` modulo `8`: the class `P a''` with `a'' d = 2 M` is
+excluded if `a'' (4 M)` is a square modulo `P`. -/
+lemma leadS_s_not_class_odd_five {P : ℕ} (hP : P.Prime) (hP8 : P % 8 = 5) {M a'' d : ℤ}
+    (had : a'' * d = 2 * M) (hsqm : IsSquare ((a'' * (4 * M) : ℤ) : ZMod P))
+    (hM : ¬ (P : ℤ) ∣ 2 * M) {B s z : ℚ} (hB : B = 16 * ((P : ℚ) * M) ^ 2)
+    (h : z ^ 2 = s * (s ^ 2 + B)) (hs : s ≠ 0) : ¬ IsSquare ((P : ℚ) * a'' * s) := by
+  haveI := Fact.mk hP
+  have hP0 : (P : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hP.ne_zero
+  have hP2 : P ≠ 2 := leadS_ne_two hP8
+  have h2 : (2 : ZMod P) ≠ 0 := leadR_zmod_two_ne_zero hP2
+  have h2M : 2 * M ≠ 0 := fun h0 ↦ hM (h0 ▸ dvd_zero _)
+  have ha0 : a'' ≠ 0 := by
+    rintro rfl
+    rw [zero_mul] at had
+    exact h2M had.symm
+  have hadQ : (a'' : ℚ) * d = 2 * M := by exact_mod_cast had
+  have h1 := congrArg (Int.cast : ℤ → ZMod P) had
+  obtain ⟨c, hc⟩ := hsqm
+  push_cast at h1 hc
+  have hk : (2 * (M : ZMod P)) ≠ 0 := by
+    intro h0
+    apply hM
+    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
+    push_cast
+    exact h0
+  have hα : (a'' : ZMod P) ≠ 0 := by
+    intro h0
+    apply hk
+    rw [← h1, h0, zero_mul]
+  have hm : (4 * (M : ZMod P)) ≠ 0 := by
+    intro h0
+    exact mul_ne_zero h2 hk (by linear_combination h0)
+  have hαγ : (a'' : ZMod P) * (4 * (d : ZMod P) * (2 * (M : ZMod P))) =
+      (4 * (M : ZMod P)) ^ 2 := by
+    linear_combination (8 * (M : ZMod P)) * h1
+  intro hsq
+  refine leadS_no_class (a := (P : ℚ) * a'') (B' := (P : ℚ) * (4 * d * (2 * M)))
+    (mul_ne_zero hP0 (Int.cast_ne_zero.mpr ha0))
+    (by rw [hB]; linear_combination (-8 * (P : ℚ) ^ 2 * M) * hadQ) h hs ?_ hsq
+  exact leadS_quartic_one hP (A' := a'') (B' := 4 * d * (2 * M))
+    (fun a b hab ↦ leadS_zmod_add_of_mul_fourth (leadR_zmod_fourth_of_five_mod_eight hP8) hα hm
+      (c := c) (by rw [hc]; ring) hαγ a b (by push_cast at hab; exact hab))
+    (by push_cast; ring) (by push_cast; ring)
+
+/-- `s (s² + 4 n²)`, `n = 2 P M`: the class `a` with `a d = 2 M` is excluded if neither `a` nor
+`4 d (2 M)` is a square modulo `P`. -/
+lemma leadS_s_not_class_even_five {P : ℕ} (hP : P.Prime) {M a d : ℤ} (had : a * d = 2 * M)
+    (ha0 : a ≠ 0) (hA : ¬ IsSquare ((a : ℤ) : ZMod P))
+    (hB' : ¬ IsSquare ((4 * d * (2 * M) : ℤ) : ZMod P)) {B s z : ℚ}
+    (hB : B = 16 * ((P : ℚ) * M) ^ 2) (h : z ^ 2 = s * (s ^ 2 + B)) (hs : s ≠ 0) :
+    ¬ IsSquare ((a : ℚ) * s) := by
+  have hadQ : (a : ℚ) * d = 2 * M := by exact_mod_cast had
+  intro hsq
+  refine leadS_no_class (a := (a : ℚ)) (B' := (P : ℚ) ^ 2 * (4 * d * (2 * M)))
+    (Int.cast_ne_zero.mpr ha0)
+    (by rw [hB]; linear_combination (-8 * (P : ℚ) ^ 2 * M) * hadQ) h hs ?_ hsq
+  exact leadS_quartic_two hP (A := a) (B' := 4 * d * (2 * M)) hA hB' rfl (by push_cast; ring)
+
+/-- `x (x² + N²)`, `N = P M`, `P ≡ 5` modulo `8`: the class `P a''` with `a'' d = M` is excluded
+if `a'' M` is a square modulo `P`. -/
+lemma leadS_p_not_class_five {P : ℕ} (hP : P.Prime) (hP8 : P % 8 = 5) {M a'' d : ℤ}
+    (had : a'' * d = M) (hsqm : IsSquare ((a'' * M : ℤ) : ZMod P)) (hM : ¬ (P : ℤ) ∣ M)
+    {B x z : ℚ} (hB : B = ((P : ℚ) * M) ^ 2) (h : z ^ 2 = x * (x ^ 2 + B)) (hx : x ≠ 0) :
+    ¬ IsSquare ((P : ℚ) * a'' * x) := by
+  haveI := Fact.mk hP
+  have hP0 : (P : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hP.ne_zero
+  have hM0 : M ≠ 0 := fun h0 ↦ hM (h0 ▸ dvd_zero _)
+  have ha0 : a'' ≠ 0 := by
+    rintro rfl
+    rw [zero_mul] at had
+    exact hM0 had.symm
+  have hadQ : (a'' : ℚ) * d = M := by exact_mod_cast had
+  have h1 := congrArg (Int.cast : ℤ → ZMod P) had
+  obtain ⟨c, hc⟩ := hsqm
+  push_cast at h1 hc
+  have hm : (M : ZMod P) ≠ 0 := leadS_zmod_ne_zero_of_not_dvd hM
+  have hα : (a'' : ZMod P) ≠ 0 := by
+    intro h0
+    apply hm
+    rw [← h1, h0, zero_mul]
+  have hαγ : (a'' : ZMod P) * ((d : ZMod P) * (M : ZMod P)) = (M : ZMod P) ^ 2 := by
+    linear_combination (M : ZMod P) * h1
+  intro hsq
+  refine leadS_no_class (a := (P : ℚ) * a'') (B' := (P : ℚ) * (d * M))
+    (mul_ne_zero hP0 (Int.cast_ne_zero.mpr ha0))
+    (by rw [hB]; linear_combination (-(P : ℚ) ^ 2 * M) * hadQ) h hx ?_ hsq
+  exact leadS_quartic_one hP (A' := a'') (B' := d * M)
+    (fun a b hab ↦ leadS_zmod_add_of_mul_fourth (leadR_zmod_fourth_of_five_mod_eight hP8) hα hm
+      (c := c) (by rw [hc]; ring) hαγ a b (by push_cast at hab; exact hab))
+    (by push_cast; ring) (by push_cast; ring)
+
+/-! ### The family -/
+
+/-- The condition: distinct primes congruent to `5` modulo `8`, each of which is a square modulo
+the following ones (and then modulo all the others, by the quadratic reciprocity law). -/
+structure leadS_IsMutual {t : ℕ} (p : Fin (t + 1) → ℕ) : Prop where
+  prime : ∀ i, (p i).Prime
+  mod8 : ∀ i, p i % 8 = 5
+  inj : Function.Injective p
+  sq : ∀ i j, i < j → IsSquare ((p i : ℕ) : ZMod (p j))
+
+/-- A product of natural numbers congruent to `5` modulo `8` is congruent to `1` or `5`. -/
+lemma leadS_prod_mod_eight_five : ∀ (k : ℕ) (f : Fin k → ℕ), (∀ i, f i % 8 = 5) →
+    (∏ i, f i) % 8 = 1 ∨ (∏ i, f i) % 8 = 5 := by
+  intro k
+  induction k with
+  | zero =>
+    intro f _
+    left
+    rw [Finset.univ_eq_empty, Finset.prod_empty]
+    rfl
+  | succ k ih =>
+    intro f hf
+    rw [Fin.prod_univ_succ, Nat.mul_mod, hf 0]
+    rcases ih (fun i ↦ f i.succ) (fun i ↦ hf i.succ) with h1 | h1 <;> rw [h1]
+    · right
+      rfl
+    · left
+      rfl
+
+/-- The sign of `(-1) ^ e * T` for `T > 0` and `e ≤ 1`, in the integers. -/
+lemma leadS_pos_exp {e : ℕ} (he : e ≤ 1) {T : ℤ} (hT : 0 < T) (h : 0 < (-1) ^ e * T) :
+    e = 0 := by
+  interval_cases e
+  · rfl
+  · rw [pow_one] at h
+    linarith
+
+section leadS_mutual
+
+variable {t : ℕ} {p : Fin (t + 1) → ℕ}
+
+/-- A prime of the family does not divide a product of powers of the other primes, times a number
+prime to it. -/
+lemma leadS_mutual_not_dvd (hI : leadS_IsMutual p) (i : Fin (t + 1)) {c : ℤ}
+    (hc : ¬ (p i : ℤ) ∣ c) (γ : Fin (t + 1) → ℕ) :
+    ¬ (p i : ℤ) ∣ c * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) ^ γ j := by
+  have hL : Prime (p i : ℤ) := Nat.prime_iff_prime_int.mp (hI.prime i)
+  intro h
+  rcases hL.dvd_mul.mp h with h | h
+  · exact hc h
+  · obtain ⟨j, hj, hdvd⟩ := (hL.dvd_finsetProd_iff _).mp h
+    have h1 : (p i : ℤ) ∣ (p j : ℤ) := hL.dvd_of_dvd_pow hdvd
+    have h2 : p i ∣ p j := by exact_mod_cast h1
+    have h3 : p i = p j := (Nat.prime_dvd_prime_iff_eq (hI.prime i) (hI.prime j)).mp h2
+    exact Finset.ne_of_mem_erase hj (hI.inj h3).symm
+
+/-- A prime of the family does not divide the product of the other primes, times a number prime
+to it. -/
+lemma leadS_mutual_not_dvd' (hI : leadS_IsMutual p) (i : Fin (t + 1)) {c : ℤ}
+    (hc : ¬ (p i : ℤ) ∣ c) : ¬ (p i : ℤ) ∣ c * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) := by
+  have h1 := leadS_mutual_not_dvd hI i hc (fun _ ↦ 1)
+  simpa using h1
+
+section leadS_mutual_legendre
+
+variable [∀ i, Fact (p i).Prime]
+
+/-- Modulo `p i`, the other primes of the family are squares. -/
+lemma leadS_mutual_legendre (hI : leadS_IsMutual p) {i j : Fin (t + 1)} (h : j ≠ i) :
+    legendreSym (p i) (p j) = 1 := by
+  have hne : p i ≠ p j := fun h' ↦ h (hI.inj h').symm
+  have h0 : ((p j : ℕ) : ZMod (p i)) ≠ 0 := leadS_zmod_prime_ne_zero (hI.prime j) hne
+  rw [legendreSym.eq_one_iff' (p i) h0]
+  rcases lt_or_gt_of_ne h with hlt | hgt
+  · exact hI.sq j i hlt
+  · have hrec : IsSquare ((p j : ℕ) : ZMod (p i)) ↔ IsSquare ((p i : ℕ) : ZMod (p j)) :=
+      ZMod.exists_sq_eq_prime_iff_of_mod_four_eq_one (by have := hI.mod8 i; omega)
+        (leadS_ne_two (hI.mod8 j))
+    exact hrec.mpr (hI.sq i j hgt)
+
+/-- `-1` is a square modulo `p i`. -/
+lemma leadS_mutual_legendre_neg_one (hI : leadS_IsMutual p) (i : Fin (t + 1)) :
+    legendreSym (p i) (-1) = 1 := by
+  have h0 : (((-1 : ℤ)) : ZMod (p i)) ≠ 0 := by
+    push_cast
+    exact neg_ne_zero.mpr one_ne_zero
+  rw [legendreSym.eq_one_iff (p i) h0]
+  push_cast
+  rw [ZMod.exists_sq_eq_neg_one_iff]
+  have := hI.mod8 i
+  omega
+
+/-- `2` is not a square modulo `p i`. -/
+lemma leadS_mutual_legendre_two (hI : leadS_IsMutual p) (i : Fin (t + 1)) :
+    legendreSym (p i) 2 = -1 :=
+  (legendreSym.eq_neg_one_iff (p i)).mpr (by push_cast; exact leadS_two_nonsq (hI.mod8 i))
+
+/-- Modulo `p i`, a product of powers of the other primes is a square. -/
+lemma leadS_mutual_legendre_prod (hI : leadS_IsMutual p) (i : Fin (t + 1))
+    (γ : Fin (t + 1) → ℕ) :
+    legendreSym (p i) (∏ j ∈ Finset.univ.erase i, (p j : ℤ) ^ γ j) = 1 := by
+  rw [leadS_legendre_prod]
+  refine Finset.prod_eq_one (fun j hj ↦ ?_)
+  rw [leadS_legendre_pow, leadS_mutual_legendre hI (Finset.ne_of_mem_erase hj), one_pow]
+
+/-- Modulo `p i`, the product of the other primes is a square. -/
+lemma leadS_mutual_legendre_prod' (hI : leadS_IsMutual p) (i : Fin (t + 1)) :
+    legendreSym (p i) (∏ j ∈ Finset.univ.erase i, (p j : ℤ)) = 1 := by
+  rw [leadS_legendre_prod]
+  exact Finset.prod_eq_one (fun j hj ↦ leadS_mutual_legendre hI (Finset.ne_of_mem_erase hj))
+
+end leadS_mutual_legendre
+
+/-- The classes of `x`: for a family with product `N` and `n = 2 N`, the `x`-coordinate of a
+rational point of `y² = x³ - n² x` with `x ≠ 0` is, up to squares, one of `1`, `-1`, `n`,
+`-n`. -/
+theorem leadS_xclass_mutual (hI : leadS_IsMutual p) (x y : ℚ)
+    (h : y ^ 2 = x ^ 3 - (2 * ((∏ i, p i : ℕ) : ℚ)) ^ 2 * x) (hx : x ≠ 0) :
+    IsSquare x ∨ IsSquare (-x) ∨ IsSquare (2 * ((∏ i, p i : ℕ) : ℚ) * x) ∨
+      IsSquare (-(2 * ((∏ i, p i : ℕ) : ℚ) * x)) := by
+  haveI : ∀ i, Fact (p i).Prime := fun i ↦ ⟨hI.prime i⟩
+  have hp2 : ∀ i, p i ≠ 2 := fun i ↦ leadS_ne_two (hI.mod8 i)
+  have h' : y ^ 2 = x * (x ^ 2 + ((-(2 * ∏ i, (p i : ℤ)) ^ 2 : ℤ) : ℚ)) := by
+    rw [h]
+    push_cast
+    ring
+  obtain ⟨a, ha, hadvd, hsqa⟩ := leadR_rat_class (α := 1) (β := -(2 * ∏ i, (p i : ℤ)) ^ 2)
+    (x := x) (z := y) (by rw [h]; push_cast; ring) hx
+  have ha2 : a ∣ 2 * ∏ i, (p i : ℤ) :=
+    (ha.dvd_pow_iff_dvd two_ne_zero).mp (hadvd.trans ⟨-1, by ring⟩)
+  -- the class in exponent form
+  obtain ⟨q, hq⟩ : ∃ q : Fin (t + 2) → ℕ, q = Fin.cons 2 p := ⟨_, rfl⟩
+  have hq0 : q 0 = 2 := by rw [hq, Fin.cons_zero]
+  have hqs : ∀ i : Fin (t + 1), q i.succ = p i := fun i ↦ by rw [hq, Fin.cons_succ]
+  have hqp : ∀ i, (q i).Prime := fun i ↦ by
+    refine Fin.cases ?_ (fun j ↦ ?_) i
+    · rw [hq0]
+      exact Nat.prime_two
+    · rw [hqs]
+      exact hI.prime j
+  have ha3 : a ∣ ∏ i, (q i : ℤ) := by
+    rw [Fin.prod_univ_succ]
+    simp only [hq0, hqs]
+    rw [Nat.cast_ofNat]
+    exact ha2
+  obtain ⟨e, α', he, hα', harep⟩ := leadS_class_form_fin (t + 2) q hqp a ha ha3
+  rw [Fin.prod_univ_succ] at harep
+  simp only [hq0, hqs] at harep
+  have harep' : a = (-1) ^ e * 2 ^ α' 0 * ∏ j, (p j : ℤ) ^ α' j.succ := by
+    rw [harep]
+    push_cast
+    ring
+  rw [harep'] at hsqa ha ha2
+  have h0 := hα' 0
+  -- exclusion of a class at the prime `p i`
+  have hM : ∀ i, ¬ (p i : ℤ) ∣ 2 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) := fun i ↦ by
+    have h2i : ¬ (p i : ℤ) ∣ 2 := by
+      have h1 := leadS_not_dvd_sign_two (hI.prime i) (hp2 i) 0 1
+      rwa [pow_zero, one_mul, pow_one] at h1
+    exact leadS_mutual_not_dvd' hI i h2i
+  have χM2 : ∀ i, legendreSym (p i) (2 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ)) = -1 :=
+    fun i ↦ by
+      rw [legendreSym.mul, leadS_mutual_legendre_two hI i, leadS_mutual_legendre_prod' hI i]
+      norm_num
+  have hBi : ∀ i, (((-(2 * ∏ i, (p i : ℤ)) ^ 2 : ℤ)) : ℚ) =
+      -(2 * (((p i : ℕ) : ℚ) * ((∏ j ∈ Finset.univ.erase i, (p j : ℤ) : ℤ) : ℚ))) ^ 2 :=
+    fun i ↦ by
+      rw [leadS_iskra_prod_eq p i]
+      push_cast
+      ring
+  rcases (by omega : α' 0 = 0 ∨ α' 0 = 1) with h0 | h0
+  · -- odd classes
+    by_cases hS : ∃ i : Fin (t + 1), α' i.succ = 1
+    · exfalso
+      obtain ⟨i, hi⟩ := hS
+      have ea : (-1) ^ e * 2 ^ α' 0 * ∏ j, (p j : ℤ) ^ α' j.succ =
+          (p i : ℤ) * ((-1) ^ e * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) ^ α' j.succ) := by
+        rw [← Finset.mul_prod_erase Finset.univ (fun j ↦ (p j : ℤ) ^ α' j.succ)
+          (Finset.mem_univ i), h0, hi]
+        ring
+      rw [ea] at hsqa ha2
+      have hdvd : (-1) ^ e * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) ^ α' j.succ ∣
+          2 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) := by
+        have h4 : (p i : ℤ) * ((-1) ^ e * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) ^ α' j.succ) ∣
+            (p i : ℤ) * (2 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ)) := by
+          have e2 : (p i : ℤ) * (2 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ)) =
+              2 * ∏ j, (p j : ℤ) := by
+            rw [leadS_iskra_prod_eq p i]
+            ring
+          rw [e2]
+          exact ha2
+        exact (mul_dvd_mul_iff_left (Nat.prime_iff_prime_int.mp (hI.prime i)).ne_zero).mp h4
+      obtain ⟨d, hd⟩ := hdvd
+      have χa : legendreSym (p i)
+          ((-1) ^ e * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) ^ α' j.succ) = 1 := by
+        rw [legendreSym.mul, leadS_legendre_pow, leadS_mutual_legendre_neg_one hI i, one_pow,
+          one_mul, leadS_mutual_legendre_prod hI i]
+      have hk1 := (legendreSym.eq_neg_one_iff (p i)).mp
+        (show legendreSym (p i)
+          (((-1) ^ e * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) ^ α' j.succ) *
+            (2 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ))) = -1 by
+          rw [legendreSym.mul, χa, χM2 i]
+          norm_num)
+      have hk2 := (legendreSym.eq_neg_one_iff (p i)).mp
+        (show legendreSym (p i)
+          (-(((-1) ^ e * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) ^ α' j.succ) *
+            (2 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ)))) = -1 by
+          rw [neg_eq_neg_one_mul, legendreSym.mul, legendreSym.mul,
+            leadS_mutual_legendre_neg_one hI i, χa, χM2 i]
+          norm_num)
+      exact leadS_x_not_class_odd (hI.prime i) hd.symm hk1 hk2 (hM i) (hBi i) h' hx
+        (leadS_isSquare_congr (by push_cast; ring) hsqa)
+    · have hall : ∀ j : Fin (t + 1), α' j.succ = 0 := fun j ↦ by
+        have h1 := hα' j.succ
+        by_contra hc
+        exact hS ⟨j, by omega⟩
+      have eprod : ∏ j, (p j : ℤ) ^ α' j.succ = 1 :=
+        Finset.prod_eq_one (fun j _ ↦ by rw [hall j, pow_zero])
+      rw [h0, eprod] at hsqa
+      rcases (by omega : e = 0 ∨ e = 1) with rfl | rfl
+      · exact Or.inl (leadS_isSquare_congr (by push_cast; ring) hsqa)
+      · exact Or.inr (Or.inl (leadS_isSquare_congr (by push_cast; ring) hsqa))
+  · -- even classes
+    by_cases hS : ∃ i : Fin (t + 1), α' i.succ = 0
+    · exfalso
+      obtain ⟨i, hi⟩ := hS
+      have ea : (-1) ^ e * 2 ^ α' 0 * ∏ j, (p j : ℤ) ^ α' j.succ =
+          (-1) ^ e * 2 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) ^ α' j.succ := by
+        rw [← Finset.mul_prod_erase Finset.univ (fun j ↦ (p j : ℤ) ^ α' j.succ)
+          (Finset.mem_univ i), h0, hi]
+        ring
+      rw [ea] at hsqa ha2 ha
+      have hnd : ¬ (p i : ℤ) ∣ (-1) ^ e * 2 * ∏ j ∈ Finset.univ.erase i,
+          (p j : ℤ) ^ α' j.succ := by
+        have h1 := leadS_mutual_not_dvd hI i (leadS_not_dvd_sign_two (hI.prime i) (hp2 i) e 1)
+          (fun j ↦ α' j.succ)
+        rwa [pow_one] at h1
+      have hdvd : (-1) ^ e * 2 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) ^ α' j.succ ∣
+          2 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) := by
+        have hcop := ((Nat.prime_iff_prime_int.mp (hI.prime i)).coprime_iff_not_dvd.mpr hnd).symm
+        have e2 : 2 * ∏ j, (p j : ℤ) =
+            (p i : ℤ) * (2 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ)) := by
+          rw [leadS_iskra_prod_eq p i]
+          ring
+        rw [e2] at ha2
+        exact hcop.dvd_of_dvd_mul_left ha2
+      obtain ⟨d, hd⟩ := hdvd
+      have χa : legendreSym (p i)
+          ((-1) ^ e * 2 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) ^ α' j.succ) = -1 := by
+        rw [legendreSym.mul, legendreSym.mul, leadS_legendre_pow,
+          leadS_mutual_legendre_neg_one hI i, one_pow, one_mul, leadS_mutual_legendre_two hI i,
+          leadS_mutual_legendre_prod hI i]
+        norm_num
+      have χd : legendreSym (p i) d = 1 := by
+        have h1 := χM2 i
+        rw [hd, legendreSym.mul, χa] at h1
+        linarith
+      have hA := (legendreSym.eq_neg_one_iff (p i)).mp χa
+      have hB' := (legendreSym.eq_neg_one_iff (p i)).mp
+        (show legendreSym (p i) (-(d * (2 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ)))) = -1 by
+          rw [neg_eq_neg_one_mul, legendreSym.mul, legendreSym.mul,
+            leadS_mutual_legendre_neg_one hI i, χd, χM2 i]
+          norm_num)
+      exact leadS_x_not_class_even (hI.prime i) hd.symm ha.ne_zero hA hB' (hBi i) h' hx hsqa
+    · have hall : ∀ j : Fin (t + 1), α' j.succ = 1 := fun j ↦ by
+        have h1 := hα' j.succ
+        by_contra hc
+        exact hS ⟨j, by omega⟩
+      have eprod : ∏ j, (p j : ℤ) ^ α' j.succ = ∏ j, (p j : ℤ) :=
+        Finset.prod_congr rfl (fun j _ ↦ by rw [hall j, pow_one])
+      rw [h0, eprod] at hsqa
+      rcases (by omega : e = 0 ∨ e = 1) with rfl | rfl
+      · exact Or.inr (Or.inr (Or.inl (leadS_isSquare_congr (by push_cast; ring) hsqa)))
+      · exact Or.inr (Or.inr (Or.inr (leadS_isSquare_congr (by push_cast; ring) hsqa)))
+
+/-- The classes of `s`: for a family with product `N` and `n = 2 N`, a rational number `s ≠ 0`
+such that `s (s² + 4 n²)` is a square is a square. -/
+theorem leadS_sclass_mutual (hI : leadS_IsMutual p) (s z : ℚ)
+    (h : z ^ 2 = s * (s ^ 2 + 4 * (2 * ((∏ i, p i : ℕ) : ℚ)) ^ 2)) (hs : s ≠ 0) :
+    IsSquare s := by
+  haveI : ∀ i, Fact (p i).Prime := fun i ↦ ⟨hI.prime i⟩
+  have hp2 : ∀ i, p i ≠ 2 := fun i ↦ leadS_ne_two (hI.mod8 i)
+  have hpos : ∀ i, (0 : ℤ) < p i := fun i ↦ by exact_mod_cast (hI.prime i).pos
+  have hNpos : (0 : ℤ) < ∏ i, (p i : ℤ) := Finset.prod_pos (fun i _ ↦ hpos i)
+  have h' : z ^ 2 = s * (s ^ 2 + ((16 * (∏ i, (p i : ℤ)) ^ 2 : ℤ) : ℚ)) := by
+    rw [h]
+    push_cast
+    ring
+  obtain ⟨a, ha, hapos, hadvd, hsqa⟩ := leadR_rat_class_pos (B := 16 * (∏ i, (p i : ℤ)) ^ 2)
+    (mul_pos (by norm_num) (pow_pos hNpos 2)) h' hs
+  have ha2 : a ∣ 2 * ∏ i, (p i : ℤ) :=
+    (ha.dvd_pow_iff_dvd (n := 4) (by norm_num)).mp
+      (hadvd.trans ⟨(∏ i, (p i : ℤ)) ^ 2, by ring⟩)
+  -- the class in exponent form
+  obtain ⟨q, hq⟩ : ∃ q : Fin (t + 2) → ℕ, q = Fin.cons 2 p := ⟨_, rfl⟩
+  have hq0 : q 0 = 2 := by rw [hq, Fin.cons_zero]
+  have hqs : ∀ i : Fin (t + 1), q i.succ = p i := fun i ↦ by rw [hq, Fin.cons_succ]
+  have hqp : ∀ i, (q i).Prime := fun i ↦ by
+    refine Fin.cases ?_ (fun j ↦ ?_) i
+    · rw [hq0]
+      exact Nat.prime_two
+    · rw [hqs]
+      exact hI.prime j
+  have ha3 : a ∣ ∏ i, (q i : ℤ) := by
+    rw [Fin.prod_univ_succ]
+    simp only [hq0, hqs]
+    rw [Nat.cast_ofNat]
+    exact ha2
+  obtain ⟨e, α', he, hα', harep⟩ := leadS_class_form_fin (t + 2) q hqp a ha ha3
+  rw [Fin.prod_univ_succ] at harep
+  simp only [hq0, hqs] at harep
+  have harep' : a = (-1) ^ e * (2 ^ α' 0 * ∏ j, (p j : ℤ) ^ α' j.succ) := by
+    rw [harep]
+    push_cast
+    ring
+  rw [harep'] at hapos
+  obtain rfl : e = 0 := leadS_pos_exp he
+    (mul_pos (pow_pos two_pos _) (Finset.prod_pos (fun j _ ↦ pow_pos (hpos j) _))) hapos
+  have harep'' : a = 2 ^ α' 0 * ∏ j, (p j : ℤ) ^ α' j.succ := by
+    rw [harep', pow_zero, one_mul]
+  rw [harep''] at hsqa ha ha2
+  have h0 := hα' 0
+  have hM : ∀ i, ¬ (p i : ℤ) ∣ 2 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) := fun i ↦ by
+    have h2i : ¬ (p i : ℤ) ∣ 2 := by
+      have h1 := leadS_not_dvd_sign_two (hI.prime i) (hp2 i) 0 1
+      rwa [pow_zero, one_mul, pow_one] at h1
+    exact leadS_mutual_not_dvd' hI i h2i
+  have χM2 : ∀ i, legendreSym (p i) (2 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ)) = -1 :=
+    fun i ↦ by
+      rw [legendreSym.mul, leadS_mutual_legendre_two hI i, leadS_mutual_legendre_prod' hI i]
+      norm_num
+  have χ4 : ∀ i, legendreSym (p i) 4 = 1 := fun i ↦ by
+    have e4 : (4 : ℤ) = 2 * 2 := by norm_num
+    rw [e4, legendreSym.mul, leadS_mutual_legendre_two hI i]
+    norm_num
+  have hBi : ∀ i, (((16 * (∏ i, (p i : ℤ)) ^ 2 : ℤ)) : ℚ) =
+      16 * (((p i : ℕ) : ℚ) * ((∏ j ∈ Finset.univ.erase i, (p j : ℤ) : ℤ) : ℚ)) ^ 2 :=
+    fun i ↦ by
+      rw [leadS_iskra_prod_eq p i]
+      push_cast
+      ring
+  rcases (by omega : α' 0 = 0 ∨ α' 0 = 1) with h0 | h0
+  · -- odd classes
+    by_cases hS : ∃ i : Fin (t + 1), α' i.succ = 1
+    · exfalso
+      obtain ⟨i, hi⟩ := hS
+      have ea : 2 ^ α' 0 * ∏ j, (p j : ℤ) ^ α' j.succ =
+          (p i : ℤ) * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) ^ α' j.succ := by
+        rw [← Finset.mul_prod_erase Finset.univ (fun j ↦ (p j : ℤ) ^ α' j.succ)
+          (Finset.mem_univ i), h0, hi]
+        ring
+      rw [ea] at hsqa ha2
+      have hdvd : ∏ j ∈ Finset.univ.erase i, (p j : ℤ) ^ α' j.succ ∣
+          2 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) := by
+        have h4 : (p i : ℤ) * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) ^ α' j.succ ∣
+            (p i : ℤ) * (2 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ)) := by
+          have e2 : (p i : ℤ) * (2 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ)) =
+              2 * ∏ j, (p j : ℤ) := by
+            rw [leadS_iskra_prod_eq p i]
+            ring
+          rw [e2]
+          exact ha2
+        exact (mul_dvd_mul_iff_left (Nat.prime_iff_prime_int.mp (hI.prime i)).ne_zero).mp h4
+      obtain ⟨d, hd⟩ := hdvd
+      have h1i : ¬ (p i : ℤ) ∣ 1 := by
+        have h1 := leadS_not_dvd_sign (hI.prime i) 0
+        rwa [pow_zero] at h1
+      have hnd : ¬ (p i : ℤ) ∣ (∏ j ∈ Finset.univ.erase i, (p j : ℤ) ^ α' j.succ) *
+          (4 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ)) := by
+        have hL : Prime (p i : ℤ) := Nat.prime_iff_prime_int.mp (hI.prime i)
+        intro hdv
+        rcases hL.dvd_mul.mp hdv with h5 | h5
+        · have h6 := leadS_mutual_not_dvd hI i h1i (fun j ↦ α' j.succ)
+          rw [one_mul] at h6
+          exact h6 h5
+        · apply hM i
+          have e4 : 4 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) =
+              2 * (2 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ)) := by ring
+          rw [e4] at h5
+          rcases hL.dvd_mul.mp h5 with h6 | h6
+          · exfalso
+            have h7 := leadS_not_dvd_sign_two (hI.prime i) (hp2 i) 0 1
+            rw [pow_zero, one_mul, pow_one] at h7
+            exact h7 h6
+          · exact h6
+      have hsqm : IsSquare ((((∏ j ∈ Finset.univ.erase i, (p j : ℤ) ^ α' j.succ) *
+          (4 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ)) : ℤ)) : ZMod (p i)) := by
+        rw [← legendreSym.eq_one_iff (p i) (leadS_zmod_ne_zero_of_not_dvd hnd),
+          legendreSym.mul, legendreSym.mul, leadS_mutual_legendre_prod hI i, χ4 i,
+          leadS_mutual_legendre_prod' hI i]
+        norm_num
+      exact leadS_s_not_class_odd_five (hI.prime i) (hI.mod8 i) hd.symm hsqm (hM i) (hBi i) h'
+        hs (leadS_isSquare_congr (by push_cast; ring) hsqa)
+    · have hall : ∀ j : Fin (t + 1), α' j.succ = 0 := fun j ↦ by
+        have h1 := hα' j.succ
+        by_contra hc
+        exact hS ⟨j, by omega⟩
+      have eprod : ∏ j, (p j : ℤ) ^ α' j.succ = 1 :=
+        Finset.prod_eq_one (fun j _ ↦ by rw [hall j, pow_zero])
+      rw [h0, eprod] at hsqa
+      exact leadS_isSquare_congr (by push_cast; ring) hsqa
+  · -- even classes
+    by_cases hS : ∃ i : Fin (t + 1), α' i.succ = 0
+    · exfalso
+      obtain ⟨i, hi⟩ := hS
+      have ea : 2 ^ α' 0 * ∏ j, (p j : ℤ) ^ α' j.succ =
+          (-1) ^ 0 * 2 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) ^ α' j.succ := by
+        rw [← Finset.mul_prod_erase Finset.univ (fun j ↦ (p j : ℤ) ^ α' j.succ)
+          (Finset.mem_univ i), h0, hi]
+        ring
+      rw [ea] at hsqa ha2 ha
+      have hnd : ¬ (p i : ℤ) ∣ (-1) ^ 0 * 2 * ∏ j ∈ Finset.univ.erase i,
+          (p j : ℤ) ^ α' j.succ := by
+        have h1 := leadS_mutual_not_dvd hI i (leadS_not_dvd_sign_two (hI.prime i) (hp2 i) 0 1)
+          (fun j ↦ α' j.succ)
+        rwa [pow_one] at h1
+      have hdvd : (-1) ^ 0 * 2 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) ^ α' j.succ ∣
+          2 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) := by
+        have hcop := ((Nat.prime_iff_prime_int.mp (hI.prime i)).coprime_iff_not_dvd.mpr hnd).symm
+        have e2 : 2 * ∏ j, (p j : ℤ) =
+            (p i : ℤ) * (2 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ)) := by
+          rw [leadS_iskra_prod_eq p i]
+          ring
+        rw [e2] at ha2
+        exact hcop.dvd_of_dvd_mul_left ha2
+      obtain ⟨d, hd⟩ := hdvd
+      have χa : legendreSym (p i)
+          ((-1) ^ 0 * 2 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) ^ α' j.succ) = -1 := by
+        rw [legendreSym.mul, legendreSym.mul, leadS_legendre_pow,
+          leadS_mutual_legendre_neg_one hI i, one_pow, one_mul, leadS_mutual_legendre_two hI i,
+          leadS_mutual_legendre_prod hI i]
+        norm_num
+      have χd : legendreSym (p i) d = 1 := by
+        have h1 := χM2 i
+        rw [hd, legendreSym.mul, χa] at h1
+        linarith
+      have hA := (legendreSym.eq_neg_one_iff (p i)).mp χa
+      have hB' := (legendreSym.eq_neg_one_iff (p i)).mp
+        (show legendreSym (p i) (4 * d * (2 * ∏ j ∈ Finset.univ.erase i, (p j : ℤ))) = -1 by
+          rw [legendreSym.mul, legendreSym.mul, χ4 i, χd, χM2 i]
+          norm_num)
+      exact leadS_s_not_class_even_five (hI.prime i) hd.symm ha.ne_zero hA hB' (hBi i) h' hs hsqa
+    · -- the class of `2 N`, modulo `16`
+      exfalso
+      have hall : ∀ j : Fin (t + 1), α' j.succ = 1 := fun j ↦ by
+        have h1 := hα' j.succ
+        by_contra hc
+        exact hS ⟨j, by omega⟩
+      have eprod : ∏ j, (p j : ℤ) ^ α' j.succ = ∏ j, (p j : ℤ) :=
+        Finset.prod_congr rfl (fun j _ ↦ by rw [hall j, pow_one])
+      rw [h0, eprod, pow_one] at hsqa
+      have hN8 := leadS_prod_mod_eight_five (t + 1) p hI.mod8
+      have hN16 : ((∏ i, p i : ℕ) : ZMod 16) = 1 ∨ ((∏ i, p i : ℕ) : ZMod 16) = 5 ∨
+          ((∏ i, p i : ℕ) : ZMod 16) = 9 ∨ ((∏ i, p i : ℕ) : ZMod 16) = 13 := by
+        have h16 : (∏ i, p i) % 16 = 1 ∨ (∏ i, p i) % 16 = 5 ∨ (∏ i, p i) % 16 = 9 ∨
+            (∏ i, p i) % 16 = 13 := by omega
+        rcases h16 with h1 | h1 | h1 | h1
+        · left
+          rw [← ZMod.natCast_mod _ 16, h1]
+          rfl
+        · right; left
+          rw [← ZMod.natCast_mod _ 16, h1]
+          rfl
+        · right; right; left
+          rw [← ZMod.natCast_mod _ 16, h1]
+          rfl
+        · right; right; right
+          rw [← ZMod.natCast_mod _ 16, h1]
+          rfl
+      have ecast : ((∏ i, (p i : ℤ) : ℤ) : ZMod 16) = ((∏ i, p i : ℕ) : ZMod 16) := by
+        push_cast
+        rfl
+      refine leadS_no_class (a := 2 * ((∏ i, (p i : ℤ) : ℤ) : ℚ))
+        (B' := 8 * ((∏ i, (p i : ℤ) : ℤ) : ℚ))
+        (mul_ne_zero two_ne_zero (Int.cast_ne_zero.mpr hNpos.ne')) (by push_cast; ring) h' hs ?_
+        (leadS_isSquare_congr (by push_cast; ring) hsqa)
+      rcases hN16 with h1 | h1 | h1 | h1
+      · exact leadS_quartic_sixteen (P := 2 * ∏ i, (p i : ℤ)) (Q := 8 * ∏ i, (p i : ℤ))
+          (P' := 2) (Q' := 8) (by rw [Int.cast_mul, ecast, h1]; decide)
+          (by rw [Int.cast_mul, ecast, h1]; decide) leadS_h16_two_eight (by push_cast; ring)
+          (by push_cast; ring)
+      · exact leadS_quartic_sixteen (P := 2 * ∏ i, (p i : ℤ)) (Q := 8 * ∏ i, (p i : ℤ))
+          (P' := 10) (Q' := 8) (by rw [Int.cast_mul, ecast, h1]; decide)
+          (by rw [Int.cast_mul, ecast, h1]; decide) leadS_h16_ten_eight (by push_cast; ring)
+          (by push_cast; ring)
+      · exact leadS_quartic_sixteen (P := 2 * ∏ i, (p i : ℤ)) (Q := 8 * ∏ i, (p i : ℤ))
+          (P' := 2) (Q' := 8) (by rw [Int.cast_mul, ecast, h1]; decide)
+          (by rw [Int.cast_mul, ecast, h1]; decide) leadS_h16_two_eight (by push_cast; ring)
+          (by push_cast; ring)
+      · exact leadS_quartic_sixteen (P := 2 * ∏ i, (p i : ℤ)) (Q := 8 * ∏ i, (p i : ℤ))
+          (P' := 10) (Q' := 8) (by rw [Int.cast_mul, ecast, h1]; decide)
+          (by rw [Int.cast_mul, ecast, h1]; decide) leadS_h16_ten_eight (by push_cast; ring)
+          (by push_cast; ring)
+
+/-- The classes for the isogenous curve: for a family with product `N`, a rational number `x ≠ 0`
+such that `x (x² + N²)` is a square is a square. -/
+theorem leadS_pclass_mutual (hI : leadS_IsMutual p) (x z : ℚ)
+    (h : z ^ 2 = x * (x ^ 2 + ((∏ i, p i : ℕ) : ℚ) ^ 2)) (hx : x ≠ 0) : IsSquare x := by
+  haveI : ∀ i, Fact (p i).Prime := fun i ↦ ⟨hI.prime i⟩
+  have hpos : ∀ i, (0 : ℤ) < p i := fun i ↦ by exact_mod_cast (hI.prime i).pos
+  have hNpos : (0 : ℤ) < ∏ i, (p i : ℤ) := Finset.prod_pos (fun i _ ↦ hpos i)
+  have h' : z ^ 2 = x * (x ^ 2 + (((∏ i, (p i : ℤ)) ^ 2 : ℤ) : ℚ)) := by
+    rw [h]
+    push_cast
+    ring
+  obtain ⟨a, ha, hapos, hadvd, hsqa⟩ := leadR_rat_class_pos (B := (∏ i, (p i : ℤ)) ^ 2)
+    (pow_pos hNpos 2) h' hx
+  have ha2 : a ∣ ∏ i, (p i : ℤ) := (ha.dvd_pow_iff_dvd two_ne_zero).mp hadvd
+  obtain ⟨e, α, he, hα, harep⟩ := leadS_class_form_fin (t + 1) p hI.prime a ha ha2
+  rw [harep] at hapos
+  obtain rfl : e = 0 := leadS_pos_exp he (Finset.prod_pos (fun j _ ↦ pow_pos (hpos j) _)) hapos
+  have harep' : a = ∏ j, (p j : ℤ) ^ α j := by rw [harep, pow_zero, one_mul]
+  rw [harep'] at hsqa ha2
+  by_cases hS : ∃ i, α i = 1
+  · exfalso
+    obtain ⟨i, hi⟩ := hS
+    have h1i : ¬ (p i : ℤ) ∣ 1 := by
+      have h1 := leadS_not_dvd_sign (hI.prime i) 0
+      rwa [pow_zero] at h1
+    have hM : ¬ (p i : ℤ) ∣ ∏ j ∈ Finset.univ.erase i, (p j : ℤ) := by
+      have h1 := leadS_mutual_not_dvd' hI i h1i
+      rwa [one_mul] at h1
+    have ea : ∏ j, (p j : ℤ) ^ α j =
+        (p i : ℤ) * ∏ j ∈ Finset.univ.erase i, (p j : ℤ) ^ α j := by
+      rw [← Finset.mul_prod_erase Finset.univ (fun j ↦ (p j : ℤ) ^ α j) (Finset.mem_univ i), hi,
+        pow_one]
+    rw [ea] at hsqa ha2
+    have hdvd : ∏ j ∈ Finset.univ.erase i, (p j : ℤ) ^ α j ∣
+        ∏ j ∈ Finset.univ.erase i, (p j : ℤ) := by
+      rw [leadS_iskra_prod_eq p i] at ha2
+      exact (mul_dvd_mul_iff_left (Nat.prime_iff_prime_int.mp (hI.prime i)).ne_zero).mp ha2
+    obtain ⟨d, hd⟩ := hdvd
+    have hnd : ¬ (p i : ℤ) ∣ (∏ j ∈ Finset.univ.erase i, (p j : ℤ) ^ α j) *
+        ∏ j ∈ Finset.univ.erase i, (p j : ℤ) := by
+      have hL : Prime (p i : ℤ) := Nat.prime_iff_prime_int.mp (hI.prime i)
+      intro hdv
+      rcases hL.dvd_mul.mp hdv with h5 | h5
+      · have h6 := leadS_mutual_not_dvd hI i h1i α
+        rw [one_mul] at h6
+        exact h6 h5
+      · exact hM h5
+    have hsqm : IsSquare ((((∏ j ∈ Finset.univ.erase i, (p j : ℤ) ^ α j) *
+        ∏ j ∈ Finset.univ.erase i, (p j : ℤ) : ℤ)) : ZMod (p i)) := by
+      rw [← legendreSym.eq_one_iff (p i) (leadS_zmod_ne_zero_of_not_dvd hnd), legendreSym.mul,
+        leadS_mutual_legendre_prod hI i, leadS_mutual_legendre_prod' hI i]
+      norm_num
+    exact leadS_p_not_class_five (hI.prime i) (hI.mod8 i) hd.symm hsqm hM
+      (B := (((∏ i, (p i : ℤ)) ^ 2 : ℤ) : ℚ))
+      (by rw [leadS_iskra_prod_eq p i]; push_cast; ring) h' hx
+      (leadS_isSquare_congr (by push_cast; ring) hsqa)
+  · have hall : ∀ j, α j = 0 := fun j ↦ by
+      have h1 := hα j
+      by_contra hc
+      exact hS ⟨j, by omega⟩
+    have eprod : ∏ j, (p j : ℤ) ^ α j = 1 :=
+      Finset.prod_eq_one (fun j _ ↦ by rw [hall j, pow_zero])
+    rw [eprod] at hsqa
+    exact leadS_isSquare_congr (by push_cast; ring) hsqa
+
+end leadS_mutual
+
+/-- Twice the product of the primes of the family is not a rational square. -/
+lemma leadS_mutual_not_isSquare {t : ℕ} {p : Fin (t + 1) → ℕ} (hI : leadS_IsMutual p) :
+    ¬ IsSquare (2 * ((∏ i, p i : ℕ) : ℚ)) := by
+  have h8 := leadS_prod_mod_eight_five (t + 1) p hI.mod8
+  have e : 2 * ((∏ i, p i : ℕ) : ℚ) = ((2 * ∏ i, p i : ℕ) : ℚ) := by
+    push_cast
+    ring
+  rw [e, Rat.isSquare_natCast_iff]
+  rintro ⟨r, hr⟩
+  have h2 : 2 ∣ r := by
+    have h3 : 2 ∣ r * r := ⟨_, hr.symm⟩
+    exact (Nat.prime_two.dvd_mul.mp h3).elim id id
+  obtain ⟨r', rfl⟩ := h2
+  have h4 : ∏ i, p i = 2 * (r' * r') := by
+    refine Nat.eq_of_mul_eq_mul_left two_pos ?_
+    rw [hr]
+    ring
+  omega
+
+/-- The opposite of twice the product of the primes is not a rational square. -/
+lemma leadS_mutual_not_isSquare_neg {t : ℕ} {p : Fin (t + 1) → ℕ} (hI : leadS_IsMutual p) :
+    ¬ IsSquare (-(2 * ((∏ i, p i : ℕ) : ℚ))) := by
+  rintro ⟨r, hr⟩
+  have h1 : (0 : ℚ) < ((∏ i, p i : ℕ) : ℚ) := by
+    have h2 : 0 < ∏ i, p i := Finset.prod_pos (fun i _ ↦ (hI.prime i).pos)
+    exact_mod_cast h2
+  nlinarith [mul_self_nonneg r]
+
+/-- The product of the primes of the family is squarefree. -/
+lemma leadS_mutual_squarefree {t : ℕ} {p : Fin (t + 1) → ℕ} (hI : leadS_IsMutual p) :
+    Squarefree (∏ i, p i) := by
+  refine Finset.squarefree_prod_of_pairwise_isCoprime (fun i _ j _ hij ↦ ?_)
+    (fun i _ ↦ (hI.prime i).squarefree)
+  exact Nat.coprime_iff_isRelPrime.mp ((Nat.coprime_primes (hI.prime i) (hI.prime j)).mpr
+    (fun h ↦ hij (hI.inj h)))
+
+/-! ### The ranks -/
+
+/-- **Genocchi's family `2 p` with arbitrarily many primes.** Let `p 0, ..., p t` be distinct
+prime numbers congruent to `5` modulo `8` such that `p i` is a square modulo `p j` for `i < j`.
+Then the group of rational points of the congruent number curve `C_n : y² = x³ - n² x`,
+`n = 2 * p 0 * ... * p t`, has rank `0`. -/
+theorem leadS_finrank_mutual {t : ℕ} (p : Fin (t + 1) → ℕ) (hp : ∀ i, (p i).Prime)
+    (h8 : ∀ i, p i % 8 = 5) (hinj : Function.Injective p)
+    (hsq : ∀ i j, i < j → IsSquare ((p i : ℕ) : ZMod (p j))) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -(2 * ((∏ i, p i : ℕ) : ℚ)) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have hI : leadS_IsMutual p := ⟨hp, h8, hinj, hsq⟩
+  have hn0 : ((∏ i, p i : ℕ) : ℚ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (Finset.prod_ne_zero_iff.mpr (fun i _ ↦ (hp i).ne_zero))
+  have hW : leadR_IsCong (⟨0, 0, 0, -(2 * ((∏ i, p i : ℕ) : ℚ)) ^ 2, 0⟩ :
+      WeierstrassCurve.Affine ℚ) (2 * ((∏ i, p i : ℕ) : ℚ)) :=
+    ⟨rfl, rfl, rfl, mul_ne_zero two_ne_zero hn0⟩
+  haveI := leadR_isElliptic rfl rfl hW
+  haveI : ((⟨0, 0, 0, -(2 * ((∏ i, p i : ℕ) : ℚ)) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ) :
+      WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadR_finrank_zero hW (leadS_mutual_not_isSquare hI) (leadS_mutual_not_isSquare_neg hI)
+    (leadS_xclass_mutual hI) (leadS_sclass_mutual hI)
+
+/-- Under the same hypotheses, the group of rational points of the curve `y² = x³ + N² x`,
+`N = p 0 * ... * p t`, which is 2-isogenous to `C_{2N}`, has rank `0`. -/
+theorem leadS_finrank_mutual_iso {t : ℕ} (p : Fin (t + 1) → ℕ) (hp : ∀ i, (p i).Prime)
+    (h8 : ∀ i, p i % 8 = 5) (hinj : Function.Injective p)
+    (hsq : ∀ i j, i < j → IsSquare ((p i : ℕ) : ZMod (p j))) :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, ((∏ i, p i : ℕ) : ℚ) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0 := by
+  have hI : leadS_IsMutual p := ⟨hp, h8, hinj, hsq⟩
+  have hn0 : ((∏ i, p i : ℕ) : ℚ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (Finset.prod_ne_zero_iff.mpr (fun i _ ↦ (hp i).ne_zero))
+  have hW : leadR_IsPos (⟨0, 0, 0, ((∏ i, p i : ℕ) : ℚ) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ)
+      ((∏ i, p i : ℕ) : ℚ) := ⟨rfl, rfl, rfl, hn0⟩
+  haveI := leadR_pos_isElliptic rfl rfl hW
+  haveI : ((⟨0, 0, 0, ((∏ i, p i : ℕ) : ℚ) ^ 2, 0⟩ : WeierstrassCurve.Affine ℚ) :
+      WeierstrassCurve ℚ).IsCharNeTwoNF := ⟨rfl, rfl⟩
+  exact leadR_pos_finrank_zero hW (leadS_pclass_mutual hI)
+    (fun s z h hs ↦ leadS_xclass_mutual hI s z (by rw [h]; ring) hs)
+
+/-- Under the same hypotheses, the twist `ETw 4 N = C_{2N}`, `N = p 0 * ... * p t`, has rank
+`0`. -/
+theorem leadS_finrank_ETw_four_mutual {t : ℕ} (p : Fin (t + 1) → ℕ) (hp : ∀ i, (p i).Prime)
+    (h8 : ∀ i, p i % 8 = 5) (hinj : Function.Injective p)
+    (hsq : ∀ i j, i < j → IsSquare ((p i : ℕ) : ZMod (p j))) :
+    Module.finrank ℤ (OMATW.ETw 4 ((∏ i, p i : ℕ) : ℤ)).Point = 0 := by
+  rw [leadR_ETw_eq (b := -(2 * ((∏ i, p i : ℕ) : ℚ)) ^ 2) (by push_cast; ring)]
+  exact leadS_finrank_mutual p hp h8 hinj hsq
+
+/-- Under the same hypotheses, the twist `ETw (-1) N : y² = x³ + N² x` has rank `0`. -/
+theorem leadS_finrank_ETw_neg_one_mutual {t : ℕ} (p : Fin (t + 1) → ℕ)
+    (hp : ∀ i, (p i).Prime) (h8 : ∀ i, p i % 8 = 5) (hinj : Function.Injective p)
+    (hsq : ∀ i j, i < j → IsSquare ((p i : ℕ) : ZMod (p j))) :
+    Module.finrank ℤ (OMATW.ETw (-1) ((∏ i, p i : ℕ) : ℤ)).Point = 0 := by
+  rw [leadR_ETw_eq (b := ((∏ i, p i : ℕ) : ℚ) ^ 2) (by push_cast; ring)]
+  exact leadS_finrank_mutual_iso p hp h8 hinj hsq
+
+/-- Weak BSD for `C_{2N}` and `y² = x³ + N² x`, `N = p 0 * ... * p t` as above, as soon as the
+L-function of `C_{2N} = ETw 4 N` has order `0` at `s = 1`. -/
+theorem leadS_weakBSD_mutual {t : ℕ} (p : Fin (t + 1) → ℕ) (hp : ∀ i, (p i).Prime)
+    (h8 : ∀ i, p i % 8 = 5) (hinj : Function.Injective p)
+    (hsq : ∀ i j, i < j → IsSquare ((p i : ℕ) : ZMod (p j)))
+    (hL : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation (OMATW.ETw 4 ((∏ i, p i : ℕ) : ℤ)) L ∧
+      meromorphicOrderAt L 1 = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 4 ((∏ i, p i : ℕ) : ℤ)) ∧
+      WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw (-1) ((∏ i, p i : ℕ) : ℤ)) := by
+  have hI : leadS_IsMutual p := ⟨hp, h8, hinj, hsq⟩
+  have hsqf : Squarefree ((∏ i, p i : ℕ) : ℤ) :=
+    Int.squarefree_natCast.mpr (leadS_mutual_squarefree hI)
+  have hodd : Odd ((∏ i, p i : ℕ) : ℤ) := by
+    have h1 := leadS_prod_mod_eight_five (t + 1) p h8
+    exact ⟨((∏ i, p i) / 2 : ℕ), by omega⟩
+  exact leadS_weakBSD_pair_four _ hsqf hodd (leadS_finrank_ETw_four_mutual p hp h8 hinj hsq)
+    (leadS_finrank_ETw_neg_one_mutual p hp h8 hinj hsq) hL
+
+/-- Weak BSD for `C_{2N}` and `y² = x³ + N² x`, `N = p 0 * ... * p t` as above, if the series
+`∑ twCoeff 4 N m * exp (-π m / (4 N)) / m` is positive. -/
+theorem leadS_weakBSD_mutual_of_pos {t : ℕ} (p : Fin (t + 1) → ℕ) (hp : ∀ i, (p i).Prime)
+    (h8 : ∀ i, p i % 8 = 5) (hinj : Function.Injective p)
+    (hsq : ∀ i j, i < j → IsSquare ((p i : ℕ) : ZMod (p j)))
+    (hpos : 0 < ∑' m : ℕ, ((OMATW.twCoeff 4 ((∏ i, p i : ℕ) : ℤ) m : ℤ) : ℝ) *
+      Real.exp (-(Real.pi / (4 * (∏ i, p i : ℕ))) * m) / m) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 4 ((∏ i, p i : ℕ) : ℤ)) ∧
+      WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw (-1) ((∏ i, p i : ℕ) : ℤ)) := by
+  have h1 := leadS_prod_mod_eight_five (t + 1) p h8
+  exact leadS_weakBSD_mutual p hp h8 hinj hsq
+    (leadS_order_zero_even_of_pos (∏ i, p i) (leadS_mutual_squarefree ⟨hp, h8, hinj, hsq⟩)
+      (by omega) hpos)
+
+end OMARS
+
+end PartLeadS
+
 namespace OMAJ0F
 
 /-! ## Weak BSD for curves with `j = 0`: `y² = x³ + 1`, and `y² = x³ + p³` for every prime `p ≡ 5 (mod 12)` -/
@@ -49807,3 +59042,129 @@ theorem weakBSD_E36 : WeierstrassCurve.Affine.NumberField.WeakBSD
   rfl
 
 end OMAJ0F
+
+namespace OMAJ0C
+
+/-! ## Individual curves with `j = 0`: `y² = x³ - 1`, fourteen curves of rank 1, and `y² = x³ - p³` of rank 0
+
+Orders of vanishing: the certificates of the namespace `OMAF36` (functional equations at levels 36 p² and 144 p²,
+Hecke's argument, kernel-checked rational bounds). Ranks: the 2-isogeny descent of the namespace `OMAIS`. -/
+
+/-- **Weak BSD for `y² = x³ - 1`** (conductor 144, rank 0). -/
+theorem weakBSD_E144 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -1⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_E144_of_rank OMAIS.leadI_finrank_cube_neg_one
+
+/-- **Weak BSD for `y² = x³ + 343`** (`= x³ + 7³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_7 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, 343⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_7 OMAIS.leadI_finrank_cube_7
+
+/-- **Weak BSD for `y² = x³ + 1331`** (`= x³ + 11³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_11 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, 1331⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_11 OMAIS.leadI_finrank_cube_11
+
+/-- **Weak BSD for `y² = x³ + 6859`** (`= x³ + 19³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_19 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, 6859⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_19 OMAIS.leadI_finrank_cube_19
+
+/-- **Weak BSD for `y² = x³ + 12167`** (`= x³ + 23³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_23 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, 12167⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_23 OMAIS.leadI_finrank_cube_23
+
+/-- **Weak BSD for `y² = x³ + 29791`** (`= x³ + 31³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_31 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, 29791⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_31 OMAIS.leadI_finrank_cube_31
+
+/-- **Weak BSD for `y² = x³ + 300763`** (`= x³ + 67³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_67 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, 300763⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_67 OMAIS.leadI_finrank_cube_67
+
+/-- **Weak BSD for `y² = x³ + 357911`** (`= x³ + 71³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_71 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, 357911⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_71 OMAIS.leadI_finrank_cube_71
+
+/-- **Weak BSD for `y² = x³ - 343`** (`= x³ - 7³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_neg_7 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -343⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_neg_7 OMAIS.leadI_finrank_cube_neg_7
+
+/-- **Weak BSD for `y² = x³ - 1331`** (`= x³ - 11³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_neg_11 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -1331⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_neg_11 OMAIS.leadI_finrank_cube_neg_11
+
+/-- **Weak BSD for `y² = x³ - 6859`** (`= x³ - 19³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_neg_19 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -6859⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_neg_19 OMAIS.leadI_finrank_cube_neg_19
+
+/-- **Weak BSD for `y² = x³ - 12167`** (`= x³ - 23³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_neg_23 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -12167⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_neg_23 OMAIS.leadI_finrank_cube_neg_23
+
+/-- **Weak BSD for `y² = x³ - 29791`** (`= x³ - 31³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_neg_31 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -29791⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_neg_31 OMAIS.leadI_finrank_cube_neg_31
+
+/-- **Weak BSD for `y² = x³ - 103823`** (`= x³ - 47³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_neg_47 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -103823⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_neg_47 OMAIS.leadI_finrank_cube_neg_47
+
+/-- **Weak BSD for `y² = x³ - 1092727`** (`= x³ - 103³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_neg_103 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -1092727⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_neg_103 OMAIS.leadI_finrank_cube_neg_103
+
+/-- **Weak BSD for `y² = x³ - 125`** (`= x³ - 5³`; rank 0). -/
+theorem weakBSD_cube_neg_5 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -125⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_neg_5 (by
+    have h := OMAIS.leadI_finrank_cube_neg (p := 5) (by norm_num) (by norm_num)
+    rwa [OMAIS.leadI_curve_congr (c' := -125) (by norm_num)] at h)
+
+/-- **Weak BSD for `y² = x³ - 4913`** (`= x³ - 17³`; rank 0). -/
+theorem weakBSD_cube_neg_17 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -4913⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_neg_17 (by
+    have h := OMAIS.leadI_finrank_cube_neg (p := 17) (by norm_num) (by norm_num)
+    rwa [OMAIS.leadI_curve_congr (c' := -4913) (by norm_num)] at h)
+
+/-- **Weak BSD for `y² = x³ - 24389`** (`= x³ - 29³`; rank 0). -/
+theorem weakBSD_cube_neg_29 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -24389⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_neg_29 (by
+    have h := OMAIS.leadI_finrank_cube_neg (p := 29) (by norm_num) (by norm_num)
+    rwa [OMAIS.leadI_curve_congr (c' := -24389) (by norm_num)] at h)
+
+/-- **Weak BSD for `y² = x³ - 68921`** (`= x³ - 41³`; rank 0). -/
+theorem weakBSD_cube_neg_41 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -68921⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_neg_41 (by
+    have h := OMAIS.leadI_finrank_cube_neg (p := 41) (by norm_num) (by norm_num)
+    rwa [OMAIS.leadI_curve_congr (c' := -68921) (by norm_num)] at h)
+
+/-- **Weak BSD for `y² = x³ - 148877`** (`= x³ - 53³`; rank 0). -/
+theorem weakBSD_cube_neg_53 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -148877⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_neg_53 (by
+    have h := OMAIS.leadI_finrank_cube_neg (p := 53) (by norm_num) (by norm_num)
+    rwa [OMAIS.leadI_curve_congr (c' := -148877) (by norm_num)] at h)
+
+/-- **Weak BSD for `y² = x³ - 704969`** (`= x³ - 89³`; rank 0). -/
+theorem weakBSD_cube_neg_89 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -704969⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_neg_89 (by
+    have h := OMAIS.leadI_finrank_cube_neg (p := 89) (by norm_num) (by norm_num)
+    rwa [OMAIS.leadI_curve_congr (c' := -704969) (by norm_num)] at h)
+
+end OMAJ0C
