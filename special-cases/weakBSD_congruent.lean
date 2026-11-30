@@ -15,6 +15,9 @@ Main theorems (last part of the file, namespace OMACN):
   theorem finrank_congruent: the rank is 1 for N = 5, 6, 7 and 0 for N = 1, 2, 3.
   theorems weakBSD_C3, weakBSD_C5, weakBSD_C6, weakBSD_C7: the four new curves, with the literals -9, -25, -36, -49
       (N = 1 and N = 2 are the curves y^2 = x^3 - x and y^2 = x^3 - 4x of weakBSD_j1728.lean, same directory).
+  theorems weakBSD_C3_iso, weakBSD_C5_iso, weakBSD_C6_iso, weakBSD_C7_iso: weak BSD for the 2-isogenous curves
+      y^2 = x^3 + 36 x (rank 0), y^2 = x^3 + 100 x, y^2 = x^3 + 9 x, y^2 = x^3 + 196 x (rank 1): same L-functions
+      (LFunction_ETw_neg_four, LFunction_ETw_neg_one), ranks by their own 2-descent.
 
   theorem finrank_le_order_of_prime {p : ℕ} (hp : p.Prime) (h8 : p % 8 ≠ 1) (L : ℂ → ℂ)
       (hL : HasseWeil.HasMeromorphicContinuation C_p L) :
@@ -24545,5 +24548,71 @@ theorem weakBSD_iff_of_prime_five_seven_mod_eight {p : ℕ} (hp : p.Prime)
     refine ⟨L, hL, ?_⟩
     rw [hord, h1]
     rfl
+
+
+/-! ### The 2-isogenous companions `y² = x³ + 4 N² x` (and `y² = x³ + 9 x` for `N = 6`) -/
+
+/-- The curves `y² = x³ + 4 n² x` and `y² = x³ - n² x` have the same L-function. -/
+theorem LFunction_ETw_neg_four (n : ℤ) (hn : Squarefree n) (hodd : Odd n) (m : ℕ) :
+    (OMATW.ETw (-4) n).LFunction m = (OMATW.ETw 1 n).LFunction m := by
+  rw [OMATW.LFunction_ETw (-4) (by decide) n hn hodd, OMATW.LFunction_ETw 1 (by decide) n hn hodd]
+  simp [OMATW.twCoeff, OMATW.baseCoeff]
+
+/-- The curves `y² = x³ + n² x` and `y² = x³ - 4 n² x` have the same L-function. -/
+theorem LFunction_ETw_neg_one (n : ℤ) (hn : Squarefree n) (hodd : Odd n) (m : ℕ) :
+    (OMATW.ETw (-1) n).LFunction m = (OMATW.ETw 4 n).LFunction m := by
+  rw [OMATW.LFunction_ETw (-1) (by decide) n hn hodd, OMATW.LFunction_ETw 4 (by decide) n hn hodd]
+  simp [OMATW.twCoeff, OMATW.baseCoeff]
+
+theorem squarefree_three : Squarefree (3 : ℤ) :=
+  (Int.prime_iff_natAbs_prime.mpr (by norm_num)).squarefree
+theorem squarefree_five : Squarefree (5 : ℤ) :=
+  (Int.prime_iff_natAbs_prime.mpr (by norm_num)).squarefree
+theorem squarefree_seven : Squarefree (7 : ℤ) :=
+  (Int.prime_iff_natAbs_prime.mpr (by norm_num)).squarefree
+
+/-- **Weak BSD for `y² = x³ + 36 x`** (2-isogenous to the congruent number curve of 3; rank 0). -/
+theorem weakBSD_C3_iso : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 36, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  have h1 : WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 1 3) := by
+    rw [OMARK.leadR_ETw_eq (b := -9) (by norm_num)]
+    exact weakBSD_C3
+  have h := OMACM8.weakBSD_of_LFunction_eq (OMATW.ETw 1 3) (OMATW.ETw (-4) 3)
+    (LFunction_ETw_neg_four 3 squarefree_three (by decide))
+    (by rw [OMARK.leadR_finrank_ETw_neg4_3, OMARK.leadR_finrank_ETw_1_3]) h1
+  rwa [OMARK.leadR_ETw_eq (b := 36) (by norm_num)] at h
+
+/-- **Weak BSD for `y² = x³ + 100 x`** (2-isogenous to the congruent number curve of 5; rank 1). -/
+theorem weakBSD_C5_iso : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 100, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  have h1 : WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 1 5) := by
+    rw [OMARK.leadR_ETw_eq (b := -25) (by norm_num)]
+    exact weakBSD_C5
+  have h := OMACM8.weakBSD_of_LFunction_eq (OMATW.ETw 1 5) (OMATW.ETw (-4) 5)
+    (LFunction_ETw_neg_four 5 squarefree_five (by decide))
+    (by rw [OMARK.leadR_finrank_ETw_neg4_5, OMARK.leadR_finrank_ETw_1_5]) h1
+  rwa [OMARK.leadR_ETw_eq (b := 100) (by norm_num)] at h
+
+/-- **Weak BSD for `y² = x³ + 9 x`** (2-isogenous to the congruent number curve of 6; rank 1). -/
+theorem weakBSD_C6_iso : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 9, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  have h1 : WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 4 3) := by
+    rw [OMARK.leadR_ETw_eq (b := -36) (by norm_num)]
+    exact weakBSD_C6
+  have h := OMACM8.weakBSD_of_LFunction_eq (OMATW.ETw 4 3) (OMATW.ETw (-1) 3)
+    (LFunction_ETw_neg_one 3 squarefree_three (by decide))
+    (by rw [OMARK.leadR_finrank_ETw_neg1_3, OMARK.leadR_finrank_ETw_4_3]) h1
+  rwa [OMARK.leadR_ETw_eq (b := 9) (by norm_num)] at h
+
+/-- **Weak BSD for `y² = x³ + 196 x`** (2-isogenous to the congruent number curve of 7; rank 1). -/
+theorem weakBSD_C7_iso : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 196, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  have h1 : WeierstrassCurve.Affine.NumberField.WeakBSD (OMATW.ETw 1 7) := by
+    rw [OMARK.leadR_ETw_eq (b := -49) (by norm_num)]
+    exact weakBSD_C7
+  have h := OMACM8.weakBSD_of_LFunction_eq (OMATW.ETw 1 7) (OMATW.ETw (-4) 7)
+    (LFunction_ETw_neg_four 7 squarefree_seven (by decide))
+    (by rw [OMARK.leadR_finrank_ETw_neg4_7, OMARK.leadR_finrank_ETw_1_7]) h1
+  rwa [OMARK.leadR_ETw_eq (b := 196) (by norm_num)] at h
 
 end OMACN
