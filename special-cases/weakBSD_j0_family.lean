@@ -4,7 +4,7 @@ import OMAMW
 # The weak Birch and Swinnerton-Dyer conjecture for infinite families of curves with j-invariant 0:
 #   y^2 = x^3 + d^3   and   y^2 = x^3 - d^3
 # for EVERY squarefree d all of whose prime factors are congruent to 5 modulo 12 (d = 5, 17, 29, 41, 53, 85, 89, ...),
-# and for 22 individual curves with j = 0, fourteen of them of rank 1.
+# and for 40 individual curves with j = 0, thirty-two of them of rank 1.
 
 Produced during the live event of 29-30 November 2026 on the Birch and Swinnerton-Dyer conjecture
 (FormalConjectures/Millennium/BSD.lean: WeierstrassCurve.Affine.NumberField.WeakBSD E :=
@@ -30,6 +30,11 @@ Main theorems (last parts of the file).
   theorems weakBSD_cube_7, _11, _19, _23, _31, _67, _71: y^2 = x^3 + p^3 for these p: RANK 1 and a simple zero at s = 1.
   theorems weakBSD_cube_neg_7, _11, _19, _23, _31, _47, _103: y^2 = x^3 - p^3 for these p: RANK 1 and a simple zero.
   theorems weakBSD_cube_neg_5, _17, _29, _41, _53, _89: y^2 = x^3 - p^3 (rank 0; instances of the family).
+ namespace OMAJ0C2 (eighteen more curves of RANK 1, added later):
+  theorems weakBSD_cube_43, _47, _59, _79, _83, _103, _107: y^2 = x^3 + p^3 for these p.
+  theorems weakBSD_cube_neg_43, _59, _67, _71, _79, _83, _107, _127, _131, _139, _151: y^2 = x^3 - p^3 for these p.
+  (Explicit generators found on the quartics of the second descent; the largest, on y^2 = x^3 - 107^3, has
+  x = 783229621296245432959441/730420109008561670400.)
 
 Axioms of all of them: propext, Classical.choice, Quot.sound.
 
@@ -56640,3 +56645,310 @@ theorem weakBSD_cube_85 : WeierstrassCurve.Affine.NumberField.WeakBSD
       rcases h with rfl | rfl <;> norm_num)
 
 end OMAJ0S
+
+namespace OMAIS
+
+/-! Part O (supplement, second round): eighteen more curves `y² = x³ ± p³` of rank `1`.
+
+* `y² = x³ + p³` for `p = 43, 47, 59, 79, 83, 103, 107` (`leadI_finrank_cube_43`, ...);
+* `y² = x³ - p³` for `p = 43, 59, 67, 71, 79, 83, 107, 127, 131, 139, 151`
+  (`leadI_finrank_cube_neg_43`, ...).
+
+For these primes `p ≡ 7, 11` modulo `12` the rank is at most `1` (Part M); each theorem exhibits
+a rational point in the form required by the criteria `leadI_finrank_cube_eq_one_seven` (a point
+`(X₀, y₀)` of `y² = X (X² - 3 ε p X + 3 p²)`, `X = x + ε p`, with neither `X₀` nor `3 X₀` a
+square) and `leadI_finrank_cube_eq_one_eleven` (a point `(w₀², y₀)` with neither
+`q₀ = 2 w₀² - 3 ε p + 2 y₀ / w₀` nor `-3 q₀` a square).
+
+The points were found by a second descent. For `p ≡ 7` modulo `12` the point has
+`X₀ = p M² / e²` (or `3 p e² / M²`, its translate by the point of order two) with
+`p N² = M⁴ - 3 ε M² e² + 3 e⁴`; in `ℤ[ω]` one has `M² - ε (2 + ω) e² = ± π (u + v ω)²` for a
+prime `π` of norm `p`, which gives a conic for `(u, v, e)` and, after parametrising it, a quartic
+for `M`. For `p ≡ 11` modulo `12` the point is the image, under the isogeny of Part B, of the
+point `X = -p M² / e²` of the isogenous curve, with `p N² = -M⁴ + 6 ε M² e² + 3 e⁴`; here
+`w₀ = p N / (2 M e)`, and the same construction is carried out in `ℤ[√3]`.
+-/
+
+/-- The curve `y² = x³ + 43³` has rank `1`: the point `(-9847 / 256, 615717 / 4096)`. -/
+theorem leadI_finrank_cube_43 :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 79507⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  have h := leadI_finrank_cube_eq_one_seven (p := 43) (by norm_num) (by norm_num) (ε := 1)
+    (by norm_num) (X₀ := 1161 / 256) (y₀ := 615717 / 4096) (by norm_num) (by norm_num) (by norm_num)
+  rwa [leadI_curve_congr (c' := (79507 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ + 47³` has rank `1`: the point
+`(178379993 / 11102224,
+  12155363717603 / 36992610368)`. -/
+theorem leadI_finrank_cube_47 :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 103823⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  have h := leadI_finrank_cube_eq_one_eleven (p := 47) (by norm_num) (by norm_num) (ε := 1)
+    (by norm_num) (w₀ := 26461 / 3332) (y₀ := 12155363717603 / 36992610368) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)
+  rwa [leadI_curve_congr (c' := (103823 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ + 59³` has rank `1`: the point
+`(619407665 / 5271616,
+  16362553503703 / 12103630336)`. -/
+theorem leadI_finrank_cube_59 :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 205379⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  have h := leadI_finrank_cube_eq_one_eleven (p := 59) (by norm_num) (by norm_num) (ε := 1)
+    (by norm_num) (w₀ := 30503 / 2296) (y₀ := 16362553503703 / 12103630336) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)
+  rwa [leadI_curve_congr (c' := (205379 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ + 79³` has rank `1`: the point `(18565 / 441, 6977438 / 9261)`. -/
+theorem leadI_finrank_cube_79 :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 493039⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  have h := leadI_finrank_cube_eq_one_seven (p := 79) (by norm_num) (by norm_num) (ε := 1)
+    (by norm_num) (X₀ := 53404 / 441) (y₀ := 6977438 / 9261) (by norm_num) (by norm_num)
+    (by norm_num)
+  rwa [leadI_curve_congr (c' := (493039 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ + 83³` has rank `1`: the point
+`(32106391274497 / 203700574224,
+  194753325399155909119 / 91936587565666368)`. -/
+theorem leadI_finrank_cube_83 :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 571787⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  have h := leadI_finrank_cube_eq_one_eleven (p := 83) (by norm_num) (by norm_num) (ε := 1)
+    (by norm_num) (w₀ := 7000967 / 451332) (y₀ := 194753325399155909119 / 91936587565666368)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  rwa [leadI_curve_congr (c' := (571787 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ + 103³` has rank `1`: the point
+`(116920141 / 1734489,
+  2701911174578 / 2284322013)`. -/
+theorem leadI_finrank_cube_103 :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 1092727⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  have h := leadI_finrank_cube_eq_one_seven (p := 103) (by norm_num) (by norm_num) (ε := 1)
+    (by norm_num) (X₀ := 295572508 / 1734489) (y₀ := 2701911174578 / 2284322013) (by norm_num)
+    (by norm_num) (by norm_num)
+  rwa [leadI_curve_congr (c' := (1092727 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ + 107³` has rank `1`: the point
+`(11044433 / 43264,
+  38031551527 / 8998912)`. -/
+theorem leadI_finrank_cube_107 :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, 1225043⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  have h := leadI_finrank_cube_eq_one_eleven (p := 107) (by norm_num) (by norm_num) (ε := 1)
+    (by norm_num) (w₀ := 3959 / 208) (y₀ := 38031551527 / 8998912) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
+  rwa [leadI_curve_congr (c' := (1225043 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ - 43³` has rank `1`: the point `(657427 / 13689, 283192840 / 1601613)`. -/
+theorem leadI_finrank_cube_neg_43 :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -79507⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  have h := leadI_finrank_cube_eq_one_seven (p := 43) (by norm_num) (by norm_num) (ε := (-1))
+    (by norm_num) (X₀ := 68800 / 13689) (y₀ := 283192840 / 1601613) (by norm_num) (by norm_num)
+    (by norm_num)
+  rwa [leadI_curve_congr (c' := (-79507 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ - 59³` has rank `1`: the point
+`(1531575985 / 10188864,
+  58098358901143 / 32522853888)`. -/
+theorem leadI_finrank_cube_neg_59 :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -205379⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  have h := leadI_finrank_cube_eq_one_eleven (p := 59) (by norm_num) (by norm_num) (ε := (-1))
+    (by norm_num) (w₀ := 30503 / 3192) (y₀ := 58098358901143 / 32522853888) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)
+  rwa [leadI_curve_congr (c' := (-205379 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ - 67³` has rank `1`: the point
+`(160698763 / 2350089,
+  496176980860 / 3602686437)`. -/
+theorem leadI_finrank_cube_neg_67 :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -300763⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  have h := leadI_finrank_cube_eq_one_seven (p := 67) (by norm_num) (by norm_num) (ε := (-1))
+    (by norm_num) (X₀ := 3242800 / 2350089) (y₀ := 496176980860 / 3602686437) (by norm_num)
+    (by norm_num) (by norm_num)
+  rwa [leadI_curve_congr (c' := (-300763 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ - 71³` has rank `1`: the point `(6926760 / 361, 18230358097 / 6859)`. -/
+theorem leadI_finrank_cube_neg_71 :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -357911⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  have h := leadI_finrank_cube_eq_one_eleven (p := 71) (by norm_num) (by norm_num) (ε := (-1))
+    (by norm_num) (w₀ := 2627 / 19) (y₀ := 18230358097 / 6859) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
+  rwa [leadI_curve_congr (c' := (-357911 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ - 79³` has rank `1`: the point `(70310 / 49, 18641867 / 343)`. -/
+theorem leadI_finrank_cube_neg_79 :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -493039⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  have h := leadI_finrank_cube_eq_one_seven (p := 79) (by norm_num) (by norm_num) (ε := (-1))
+    (by norm_num) (X₀ := 66439 / 49) (y₀ := 18641867 / 343) (by norm_num) (by norm_num)
+    (by norm_num)
+  rwa [leadI_curve_congr (c' := (-493039 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ - 83³` has rank `1`: the point
+`(40275169 / 176400,
+  249381958447 / 74088000)`. -/
+theorem leadI_finrank_cube_neg_83 :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -571787⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  have h := leadI_finrank_cube_eq_one_eleven (p := 83) (by norm_num) (by norm_num) (ε := (-1))
+    (by norm_num) (w₀ := 5063 / 420) (y₀ := 249381958447 / 74088000) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
+  rwa [leadI_curve_congr (c' := (-571787 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ - 107³` has rank `1`: the point
+`(783229621296245432959441 / 730420109008561670400,
+  692815819636204858617842430449438489 / 19740542415614911828758532608000)`. -/
+theorem leadI_finrank_cube_neg_107 :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -1225043⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  have h := leadI_finrank_cube_eq_one_eleven (p := 107) (by norm_num) (by norm_num) (ε := (-1))
+    (by norm_num) (w₀ := 839687245129 / 27026285520)
+    (y₀ := 692815819636204858617842430449438489 / 19740542415614911828758532608000) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)
+  rwa [leadI_curve_congr (c' := (-1225043 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ - 127³` has rank `1`: the point `(1851406 / 3969, 2493591787 / 250047)`. -/
+theorem leadI_finrank_cube_neg_127 :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -2048383⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  have h := leadI_finrank_cube_eq_one_seven (p := 127) (by norm_num) (by norm_num) (ε := (-1))
+    (by norm_num) (X₀ := 1347343 / 3969) (y₀ := 2493591787 / 250047) (by norm_num) (by norm_num)
+    (by norm_num)
+  rwa [leadI_curve_congr (c' := (-2048383 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ - 131³` has rank `1`: the point
+`(1327508266959289 / 551395353600,
+  48363850111012916165587 / 409444133769216000)`. -/
+theorem leadI_finrank_cube_neg_131 :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -2248091⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  have h := leadI_finrank_cube_eq_one_eleven (p := 131) (by norm_num) (by norm_num) (ε := (-1))
+    (by norm_num) (w₀ := 35429867 / 742560) (y₀ := 48363850111012916165587 / 409444133769216000)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  rwa [leadI_curve_congr (c' := (-2248091 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ - 139³` has rank `1`: the point `(320395 / 1521, 153099604 / 59319)`. -/
+theorem leadI_finrank_cube_neg_139 :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -2685619⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  have h := leadI_finrank_cube_eq_one_seven (p := 139) (by norm_num) (by norm_num) (ε := (-1))
+    (by norm_num) (X₀ := 108976 / 1521) (y₀ := 153099604 / 59319) (by norm_num) (by norm_num)
+    (by norm_num)
+  rwa [leadI_curve_congr (c' := (-2685619 : ℚ)) (by norm_num)] at h
+
+/-- The curve `y² = x³ - 151³` has rank `1`: the point `(3229286 / 21025, 1294891591 / 3048625)`. -/
+theorem leadI_finrank_cube_neg_151 :
+    Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, 0, -3442951⟩ : WeierstrassCurve.Affine ℚ)) = 1 := by
+  have h := leadI_finrank_cube_eq_one_seven (p := 151) (by norm_num) (by norm_num) (ε := (-1))
+    (by norm_num) (X₀ := 54511 / 21025) (y₀ := 1294891591 / 3048625) (by norm_num) (by norm_num)
+    (by norm_num)
+  rwa [leadI_curve_congr (c' := (-3442951 : ℚ)) (by norm_num)] at h
+
+end OMAIS
+
+namespace OMAJ0C2
+
+/-! ## Eighteen more curves of rank 1 with `j = 0`
+
+Simple zero at `s = 1`: certificates of the namespace `OMAF36`. Rank 1: `rank ≤ 1` by 2-isogeny descent and an
+explicit rational point of infinite order (namespace `OMAIS`, Part O; the points were found on the quartics of
+the second descent, e.g. for `y² = x³ - 107³` the point has `x = 783229621296245432959441/730420109008561670400`). -/
+
+/-- **Weak BSD for `y² = x³ + 79507`** (`= x³ + 43³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_43 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, 79507⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_43 OMAIS.leadI_finrank_cube_43
+
+/-- **Weak BSD for `y² = x³ + 103823`** (`= x³ + 47³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_47 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, 103823⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_47 OMAIS.leadI_finrank_cube_47
+
+/-- **Weak BSD for `y² = x³ + 205379`** (`= x³ + 59³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_59 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, 205379⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_59 OMAIS.leadI_finrank_cube_59
+
+/-- **Weak BSD for `y² = x³ + 493039`** (`= x³ + 79³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_79 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, 493039⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_79 OMAIS.leadI_finrank_cube_79
+
+/-- **Weak BSD for `y² = x³ + 571787`** (`= x³ + 83³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_83 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, 571787⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_83 OMAIS.leadI_finrank_cube_83
+
+/-- **Weak BSD for `y² = x³ + 1092727`** (`= x³ + 103³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_103 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, 1092727⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_103 OMAIS.leadI_finrank_cube_103
+
+/-- **Weak BSD for `y² = x³ + 1225043`** (`= x³ + 107³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_107 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, 1225043⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_107 OMAIS.leadI_finrank_cube_107
+
+/-- **Weak BSD for `y² = x³ - 79507`** (`= x³ - 43³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_neg_43 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -79507⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_neg_43 OMAIS.leadI_finrank_cube_neg_43
+
+/-- **Weak BSD for `y² = x³ - 205379`** (`= x³ - 59³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_neg_59 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -205379⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_neg_59 OMAIS.leadI_finrank_cube_neg_59
+
+/-- **Weak BSD for `y² = x³ - 300763`** (`= x³ - 67³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_neg_67 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -300763⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_neg_67 OMAIS.leadI_finrank_cube_neg_67
+
+/-- **Weak BSD for `y² = x³ - 357911`** (`= x³ - 71³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_neg_71 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -357911⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_neg_71 OMAIS.leadI_finrank_cube_neg_71
+
+/-- **Weak BSD for `y² = x³ - 493039`** (`= x³ - 79³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_neg_79 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -493039⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_neg_79 OMAIS.leadI_finrank_cube_neg_79
+
+/-- **Weak BSD for `y² = x³ - 571787`** (`= x³ - 83³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_neg_83 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -571787⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_neg_83 OMAIS.leadI_finrank_cube_neg_83
+
+/-- **Weak BSD for `y² = x³ - 1225043`** (`= x³ - 107³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_neg_107 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -1225043⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_neg_107 OMAIS.leadI_finrank_cube_neg_107
+
+/-- **Weak BSD for `y² = x³ - 2048383`** (`= x³ - 127³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_neg_127 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -2048383⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_neg_127 OMAIS.leadI_finrank_cube_neg_127
+
+/-- **Weak BSD for `y² = x³ - 2248091`** (`= x³ - 131³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_neg_131 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -2248091⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_neg_131 OMAIS.leadI_finrank_cube_neg_131
+
+/-- **Weak BSD for `y² = x³ - 2685619`** (`= x³ - 139³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_neg_139 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -2685619⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_neg_139 OMAIS.leadI_finrank_cube_neg_139
+
+/-- **Weak BSD for `y² = x³ - 3442951`** (`= x³ - 151³`; rank 1, simple zero at `s = 1`). -/
+theorem weakBSD_cube_neg_151 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 0, -3442951⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAF36.leadF_weakBSD_twist_neg_151 OMAIS.leadI_finrank_cube_neg_151
+
+end OMAJ0C2
