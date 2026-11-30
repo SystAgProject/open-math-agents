@@ -1,36 +1,42 @@
 import OMAMW
 
 /-
-# The weak Birch and Swinnerton-Dyer conjecture for the congruent number curves y^2 = x^3 - N^2 x, N = 1, 2, 3, 5, 6, 7
-# (every squarefree N ≤ 7), and for prime N: rank ≤ analytic rank when N ≢ 1 (mod 8)
+# The weak Birch and Swinnerton-Dyer conjecture for 38 curves of the congruent number family:
+# y^2 = x^3 - N^2 x for N = 3, 5, 6, 7, 10, 11, 13, 14, 15, 19, 23, 29, 31, 37, 43, 47, 59, 67, 83,
+# and their 2-isogenous companions y^2 = x^3 + 4 N^2 x (N odd), y^2 = x^3 + (N/2)^2 x (N even).
+# Also: the exact order of vanishing at s = 1 for EVERY squarefree N < 100 except 34, 41, 65, and, for prime N,
+# rank ≤ analytic rank when N ≢ 1 (mod 8).
 
 Produced during the live event of 29-30 November 2026 on the Birch and Swinnerton-Dyer conjecture
-(FormalConjectures/Millennium/BSD.lean: WeierstrassCurve.Affine.NumberField.WeakBSD).
+(FormalConjectures/Millennium/BSD.lean: WeierstrassCurve.Affine.NumberField.WeakBSD). With the eight curves
+y^2 = x^3 - D x, D = ±1, ±2, ±4, ±8, of weakBSD_j1728.lean (same directory; they include N = 1 and N = 2), this makes
+46 elliptic curves over ℚ for which the weak conjecture is machine-checked.
 
 Main theorems (last part of the file, namespace OMACN):
 
-  theorem weakBSD_congruent (N : ℕ) (hN : N ∈ ({1, 2, 3, 5, 6, 7} : Finset ℕ)) :
+  theorem weakBSD_congruent_table (N : ℕ)
+      (hN : N ∈ ({1, 2, 3, 5, 6, 7, 10, 11, 13, 14, 15, 19, 23, 29, 31, 37, 43, 47, 59, 67, 83} : Finset ℕ)) :
       WeierstrassCurve.Affine.NumberField.WeakBSD
         (⟨0, 0, 0, ((-((N : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ)
-  theorem finrank_congruent: the rank is 1 for N = 5, 6, 7 and 0 for N = 1, 2, 3.
-  theorems weakBSD_C3, weakBSD_C5, weakBSD_C6, weakBSD_C7: the four new curves, with the literals -9, -25, -36, -49
-      (N = 1 and N = 2 are the curves y^2 = x^3 - x and y^2 = x^3 - 4x of weakBSD_j1728.lean, same directory).
-  theorems weakBSD_C3_iso, weakBSD_C5_iso, weakBSD_C6_iso, weakBSD_C7_iso: weak BSD for the 2-isogenous curves
-      y^2 = x^3 + 36 x (rank 0), y^2 = x^3 + 100 x, y^2 = x^3 + 9 x, y^2 = x^3 + 196 x (rank 1): same L-functions
-      (LFunction_ETw_neg_four, LFunction_ETw_neg_one), ranks by their own 2-descent.
+  theorems weakBSD_C3, weakBSD_C5, ..., weakBSD_C83: the same with the literals -9, -25, ..., -6889.
+      Rank 0 for N = 3, 10, 11, 19, 43, 59, 67, 83; rank 1 with a simple zero for N = 5, 6, 7, 13, 14, 15, 23, 29, 31, 37, 47.
+  theorems weakBSD_C3_iso, ..., weakBSD_C83_iso: the companions y^2 = x^3 + 36 x, + 100 x, + 9 x, + 196 x, + 25 x,
+      + 484 x, + 676 x, + 49 x, + 900 x, + 1444 x, + 2116 x, + 3364 x, + 3844 x, + 5476 x, + 7396 x, + 8836 x,
+      + 13924 x, + 17956 x, + 27556 x (same L-function: LFunction_ETw_neg_four, LFunction_ETw_neg_one; ranks by
+      their own 2-descent).
+
+  theorem weakBSD_congruent_iff_rank (N : ℕ) (hN : Squarefree N) (hlt : N < 100) (h34 : N ≠ 34) (h41 : N ≠ 41)
+      (h65 : N ≠ 65) : WeakBSD C_N ↔ rank C_N(ℚ) = if N % 8 = 5 ∨ N % 8 = 6 ∨ N % 8 = 7 then 1 else 0
+      (the order of vanishing at s = 1 is proved for all these N: OMAOR.leadO_order_congruentNumber; what is missing
+      for the other N < 100 is only the rank. For N = 34, 41, 65 the L-function vanishes to order at least 2.)
 
   theorem finrank_le_order_of_prime {p : ℕ} (hp : p.Prime) (h8 : p % 8 ≠ 1) (L : ℂ → ℂ)
       (hL : HasseWeil.HasMeromorphicContinuation C_p L) :
       ∃ k : ℕ, meromorphicOrderAt L 1 = k ∧ Module.finrank ℤ C_p.Point ≤ k
-      (for every prime p ≢ 1 (mod 8): the rank of C_p(ℚ) is at most the order of vanishing of L(C_p, s) at s = 1.)
   theorem parity_of_prime_three_mod_eight: for a prime p ≡ 3 (mod 8) the rank is 0 and the order at s = 1 is even.
   theorem weakBSD_iff_of_prime_three_mod_eight: for such p, weak BSD for C_p ⟺ a continuation does not vanish at 1.
   theorem weakBSD_iff_of_prime_five_seven_mod_eight: for a prime p ≡ 5, 7 (mod 8), weak BSD for C_p ⟺ the rank is 1
       and the zero at s = 1 is simple.
-
-Also in the file (namespace OMARK): the ranks of C_10, C_11, C_19, C_43 (0) and of C_13, C_14, C_15, C_23, C_29, C_31,
-C_37, C_47 (1), the rank 0 of C_p for EVERY prime p ≡ 3 (mod 8) (leadR_finrank_prime_three_mod_eight), the bound
-rank ≤ 1 for every prime p ≡ 5, 7 (mod 8), and the ranks of the 2-isogenous curves y^2 = x^3 + 4 N^2 x.
 
 Axioms of all of them: propext, Classical.choice, Quot.sound.
 
@@ -42,13 +48,16 @@ header of weakBSD_j1728.lean (same directory).
 Structure.
   Parts 1 to 4: the content of hasseWeil_twists.lean (same directory).
   Part 5 (namespace OMARN): the content of congruent_rootNumbers.lean (same directory): functional equations with
-     their signs, L(C_N, 1) = 0 for N ≡ 5, 6, 7 (mod 8), exact orders at s = 1 of C_3, C_5, C_6, C_7 by Hecke's
-     argument and rigorous numerics.
+     their signs, L(C_N, 1) = 0 for N ≡ 5, 6, 7 (mod 8), Hecke's argument for the order at s = 1.
   Part 6 (namespace OMARK): the ranks, by 2-descent on the merged Mordell-Weil proof: the homomorphism
      P ↦ (x(P), x(P) - n) modulo squares, whose kernel is 2 E(ℚ); the image is bounded by local conditions
-     (signs, valuations, congruences modulo 8 and 16, and quartics without rational points), and the rank is read
-     from the index [E(ℚ) : 2 E(ℚ)] = 2^(rank + 2).
-  Part 7 (namespace OMACN): the combination.
+     (signs, valuations, congruences modulo 8 and 16, quartics without rational points), and the rank is read
+     from the index [E(ℚ) : 2 E(ℚ)] = 2^(rank + 2). Includes rank 0 for C_p for EVERY prime p ≡ 3 (mod 8).
+  Part 7 (namespace OMAOR): the exact orders at s = 1 by rigorous numerics: tables of exact coefficients (multiplicative,
+     from the prime powers), rational enclosures of exp(-κ) from Taylor polynomials and bounds on π and sqrt 8,
+     enclosures of the exponential integrals, a geometric tail; the final inequalities are closed rational terms
+     checked by kernel reduction (decide +kernel: no native_decide, no extra axiom).
+  Part 8 (namespace OMACN): the combination.
 -/
 
 /- Library: everything proved so far (weak BSD for the eight curves; Hasse-Weil for their twists). -/
@@ -24370,6 +24379,3042 @@ theorem leadR_finrank_ETw_neg4_47 : Module.finrank ℤ (OMATW.ETw (-4) 47).Point
 
 end OMARK
 
+/-!
+The exact order of vanishing at `s = 1` of the L-functions of congruent number curves
+`C_N : y² = x³ - N² x`, by rigorous numerics, and weak BSD for these curves given their ranks.
+
+Main results (namespace `OMAOR`), for `N = 10, 11, 13, 14, 15, 19, 23, 29, 31, 37, 43, 47`:
+
+* `order_C10`, `order_C11`, `order_C19`, `order_C43`: the entire continuation of the L-function
+  does not vanish at `s = 1`;
+* `order_C13`, `order_C14`, `order_C15`, `order_C23`, `order_C29`, `order_C31`, `order_C37`,
+  `order_C47`: it has a zero of order exactly `1` at `s = 1`;
+* `weakBSD_C10`, ..., `weakBSD_C47`: weak BSD for the twelve curves, given the rank of the
+  Mordell-Weil group (`0` in the first case, `1` in the second).
+
+Further results (beyond the brief):
+
+* `leadO_order_CN`, `leadO_weakBSD_CN`: the same statements for every other squarefree `N < 100`
+  except `N = 34, 41, 65` (and except `N = 3, 5, 6, 7`, which are in the library);
+* `leadO_order_congruentNumber`: for every squarefree `N < 100` other than `34`, `41` and `65`,
+  the L-function of `y² = x³ - N² x` has an entire continuation whose order at `s = 1` is `1` if
+  `N ≡ 5, 6, 7 (mod 8)` and `0` if `N ≡ 1, 2, 3 (mod 8)`;
+* `leadO_weakBSD_congruentNumber_iff`: for these `N`, weak BSD for `y² = x³ - N² x` is equivalent
+  to the statement that the rank is `1` if `N ≡ 5, 6, 7 (mod 8)` and `0` otherwise.
+  (For `N = 34, 41, 65` the root number is `+1` and the L-function vanishes at `s = 1`
+  numerically, so the order is at least `2` there and the criteria do not apply.)
+
+The input from the library is the functional equation of the theta series with its sign
+(`OMARN.theta_fe_odd`, `OMARN.theta_fe_even`) and Hecke's argument
+(`OMARN.leadN_twist_order_zero`, `OMARN.leadN_twist_order_one`): the order is `0` as soon as
+`∑ c m exp (-κ m) / m > 0` (sign `+1`) and `1` as soon as
+`∑ c m ∫_1^∞ exp (-κ m t) log t dt > 0` (sign `-1`), where `c` is the coefficient sequence of
+the curve and `κ = π / (N √8)` (`N` odd) or `κ = π / (2 N)` (`N` even).
+
+Structure of the proof.
+
+* Stage A: the coefficients. `leadO_cmCoeff_eq`: the table `leadO_cmtab` of `OMACM.cmCoeff m` for
+  `m < 1025` (the fiber of `m` lies in a box of `528` points; the table is stored as the digits of
+  one natural number and checked by the kernel). `leadO_jacobi_prime`, `leadO_jacobi_mul`: for odd
+  primes `p`, `q` and `m ≡ 1 (mod 4)` the Jacobi symbols `J(p | m)` and `J(p q | m)` are given by
+  the computable function `leadO_jacP` (quadratic reciprocity and Euler's criterion).
+  `leadO_twCoeff_one`, `leadO_twCoeff_four`: the coefficients of the curves for `m < 1025`.
+* Stage B: the integrals. `leadO_I_eq_G`: `∫_1^∞ exp (-κ m t) log t dt = G m / (κ m)` with the
+  exponential integral `G y = ∫_y^∞ exp (-κ s) / s ds` (integration by parts). `leadO_G_diff`:
+  `x ^ (j + 1) log ((j + 1) / j) ≤ G j - G (j + 1) ≤ x ^ j log ((j + 1) / j)`, `x = exp (-κ)`;
+  `leadO_llo_le`, `leadO_le_lhi`: rational bounds for `log ((j + 1) / j)`.
+* Stage C: the criteria `leadO_even_crit` and `leadO_odd_crit`. The head of the series is bounded
+  from below by a rational number (`leadO_evenSum`, `leadO_oddSum`) computed by recursion from the
+  table of the coefficients and from rational bounds `xlo ≤ exp (-κ) ≤ xhi`; in the odd case
+  after a summation by parts (`leadO_abel`), which reduces everything to the differences
+  `G j - G (j + 1)`. The tail is bounded by `|c m| ≤ 3 m` and a geometric series in `x ^ 4`
+  (`leadO_tail_geom`). The final inequalities between rational numbers are closed terms, evaluated
+  by the kernel (`decide +kernel`).
+* Stage D: rational bounds for `κ` (`leadO_kappa_odd`, `leadO_kappa_even`) and for `exp (-κ)`
+  (`leadO_exp_bounds`, Taylor polynomial of degree `4`), and the four criteria for the congruent
+  number curves (`leadO_order_zero_odd`, `leadO_order_one_odd`, `leadO_order_zero_even`,
+  `leadO_order_one_even`), which apply to every odd squarefree `n` once the Jacobi symbols
+  `J(n | m)` are given by a computable function and the certificate is positive for some cutoff
+  `M ≤ 1025`, `M ≡ 1 (mod 4)`.
+* Stages E and F: the twelve curves of the brief.
+* Stages G and H: the other squarefree `N < 100`.
+* Stage I: `N = 1` (numerics of the library) and the uniform statements.
+-/
+
+namespace OMAOR
+
+/-! ## Stage A: the coefficients `cmCoeff m` for `m < 1025` and a computable Legendre symbol -/
+
+/-- A box containing the fibers of `OMACM.cmCoeff n` for `n < 1089`: the pairs `(a, b)` with
+`a ≡ 1 (mod 4)`, `b` even and `|a|, |b| ≤ 32`. -/
+def leadO_box : Finset (ℤ × ℤ) :=
+  ({-31, -27, -23, -19, -15, -11, -7, -3, 1, 5, 9, 13, 17, 21, 25, 29} : Finset ℤ) ×ˢ
+    ({-32, -30, -28, -26, -24, -22, -20, -18, -16, -14, -12, -10, -8, -6, -4, -2, 0, 2, 4, 6,
+      8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32} : Finset ℤ)
+
+lemma leadO_mem_box_fst {a : ℤ} (h1 : -33 < a) (h2 : a < 33) (h3 : a % 4 = 1) :
+    a ∈ ({-31, -27, -23, -19, -15, -11, -7, -3, 1, 5, 9, 13, 17, 21, 25, 29} : Finset ℤ) := by
+  interval_cases a <;> first | omega | decide
+
+lemma leadO_mem_box_snd {b : ℤ} (h1 : -33 < b) (h2 : b < 33) (h3 : b % 2 = 0) :
+    b ∈ ({-32, -30, -28, -26, -24, -22, -20, -18, -16, -14, -12, -10, -8, -6, -4, -2, 0, 2, 4, 6,
+      8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32} : Finset ℤ) := by
+  interval_cases b <;> first | omega | decide
+
+/-- For `n < 1089` the fiber of `cmCoeff n` is cut out of the box by the equation alone. -/
+lemma leadO_fiber_eq {n : ℕ} (hn : n < 1089) :
+    OMACM.cmF_fiber n = leadO_box.filter (fun v : ℤ × ℤ ↦ v.1 ^ 2 + v.2 ^ 2 = (n : ℤ)) := by
+  ext v
+  rw [OMACM.cmF_mem_fiber, Finset.mem_filter]
+  constructor
+  · rintro ⟨h1, h2, h3⟩
+    refine ⟨?_, h1⟩
+    have hn' : (n : ℤ) < 1089 := by exact_mod_cast hn
+    have ha1 : -33 < v.1 := by nlinarith [sq_nonneg v.2]
+    have ha2 : v.1 < 33 := by nlinarith [sq_nonneg v.2]
+    have hb1 : -33 < v.2 := by nlinarith [sq_nonneg v.1]
+    have hb2 : v.2 < 33 := by nlinarith [sq_nonneg v.1]
+    unfold leadO_box
+    rw [Finset.mem_product]
+    exact ⟨leadO_mem_box_fst ha1 ha2 h2, leadO_mem_box_snd hb1 hb2 h3⟩
+  · rintro ⟨hbox, h1⟩
+    refine ⟨h1, ?_⟩
+    unfold leadO_box at hbox
+    rw [Finset.mem_product] at hbox
+    obtain ⟨ha, hb⟩ := hbox
+    constructor
+    · have : ∀ a ∈
+          ({-31, -27, -23, -19, -15, -11, -7, -3, 1, 5, 9, 13, 17, 21, 25, 29} : Finset ℤ),
+          a % 4 = 1 := by decide
+      exact this _ ha
+    · have : ∀ b ∈
+          ({-32, -30, -28, -26, -24, -22, -20, -18, -16, -14, -12, -10, -8, -6, -4, -2, 0, 2,
+            4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32} : Finset ℤ),
+          b % 2 = 0 := by decide
+      exact this _ hb
+
+/-- The values of `OMACM.cmCoeff m` for `m = 4 k + 1 < 1025`, as the digits of a number in base
+`256`: the digit of index `k` is `cmCoeff (4 k + 1) + 128`. -/
+def leadO_cmCode : ℕ :=
+  52676022283539489046305431091486256817801093782656176975720280911400193065601 + 2 ^ 256 * (
+  58122990497651521975124092837213157599687919672141848031798452296939993727104 + 2 ^ 256 * (
+  58016979672482607892327465202058081634243636180281283438298206101857825481346 + 2 ^ 256 * (
+  62653283807086210497414912659930795695177149973351559541664205700229406696064 + 2 ^ 256 * (
+  77120254666116140607651065660518863801293065839884011893061274728133892407424 + 2 ^ 256 * (
+  52628317790850077899434188812834395708649663144949698685422367406264160387250 + 2 ^ 256 * (
+  58123089284971361756717283238136831586290629992104535135711019468238436213426 + 2 ^ 256 * (
+  48246094549646509054535581474353511302151178272608331582152494198379530970240)))))))
+
+/-- The table of `OMACM.cmCoeff m` for `m < 1025` as a computable function. -/
+def leadO_cmtab (m : ℕ) : ℤ :=
+  if m % 4 = 1 then ((leadO_cmCode / 256 ^ (m / 4) % 256 : ℕ) : ℤ) - 128 else 0
+
+lemma leadO_cmtab_check : ∀ n : ℕ, n < 1025 → n % 4 = 1 →
+    (∑ v ∈ leadO_box.filter (fun v : ℤ × ℤ ↦ v.1 ^ 2 + v.2 ^ 2 = (n : ℤ)), v.1) =
+      leadO_cmtab n := by
+  decide +kernel
+
+/-- The table vanishes off the residue class `1` modulo `4`. -/
+lemma leadO_cmtab_eq_zero {n : ℕ} (h : n % 4 ≠ 1) : leadO_cmtab n = 0 := by
+  unfold leadO_cmtab
+  rw [if_neg h]
+
+/-- **The table of the coefficients `cmCoeff m` for `m < 1025`.** -/
+theorem leadO_cmCoeff_eq {n : ℕ} (hn : n < 1025) : OMACM.cmCoeff n = leadO_cmtab n := by
+  by_cases h4 : n % 4 = 1
+  · rw [OMACM.cmF_coeff_eq, leadO_fiber_eq (by omega)]
+    exact leadO_cmtab_check n hn h4
+  · rw [OMACM.cmD_coeff_eq_zero h4, leadO_cmtab_eq_zero h4]
+
+/-! ### A computable Legendre symbol -/
+
+/-- The Legendre symbol of `m` modulo an odd prime `p`, computed by Euler's criterion. -/
+def leadO_jacP (p m : ℕ) : ℤ :=
+  if m ^ (p / 2) % p = 0 then 0 else if m ^ (p / 2) % p = 1 then 1 else -1
+
+lemma leadO_jacobi_right_prime {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (m : ℕ) :
+    jacobiSym (m : ℤ) p = leadO_jacP p m := by
+  have : Fact p.Prime := ⟨hp⟩
+  have hp3 : 2 < p := lt_of_le_of_ne hp.two_le (Ne.symm hp2)
+  have : Fact (2 < p) := ⟨hp3⟩
+  have h1 : ((jacobiSym (m : ℤ) p : ℤ) : ZMod p) = ((m ^ (p / 2) % p : ℕ) : ZMod p) := by
+    rw [← jacobiSym.legendreSym.to_jacobiSym, legendreSym.eq_pow, ZMod.natCast_mod]
+    push_cast
+    rfl
+  unfold leadO_jacP
+  have hr : m ^ (p / 2) % p < p := Nat.mod_lt _ hp.pos
+  generalize m ^ (p / 2) % p = r at h1 hr
+  rcases jacobiSym.trichotomy (m : ℤ) p with h | h | h
+  · rw [h] at h1 ⊢
+    have h2 : ((r : ℕ) : ZMod p) = 0 := by
+      rw [← h1]
+      norm_num
+    rw [ZMod.natCast_eq_zero_iff] at h2
+    rw [if_pos (Nat.eq_zero_of_dvd_of_lt h2 hr)]
+  · rw [h] at h1 ⊢
+    have h2 : ((r : ℕ) : ZMod p) = ((1 : ℕ) : ZMod p) := by
+      rw [← h1]
+      norm_num
+    rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt hr, Nat.mod_eq_of_lt (by omega)] at h2
+    rw [if_neg (by omega), if_pos h2]
+  · rw [h] at h1 ⊢
+    have h2 : (-1 : ZMod p) = ((r : ℕ) : ZMod p) := by
+      rw [← h1]
+      norm_num
+    have h0 : r ≠ 0 := by
+      rintro rfl
+      rw [Nat.cast_zero, neg_eq_zero] at h2
+      exact one_ne_zero h2
+    have h1' : r ≠ 1 := by
+      rintro rfl
+      rw [Nat.cast_one] at h2
+      exact ZMod.neg_one_ne_one h2
+    rw [if_neg h0, if_neg h1']
+
+/-- **The Jacobi symbol `J(p | m)` for an odd prime `p` and `m ≡ 1 (mod 4)`**, by quadratic
+reciprocity and Euler's criterion. -/
+theorem leadO_jacobi_prime {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {m : ℕ} (hm : m % 4 = 1) :
+    jacobiSym (p : ℤ) m = leadO_jacP p m := by
+  rw [← jacobiSym.quadratic_reciprocity_one_mod_four hm (hp.odd_of_ne_two hp2),
+    leadO_jacobi_right_prime hp hp2]
+
+/-- **The Jacobi symbol `J(p q | m)` for odd primes `p`, `q` and `m ≡ 1 (mod 4)`.** -/
+theorem leadO_jacobi_mul {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : q.Prime) (hq2 : q ≠ 2)
+    {m : ℕ} (hm : m % 4 = 1) :
+    jacobiSym ((p * q : ℕ) : ℤ) m = leadO_jacP p m * leadO_jacP q m := by
+  have hodd : Odd (p * q) := (hp.odd_of_ne_two hp2).mul (hq.odd_of_ne_two hq2)
+  have : NeZero p := ⟨hp.ne_zero⟩
+  have : NeZero q := ⟨hq.ne_zero⟩
+  rw [← jacobiSym.quadratic_reciprocity_one_mod_four hm hodd, jacobiSym.mul_right,
+    leadO_jacobi_right_prime hp hp2, leadO_jacobi_right_prime hq hq2]
+
+lemma leadO_squarefree_mul {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hne : p ≠ q) :
+    Squarefree (p * q) := by
+  rw [Nat.squarefree_mul_iff]
+  exact ⟨(Nat.coprime_primes hp hq).mpr hne, hp.squarefree, hq.squarefree⟩
+
+/-! ### The twisted coefficients -/
+
+/-- The coefficients of the congruent number curve of an odd `n`, for `m < 1025`. -/
+theorem leadO_twCoeff_one (n : ℕ) (jac : ℕ → ℤ)
+    (hjac : ∀ m : ℕ, m % 4 = 1 → jacobiSym (n : ℤ) m = jac m) {m : ℕ} (hm : m < 1025) :
+    OMATW.twCoeff 1 (n : ℤ) m = jac m * (OMACM8.chi8Z m * leadO_cmtab m) := by
+  have hbase : OMATW.baseCoeff 1 = OMACM8.cmTw := by norm_num [OMATW.baseCoeff]
+  unfold OMATW.twCoeff
+  rw [hbase]
+  unfold OMACM8.cmTw
+  rw [leadO_cmCoeff_eq hm]
+  by_cases h4 : m % 4 = 1
+  · rw [hjac m h4]
+  · rw [leadO_cmtab_eq_zero h4, mul_zero, mul_zero, mul_zero]
+
+/-- The coefficients of the congruent number curve of `2 n`, `n` odd, for `m < 1025`. -/
+theorem leadO_twCoeff_four (n : ℕ) (jac : ℕ → ℤ)
+    (hjac : ∀ m : ℕ, m % 4 = 1 → jacobiSym (n : ℤ) m = jac m) {m : ℕ} (hm : m < 1025) :
+    OMATW.twCoeff 4 (n : ℤ) m = jac m * leadO_cmtab m := by
+  have hbase : OMATW.baseCoeff 4 = OMACM.cmCoeff := by norm_num [OMATW.baseCoeff]
+  unfold OMATW.twCoeff
+  rw [hbase, leadO_cmCoeff_eq hm]
+  by_cases h4 : m % 4 = 1
+  · rw [hjac m h4]
+  · rw [leadO_cmtab_eq_zero h4, mul_zero, mul_zero]
+
+/-! ## Stage B: the exponential integral and the integrals `leadN_I` -/
+
+/-- The exponential integral `∫_y^∞ exp (-κ s) / s ds`. -/
+noncomputable def leadO_G (κ y : ℝ) : ℝ := ∫ s in Set.Ioi y, Real.exp (-κ * s) / s
+
+lemma leadO_integrableOn_exp_div {κ : ℝ} (hκ : 0 < κ) {y : ℝ} (hy : 0 < y) :
+    MeasureTheory.IntegrableOn (fun s : ℝ => Real.exp (-κ * s) / s) (Set.Ioi y) := by
+  refine MeasureTheory.Integrable.mono' ((exp_neg_integrableOn_Ioi y hκ).div_const y) ?_ ?_
+  · have hm : Measurable fun s : ℝ => Real.exp (-κ * s) / s :=
+      (Real.measurable_exp.comp (measurable_const.mul measurable_id)).div measurable_id
+    exact hm.aestronglyMeasurable
+  · rw [MeasureTheory.ae_restrict_iff' measurableSet_Ioi]
+    refine Filter.Eventually.of_forall fun s hs => ?_
+    have hs' : y < s := hs
+    have hs0 : 0 < s := hy.trans hs'
+    rw [Real.norm_of_nonneg (div_nonneg (Real.exp_pos _).le hs0.le)]
+    exact div_le_div_of_nonneg_left (Real.exp_pos _).le hy hs'.le
+
+lemma leadO_tendsto_exp_log {a : ℝ} (ha : 0 < a) :
+    Filter.Tendsto (fun t : ℝ => Real.exp (-a * t) * Real.log t) Filter.atTop (nhds 0) := by
+  have h1 := tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero 1 a ha
+  refine squeeze_zero' ?_ ?_ h1
+  · filter_upwards [Filter.eventually_ge_atTop (1 : ℝ)] with t ht
+    exact mul_nonneg (Real.exp_pos _).le (Real.log_nonneg ht)
+  · filter_upwards [Filter.eventually_ge_atTop (1 : ℝ)] with t ht
+    have hlog : Real.log t ≤ t :=
+      (Real.log_le_sub_one_of_pos (by linarith)).trans (by linarith)
+    calc Real.exp (-a * t) * Real.log t ≤ Real.exp (-a * t) * t :=
+          mul_le_mul_of_nonneg_left hlog (Real.exp_pos _).le
+      _ = t ^ (1 : ℝ) * Real.exp (-a * t) := by rw [Real.rpow_one, mul_comm]
+
+/-- Integration by parts: `∫_1^∞ exp (-a t) log t dt = (∫_1^∞ exp (-a t) / t dt) / a`. -/
+lemma leadO_I_eq {a : ℝ} (ha : 0 < a) :
+    OMARN.leadN_I a = (∫ t in Set.Ioi (1 : ℝ), Real.exp (-a * t) / t) / a := by
+  have ha' : a ≠ 0 := ha.ne'
+  have hderiv : ∀ x ∈ Set.Ici (1 : ℝ),
+      HasDerivAt (fun t : ℝ => -(Real.exp (-a * t) * Real.log t / a))
+        (Real.exp (-a * x) * Real.log x - Real.exp (-a * x) / x / a) x := by
+    intro x hx
+    have hx1 : (1 : ℝ) ≤ x := hx
+    have hx0 : x ≠ 0 := by linarith
+    have h1 : HasDerivAt (fun t : ℝ => -a * t) (-a) x := hasDerivAt_const_mul (-a)
+    have h2 : HasDerivAt (fun t : ℝ => Real.exp (-a * t)) (Real.exp (-a * x) * (-a)) x := h1.exp
+    have h3 : HasDerivAt Real.log x⁻¹ x := Real.hasDerivAt_log hx0
+    have h4 := ((h2.mul h3).div_const a).neg
+    refine h4.congr_deriv ?_
+    field_simp
+    ring
+  have hint1 := OMACM2.cm2Ia_integrableOn_exp_log ha
+  have hint2 := (leadO_integrableOn_exp_div ha one_pos).div_const a
+  have hlim : Filter.Tendsto (fun t : ℝ => -(Real.exp (-a * t) * Real.log t / a)) Filter.atTop
+      (nhds 0) := by
+    have h := ((leadO_tendsto_exp_log ha).div_const a).neg
+    rw [zero_div, neg_zero] at h
+    exact h
+  have h := MeasureTheory.integral_Ioi_of_hasDerivAt_of_tendsto' hderiv (hint1.sub hint2) hlim
+  rw [MeasureTheory.integral_sub hint1 hint2, MeasureTheory.integral_div] at h
+  unfold OMARN.leadN_I
+  rw [Real.log_one, mul_zero, zero_div, neg_zero, sub_zero] at h
+  linarith
+
+/-- The integral `leadN_I (κ m)` in terms of the exponential integral. -/
+lemma leadO_I_eq_G {κ : ℝ} (hκ : 0 < κ) {m : ℕ} (hm : 1 ≤ m) :
+    OMARN.leadN_I (κ * m) = leadO_G κ m / (κ * m) := by
+  have hm0 : (0 : ℝ) < m := by exact_mod_cast hm
+  rw [leadO_I_eq (mul_pos hκ hm0)]
+  have h := MeasureTheory.integral_comp_mul_left_Ioi (fun s : ℝ => Real.exp (-κ * s) / s) 1 hm0
+  have e : (∫ t in Set.Ioi (1 : ℝ), Real.exp (-(κ * m) * t) / t) =
+      (m : ℝ) * ∫ t in Set.Ioi (1 : ℝ), Real.exp (-κ * (m * t)) / (m * t) := by
+    rw [← MeasureTheory.integral_const_mul]
+    refine MeasureTheory.setIntegral_congr_fun measurableSet_Ioi fun t ht => ?_
+    have ht1 : (1 : ℝ) < t := ht
+    have ht0 : t ≠ 0 := by linarith
+    show Real.exp (-(κ * m) * t) / t = (m : ℝ) * (Real.exp (-κ * (m * t)) / (m * t))
+    have e2 : -(κ * m) * t = -κ * (m * t) := by ring
+    rw [e2]
+    field_simp
+  rw [e, h, mul_one, smul_eq_mul]
+  unfold leadO_G
+  field_simp
+
+lemma leadO_G_succ {κ : ℝ} (hκ : 0 < κ) {y : ℝ} (hy : 0 < y) :
+    leadO_G κ y = (∫ s in y..(y + 1), Real.exp (-κ * s) / s) + leadO_G κ (y + 1) :=
+  (intervalIntegral.integral_interval_add_Ioi (leadO_integrableOn_exp_div hκ hy)
+    (leadO_integrableOn_exp_div hκ (by linarith))).symm
+
+lemma leadO_G_nonneg (κ : ℝ) {y : ℝ} (hy : 0 < y) : 0 ≤ leadO_G κ y :=
+  MeasureTheory.setIntegral_nonneg measurableSet_Ioi fun _ hs =>
+    div_nonneg (Real.exp_pos _).le (hy.trans hs).le
+
+lemma leadO_G_le {κ : ℝ} (hκ : 0 < κ) {y : ℝ} (hy : 0 < y) :
+    leadO_G κ y ≤ Real.exp (-κ * y) / (κ * y) := by
+  have h1 : leadO_G κ y ≤ ∫ s in Set.Ioi y, Real.exp (-κ * s) / y := by
+    refine MeasureTheory.setIntegral_mono_on (leadO_integrableOn_exp_div hκ hy)
+      ((exp_neg_integrableOn_Ioi y hκ).div_const y) measurableSet_Ioi fun s hs => ?_
+    have hs' : y < s := hs
+    exact div_le_div_of_nonneg_left (Real.exp_pos _).le hy hs'.le
+  have h2 : ∫ s in Set.Ioi y, Real.exp (-κ * s) / y = Real.exp (-κ * y) / (κ * y) := by
+    rw [MeasureTheory.integral_div, integral_exp_mul_Ioi (neg_lt_zero.mpr hκ) y]
+    field_simp
+  linarith
+
+/-- Bounds for the integral of `exp (-κ s) / s` over an interval of length one. -/
+lemma leadO_g_bounds {κ : ℝ} (hκ : 0 < κ) {y : ℝ} (hy : 0 < y) :
+    Real.exp (-κ * (y + 1)) * Real.log ((y + 1) / y) ≤
+        ∫ s in y..(y + 1), Real.exp (-κ * s) / s ∧
+      (∫ s in y..(y + 1), Real.exp (-κ * s) / s) ≤
+        Real.exp (-κ * y) * Real.log ((y + 1) / y) := by
+  have hy1 : y ≤ y + 1 := by linarith
+  have hinv : ∫ s in y..(y + 1), s⁻¹ = Real.log ((y + 1) / y) :=
+    integral_inv_of_pos hy (by linarith)
+  have hci : ContinuousOn (fun s : ℝ => s⁻¹) (Set.uIcc y (y + 1)) := by
+    refine ContinuousOn.inv₀ continuousOn_id fun s hs => ?_
+    rw [Set.uIcc_of_le hy1] at hs
+    exact (lt_of_lt_of_le hy hs.1).ne'
+  have hce : Continuous (fun s : ℝ => Real.exp (-κ * s)) :=
+    Real.continuous_exp.comp (continuous_const.mul continuous_id)
+  have hI1 : IntervalIntegrable (fun s : ℝ => Real.exp (-κ * s) / s) MeasureTheory.volume y
+      (y + 1) := by
+    have hc : ContinuousOn (fun s : ℝ => Real.exp (-κ * s) / s) (Set.uIcc y (y + 1)) := by
+      simp only [div_eq_mul_inv]
+      exact hce.continuousOn.mul hci
+    exact hc.intervalIntegrable
+  have hI2 : ∀ C : ℝ, IntervalIntegrable (fun s : ℝ => C * s⁻¹) MeasureTheory.volume y (y + 1) :=
+    fun C => (continuousOn_const.mul hci).intervalIntegrable
+  constructor
+  · rw [← hinv, ← intervalIntegral.integral_const_mul]
+    refine intervalIntegral.integral_mono_on hy1 (hI2 _) hI1 fun s hs => ?_
+    have hs0 : 0 < s := lt_of_lt_of_le hy hs.1
+    rw [div_eq_mul_inv]
+    refine mul_le_mul_of_nonneg_right ?_ (inv_pos.mpr hs0).le
+    exact Real.exp_le_exp.mpr (by nlinarith [hs.2])
+  · rw [← hinv, ← intervalIntegral.integral_const_mul]
+    refine intervalIntegral.integral_mono_on hy1 hI1 (hI2 _) fun s hs => ?_
+    have hs0 : 0 < s := lt_of_lt_of_le hy hs.1
+    rw [div_eq_mul_inv]
+    refine mul_le_mul_of_nonneg_right ?_ (inv_pos.mpr hs0).le
+    exact Real.exp_le_exp.mpr (by nlinarith [hs.1])
+
+/-! ### Bounds for `log ((y + 1) / y)` -/
+
+lemma leadO_log_ge {y : ℝ} (hy : 0 < y) : 2 / (2 * y + 1) ≤ Real.log ((y + 1) / y) := by
+  have hx0 : 0 < 1 / (2 * y + 1) := by positivity
+  have hx1 : 1 / (2 * y + 1) < 1 := by
+    rw [div_lt_one (by positivity)]
+    linarith
+  have habs : |1 / (2 * y + 1)| < 1 := by rwa [abs_of_pos hx0]
+  have h := Real.hasSum_log_sub_log_of_abs_lt_one habs
+  have h0 := le_hasSum h 0 (fun j _ => by positivity)
+  have e1 : Real.log (1 + 1 / (2 * y + 1)) - Real.log (1 - 1 / (2 * y + 1)) =
+      Real.log ((y + 1) / y) := by
+    rw [← Real.log_div (by positivity) (by linarith)]
+    congr 1
+    field_simp
+    ring
+  rw [e1] at h0
+  have e2 : (2 : ℝ) * (1 / (2 * ((0 : ℕ) : ℝ) + 1)) * (1 / (2 * y + 1)) ^ (2 * 0 + 1) =
+      2 / (2 * y + 1) := by
+    norm_num
+    ring
+  rw [e2] at h0
+  exact h0
+
+lemma leadO_log_le {y : ℝ} (hy : 0 < y) :
+    Real.log ((y + 1) / y) ≤ (2 * y + 1) / (2 * y * (y + 1)) := by
+  have hz : 0 < (y + 1) / y := by positivity
+  have hz1 : 1 ≤ (y + 1) / y := by
+    rw [le_div_iff₀ hy]
+    linarith
+  have hu : 0 ≤ Real.log ((y + 1) / y) := Real.log_nonneg hz1
+  have h := Real.self_le_sinh_iff.mpr hu
+  rw [Real.sinh_eq, Real.exp_neg, Real.exp_log hz] at h
+  have e : ((y + 1) / y - ((y + 1) / y)⁻¹) / 2 = (2 * y + 1) / (2 * y * (y + 1)) := by
+    field_simp
+    ring
+  rw [e] at h
+  exact h
+
+/-- A rational lower bound for `log ((j + 1) / j)`. -/
+def leadO_llo (j : ℕ) : ℚ := if j = 1 then 6931471803 / 10000000000 else 2 / (2 * j + 1)
+
+/-- A rational upper bound for `log ((j + 1) / j)`. -/
+def leadO_lhi (j : ℕ) : ℚ :=
+  if j = 1 then 6931471808 / 10000000000 else (2 * j + 1) / (2 * j * (j + 1))
+
+lemma leadO_llo_nonneg (j : ℕ) : (0 : ℝ) ≤ ((leadO_llo j : ℚ) : ℝ) := by
+  have h : (0 : ℚ) ≤ leadO_llo j := by
+    unfold leadO_llo
+    split_ifs
+    · norm_num
+    · positivity
+  exact_mod_cast h
+
+lemma leadO_llo_le {j : ℕ} (hj : 1 ≤ j) :
+    ((leadO_llo j : ℚ) : ℝ) ≤ Real.log (((j : ℝ) + 1) / j) := by
+  have hj0 : (0 : ℝ) < j := by exact_mod_cast hj
+  unfold leadO_llo
+  split_ifs with h
+  · subst h
+    have h2 := Real.log_two_gt_d9
+    norm_num at h2 ⊢
+    linarith
+  · push_cast
+    exact leadO_log_ge hj0
+
+lemma leadO_le_lhi {j : ℕ} (hj : 1 ≤ j) :
+    Real.log (((j : ℝ) + 1) / j) ≤ ((leadO_lhi j : ℚ) : ℝ) := by
+  have hj0 : (0 : ℝ) < j := by exact_mod_cast hj
+  unfold leadO_lhi
+  split_ifs with h
+  · subst h
+    have h2 := Real.log_two_lt_d9
+    norm_num at h2 ⊢
+    linarith
+  · push_cast
+    exact leadO_log_le hj0
+
+lemma leadO_exp_mul_nat (κ : ℝ) (n : ℕ) : Real.exp (-κ * n) = Real.exp (-κ) ^ n := by
+  rw [← Real.exp_nat_mul]
+  congr 1
+  ring
+
+/-- The differences of the exponential integral at consecutive integers. -/
+lemma leadO_G_diff {κ : ℝ} (hκ : 0 < κ) {j : ℕ} (hj : 1 ≤ j) :
+    Real.exp (-κ) ^ (j + 1) * Real.log (((j : ℝ) + 1) / j) ≤
+        leadO_G κ j - leadO_G κ ((j + 1 : ℕ) : ℝ) ∧
+      leadO_G κ j - leadO_G κ ((j + 1 : ℕ) : ℝ) ≤
+        Real.exp (-κ) ^ j * Real.log (((j : ℝ) + 1) / j) := by
+  have hj0 : (0 : ℝ) < j := by exact_mod_cast hj
+  have h := leadO_G_succ hκ hj0
+  obtain ⟨h1, h2⟩ := leadO_g_bounds hκ hj0
+  have e1 : Real.exp (-κ * ((j : ℝ) + 1)) = Real.exp (-κ) ^ (j + 1) := by
+    rw [← leadO_exp_mul_nat]
+    push_cast
+    rfl
+  rw [e1] at h1
+  rw [leadO_exp_mul_nat] at h2
+  push_cast
+  constructor <;> linarith
+
+/-- Bounds for the exponential integral at a positive integer. -/
+lemma leadO_G_nat_le {κ : ℝ} (hκ : 0 < κ) {j : ℕ} (hj : 1 ≤ j) :
+    leadO_G κ j ≤ Real.exp (-κ) ^ j / (κ * j) := by
+  have hj0 : (0 : ℝ) < j := by exact_mod_cast hj
+  have h := leadO_G_le hκ hj0
+  rwa [leadO_exp_mul_nat] at h
+
+/-! ## Stage C: the numerical criteria, with certificates computed in `ℚ` -/
+
+/-- Summation by parts. -/
+lemma leadO_abel (d G : ℕ → ℝ) (M : ℕ) :
+    ∑ m ∈ Finset.range M, d m * G m =
+      ∑ j ∈ Finset.range M, (∑ m ∈ Finset.range (j + 1), d m) * (G j - G (j + 1)) +
+        (∑ m ∈ Finset.range M, d m) * G M := by
+  induction M with
+  | zero => simp
+  | succ M ih =>
+    rw [Finset.sum_range_succ (fun m => d m * G m) M, ih,
+      Finset.sum_range_succ (fun j => (∑ m ∈ Finset.range (j + 1), d m) * (G j - G (j + 1))) M,
+      Finset.sum_range_succ d M]
+    ring
+
+/-- A geometric bound for the tail of a series supported on the residue class `1` modulo `4`. -/
+lemma leadO_tail_geom {f : ℕ → ℝ} (hs : Summable f) {M : ℕ} (hM : M % 4 = 1)
+    (hsupp : ∀ n : ℕ, n % 4 ≠ 1 → f n = 0) {C r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1)
+    (hle : ∀ n : ℕ, M ≤ n → |f n| ≤ C * r ^ n) :
+    -(C * r ^ M / (1 - r ^ 4)) ≤ ∑' n : ℕ, f (n + M) := by
+  have hr4 : r ^ 4 < 1 := pow_lt_one₀ hr0 hr1 (by norm_num)
+  have hg0 : HasSum (fun k : ℕ => C * r ^ M * (r ^ 4) ^ k) (C * r ^ M * (1 - r ^ 4)⁻¹) :=
+    (hasSum_geometric_of_lt_one (pow_nonneg hr0 4) hr4).mul_left (C * r ^ M)
+  have hinj : Function.Injective (fun k : ℕ => 4 * k) := fun a b h => by
+    have h' : 4 * a = 4 * b := h
+    omega
+  have hzero : ∀ n ∉ Set.range (fun k : ℕ => 4 * k),
+      (fun n : ℕ => if n % 4 = 0 then C * r ^ M * r ^ n else 0) n = 0 := by
+    intro n hn
+    show (if n % 4 = 0 then C * r ^ M * r ^ n else 0) = 0
+    rw [if_neg]
+    intro h4
+    exact hn ⟨n / 4, by show 4 * (n / 4) = n; omega⟩
+  have hcomp : ((fun n : ℕ => if n % 4 = 0 then C * r ^ M * r ^ n else 0) ∘
+      fun k : ℕ => 4 * k) = fun k : ℕ => C * r ^ M * (r ^ 4) ^ k := by
+    funext k
+    show (if 4 * k % 4 = 0 then C * r ^ M * r ^ (4 * k) else 0) = C * r ^ M * (r ^ 4) ^ k
+    rw [if_pos (by omega), pow_mul]
+  have hg : HasSum (fun n : ℕ => if n % 4 = 0 then C * r ^ M * r ^ n else 0)
+      (C * r ^ M * (1 - r ^ 4)⁻¹) := by
+    rw [← hinj.hasSum_iff hzero, hcomp]
+    exact hg0
+  have hterm : ∀ n : ℕ, -(if n % 4 = 0 then C * r ^ M * r ^ n else 0) ≤ f (n + M) := by
+    intro n
+    by_cases h4 : n % 4 = 0
+    · rw [if_pos h4]
+      have h := hle (n + M) (by omega)
+      have h3 := neg_abs_le (f (n + M))
+      have e : C * r ^ (n + M) = C * r ^ M * r ^ n := by
+        rw [pow_add]
+        ring
+      rw [e] at h
+      linarith
+    · rw [if_neg h4, hsupp (n + M) (by omega), neg_zero]
+  have key := hasSum_le hterm hg.neg ((summable_nat_add_iff M).mpr hs).hasSum
+  rw [div_eq_mul_inv]
+  exact key
+
+/-! ### The criterion for the non-vanishing (root number `+1`) -/
+
+/-- The certificate of the even criterion: a lower bound for `∑_{m < M} c m x ^ m / m` computed
+from the table of the coefficients and from rational bounds `xlo ≤ x ≤ xhi`. -/
+def leadO_evenSum (tab : ℕ → ℤ) (xlo xhi : ℚ) : ℕ → ℚ
+  | 0 => 0
+  | (n + 1) => leadO_evenSum tab xlo xhi n +
+      (if 0 ≤ tab n then (tab n : ℚ) * xlo ^ n / n else (tab n : ℚ) * xhi ^ n / n)
+
+lemma leadO_evenSum_le {c : ℕ → ℝ} {x : ℝ} (tab : ℕ → ℤ) (xlo xhi : ℚ) (hxlo0 : 0 ≤ xlo)
+    (hxlo : (xlo : ℝ) ≤ x) (hxhi : x ≤ (xhi : ℝ)) (M : ℕ)
+    (htab : ∀ m < M, c m = (tab m : ℝ)) :
+    ((leadO_evenSum tab xlo xhi M : ℚ) : ℝ) ≤ ∑ m ∈ Finset.range M, c m * x ^ m / m := by
+  have hxlo0' : (0 : ℝ) ≤ (xlo : ℝ) := by exact_mod_cast hxlo0
+  have hx0 : (0 : ℝ) ≤ x := hxlo0'.trans hxlo
+  induction M with
+  | zero => simp [leadO_evenSum]
+  | succ M ih =>
+    rw [Finset.sum_range_succ]
+    have h1 := ih (fun m hm => htab m (by omega))
+    have hM0 : (0 : ℝ) ≤ M := Nat.cast_nonneg M
+    have h2 : (((if 0 ≤ tab M then (tab M : ℚ) * xlo ^ M / M else (tab M : ℚ) * xhi ^ M / M) :
+        ℚ) : ℝ) ≤ c M * x ^ M / M := by
+      rw [htab M (by omega)]
+      split_ifs with h
+      · push_cast
+        have ht : (0 : ℝ) ≤ tab M := by exact_mod_cast h
+        have hp : (xlo : ℝ) ^ M ≤ x ^ M := pow_le_pow_left₀ hxlo0' hxlo M
+        exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hp ht) hM0
+      · push_cast
+        have ht : (tab M : ℝ) ≤ 0 := by exact_mod_cast (not_le.mp h).le
+        have hp : x ^ M ≤ (xhi : ℝ) ^ M := pow_le_pow_left₀ hx0 hxhi M
+        exact div_le_div_of_nonneg_right (mul_le_mul_of_nonpos_left hp ht) hM0
+    have e : leadO_evenSum tab xlo xhi (M + 1) = leadO_evenSum tab xlo xhi M +
+        (if 0 ≤ tab M then (tab M : ℚ) * xlo ^ M / M else (tab M : ℚ) * xhi ^ M / M) := rfl
+    rw [e, Rat.cast_add]
+    exact add_le_add h1 h2
+
+/-- **The criterion for the non-vanishing at `s = 1`.** Let `c` be supported on `n ≡ 1 (mod 4)`
+with `|c n| ≤ 3 n`, given by the table `tab` for `n < M`, and let `xlo ≤ exp (-κ) ≤ xhi`. If the
+certificate `leadO_evenSum tab xlo xhi M` exceeds the bound `3 xhi ^ M / (1 - xhi ^ 4)` for the
+tail, then `∑ c n * exp (-κ n) / n > 0`. -/
+theorem leadO_even_crit {c : ℕ → ℝ} {κ : ℝ} (hbound : ∀ n : ℕ, |c n| ≤ 3 * n)
+    (hsupp : ∀ n : ℕ, n % 4 ≠ 1 → c n = 0) (tab : ℕ → ℤ) (M : ℕ) (hM : M % 4 = 1)
+    (htab : ∀ m < M, c m = (tab m : ℝ)) (xlo xhi : ℚ) (hxlo0 : 0 ≤ xlo)
+    (hxlo : (xlo : ℝ) ≤ Real.exp (-κ)) (hxhi : Real.exp (-κ) ≤ (xhi : ℝ)) (hxhi1 : xhi < 1)
+    (hcheck : 3 * xhi ^ M / (1 - xhi ^ 4) < leadO_evenSum tab xlo xhi M) :
+    0 < ∑' n : ℕ, c n * Real.exp (-κ * n) / n := by
+  have hx0 : 0 < Real.exp (-κ) := Real.exp_pos _
+  have hxhi1' : ((xhi : ℚ) : ℝ) < 1 := by exact_mod_cast hxhi1
+  have hx1 : Real.exp (-κ) < 1 := lt_of_le_of_lt hxhi hxhi1'
+  have hterm : ∀ n : ℕ, |c n * Real.exp (-κ * n) / n| ≤ 3 * Real.exp (-κ) ^ n := by
+    intro n
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · rw [OMACM8.cm8HE_c_zero hbound, zero_mul, zero_div, abs_zero]
+      positivity
+    · have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+      rw [leadO_exp_mul_nat, abs_div, abs_mul, abs_of_pos hn0, abs_of_pos (pow_pos hx0 n),
+        div_le_iff₀ hn0]
+      calc |c n| * Real.exp (-κ) ^ n ≤ (3 * n) * Real.exp (-κ) ^ n :=
+            mul_le_mul_of_nonneg_right (hbound n) (pow_pos hx0 n).le
+        _ = 3 * Real.exp (-κ) ^ n * n := by ring
+  have hs : Summable fun n : ℕ ↦ c n * Real.exp (-κ * n) / n :=
+    Summable.of_norm_bounded ((summable_geometric_of_lt_one hx0.le hx1).mul_left 3)
+      fun n ↦ by rw [Real.norm_eq_abs]; exact hterm n
+  have htail := leadO_tail_geom hs hM
+    (fun n hn => by rw [hsupp n hn, zero_mul, zero_div]) hx0.le hx1 (C := 3)
+    (fun n _ => hterm n)
+  have hhead : ((leadO_evenSum tab xlo xhi M : ℚ) : ℝ) ≤
+      ∑ m ∈ Finset.range M, c m * Real.exp (-κ * m) / m := by
+    refine (leadO_evenSum_le (c := c) tab xlo xhi hxlo0 hxlo hxhi M htab).trans (le_of_eq ?_)
+    refine Finset.sum_congr rfl fun m _ => ?_
+    rw [leadO_exp_mul_nat]
+  have hc : ((3 * xhi ^ M / (1 - xhi ^ 4) : ℚ) : ℝ) <
+      ((leadO_evenSum tab xlo xhi M : ℚ) : ℝ) := by exact_mod_cast hcheck
+  push_cast at hc
+  have hx4 : Real.exp (-κ) ^ 4 ≤ (xhi : ℝ) ^ 4 := pow_le_pow_left₀ hx0.le hxhi 4
+  have hxhi4 : (xhi : ℝ) ^ 4 < 1 := pow_lt_one₀ (hx0.le.trans hxhi) hxhi1' (by norm_num)
+  have hxM : Real.exp (-κ) ^ M ≤ (xhi : ℝ) ^ M := pow_le_pow_left₀ hx0.le hxhi M
+  have hmono : 3 * Real.exp (-κ) ^ M / (1 - Real.exp (-κ) ^ 4) ≤
+      3 * (xhi : ℝ) ^ M / (1 - (xhi : ℝ) ^ 4) :=
+    div_le_div₀ (by have := pow_nonneg (hx0.le.trans hxhi) M; linarith) (by linarith)
+      (by linarith) (by linarith)
+  rw [← hs.sum_add_tsum_nat_add M]
+  linarith
+
+/-! ### The criterion for a simple zero (root number `-1`) -/
+
+/-- The partial sums `∑_{m < n} tab m / m`. -/
+def leadO_D (tab : ℕ → ℤ) : ℕ → ℚ
+  | 0 => 0
+  | (n + 1) => leadO_D tab n + (tab n : ℚ) / n
+
+/-- The certificate of the odd criterion: a lower bound for
+`∑_{j < M} (∑_{m ≤ j} c m / m) * ∫_j^{j+1} exp (-κ s) / s ds`. -/
+def leadO_oddSum (tab : ℕ → ℤ) (xlo xhi : ℚ) : ℕ → ℚ
+  | 0 => 0
+  | (n + 1) => leadO_oddSum tab xlo xhi n +
+      (if 0 ≤ leadO_D tab (n + 1) then leadO_D tab (n + 1) * (xlo ^ (n + 1) * leadO_llo n)
+        else leadO_D tab (n + 1) * (xhi ^ n * leadO_lhi n))
+
+lemma leadO_D_eq {c : ℕ → ℝ} (tab : ℕ → ℤ) (M : ℕ) (htab : ∀ m < M, c m = (tab m : ℝ)) :
+    ((leadO_D tab M : ℚ) : ℝ) = ∑ m ∈ Finset.range M, c m / m := by
+  induction M with
+  | zero => simp [leadO_D]
+  | succ M ih =>
+    have e : leadO_D tab (M + 1) = leadO_D tab M + (tab M : ℚ) / M := rfl
+    rw [Finset.sum_range_succ, e, Rat.cast_add, ih (fun m hm => htab m (by omega)),
+      htab M (by omega)]
+    push_cast
+    rfl
+
+lemma leadO_oddSum_le {c : ℕ → ℝ} {κ : ℝ} (hκ : 0 < κ) (tab : ℕ → ℤ) (xlo xhi : ℚ)
+    (hxlo0 : 0 ≤ xlo) (hxlo : (xlo : ℝ) ≤ Real.exp (-κ)) (hxhi : Real.exp (-κ) ≤ (xhi : ℝ))
+    (M : ℕ) (htab : ∀ m < M, c m = (tab m : ℝ)) :
+    ((leadO_oddSum tab xlo xhi M : ℚ) : ℝ) ≤
+      ∑ j ∈ Finset.range M, (∑ m ∈ Finset.range (j + 1), c m / m) *
+        (leadO_G κ (j : ℝ) - leadO_G κ ((j + 1 : ℕ) : ℝ)) := by
+  have hxlo0' : (0 : ℝ) ≤ (xlo : ℝ) := by exact_mod_cast hxlo0
+  have hx0 : (0 : ℝ) ≤ Real.exp (-κ) := (Real.exp_pos _).le
+  induction M with
+  | zero => simp [leadO_oddSum]
+  | succ M ih =>
+    rw [Finset.sum_range_succ]
+    have h1 := ih (fun m hm => htab m (by omega))
+    have hD := leadO_D_eq (c := c) tab (M + 1) htab
+    have h2 : (((if 0 ≤ leadO_D tab (M + 1) then
+          leadO_D tab (M + 1) * (xlo ^ (M + 1) * leadO_llo M)
+        else leadO_D tab (M + 1) * (xhi ^ M * leadO_lhi M)) : ℚ) : ℝ) ≤
+        (∑ m ∈ Finset.range (M + 1), c m / m) *
+          (leadO_G κ (M : ℝ) - leadO_G κ ((M + 1 : ℕ) : ℝ)) := by
+      rw [← hD]
+      rcases Nat.eq_zero_or_pos M with rfl | hM
+      · have e0 : leadO_D tab (0 + 1) = 0 := by
+          show leadO_D tab 0 + (tab 0 : ℚ) / ((0 : ℕ) : ℚ) = 0
+          rw [Nat.cast_zero, div_zero, add_zero]
+          rfl
+        rw [e0, if_pos le_rfl, zero_mul, Rat.cast_zero, zero_mul]
+      · obtain ⟨g1, g2⟩ := leadO_G_diff hκ hM
+        have l1 := leadO_llo_le hM
+        have l2 := leadO_le_lhi hM
+        have l0 := leadO_llo_nonneg M
+        have hlog0 : 0 ≤ Real.log (((M : ℝ) + 1) / M) := l0.trans l1
+        split_ifs with h
+        · have hd : (0 : ℝ) ≤ ((leadO_D tab (M + 1) : ℚ) : ℝ) := by exact_mod_cast h
+          have hp : (xlo : ℝ) ^ (M + 1) ≤ Real.exp (-κ) ^ (M + 1) :=
+            pow_le_pow_left₀ hxlo0' hxlo (M + 1)
+          have hlow : (xlo : ℝ) ^ (M + 1) * ((leadO_llo M : ℚ) : ℝ) ≤
+              leadO_G κ (M : ℝ) - leadO_G κ ((M + 1 : ℕ) : ℝ) :=
+            (mul_le_mul hp l1 l0 (pow_nonneg hx0 _)).trans g1
+          rw [Rat.cast_mul, Rat.cast_mul, Rat.cast_pow]
+          exact mul_le_mul_of_nonneg_left hlow hd
+        · have hd : ((leadO_D tab (M + 1) : ℚ) : ℝ) ≤ 0 := by exact_mod_cast (not_le.mp h).le
+          have hp : Real.exp (-κ) ^ M ≤ (xhi : ℝ) ^ M := pow_le_pow_left₀ hx0 hxhi M
+          have hup : leadO_G κ (M : ℝ) - leadO_G κ ((M + 1 : ℕ) : ℝ) ≤
+              (xhi : ℝ) ^ M * ((leadO_lhi M : ℚ) : ℝ) :=
+            g2.trans (mul_le_mul hp l2 hlog0 (pow_nonneg (hx0.trans hxhi) _))
+          rw [Rat.cast_mul, Rat.cast_mul, Rat.cast_pow]
+          exact mul_le_mul_of_nonpos_left hup hd
+    have e : leadO_oddSum tab xlo xhi (M + 1) = leadO_oddSum tab xlo xhi M +
+        (if 0 ≤ leadO_D tab (M + 1) then leadO_D tab (M + 1) * (xlo ^ (M + 1) * leadO_llo M)
+          else leadO_D tab (M + 1) * (xhi ^ M * leadO_lhi M)) := rfl
+    rw [e, Rat.cast_add]
+    exact add_le_add h1 h2
+
+/-- **The criterion for a simple zero at `s = 1`.** Let `c` be supported on `n ≡ 1 (mod 4)` with
+`|c n| ≤ 3 n`, given by the table `tab` for `n < M`, and let `xlo ≤ exp (-κ) ≤ xhi` and
+`κlo ≤ κ`. If the certificate `leadO_oddSum tab xlo xhi M` exceeds the bound for the remaining
+terms, then `∑ c n * ∫_1^∞ exp (-κ n t) log t dt > 0`. -/
+theorem leadO_odd_crit {c : ℕ → ℝ} {κ : ℝ} (hκ : 0 < κ) (hbound : ∀ n : ℕ, |c n| ≤ 3 * n)
+    (hsupp : ∀ n : ℕ, n % 4 ≠ 1 → c n = 0) (tab : ℕ → ℤ) (M : ℕ) (hM : M % 4 = 1)
+    (htab : ∀ m < M, c m = (tab m : ℝ)) (xlo xhi κlo : ℚ) (hxlo0 : 0 ≤ xlo)
+    (hxlo : (xlo : ℝ) ≤ Real.exp (-κ)) (hxhi : Real.exp (-κ) ≤ (xhi : ℝ)) (hxhi1 : xhi < 1)
+    (hκlo0 : 0 < κlo) (hκlo : (κlo : ℝ) ≤ κ)
+    (hcheck : (|leadO_D tab M| + 3 / (1 - xhi ^ 4)) * (xhi ^ M / (κlo * M)) <
+      leadO_oddSum tab xlo xhi M) :
+    0 < ∑' n : ℕ, c n * OMARN.leadN_I (κ * n) := by
+  have hx0 : 0 < Real.exp (-κ) := Real.exp_pos _
+  have hxhi1' : ((xhi : ℚ) : ℝ) < 1 := by exact_mod_cast hxhi1
+  have hx1 : Real.exp (-κ) < 1 := lt_of_le_of_lt hxhi hxhi1'
+  have hκlo0' : (0 : ℝ) < (κlo : ℝ) := by exact_mod_cast hκlo0
+  have hM1 : 1 ≤ M := by omega
+  have hM0 : (0 : ℝ) < M := by exact_mod_cast hM1
+  have hs := OMARN.leadN_summable_I hκ hbound
+  -- each term in terms of the exponential integral
+  have hterm_eq : ∀ n : ℕ, c n * OMARN.leadN_I (κ * n) = c n / n * leadO_G κ (n : ℝ) / κ := by
+    intro n
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · rw [OMACM8.cm8HE_c_zero hbound, zero_mul, zero_div, zero_mul, zero_div]
+    · have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+      rw [leadO_I_eq_G hκ hn]
+      field_simp
+  -- the tail
+  have htail := leadO_tail_geom hs hM (fun n hn => by rw [hsupp n hn, zero_mul]) hx0.le hx1
+    (C := 3 / (κ ^ 2 * M))
+    (fun n hn => by
+      have hn1 : 1 ≤ n := hM1.trans hn
+      have hn0 : (0 : ℝ) < n := by exact_mod_cast hn1
+      have hMn : (M : ℝ) ≤ n := by exact_mod_cast hn
+      have hG0 := leadO_G_nonneg κ hn0
+      have hG1 := leadO_G_nat_le hκ hn1
+      rw [hterm_eq n, abs_div, abs_mul, abs_div, abs_of_pos hn0, abs_of_pos hκ,
+        abs_of_nonneg hG0]
+      have h1 : |c n| / n ≤ 3 := by
+        rw [div_le_iff₀ hn0]
+        exact hbound n
+      have h2 : |c n| / n * leadO_G κ (n : ℝ) ≤ 3 * (Real.exp (-κ) ^ n / (κ * n)) :=
+        mul_le_mul h1 hG1 hG0 (by norm_num)
+      have h3 : Real.exp (-κ) ^ n / (κ * n) ≤ Real.exp (-κ) ^ n / (κ * M) :=
+        div_le_div_of_nonneg_left (pow_pos hx0 n).le (by positivity) (by nlinarith)
+      calc |c n| / n * leadO_G κ (n : ℝ) / κ
+          ≤ 3 * (Real.exp (-κ) ^ n / (κ * M)) / κ :=
+            div_le_div_of_nonneg_right (h2.trans (by linarith)) hκ.le
+        _ = 3 / (κ ^ 2 * M) * Real.exp (-κ) ^ n := by
+            field_simp)
+  -- the head
+  have hhead : ∑ n ∈ Finset.range M, c n * OMARN.leadN_I (κ * n) =
+      (∑ j ∈ Finset.range M, (∑ m ∈ Finset.range (j + 1), c m / m) *
+        (leadO_G κ (j : ℝ) - leadO_G κ ((j + 1 : ℕ) : ℝ)) +
+          (∑ m ∈ Finset.range M, c m / m) * leadO_G κ (M : ℝ)) / κ := by
+    rw [← leadO_abel (fun m => c m / m) (fun j => leadO_G κ (j : ℝ)) M, Finset.sum_div]
+    exact Finset.sum_congr rfl fun n _ => hterm_eq n
+  have hsum := leadO_oddSum_le (c := c) hκ tab xlo xhi hxlo0 hxlo hxhi M htab
+  have hD := leadO_D_eq (c := c) tab M htab
+  have hGM0 := leadO_G_nonneg κ hM0
+  have hGM1 := leadO_G_nat_le hκ hM1
+  -- the comparison with the rational bounds
+  have hxM : Real.exp (-κ) ^ M ≤ (xhi : ℝ) ^ M := pow_le_pow_left₀ hx0.le hxhi M
+  have hT : Real.exp (-κ) ^ M / (κ * M) ≤ (xhi : ℝ) ^ M / ((κlo : ℝ) * M) :=
+    div_le_div₀ (pow_nonneg (hx0.le.trans hxhi) M) hxM (by positivity)
+      (mul_le_mul_of_nonneg_right hκlo hM0.le)
+  have hT0 : 0 ≤ Real.exp (-κ) ^ M / (κ * M) := by positivity
+  have hx4 : Real.exp (-κ) ^ 4 ≤ (xhi : ℝ) ^ 4 := pow_le_pow_left₀ hx0.le hxhi 4
+  have hxhi4 : (xhi : ℝ) ^ 4 < 1 := pow_lt_one₀ (hx0.le.trans hxhi) hxhi1' (by norm_num)
+  have hW : 3 / (1 - Real.exp (-κ) ^ 4) ≤ 3 / (1 - (xhi : ℝ) ^ 4) :=
+    div_le_div_of_nonneg_left (by norm_num) (by linarith) (by linarith)
+  have hW0 : 0 ≤ 3 / (1 - Real.exp (-κ) ^ 4) := by
+    have : 0 < 1 - Real.exp (-κ) ^ 4 := by linarith
+    positivity
+  have hc : (((|leadO_D tab M| + 3 / (1 - xhi ^ 4)) * (xhi ^ M / (κlo * M)) : ℚ) : ℝ) <
+      ((leadO_oddSum tab xlo xhi M : ℚ) : ℝ) := by exact_mod_cast hcheck
+  push_cast at hc
+  rw [hD] at hc
+  -- the last term of the summation by parts
+  have hlast : -(|∑ m ∈ Finset.range M, c m / m| * ((xhi : ℝ) ^ M / ((κlo : ℝ) * M))) ≤
+      (∑ m ∈ Finset.range M, c m / m) * leadO_G κ (M : ℝ) := by
+    have h1 : -(|∑ m ∈ Finset.range M, c m / m| * leadO_G κ (M : ℝ)) ≤
+        (∑ m ∈ Finset.range M, c m / m) * leadO_G κ (M : ℝ) := by
+      have := neg_abs_le ((∑ m ∈ Finset.range M, c m / m) * leadO_G κ (M : ℝ))
+      rwa [abs_mul, abs_of_nonneg hGM0] at this
+    have h2 : |∑ m ∈ Finset.range M, c m / m| * leadO_G κ (M : ℝ) ≤
+        |∑ m ∈ Finset.range M, c m / m| * ((xhi : ℝ) ^ M / ((κlo : ℝ) * M)) :=
+      mul_le_mul_of_nonneg_left (hGM1.trans hT) (abs_nonneg _)
+    linarith
+  -- the tail in the same shape
+  have htail' : -(3 / (1 - (xhi : ℝ) ^ 4) * ((xhi : ℝ) ^ M / ((κlo : ℝ) * M))) / κ ≤
+      ∑' n : ℕ, c (n + M) * OMARN.leadN_I (κ * ((n + M : ℕ) : ℝ)) := by
+    refine le_trans ?_ htail
+    have e : 3 / (κ ^ 2 * M) * Real.exp (-κ) ^ M / (1 - Real.exp (-κ) ^ 4) =
+        3 / (1 - Real.exp (-κ) ^ 4) * (Real.exp (-κ) ^ M / (κ * M)) / κ := by
+      have : (1 : ℝ) - Real.exp (-κ) ^ 4 ≠ 0 := by
+        have : 0 < 1 - Real.exp (-κ) ^ 4 := by linarith
+        exact this.ne'
+      field_simp
+    rw [e, neg_div, neg_le_neg_iff]
+    exact div_le_div_of_nonneg_right (mul_le_mul hW hT hT0 (hW0.trans hW)) hκ.le
+  rw [← hs.sum_add_tsum_nat_add M, hhead]
+  have hpos : 0 < (((leadO_oddSum tab xlo xhi M : ℚ) : ℝ) -
+      (|∑ m ∈ Finset.range M, c m / m| + 3 / (1 - (xhi : ℝ) ^ 4)) *
+        ((xhi : ℝ) ^ M / ((κlo : ℝ) * M))) / κ :=
+    div_pos (by linarith) hκ
+  have hdiv : (((leadO_oddSum tab xlo xhi M : ℚ) : ℝ) -
+      |∑ m ∈ Finset.range M, c m / m| * ((xhi : ℝ) ^ M / ((κlo : ℝ) * M))) / κ ≤
+      (∑ j ∈ Finset.range M, (∑ m ∈ Finset.range (j + 1), c m / m) *
+        (leadO_G κ (j : ℝ) - leadO_G κ ((j + 1 : ℕ) : ℝ)) +
+          (∑ m ∈ Finset.range M, c m / m) * leadO_G κ (M : ℝ)) / κ :=
+    div_le_div_of_nonneg_right (by linarith) hκ.le
+  have e3 : (((leadO_oddSum tab xlo xhi M : ℚ) : ℝ) -
+      (|∑ m ∈ Finset.range M, c m / m| + 3 / (1 - (xhi : ℝ) ^ 4)) *
+        ((xhi : ℝ) ^ M / ((κlo : ℝ) * M))) / κ =
+      (((leadO_oddSum tab xlo xhi M : ℚ) : ℝ) -
+        |∑ m ∈ Finset.range M, c m / m| * ((xhi : ℝ) ^ M / ((κlo : ℝ) * M))) / κ +
+      -(3 / (1 - (xhi : ℝ) ^ 4) * ((xhi : ℝ) ^ M / ((κlo : ℝ) * M))) / κ := by
+    ring
+  linarith
+
+/-! ## Stage D: bounds for `κ` and `exp (-κ)`, and the criteria for the congruent number curves -/
+
+lemma leadO_sqrt8_gt : (2.828427 : ℝ) < Real.sqrt 8 := by
+  rw [Real.lt_sqrt (by norm_num)]
+  norm_num
+
+lemma leadO_sqrt8_lt : Real.sqrt 8 < (2.828428 : ℝ) := by
+  rw [Real.sqrt_lt' (by norm_num)]
+  norm_num
+
+/-- A rational lower bound for `π / (n √8)`. -/
+def leadO_kloOdd (n : ℕ) : ℚ := 3141592 / (n * 2828428)
+
+/-- A rational upper bound for `π / (n √8)`. -/
+def leadO_khiOdd (n : ℕ) : ℚ := 3141593 / (n * 2828427)
+
+/-- A rational lower bound for `π / (4 n)`. -/
+def leadO_kloEven (n : ℕ) : ℚ := 3141592 / (4000000 * n)
+
+/-- A rational upper bound for `π / (4 n)`. -/
+def leadO_khiEven (n : ℕ) : ℚ := 3141593 / (4000000 * n)
+
+lemma leadO_kappa_odd {n : ℕ} (hn : 0 < n) :
+    ((leadO_kloOdd n : ℚ) : ℝ) ≤ Real.pi / (n * Real.sqrt 8) ∧
+      Real.pi / (n * Real.sqrt 8) ≤ ((leadO_khiOdd n : ℚ) : ℝ) := by
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have hs8 : 0 < Real.sqrt 8 := Real.sqrt_pos.mpr (by norm_num)
+  have h1 := Real.pi_gt_d6
+  have h2 := Real.pi_lt_d6
+  have h3 := leadO_sqrt8_gt
+  have h4 := leadO_sqrt8_lt
+  unfold leadO_kloOdd leadO_khiOdd
+  push_cast
+  constructor
+  · rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    have h5 : (3141592 : ℝ) * Real.sqrt 8 ≤ Real.pi * 2828428 := by linarith
+    nlinarith [mul_le_mul_of_nonneg_left h5 hn0.le]
+  · rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    have h5 : Real.pi * 2828427 ≤ (3141593 : ℝ) * Real.sqrt 8 := by linarith
+    nlinarith [mul_le_mul_of_nonneg_left h5 hn0.le]
+
+lemma leadO_kappa_even {n : ℕ} (hn : 0 < n) :
+    ((leadO_kloEven n : ℚ) : ℝ) ≤ Real.pi / (4 * n) ∧
+      Real.pi / (4 * n) ≤ ((leadO_khiEven n : ℚ) : ℝ) := by
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
+  have h1 := Real.pi_gt_d6
+  have h2 := Real.pi_lt_d6
+  unfold leadO_kloEven leadO_khiEven
+  push_cast
+  constructor
+  · rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith [mul_le_mul_of_nonneg_left h1.le hn0.le]
+  · rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith [mul_le_mul_of_nonneg_left h2.le hn0.le]
+
+/-- The Taylor polynomial of degree `4` of `exp (-u)`. -/
+def leadO_P4 (u : ℚ) : ℚ := 1 - u + u ^ 2 / 2 - u ^ 3 / 6 + u ^ 4 / 24
+
+lemma leadO_exp_neg_bounds {u : ℝ} (h0 : 0 ≤ u) (h1 : u ≤ 1) :
+    1 - u + u ^ 2 / 2 - u ^ 3 / 6 + u ^ 4 / 24 - u ^ 5 / 100 ≤ Real.exp (-u) ∧
+      Real.exp (-u) ≤ 1 - u + u ^ 2 / 2 - u ^ 3 / 6 + u ^ 4 / 24 + u ^ 5 / 100 := by
+  have habs : |(-u)| ≤ 1 := by
+    rw [abs_neg, abs_of_nonneg h0]
+    exact h1
+  have h := Real.exp_bound habs (n := 5) (by norm_num)
+  rw [abs_neg, abs_of_nonneg h0] at h
+  have e1 : ∑ m ∈ Finset.range 5, (-u) ^ m / (m.factorial : ℝ) =
+      1 - u + u ^ 2 / 2 - u ^ 3 / 6 + u ^ 4 / 24 := by
+    simp [Finset.sum_range_succ, Nat.factorial]
+    ring
+  rw [e1] at h
+  have h6 := h.trans (le_of_eq (by norm_num [Nat.factorial]; ring : _ = u ^ 5 / 100))
+  obtain ⟨h3, h4⟩ := abs_le.mp h6
+  constructor <;> linarith
+
+/-- Rational bounds for `exp (-κ)` from rational bounds for `κ`. -/
+lemma leadO_exp_bounds {κ : ℝ} {κlo κhi xlo xhi : ℚ} (h0 : 0 ≤ κlo) (hlo : (κlo : ℝ) ≤ κ)
+    (hhi : κ ≤ (κhi : ℝ)) (h1 : κhi ≤ 1)
+    (hxlo : xlo ≤ leadO_P4 κhi - κhi ^ 5 / 100) (hxhi : leadO_P4 κlo + κlo ^ 5 / 100 ≤ xhi) :
+    (xlo : ℝ) ≤ Real.exp (-κ) ∧ Real.exp (-κ) ≤ (xhi : ℝ) := by
+  have h0' : (0 : ℝ) ≤ (κlo : ℝ) := by exact_mod_cast h0
+  have h1' : ((κhi : ℚ) : ℝ) ≤ 1 := by exact_mod_cast h1
+  have ha := (leadO_exp_neg_bounds (u := (κhi : ℝ)) (h0'.trans (hlo.trans hhi)) h1').1
+  have hb := (leadO_exp_neg_bounds (u := (κlo : ℝ)) h0' ((hlo.trans hhi).trans h1')).2
+  have hxlo' : ((xlo : ℚ) : ℝ) ≤ ((leadO_P4 κhi - κhi ^ 5 / 100 : ℚ) : ℝ) := by
+    exact_mod_cast hxlo
+  have hxhi' : ((leadO_P4 κlo + κlo ^ 5 / 100 : ℚ) : ℝ) ≤ ((xhi : ℚ) : ℝ) := by
+    exact_mod_cast hxhi
+  unfold leadO_P4 at hxlo' hxhi'
+  push_cast at hxlo' hxhi'
+  have hm1 : Real.exp (-(κhi : ℝ)) ≤ Real.exp (-κ) := Real.exp_le_exp.mpr (by linarith)
+  have hm2 : Real.exp (-κ) ≤ Real.exp (-(κlo : ℝ)) := Real.exp_le_exp.mpr (by linarith)
+  constructor <;> linarith
+
+/-! ### The criteria for the congruent number curves -/
+
+/-- The table of the coefficients of the congruent number curve of an odd `n`, in terms of a
+function `jac` computing the Jacobi symbols `J(n | m)`. -/
+def leadO_tabOdd (jac : ℕ → ℤ) (m : ℕ) : ℤ := jac m * (OMACM8.chi8Z m * leadO_cmtab m)
+
+/-- The table of the coefficients of the congruent number curve of `2 n`, `n` odd. -/
+def leadO_tabEven (jac : ℕ → ℤ) (m : ℕ) : ℤ := jac m * leadO_cmtab m
+
+/-- **A simple zero at `s = 1` for the congruent number curve of an odd `n ≡ 5, 7 (mod 8)`**,
+from a certificate computed in `ℚ` with a cutoff `M ≤ 1025`. -/
+theorem leadO_order_one_odd (n : ℕ) (hn : Squarefree n) (hodd : Odd n)
+    (h8 : n % 8 = 5 ∨ n % 8 = 7) (jac : ℕ → ℤ)
+    (hjac : ∀ m : ℕ, m % 4 = 1 → jacobiSym (n : ℤ) m = jac m) (M : ℕ)
+    (hM4 : M % 4 = 1) (hM : M ≤ 1025) (xlo xhi : ℚ)
+    (hxlo0 : 0 ≤ xlo) (hxhi1 : xhi < 1) (hk1 : leadO_khiOdd n ≤ 1)
+    (hxlo : xlo ≤ leadO_P4 (leadO_khiOdd n) - leadO_khiOdd n ^ 5 / 100)
+    (hxhi : leadO_P4 (leadO_kloOdd n) + leadO_kloOdd n ^ 5 / 100 ≤ xhi)
+    (hcheck : (|leadO_D (leadO_tabOdd jac) M| + 3 / (1 - xhi ^ 4)) *
+        (xhi ^ M / (leadO_kloOdd n * M)) <
+      leadO_oddSum (leadO_tabOdd jac) xlo xhi M) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation (OMATW.ETw 1 (n : ℤ)) L ∧
+      meromorphicOrderAt L 1 = 1 := by
+  have hn0 : 0 < n := hodd.pos
+  have hbase : OMATW.baseCoeff 1 = OMACM8.cmTw := by norm_num [OMATW.baseCoeff]
+  have hs8 : 0 < Real.sqrt 8 := Real.sqrt_pos.mpr (by norm_num)
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn0
+  have hκ : 0 < Real.pi / ((n : ℝ) * Real.sqrt 8) := by positivity
+  have hb : ∀ m : ℕ, |OMATW.baseCoeff 1 m| ≤ 3 * m := fun m ↦ by
+    rw [hbase]
+    exact OMACM8.abs_cmTw_le m
+  obtain ⟨hk0, hk1'⟩ := leadO_kappa_odd hn0
+  have hklo0 : 0 < leadO_kloOdd n := by
+    unfold leadO_kloOdd
+    have : (0 : ℚ) < n := by exact_mod_cast hn0
+    positivity
+  obtain ⟨hx1, hx2⟩ := leadO_exp_bounds hklo0.le hk0 hk1' hk1 hxlo hxhi
+  exact OMARN.leadN_twist_order_one 1 (by decide) (n : ℤ) (Int.squarefree_natCast.mpr hn)
+    (by exact_mod_cast hodd) hb _ hκ
+    (fun t ht ↦ by
+      rw [OMARN.theta_fe_odd n hn hodd ht, if_neg (by omega)]
+      ring)
+    (leadO_odd_crit hκ (OMARN.leadN_twCoeff_bound 1 _ hb)
+      (fun m hm ↦ OMARN.leadN_twCoeff_supp 1 (Or.inl rfl) _ hm)
+      (leadO_tabOdd jac) M hM4
+      (fun m hm => by rw [leadO_twCoeff_one n jac hjac (lt_of_lt_of_le hm hM)]; rfl)
+      xlo xhi (leadO_kloOdd n) hxlo0 hx1 hx2 hxhi1 hklo0 hk0 hcheck)
+
+/-- **Non-vanishing at `s = 1` for the congruent number curve of an odd `n ≡ 1, 3 (mod 8)`**,
+from a certificate computed in `ℚ` with a cutoff `M ≤ 1025`. -/
+theorem leadO_order_zero_odd (n : ℕ) (hn : Squarefree n) (hodd : Odd n)
+    (h8 : n % 8 = 1 ∨ n % 8 = 3) (jac : ℕ → ℤ)
+    (hjac : ∀ m : ℕ, m % 4 = 1 → jacobiSym (n : ℤ) m = jac m) (M : ℕ)
+    (hM4 : M % 4 = 1) (hM : M ≤ 1025) (xlo xhi : ℚ)
+    (hxlo0 : 0 ≤ xlo) (hxhi1 : xhi < 1) (hk1 : leadO_khiOdd n ≤ 1)
+    (hxlo : xlo ≤ leadO_P4 (leadO_khiOdd n) - leadO_khiOdd n ^ 5 / 100)
+    (hxhi : leadO_P4 (leadO_kloOdd n) + leadO_kloOdd n ^ 5 / 100 ≤ xhi)
+    (hcheck : 3 * xhi ^ M / (1 - xhi ^ 4) < leadO_evenSum (leadO_tabOdd jac) xlo xhi M) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation (OMATW.ETw 1 (n : ℤ)) L ∧
+      meromorphicOrderAt L 1 = 0 := by
+  have hn0 : 0 < n := hodd.pos
+  have hbase : OMATW.baseCoeff 1 = OMACM8.cmTw := by norm_num [OMATW.baseCoeff]
+  have hs8 : 0 < Real.sqrt 8 := Real.sqrt_pos.mpr (by norm_num)
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn0
+  have hκ : 0 < Real.pi / ((n : ℝ) * Real.sqrt 8) := by positivity
+  have hb : ∀ m : ℕ, |OMATW.baseCoeff 1 m| ≤ 3 * m := fun m ↦ by
+    rw [hbase]
+    exact OMACM8.abs_cmTw_le m
+  obtain ⟨hk0, hk1'⟩ := leadO_kappa_odd hn0
+  have hklo0 : 0 < leadO_kloOdd n := by
+    unfold leadO_kloOdd
+    have : (0 : ℚ) < n := by exact_mod_cast hn0
+    positivity
+  obtain ⟨hx1, hx2⟩ := leadO_exp_bounds hklo0.le hk0 hk1' hk1 hxlo hxhi
+  exact OMARN.leadN_twist_order_zero 1 (by decide) (n : ℤ) (Int.squarefree_natCast.mpr hn)
+    (by exact_mod_cast hodd) hb _ hκ
+    (fun t ht ↦ by
+      rw [OMARN.theta_fe_odd n hn hodd ht, if_pos (by omega), one_mul])
+    (leadO_even_crit (OMARN.leadN_twCoeff_bound 1 _ hb)
+      (fun m hm ↦ OMARN.leadN_twCoeff_supp 1 (Or.inl rfl) _ hm)
+      (leadO_tabOdd jac) M hM4
+      (fun m hm => by rw [leadO_twCoeff_one n jac hjac (lt_of_lt_of_le hm hM)]; rfl)
+      xlo xhi hxlo0 hx1 hx2 hxhi1 hcheck)
+
+/-- **A simple zero at `s = 1` for the congruent number curve of `2 n`, `n ≡ 3 (mod 4)`**,
+from a certificate computed in `ℚ` with a cutoff `M ≤ 1025`. -/
+theorem leadO_order_one_even (n : ℕ) (hn : Squarefree n) (hodd : Odd n) (h4 : n % 4 = 3)
+    (jac : ℕ → ℤ) (hjac : ∀ m : ℕ, m % 4 = 1 → jacobiSym (n : ℤ) m = jac m) (M : ℕ)
+    (hM4 : M % 4 = 1) (hM : M ≤ 1025) (xlo xhi : ℚ)
+    (hxlo0 : 0 ≤ xlo) (hxhi1 : xhi < 1) (hk1 : leadO_khiEven n ≤ 1)
+    (hxlo : xlo ≤ leadO_P4 (leadO_khiEven n) - leadO_khiEven n ^ 5 / 100)
+    (hxhi : leadO_P4 (leadO_kloEven n) + leadO_kloEven n ^ 5 / 100 ≤ xhi)
+    (hcheck : (|leadO_D (leadO_tabEven jac) M| + 3 / (1 - xhi ^ 4)) *
+        (xhi ^ M / (leadO_kloEven n * M)) <
+      leadO_oddSum (leadO_tabEven jac) xlo xhi M) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation (OMATW.ETw 4 (n : ℤ)) L ∧
+      meromorphicOrderAt L 1 = 1 := by
+  have hn0 : 0 < n := hodd.pos
+  have hbase : OMATW.baseCoeff 4 = OMACM.cmCoeff := by norm_num [OMATW.baseCoeff]
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn0
+  have hκ : 0 < Real.pi / (4 * (n : ℝ)) := by positivity
+  have hb : ∀ m : ℕ, |OMATW.baseCoeff 4 m| ≤ 3 * m := fun m ↦ by
+    rw [hbase]
+    exact OMACM.abs_cmCoeff_le m
+  obtain ⟨hk0, hk1'⟩ := leadO_kappa_even hn0
+  have hklo0 : 0 < leadO_kloEven n := by
+    unfold leadO_kloEven
+    have : (0 : ℚ) < n := by exact_mod_cast hn0
+    positivity
+  obtain ⟨hx1, hx2⟩ := leadO_exp_bounds hklo0.le hk0 hk1' hk1 hxlo hxhi
+  exact OMARN.leadN_twist_order_one 4 (by decide) (n : ℤ) (Int.squarefree_natCast.mpr hn)
+    (by exact_mod_cast hodd) hb _ hκ
+    (fun t ht ↦ by
+      rw [OMARN.theta_fe_even n hn hodd ht, if_neg (by omega)]
+      ring)
+    (leadO_odd_crit hκ (OMARN.leadN_twCoeff_bound 4 _ hb)
+      (fun m hm ↦ OMARN.leadN_twCoeff_supp 4 (Or.inr rfl) _ hm)
+      (leadO_tabEven jac) M hM4
+      (fun m hm => by rw [leadO_twCoeff_four n jac hjac (lt_of_lt_of_le hm hM)]; rfl)
+      xlo xhi (leadO_kloEven n) hxlo0 hx1 hx2 hxhi1 hklo0 hk0 hcheck)
+
+/-- **Non-vanishing at `s = 1` for the congruent number curve of `2 n`, `n ≡ 1 (mod 4)`**,
+from a certificate computed in `ℚ` with a cutoff `M ≤ 1025`. -/
+theorem leadO_order_zero_even (n : ℕ) (hn : Squarefree n) (hodd : Odd n) (h4 : n % 4 = 1)
+    (jac : ℕ → ℤ) (hjac : ∀ m : ℕ, m % 4 = 1 → jacobiSym (n : ℤ) m = jac m) (M : ℕ)
+    (hM4 : M % 4 = 1) (hM : M ≤ 1025) (xlo xhi : ℚ)
+    (hxlo0 : 0 ≤ xlo) (hxhi1 : xhi < 1) (hk1 : leadO_khiEven n ≤ 1)
+    (hxlo : xlo ≤ leadO_P4 (leadO_khiEven n) - leadO_khiEven n ^ 5 / 100)
+    (hxhi : leadO_P4 (leadO_kloEven n) + leadO_kloEven n ^ 5 / 100 ≤ xhi)
+    (hcheck : 3 * xhi ^ M / (1 - xhi ^ 4) < leadO_evenSum (leadO_tabEven jac) xlo xhi M) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation (OMATW.ETw 4 (n : ℤ)) L ∧
+      meromorphicOrderAt L 1 = 0 := by
+  have hn0 : 0 < n := hodd.pos
+  have hbase : OMATW.baseCoeff 4 = OMACM.cmCoeff := by norm_num [OMATW.baseCoeff]
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn0
+  have hκ : 0 < Real.pi / (4 * (n : ℝ)) := by positivity
+  have hb : ∀ m : ℕ, |OMATW.baseCoeff 4 m| ≤ 3 * m := fun m ↦ by
+    rw [hbase]
+    exact OMACM.abs_cmCoeff_le m
+  obtain ⟨hk0, hk1'⟩ := leadO_kappa_even hn0
+  have hklo0 : 0 < leadO_kloEven n := by
+    unfold leadO_kloEven
+    have : (0 : ℚ) < n := by exact_mod_cast hn0
+    positivity
+  obtain ⟨hx1, hx2⟩ := leadO_exp_bounds hklo0.le hk0 hk1' hk1 hxlo hxhi
+  exact OMARN.leadN_twist_order_zero 4 (by decide) (n : ℤ) (Int.squarefree_natCast.mpr hn)
+    (by exact_mod_cast hodd) hb _ hκ
+    (fun t ht ↦ by
+      rw [OMARN.theta_fe_even n hn hodd ht, if_pos (by omega), one_mul])
+    (leadO_even_crit (OMARN.leadN_twCoeff_bound 4 _ hb)
+      (fun m hm ↦ OMARN.leadN_twCoeff_supp 4 (Or.inr rfl) _ hm)
+      (leadO_tabEven jac) M hM4
+      (fun m hm => by rw [leadO_twCoeff_four n jac hjac (lt_of_lt_of_le hm hM)]; rfl)
+      xlo xhi hxlo0 hx1 hx2 hxhi1 hcheck)
+
+/-! ## Stage E: the congruent number curves of `10`, `11`, `13`, `14`, `15` -/
+
+/-- **The L-function of `y² = x³ - 100 x`, the congruent number curve of `10`,
+does not vanish at `s = 1`.** -/
+theorem order_C10 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -100, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 0 := by
+  have h := leadO_order_zero_even 5
+    Nat.prime_five.squarefree
+    (by decide) (by decide)
+    (leadO_jacP 5)
+    (fun m hm => leadO_jacobi_prime Nat.prime_five (by norm_num) hm)
+    41 (by norm_num) (by norm_num)
+    (1709271609 / 2000000000) (2670743 / 3125000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 4 ((5 : ℕ) : ℤ)) = (⟨0, 0, 0, -100, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(4 * ((5 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -100, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 100 x`, given that its rank is `0`. -/
+theorem weakBSD_C10
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -100, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -100, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := order_C10
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 121 x`, the congruent number curve of `11`,
+does not vanish at `s = 1`.** -/
+theorem order_C11 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -121, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 0 := by
+  have h := leadO_order_zero_odd 11
+    (by norm_num : Nat.Prime 11).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 11)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 11) (by norm_num) hm)
+    61 (by norm_num) (by norm_num)
+    (9039559489 / 10000000000) (9039562203 / 10000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((11 : ℕ) : ℤ)) = (⟨0, 0, 0, -121, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((11 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -121, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 121 x`, given that its rank is `0`. -/
+theorem weakBSD_C11
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -121, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -121, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := order_C11
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 169 x`, the congruent number curve of `13`,
+has a simple zero at `s = 1`.** -/
+theorem order_C13 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -169, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadO_order_one_odd 13
+    (by norm_num : Nat.Prime 13).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 13)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 13) (by norm_num) hm)
+    41 (by norm_num) (by norm_num)
+    (9181081557 / 10000000000) (2295270749 / 2500000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((13 : ℕ) : ℤ)) = (⟨0, 0, 0, -169, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((13 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -169, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 169 x`, given that its rank is `1`. -/
+theorem weakBSD_C13
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -169, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -169, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := order_C13
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 196 x`, the congruent number curve of `14`,
+has a simple zero at `s = 1`.** -/
+theorem order_C14 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -196, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadO_order_one_even 7
+    (by norm_num : Nat.Prime 7).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 7)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 7) (by norm_num) hm)
+    41 (by norm_num) (by norm_num)
+    (139666509 / 156250000) (2234665113 / 2500000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 4 ((7 : ℕ) : ℤ)) = (⟨0, 0, 0, -196, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(4 * ((7 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -196, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 196 x`, given that its rank is `1`. -/
+theorem weakBSD_C14
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -196, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -196, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := order_C14
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 225 x`, the congruent number curve of `15`,
+has a simple zero at `s = 1`.** -/
+theorem order_C15 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -225, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadO_order_one_odd 15
+    (leadO_squarefree_mul Nat.prime_three Nat.prime_five
+      (by norm_num))
+    (by decide) (by decide)
+    (fun m => leadO_jacP 3 m * leadO_jacP 5 m)
+    (fun m hm => leadO_jacobi_mul Nat.prime_three (by norm_num)
+      Nat.prime_five (by norm_num) hm)
+    41 (by norm_num) (by norm_num)
+    (4643135293 / 5000000000) (4643135747 / 5000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((15 : ℕ) : ℤ)) = (⟨0, 0, 0, -225, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((15 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -225, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 225 x`, given that its rank is `1`. -/
+theorem weakBSD_C15
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -225, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -225, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := order_C15
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-! ## Stage F: the congruent number curves of `19`, `23`, `29`, `31`, `37`, `43`, `47` -/
+
+/-- **The L-function of `y² = x³ - 361 x`, the congruent number curve of `19`,
+does not vanish at `s = 1`.** -/
+theorem order_C19 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -361, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 0 := by
+  have h := leadO_order_zero_odd 19
+    (by norm_num : Nat.Prime 19).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 19)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 19) (by norm_num) hm)
+    101 (by norm_num) (by norm_num)
+    (9432169149 / 10000000000) (9432169657 / 10000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((19 : ℕ) : ℤ)) = (⟨0, 0, 0, -361, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((19 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -361, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 361 x`, given that its rank is `0`. -/
+theorem weakBSD_C19
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -361, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -361, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := order_C19
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 529 x`, the congruent number curve of `23`,
+has a simple zero at `s = 1`.** -/
+theorem order_C23 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -529, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadO_order_one_odd 23
+    (by norm_num : Nat.Prime 23).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 23)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 23) (by norm_num) hm)
+    61 (by norm_num) (by norm_num)
+    (9528553089 / 10000000000) (2382138363 / 2500000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((23 : ℕ) : ℤ)) = (⟨0, 0, 0, -529, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((23 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -529, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 529 x`, given that its rank is `1`. -/
+theorem weakBSD_C23
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -529, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -529, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := order_C23
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 841 x`, the congruent number curve of `29`,
+has a simple zero at `s = 1`.** -/
+theorem order_C29 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -841, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadO_order_one_odd 29
+    (by norm_num : Nat.Prime 29).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 29)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 29) (by norm_num) hm)
+    81 (by norm_num) (by norm_num)
+    (9624234763 / 10000000000) (2406058757 / 2500000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((29 : ℕ) : ℤ)) = (⟨0, 0, 0, -841, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((29 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -841, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 841 x`, given that its rank is `1`. -/
+theorem weakBSD_C29
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -841, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -841, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := order_C29
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 961 x`, the congruent number curve of `31`,
+has a simple zero at `s = 1`.** -/
+theorem order_C31 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -961, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadO_order_one_odd 31
+    (by norm_num : Nat.Prime 31).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 31)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 31) (by norm_num) hm)
+    81 (by norm_num) (by norm_num)
+    (301501431 / 312500000) (9648046037 / 10000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((31 : ℕ) : ℤ)) = (⟨0, 0, 0, -961, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((31 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -961, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 961 x`, given that its rank is `1`. -/
+theorem weakBSD_C31
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -961, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -961, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := order_C31
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 1369 x`, the congruent number curve of `37`,
+has a simple zero at `s = 1`.** -/
+theorem order_C37 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -1369, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadO_order_one_odd 37
+    (by norm_num : Nat.Prime 37).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 37)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 37) (by norm_num) hm)
+    101 (by norm_num) (by norm_num)
+    (1940853251 / 2000000000) (9704266457 / 10000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((37 : ℕ) : ℤ)) = (⟨0, 0, 0, -1369, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((37 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -1369, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 1369 x`, given that its rank is `1`. -/
+theorem weakBSD_C37
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -1369, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -1369, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := order_C37
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 1849 x`, the congruent number curve of `43`,
+does not vanish at `s = 1`.** -/
+theorem order_C43 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -1849, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 0 := by
+  have h := leadO_order_zero_odd 43
+    (by norm_num : Nat.Prime 43).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 43)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 43) (by norm_num) hm)
+    161 (by norm_num) (by norm_num)
+    (4872500201 / 5000000000) (4872500287 / 5000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((43 : ℕ) : ℤ)) = (⟨0, 0, 0, -1849, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((43 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -1849, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 1849 x`, given that its rank is `0`. -/
+theorem weakBSD_C43
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -1849, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -1849, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := order_C43
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 2209 x`, the congruent number curve of `47`,
+has a simple zero at `s = 1`.** -/
+theorem order_C47 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -2209, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadO_order_one_odd 47
+    (by norm_num : Nat.Prime 47).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 47)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 47) (by norm_num) hm)
+    121 (by norm_num) (by norm_num)
+    (76300367 / 78125000) (4883223567 / 5000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((47 : ℕ) : ℤ)) = (⟨0, 0, 0, -2209, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((47 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -2209, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 2209 x`, given that its rank is `1`. -/
+theorem weakBSD_C47
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -2209, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -2209, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := order_C47
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-! ## Stage G (beyond the brief): the other squarefree `N < 50`
+
+The same certificates for `N = 2, 17, 21, 22, 26, 30, 33, 35, 38, 39, 42, 46`. The numbers
+`N = 34` and `N = 41` are missing: there the root number is `+1` and the L-function vanishes at
+`s = 1` (numerically), so that its order is at least `2` and the criteria do not apply. -/
+
+/-- **The L-function of `y² = x³ - 4 x`, the congruent number curve of `2`,
+does not vanish at `s = 1`.** -/
+theorem leadO_order_C2 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -4, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 0 := by
+  have h := leadO_order_zero_even 1
+    squarefree_one
+    (by decide) (by decide)
+    (fun _ => 1)
+    (fun m _ => by rw [Nat.cast_one]; exact jacobiSym.one_left m)
+    41 (by norm_num) (by norm_num)
+    (4551472927 / 10000000000) (4611243489 / 10000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 4 ((1 : ℕ) : ℤ)) = (⟨0, 0, 0, -4, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(4 * ((1 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -4, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 4 x`, given that its rank is `0`. -/
+theorem leadO_weakBSD_C2
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -4, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -4, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C2
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 289 x`, the congruent number curve of `17`,
+does not vanish at `s = 1`.** -/
+theorem leadO_order_C17 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -289, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 0 := by
+  have h := leadO_order_zero_odd 17
+    (by norm_num : Nat.Prime 17).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 17)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 17) (by norm_num) hm)
+    61 (by norm_num) (by norm_num)
+    (9367521687 / 10000000000) (9367522337 / 10000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((17 : ℕ) : ℤ)) = (⟨0, 0, 0, -289, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((17 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -289, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 289 x`, given that its rank is `0`. -/
+theorem leadO_weakBSD_C17
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -289, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -289, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C17
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 441 x`, the congruent number curve of `21`,
+has a simple zero at `s = 1`.** -/
+theorem leadO_order_C21 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -441, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadO_order_one_odd 21
+    (leadO_squarefree_mul Nat.prime_three (by norm_num : Nat.Prime 7)
+      (by norm_num))
+    (by decide) (by decide)
+    (fun m => leadO_jacP 3 m * leadO_jacP 7 m)
+    (fun m hm => leadO_jacobi_mul Nat.prime_three (by norm_num)
+      (by norm_num : Nat.Prime 7) (by norm_num) hm)
+    61 (by norm_num) (by norm_num)
+    (4742414717 / 5000000000) (4742414927 / 5000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((21 : ℕ) : ℤ)) = (⟨0, 0, 0, -441, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((21 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -441, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 441 x`, given that its rank is `1`. -/
+theorem leadO_weakBSD_C21
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -441, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -441, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C21
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 484 x`, the congruent number curve of `22`,
+has a simple zero at `s = 1`.** -/
+theorem leadO_order_C22 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -484, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadO_order_one_even 11
+    (by norm_num : Nat.Prime 11).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 11)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 11) (by norm_num) hm)
+    41 (by norm_num) (by norm_num)
+    (9310895267 / 10000000000) (9310895851 / 10000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 4 ((11 : ℕ) : ℤ)) = (⟨0, 0, 0, -484, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(4 * ((11 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -484, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 484 x`, given that its rank is `1`. -/
+theorem leadO_weakBSD_C22
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -484, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -484, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C22
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 676 x`, the congruent number curve of `26`,
+does not vanish at `s = 1`.** -/
+theorem leadO_order_C26 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -676, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 0 := by
+  have h := leadO_order_zero_even 13
+    (by norm_num : Nat.Prime 13).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 13)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 13) (by norm_num) hm)
+    81 (by norm_num) (by norm_num)
+    (294179233 / 312500000) (9413735799 / 10000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 4 ((13 : ℕ) : ℤ)) = (⟨0, 0, 0, -676, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(4 * ((13 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -676, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 676 x`, given that its rank is `0`. -/
+theorem leadO_weakBSD_C26
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -676, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -676, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C26
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 900 x`, the congruent number curve of `30`,
+has a simple zero at `s = 1`.** -/
+theorem leadO_order_C30 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -900, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadO_order_one_even 15
+    (leadO_squarefree_mul Nat.prime_three Nat.prime_five
+      (by norm_num))
+    (by decide) (by decide)
+    (fun m => leadO_jacP 3 m * leadO_jacP 5 m)
+    (fun m hm => leadO_jacobi_mul Nat.prime_three (by norm_num)
+      Nat.prime_five (by norm_num) hm)
+    61 (by norm_num) (by norm_num)
+    (9489872799 / 10000000000) (9489873037 / 10000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 4 ((15 : ℕ) : ℤ)) = (⟨0, 0, 0, -900, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(4 * ((15 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -900, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 900 x`, given that its rank is `1`. -/
+theorem leadO_weakBSD_C30
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -900, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -900, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C30
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 1089 x`, the congruent number curve of `33`,
+does not vanish at `s = 1`.** -/
+theorem leadO_order_C33 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -1089, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 0 := by
+  have h := leadO_order_zero_odd 33
+    (leadO_squarefree_mul Nat.prime_three (by norm_num : Nat.Prime 11)
+      (by norm_num))
+    (by decide) (by decide)
+    (fun m => leadO_jacP 3 m * leadO_jacP 11 m)
+    (fun m hm => leadO_jacobi_mul Nat.prime_three (by norm_num)
+      (by norm_num : Nat.Prime 11) (by norm_num) hm)
+    141 (by norm_num) (by norm_num)
+    (4834509631 / 5000000000) (966901949 / 1000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((33 : ℕ) : ℤ)) = (⟨0, 0, 0, -1089, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((33 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -1089, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 1089 x`, given that its rank is `0`. -/
+theorem leadO_weakBSD_C33
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -1089, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -1089, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C33
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 1225 x`, the congruent number curve of `35`,
+does not vanish at `s = 1`.** -/
+theorem leadO_order_C35 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -1225, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 0 := by
+  have h := leadO_order_zero_odd 35
+    (leadO_squarefree_mul Nat.prime_five (by norm_num : Nat.Prime 7)
+      (by norm_num))
+    (by decide) (by decide)
+    (fun m => leadO_jacP 5 m * leadO_jacP 7 m)
+    (fun m hm => leadO_jacobi_mul Nat.prime_five (by norm_num)
+      (by norm_num : Nat.Prime 7) (by norm_num) hm)
+    141 (by norm_num) (by norm_num)
+    (1937526767 / 2000000000) (9687634049 / 10000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((35 : ℕ) : ℤ)) = (⟨0, 0, 0, -1225, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((35 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -1225, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 1225 x`, given that its rank is `0`. -/
+theorem leadO_weakBSD_C35
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -1225, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -1225, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C35
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 1444 x`, the congruent number curve of `38`,
+has a simple zero at `s = 1`.** -/
+theorem leadO_order_C38 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -1444, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadO_order_one_even 19
+    (by norm_num : Nat.Prime 19).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 19)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 19) (by norm_num) hm)
+    61 (by norm_num) (by norm_num)
+    (299845613 / 312500000) (1199382471 / 1250000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 4 ((19 : ℕ) : ℤ)) = (⟨0, 0, 0, -1444, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(4 * ((19 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -1444, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 1444 x`, given that its rank is `1`. -/
+theorem leadO_weakBSD_C38
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -1444, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -1444, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C38
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 1521 x`, the congruent number curve of `39`,
+has a simple zero at `s = 1`.** -/
+theorem leadO_order_C39 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -1521, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadO_order_one_odd 39
+    (leadO_squarefree_mul Nat.prime_three (by norm_num : Nat.Prime 13)
+      (by norm_num))
+    (by decide) (by decide)
+    (fun m => leadO_jacP 3 m * leadO_jacP 13 m)
+    (fun m hm => leadO_jacobi_mul Nat.prime_three (by norm_num)
+      (by norm_num : Nat.Prime 13) (by norm_num) hm)
+    101 (by norm_num) (by norm_num)
+    (9719217097 / 10000000000) (1214902161 / 1250000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((39 : ℕ) : ℤ)) = (⟨0, 0, 0, -1521, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((39 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -1521, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 1521 x`, given that its rank is `1`. -/
+theorem leadO_weakBSD_C39
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -1521, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -1521, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C39
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 1764 x`, the congruent number curve of `42`,
+does not vanish at `s = 1`.** -/
+theorem leadO_order_C42 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -1764, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 0 := by
+  have h := leadO_order_zero_even 21
+    (leadO_squarefree_mul Nat.prime_three (by norm_num : Nat.Prime 7)
+      (by norm_num))
+    (by decide) (by decide)
+    (fun m => leadO_jacP 3 m * leadO_jacP 7 m)
+    (fun m hm => leadO_jacobi_mul Nat.prime_three (by norm_num)
+      (by norm_num : Nat.Prime 7) (by norm_num) hm)
+    101 (by norm_num) (by norm_num)
+    (9632908221 / 10000000000) (9632908351 / 10000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 4 ((21 : ℕ) : ℤ)) = (⟨0, 0, 0, -1764, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(4 * ((21 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -1764, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 1764 x`, given that its rank is `0`. -/
+theorem leadO_weakBSD_C42
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -1764, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -1764, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C42
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 2116 x`, the congruent number curve of `46`,
+has a simple zero at `s = 1`.** -/
+theorem leadO_order_C46 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -2116, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadO_order_one_even 23
+    (by norm_num : Nat.Prime 23).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 23)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 23) (by norm_num) hm)
+    81 (by norm_num) (by norm_num)
+    (9664287041 / 10000000000) (9664287157 / 10000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 4 ((23 : ℕ) : ℤ)) = (⟨0, 0, 0, -2116, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(4 * ((23 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -2116, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 2116 x`, given that its rank is `1`. -/
+theorem leadO_weakBSD_C46
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -2116, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -2116, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C46
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-! ## Stage H (beyond the brief): the squarefree `N` between `50` and `100`
+
+The same certificates, with cutoffs up to `561`, for all squarefree `50 < N < 100` except
+`N = 65` (root number `+1` and a zero at `s = 1`, numerically). -/
+
+/-- **The L-function of `y² = x³ - 2601 x`, the congruent number curve of `51`,
+does not vanish at `s = 1`.** -/
+theorem leadO_order_C51 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -2601, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 0 := by
+  have h := leadO_order_zero_odd 51
+    (leadO_squarefree_mul Nat.prime_three (by norm_num : Nat.Prime 17)
+      (by norm_num))
+    (by decide) (by decide)
+    (fun m => leadO_jacP 3 m * leadO_jacP 17 m)
+    (fun m hm => leadO_jacobi_mul Nat.prime_three (by norm_num)
+      (by norm_num : Nat.Prime 17) (by norm_num) hm)
+    241 (by norm_num) (by norm_num)
+    (9784566053 / 10000000000) (4892283099 / 5000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((51 : ℕ) : ℤ)) = (⟨0, 0, 0, -2601, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((51 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -2601, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 2601 x`, given that its rank is `0`. -/
+theorem leadO_weakBSD_C51
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -2601, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -2601, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C51
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 2809 x`, the congruent number curve of `53`,
+has a simple zero at `s = 1`.** -/
+theorem leadO_order_C53 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -2809, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadO_order_one_odd 53
+    (by norm_num : Nat.Prime 53).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 53)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 53) (by norm_num) hm)
+    121 (by norm_num) (by norm_num)
+    (612038171 / 625000000) (78340887 / 80000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((53 : ℕ) : ℤ)) = (⟨0, 0, 0, -2809, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((53 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -2809, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 2809 x`, given that its rank is `1`. -/
+theorem leadO_weakBSD_C53
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -2809, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -2809, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C53
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 3025 x`, the congruent number curve of `55`,
+has a simple zero at `s = 1`.** -/
+theorem leadO_order_C55 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -3025, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadO_order_one_odd 55
+    (leadO_squarefree_mul Nat.prime_five (by norm_num : Nat.Prime 11)
+      (by norm_num))
+    (by decide) (by decide)
+    (fun m => leadO_jacP 5 m * leadO_jacP 11 m)
+    (fun m hm => leadO_jacobi_mul Nat.prime_five (by norm_num)
+      (by norm_num : Nat.Prime 11) (by norm_num) hm)
+    141 (by norm_num) (by norm_num)
+    (9800076261 / 10000000000) (2450019099 / 2500000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((55 : ℕ) : ℤ)) = (⟨0, 0, 0, -3025, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((55 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -3025, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 3025 x`, given that its rank is `1`. -/
+theorem leadO_weakBSD_C55
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -3025, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -3025, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C55
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 3249 x`, the congruent number curve of `57`,
+does not vanish at `s = 1`.** -/
+theorem leadO_order_C57 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -3249, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 0 := by
+  have h := leadO_order_zero_odd 57
+    (leadO_squarefree_mul Nat.prime_three (by norm_num : Nat.Prime 19)
+      (by norm_num))
+    (by decide) (by decide)
+    (fun m => leadO_jacP 3 m * leadO_jacP 19 m)
+    (fun m hm => leadO_jacobi_mul Nat.prime_three (by norm_num)
+      (by norm_num : Nat.Prime 19) (by norm_num) hm)
+    281 (by norm_num) (by norm_num)
+    (2451755749 / 2500000000) (4903511563 / 5000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((57 : ℕ) : ℤ)) = (⟨0, 0, 0, -3249, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((57 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -3249, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 3249 x`, given that its rank is `0`. -/
+theorem leadO_weakBSD_C57
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -3249, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -3249, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C57
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 3364 x`, the congruent number curve of `58`,
+does not vanish at `s = 1`.** -/
+theorem leadO_order_C58 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -3364, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 0 := by
+  have h := leadO_order_zero_even 29
+    (by norm_num : Nat.Prime 29).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 29)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 29) (by norm_num) hm)
+    241 (by norm_num) (by norm_num)
+    (1946561499 / 2000000000) (9732807583 / 10000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 4 ((29 : ℕ) : ℤ)) = (⟨0, 0, 0, -3364, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(4 * ((29 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -3364, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 3364 x`, given that its rank is `0`. -/
+theorem leadO_weakBSD_C58
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -3364, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -3364, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C58
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 3481 x`, the congruent number curve of `59`,
+does not vanish at `s = 1`.** -/
+theorem leadO_order_C59 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -3481, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 0 := by
+  have h := leadO_order_zero_odd 59
+    (by norm_num : Nat.Prime 59).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 59)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 59) (by norm_num) hm)
+    361 (by norm_num) (by norm_num)
+    (12266879 / 12500000) (4906751663 / 5000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((59 : ℕ) : ℤ)) = (⟨0, 0, 0, -3481, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((59 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -3481, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 3481 x`, given that its rank is `0`. -/
+theorem leadO_weakBSD_C59
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -3481, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -3481, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C59
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 3721 x`, the congruent number curve of `61`,
+has a simple zero at `s = 1`.** -/
+theorem leadO_order_C61 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -3721, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadO_order_one_odd 61
+    (by norm_num : Nat.Prime 61).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 61)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 61) (by norm_num) hm)
+    161 (by norm_num) (by norm_num)
+    (9819562343 / 10000000000) (1963912493 / 2000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((61 : ℕ) : ℤ)) = (⟨0, 0, 0, -3721, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((61 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -3721, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 3721 x`, given that its rank is `1`. -/
+theorem leadO_weakBSD_C61
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -3721, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -3721, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C61
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 3844 x`, the congruent number curve of `62`,
+has a simple zero at `s = 1`.** -/
+theorem leadO_order_C62 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -3844, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadO_order_one_even 31
+    (by norm_num : Nat.Prime 31).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 31)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 31) (by norm_num) hm)
+    101 (by norm_num) (by norm_num)
+    (9749828211 / 10000000000) (9749828293 / 10000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 4 ((31 : ℕ) : ℤ)) = (⟨0, 0, 0, -3844, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(4 * ((31 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -3844, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 3844 x`, given that its rank is `1`. -/
+theorem leadO_weakBSD_C62
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -3844, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -3844, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C62
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 4356 x`, the congruent number curve of `66`,
+does not vanish at `s = 1`.** -/
+theorem leadO_order_C66 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -4356, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 0 := by
+  have h := leadO_order_zero_even 33
+    (leadO_squarefree_mul Nat.prime_three (by norm_num : Nat.Prime 11)
+      (by norm_num))
+    (by decide) (by decide)
+    (fun m => leadO_jacP 3 m * leadO_jacP 11 m)
+    (fun m hm => leadO_jacobi_mul Nat.prime_three (by norm_num)
+      (by norm_num : Nat.Prime 11) (by norm_num) hm)
+    201 (by norm_num) (by norm_num)
+    (9764810381 / 10000000000) (4882405229 / 5000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 4 ((33 : ℕ) : ℤ)) = (⟨0, 0, 0, -4356, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(4 * ((33 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -4356, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 4356 x`, given that its rank is `0`. -/
+theorem leadO_weakBSD_C66
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -4356, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -4356, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C66
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 4489 x`, the congruent number curve of `67`,
+does not vanish at `s = 1`.** -/
+theorem leadO_order_C67 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -4489, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 0 := by
+  have h := leadO_order_zero_odd 67
+    (by norm_num : Nat.Prime 67).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 67)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 67) (by norm_num) hm)
+    441 (by norm_num) (by norm_num)
+    (1229448417 / 1250000000) (4917793723 / 5000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((67 : ℕ) : ℤ)) = (⟨0, 0, 0, -4489, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((67 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -4489, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 4489 x`, given that its rank is `0`. -/
+theorem leadO_weakBSD_C67
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -4489, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -4489, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C67
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 4761 x`, the congruent number curve of `69`,
+has a simple zero at `s = 1`.** -/
+theorem leadO_order_C69 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -4761, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadO_order_one_odd 69
+    (leadO_squarefree_mul Nat.prime_three (by norm_num : Nat.Prime 23)
+      (by norm_num))
+    (by decide) (by decide)
+    (fun m => leadO_jacP 3 m * leadO_jacP 23 m)
+    (fun m hm => leadO_jacobi_mul Nat.prime_three (by norm_num)
+      (by norm_num : Nat.Prime 23) (by norm_num) hm)
+    201 (by norm_num) (by norm_num)
+    (9840314663 / 10000000000) (9840314771 / 10000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((69 : ℕ) : ℤ)) = (⟨0, 0, 0, -4761, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((69 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -4761, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 4761 x`, given that its rank is `1`. -/
+theorem leadO_weakBSD_C69
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -4761, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -4761, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C69
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 4900 x`, the congruent number curve of `70`,
+has a simple zero at `s = 1`.** -/
+theorem leadO_order_C70 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -4900, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadO_order_one_even 35
+    (leadO_squarefree_mul Nat.prime_five (by norm_num : Nat.Prime 7)
+      (by norm_num))
+    (by decide) (by decide)
+    (fun m => leadO_jacP 5 m * leadO_jacP 7 m)
+    (fun m hm => leadO_jacobi_mul Nat.prime_five (by norm_num)
+      (by norm_num : Nat.Prime 7) (by norm_num) hm)
+    141 (by norm_num) (by norm_num)
+    (9778099529 / 10000000000) (9778099601 / 10000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 4 ((35 : ℕ) : ℤ)) = (⟨0, 0, 0, -4900, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(4 * ((35 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -4900, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 4900 x`, given that its rank is `1`. -/
+theorem leadO_weakBSD_C70
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -4900, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -4900, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C70
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 5041 x`, the congruent number curve of `71`,
+has a simple zero at `s = 1`.** -/
+theorem leadO_order_C71 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -5041, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadO_order_one_odd 71
+    (by norm_num : Nat.Prime 71).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 71)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 71) (by norm_num) hm)
+    241 (by norm_num) (by norm_num)
+    (4922388873 / 5000000000) (9844777851 / 10000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((71 : ℕ) : ℤ)) = (⟨0, 0, 0, -5041, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((71 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -5041, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 5041 x`, given that its rank is `1`. -/
+theorem leadO_weakBSD_C71
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -5041, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -5041, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C71
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 5329 x`, the congruent number curve of `73`,
+does not vanish at `s = 1`.** -/
+theorem leadO_order_C73 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -5329, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 0 := by
+  have h := leadO_order_zero_odd 73
+    (by norm_num : Nat.Prime 73).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 73)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 73) (by norm_num) hm)
+    401 (by norm_num) (by norm_num)
+    (9848998137 / 10000000000) (9848998239 / 10000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((73 : ℕ) : ℤ)) = (⟨0, 0, 0, -5329, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((73 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -5329, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 5329 x`, given that its rank is `0`. -/
+theorem leadO_weakBSD_C73
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -5329, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -5329, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C73
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 5476 x`, the congruent number curve of `74`,
+does not vanish at `s = 1`.** -/
+theorem leadO_order_C74 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -5476, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 0 := by
+  have h := leadO_order_zero_even 37
+    (by norm_num : Nat.Prime 37).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 37)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 37) (by norm_num) hm)
+    281 (by norm_num) (by norm_num)
+    (9789967269 / 10000000000) (9789967337 / 10000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 4 ((37 : ℕ) : ℤ)) = (⟨0, 0, 0, -5476, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(4 * ((37 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -5476, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 5476 x`, given that its rank is `0`. -/
+theorem leadO_weakBSD_C74
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -5476, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -5476, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C74
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 5929 x`, the congruent number curve of `77`,
+has a simple zero at `s = 1`.** -/
+theorem leadO_order_C77 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -5929, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadO_order_one_odd 77
+    (leadO_squarefree_mul (by norm_num : Nat.Prime 7) (by norm_num : Nat.Prime 11)
+      (by norm_num))
+    (by decide) (by decide)
+    (fun m => leadO_jacP 7 m * leadO_jacP 11 m)
+    (fun m hm => leadO_jacobi_mul (by norm_num : Nat.Prime 7) (by norm_num)
+      (by norm_num : Nat.Prime 11) (by norm_num) hm)
+    201 (by norm_num) (by norm_num)
+    (4928392971 / 5000000000) (9856786039 / 10000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((77 : ℕ) : ℤ)) = (⟨0, 0, 0, -5929, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((77 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -5929, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 5929 x`, given that its rank is `1`. -/
+theorem leadO_weakBSD_C77
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -5929, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -5929, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C77
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 6084 x`, the congruent number curve of `78`,
+has a simple zero at `s = 1`.** -/
+theorem leadO_order_C78 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -6084, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadO_order_one_even 39
+    (leadO_squarefree_mul Nat.prime_three (by norm_num : Nat.Prime 13)
+      (by norm_num))
+    (by decide) (by decide)
+    (fun m => leadO_jacP 3 m * leadO_jacP 13 m)
+    (fun m hm => leadO_jacobi_mul Nat.prime_three (by norm_num)
+      (by norm_num : Nat.Prime 13) (by norm_num) hm)
+    141 (by norm_num) (by norm_num)
+    (2450157517 / 2500000000) (9800630133 / 10000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 4 ((39 : ℕ) : ℤ)) = (⟨0, 0, 0, -6084, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(4 * ((39 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -6084, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 6084 x`, given that its rank is `1`. -/
+theorem leadO_weakBSD_C78
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -6084, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -6084, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C78
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 6241 x`, the congruent number curve of `79`,
+has a simple zero at `s = 1`.** -/
+theorem leadO_order_C79 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -6241, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadO_order_one_odd 79
+    (by norm_num : Nat.Prime 79).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 79)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 79) (by norm_num) hm)
+    241 (by norm_num) (by norm_num)
+    (1972077237 / 2000000000) (9860386279 / 10000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((79 : ℕ) : ℤ)) = (⟨0, 0, 0, -6241, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((79 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -6241, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 6241 x`, given that its rank is `1`. -/
+theorem leadO_weakBSD_C79
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -6241, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -6241, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C79
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 6724 x`, the congruent number curve of `82`,
+does not vanish at `s = 1`.** -/
+theorem leadO_order_C82 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -6724, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 0 := by
+  have h := leadO_order_zero_even 41
+    (by norm_num : Nat.Prime 41).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 41)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 41) (by norm_num) hm)
+    281 (by norm_num) (by norm_num)
+    (9810262563 / 10000000000) (306570707 / 312500000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 4 ((41 : ℕ) : ℤ)) = (⟨0, 0, 0, -6724, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(4 * ((41 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -6724, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 6724 x`, given that its rank is `0`. -/
+theorem leadO_weakBSD_C82
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -6724, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -6724, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C82
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 6889 x`, the congruent number curve of `83`,
+does not vanish at `s = 1`.** -/
+theorem leadO_order_C83 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -6889, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 0 := by
+  have h := leadO_order_zero_odd 83
+    (by norm_num : Nat.Prime 83).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 83)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 83) (by norm_num) hm)
+    561 (by norm_num) (by norm_num)
+    (2466767409 / 2500000000) (4933534863 / 5000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((83 : ℕ) : ℤ)) = (⟨0, 0, 0, -6889, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((83 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -6889, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 6889 x`, given that its rank is `0`. -/
+theorem leadO_weakBSD_C83
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -6889, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -6889, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C83
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 7225 x`, the congruent number curve of `85`,
+has a simple zero at `s = 1`.** -/
+theorem leadO_order_C85 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -7225, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadO_order_one_odd 85
+    (leadO_squarefree_mul Nat.prime_five (by norm_num : Nat.Prime 17)
+      (by norm_num))
+    (by decide) (by decide)
+    (fun m => leadO_jacP 5 m * leadO_jacP 17 m)
+    (fun m hm => leadO_jacobi_mul Nat.prime_five (by norm_num)
+      (by norm_num : Nat.Prime 17) (by norm_num) hm)
+    241 (by norm_num) (by norm_num)
+    (9870177017 / 10000000000) (1974035421 / 2000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((85 : ℕ) : ℤ)) = (⟨0, 0, 0, -7225, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((85 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -7225, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 7225 x`, given that its rank is `1`. -/
+theorem leadO_weakBSD_C85
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -7225, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -7225, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C85
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 7396 x`, the congruent number curve of `86`,
+has a simple zero at `s = 1`.** -/
+theorem leadO_order_C86 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -7396, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadO_order_one_even 43
+    (by norm_num : Nat.Prime 43).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 43)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 43) (by norm_num) hm)
+    201 (by norm_num) (by norm_num)
+    (9819007199 / 10000000000) (4909503629 / 5000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 4 ((43 : ℕ) : ℤ)) = (⟨0, 0, 0, -7396, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(4 * ((43 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -7396, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 7396 x`, given that its rank is `1`. -/
+theorem leadO_weakBSD_C86
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -7396, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -7396, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C86
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 7569 x`, the congruent number curve of `87`,
+has a simple zero at `s = 1`.** -/
+theorem leadO_order_C87 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -7569, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadO_order_one_odd 87
+    (leadO_squarefree_mul Nat.prime_three (by norm_num : Nat.Prime 29)
+      (by norm_num))
+    (by decide) (by decide)
+    (fun m => leadO_jacP 3 m * leadO_jacP 29 m)
+    (fun m hm => leadO_jacobi_mul Nat.prime_three (by norm_num)
+      (by norm_num : Nat.Prime 29) (by norm_num) hm)
+    241 (by norm_num) (by norm_num)
+    (4936571221 / 5000000000) (38566963 / 39062500)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((87 : ℕ) : ℤ)) = (⟨0, 0, 0, -7569, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((87 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -7569, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 7569 x`, given that its rank is `1`. -/
+theorem leadO_weakBSD_C87
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -7569, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -7569, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C87
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 7921 x`, the congruent number curve of `89`,
+does not vanish at `s = 1`.** -/
+theorem leadO_order_C89 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -7921, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 0 := by
+  have h := leadO_order_zero_odd 89
+    (by norm_num : Nat.Prime 89).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 89)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 89) (by norm_num) hm)
+    481 (by norm_num) (by norm_num)
+    (9875975421 / 10000000000) (1975195101 / 2000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((89 : ℕ) : ℤ)) = (⟨0, 0, 0, -7921, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((89 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -7921, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 7921 x`, given that its rank is `0`. -/
+theorem leadO_weakBSD_C89
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -7921, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -7921, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C89
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 8281 x`, the congruent number curve of `91`,
+does not vanish at `s = 1`.** -/
+theorem leadO_order_C91 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -8281, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 0 := by
+  have h := leadO_order_zero_odd 91
+    (leadO_squarefree_mul (by norm_num : Nat.Prime 7) (by norm_num : Nat.Prime 13)
+      (by norm_num))
+    (by decide) (by decide)
+    (fun m => leadO_jacP 7 m * leadO_jacP 13 m)
+    (fun m hm => leadO_jacobi_mul (by norm_num : Nat.Prime 7) (by norm_num)
+      (by norm_num : Nat.Prime 13) (by norm_num) hm)
+    481 (by norm_num) (by norm_num)
+    (4939342317 / 5000000000) (2469671179 / 2500000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((91 : ℕ) : ℤ)) = (⟨0, 0, 0, -8281, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((91 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -8281, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 8281 x`, given that its rank is `0`. -/
+theorem leadO_weakBSD_C91
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -8281, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -8281, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C91
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 8649 x`, the congruent number curve of `93`,
+has a simple zero at `s = 1`.** -/
+theorem leadO_order_C93 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -8649, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadO_order_one_odd 93
+    (leadO_squarefree_mul Nat.prime_three (by norm_num : Nat.Prime 31)
+      (by norm_num))
+    (by decide) (by decide)
+    (fun m => leadO_jacP 3 m * leadO_jacP 31 m)
+    (fun m hm => leadO_jacobi_mul Nat.prime_three (by norm_num)
+      (by norm_num : Nat.Prime 31) (by norm_num) hm)
+    241 (by norm_num) (by norm_num)
+    (4940639009 / 5000000000) (4940639049 / 5000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((93 : ℕ) : ℤ)) = (⟨0, 0, 0, -8649, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((93 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -8649, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 8649 x`, given that its rank is `1`. -/
+theorem leadO_weakBSD_C93
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -8649, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -8649, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C93
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 8836 x`, the congruent number curve of `94`,
+has a simple zero at `s = 1`.** -/
+theorem leadO_order_C94 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -8836, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadO_order_one_even 47
+    (by norm_num : Nat.Prime 47).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 47)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 47) (by norm_num) hm)
+    201 (by norm_num) (by norm_num)
+    (1966856493 / 2000000000) (9834282519 / 10000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 4 ((47 : ℕ) : ℤ)) = (⟨0, 0, 0, -8836, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(4 * ((47 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -8836, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 8836 x`, given that its rank is `1`. -/
+theorem leadO_weakBSD_C94
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -8836, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -8836, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C94
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 9025 x`, the congruent number curve of `95`,
+has a simple zero at `s = 1`.** -/
+theorem leadO_order_C95 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -9025, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 1 := by
+  have h := leadO_order_one_odd 95
+    (leadO_squarefree_mul Nat.prime_five (by norm_num : Nat.Prime 19)
+      (by norm_num))
+    (by decide) (by decide)
+    (fun m => leadO_jacP 5 m * leadO_jacP 19 m)
+    (fun m hm => leadO_jacobi_mul Nat.prime_five (by norm_num)
+      (by norm_num : Nat.Prime 19) (by norm_num) hm)
+    281 (by norm_num) (by norm_num)
+    (2470940711 / 2500000000) (9883762923 / 10000000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((95 : ℕ) : ℤ)) = (⟨0, 0, 0, -9025, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((95 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -9025, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 9025 x`, given that its rank is `1`. -/
+theorem leadO_weakBSD_C95
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -9025, 0⟩ : WeierstrassCurve.Affine ℚ)) = 1) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -9025, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C95
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-- **The L-function of `y² = x³ - 9409 x`, the congruent number curve of `97`,
+does not vanish at `s = 1`.** -/
+theorem leadO_order_C97 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -9409, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 0 := by
+  have h := leadO_order_zero_odd 97
+    (by norm_num : Nat.Prime 97).squarefree
+    (by decide) (by decide)
+    (leadO_jacP 97)
+    (fun m hm => leadO_jacobi_prime (by norm_num : Nat.Prime 97) (by norm_num) hm)
+    521 (by norm_num) (by norm_num)
+    (9886145791 / 10000000000) (2471536467 / 2500000000)
+    (by norm_num) (by norm_num) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+    (by decide +kernel)
+  have e : (OMATW.ETw 1 ((97 : ℕ) : ℤ)) = (⟨0, 0, 0, -9409, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((97 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -9409, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+/-- Weak BSD for `y² = x³ - 9409 x`, given that its rank is `0`. -/
+theorem leadO_weakBSD_C97
+    (h : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+      (⟨0, 0, 0, -9409, 0⟩ : WeierstrassCurve.Affine ℚ)) = 0) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, -9409, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_C97
+  refine ⟨L, hmc, ?_⟩
+  rw [h, hord]
+  rfl
+
+/-! ## Stage I (beyond the brief): all squarefree `N < 100` except `34`, `41` and `65` -/
+
+/-- The L-function of `y² = x³ - x` does not vanish at `s = 1` (numerics of the library). -/
+theorem leadO_order_C1 : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+    HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, -1, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+    meromorphicOrderAt L 1 = 0 := by
+  have hsq : Squarefree (1 : ℕ) := squarefree_one
+  have hodd : Odd (1 : ℕ) := odd_one
+  have hbase : OMATW.baseCoeff 1 = OMACM8.cmTw := by norm_num [OMATW.baseCoeff]
+  have hs8 : 0 < Real.sqrt 8 := Real.sqrt_pos.mpr (by norm_num)
+  have hκ : 0 < Real.pi / (((1 : ℕ) : ℝ) * Real.sqrt 8) := by positivity
+  have hb : ∀ m : ℕ, |OMATW.baseCoeff 1 m| ≤ 3 * m := fun m ↦ by
+    rw [hbase]
+    exact OMACM8.abs_cmTw_le m
+  have hc : ∀ m : ℕ, OMATW.twCoeff 1 ((1 : ℕ) : ℤ) m = OMACM8.cmTw m := by
+    intro m
+    unfold OMATW.twCoeff
+    rw [hbase, Nat.cast_one, jacobiSym.one_left, one_mul]
+  have hpos : 0 < ∑' m : ℕ, ((OMATW.twCoeff 1 ((1 : ℕ) : ℤ) m : ℤ) : ℝ) *
+      Real.exp (-(Real.pi / (((1 : ℕ) : ℝ) * Real.sqrt 8)) * m) / m := by
+    have h := OMACM8.tsum_cmTw_pos
+    have e : (fun m : ℕ ↦ ((OMATW.twCoeff 1 ((1 : ℕ) : ℤ) m : ℤ) : ℝ) *
+        Real.exp (-(Real.pi / (((1 : ℕ) : ℝ) * Real.sqrt 8)) * m) / m) =
+        fun m : ℕ ↦ ((OMACM8.cmTw m : ℤ) : ℝ) * Real.exp (-(Real.pi / Real.sqrt 8) * m) / m := by
+      funext m
+      rw [hc m, Nat.cast_one, one_mul]
+    rw [e]
+    exact h
+  have h := OMARN.leadN_twist_order_zero 1 (by decide) ((1 : ℕ) : ℤ)
+    (Int.squarefree_natCast.mpr hsq) (by exact_mod_cast hodd) hb _ hκ
+    (fun t ht ↦ by
+      rw [OMARN.theta_fe_odd 1 hsq hodd ht, if_pos (by norm_num), one_mul]) hpos
+  have e : (OMATW.ETw 1 ((1 : ℕ) : ℤ)) = (⟨0, 0, 0, -1, 0⟩ : WeierstrassCurve.Affine ℚ) := by
+    show (⟨0, 0, 0, ((-(1 * ((1 : ℕ) : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) =
+      ⟨0, 0, 0, -1, 0⟩
+    congr 1
+  rw [← e]
+  exact h
+
+lemma leadO_not_squarefree {N d : ℕ} (hd : 1 < d) (h : d * d ∣ N) : ¬ Squarefree N := by
+  intro hN
+  have h1 := hN d h
+  rw [Nat.isUnit_iff] at h1
+  omega
+
+lemma leadO_transfer {N : ℕ} {a : ℚ} {r : WithTop ℤ} (ha : ((-((N : ℤ) ^ 2) : ℤ) : ℚ) = a)
+    (hr : (if N % 8 = 5 ∨ N % 8 = 6 ∨ N % 8 = 7 then (1 : WithTop ℤ) else 0) = r)
+    (h : ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation (⟨0, 0, 0, a, 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      meromorphicOrderAt L 1 = r) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, ((-((N : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      meromorphicOrderAt L 1 =
+        if N % 8 = 5 ∨ N % 8 = 6 ∨ N % 8 = 7 then (1 : WithTop ℤ) else 0 := by
+  rw [ha, hr]
+  exact h
+
+/-- **The order of vanishing at `s = 1` of the L-function of the congruent number curve
+`y² = x³ - N² x`, for every squarefree `N < 100` other than `34`, `41` and `65`:** it is `1` if
+`N ≡ 5, 6, 7 (mod 8)` and `0` if `N ≡ 1, 2, 3 (mod 8)`. -/
+theorem leadO_order_congruentNumber (N : ℕ) (hN : Squarefree N) (hlt : N < 100) (h34 : N ≠ 34)
+    (h41 : N ≠ 41) (h65 : N ≠ 65) :
+    ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
+      HasseWeil.HasMeromorphicContinuation
+        (⟨0, 0, 0, ((-((N : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) L ∧
+      meromorphicOrderAt L 1 =
+        if N % 8 = 5 ∨ N % 8 = 6 ∨ N % 8 = 7 then (1 : WithTop ℤ) else 0 := by
+  interval_cases N
+  · exact absurd hN (leadO_not_squarefree (d := 2) (by norm_num) (dvd_zero _))
+  · exact leadO_transfer (by norm_num) (if_neg (by decide)) leadO_order_C1
+  · exact leadO_transfer (by norm_num) (if_neg (by decide)) leadO_order_C2
+  · exact leadO_transfer (by norm_num) (if_neg (by decide)) OMARN.leadN_order_C3
+  · exact absurd hN (leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) OMARN.leadN_order_C5
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) OMARN.leadN_order_C6
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) OMARN.leadN_order_C7
+  · exact absurd hN (leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact absurd hN (leadO_not_squarefree (d := 3) (by norm_num) (by norm_num))
+  · exact leadO_transfer (by norm_num) (if_neg (by decide)) order_C10
+  · exact leadO_transfer (by norm_num) (if_neg (by decide)) order_C11
+  · exact absurd hN (leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) order_C13
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) order_C14
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) order_C15
+  · exact absurd hN (leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact leadO_transfer (by norm_num) (if_neg (by decide)) leadO_order_C17
+  · exact absurd hN (leadO_not_squarefree (d := 3) (by norm_num) (by norm_num))
+  · exact leadO_transfer (by norm_num) (if_neg (by decide)) order_C19
+  · exact absurd hN (leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) leadO_order_C21
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) leadO_order_C22
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) order_C23
+  · exact absurd hN (leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact absurd hN (leadO_not_squarefree (d := 5) (by norm_num) (by norm_num))
+  · exact leadO_transfer (by norm_num) (if_neg (by decide)) leadO_order_C26
+  · exact absurd hN (leadO_not_squarefree (d := 3) (by norm_num) (by norm_num))
+  · exact absurd hN (leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) order_C29
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) leadO_order_C30
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) order_C31
+  · exact absurd hN (leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact leadO_transfer (by norm_num) (if_neg (by decide)) leadO_order_C33
+  · exact absurd rfl h34
+  · exact leadO_transfer (by norm_num) (if_neg (by decide)) leadO_order_C35
+  · exact absurd hN (leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) order_C37
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) leadO_order_C38
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) leadO_order_C39
+  · exact absurd hN (leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact absurd rfl h41
+  · exact leadO_transfer (by norm_num) (if_neg (by decide)) leadO_order_C42
+  · exact leadO_transfer (by norm_num) (if_neg (by decide)) order_C43
+  · exact absurd hN (leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact absurd hN (leadO_not_squarefree (d := 3) (by norm_num) (by norm_num))
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) leadO_order_C46
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) order_C47
+  · exact absurd hN (leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact absurd hN (leadO_not_squarefree (d := 7) (by norm_num) (by norm_num))
+  · exact absurd hN (leadO_not_squarefree (d := 5) (by norm_num) (by norm_num))
+  · exact leadO_transfer (by norm_num) (if_neg (by decide)) leadO_order_C51
+  · exact absurd hN (leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) leadO_order_C53
+  · exact absurd hN (leadO_not_squarefree (d := 3) (by norm_num) (by norm_num))
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) leadO_order_C55
+  · exact absurd hN (leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact leadO_transfer (by norm_num) (if_neg (by decide)) leadO_order_C57
+  · exact leadO_transfer (by norm_num) (if_neg (by decide)) leadO_order_C58
+  · exact leadO_transfer (by norm_num) (if_neg (by decide)) leadO_order_C59
+  · exact absurd hN (leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) leadO_order_C61
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) leadO_order_C62
+  · exact absurd hN (leadO_not_squarefree (d := 3) (by norm_num) (by norm_num))
+  · exact absurd hN (leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact absurd rfl h65
+  · exact leadO_transfer (by norm_num) (if_neg (by decide)) leadO_order_C66
+  · exact leadO_transfer (by norm_num) (if_neg (by decide)) leadO_order_C67
+  · exact absurd hN (leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) leadO_order_C69
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) leadO_order_C70
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) leadO_order_C71
+  · exact absurd hN (leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact leadO_transfer (by norm_num) (if_neg (by decide)) leadO_order_C73
+  · exact leadO_transfer (by norm_num) (if_neg (by decide)) leadO_order_C74
+  · exact absurd hN (leadO_not_squarefree (d := 5) (by norm_num) (by norm_num))
+  · exact absurd hN (leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) leadO_order_C77
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) leadO_order_C78
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) leadO_order_C79
+  · exact absurd hN (leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact absurd hN (leadO_not_squarefree (d := 3) (by norm_num) (by norm_num))
+  · exact leadO_transfer (by norm_num) (if_neg (by decide)) leadO_order_C82
+  · exact leadO_transfer (by norm_num) (if_neg (by decide)) leadO_order_C83
+  · exact absurd hN (leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) leadO_order_C85
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) leadO_order_C86
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) leadO_order_C87
+  · exact absurd hN (leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact leadO_transfer (by norm_num) (if_neg (by decide)) leadO_order_C89
+  · exact absurd hN (leadO_not_squarefree (d := 3) (by norm_num) (by norm_num))
+  · exact leadO_transfer (by norm_num) (if_neg (by decide)) leadO_order_C91
+  · exact absurd hN (leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) leadO_order_C93
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) leadO_order_C94
+  · exact leadO_transfer (by norm_num) (if_pos (by decide)) leadO_order_C95
+  · exact absurd hN (leadO_not_squarefree (d := 2) (by norm_num) (by norm_num))
+  · exact leadO_transfer (by norm_num) (if_neg (by decide)) leadO_order_C97
+  · exact absurd hN (leadO_not_squarefree (d := 7) (by norm_num) (by norm_num))
+  · exact absurd hN (leadO_not_squarefree (d := 3) (by norm_num) (by norm_num))
+
+/-- Weak BSD for a curve whose L-function has a continuation of known order `r` at `s = 1` is
+equivalent to the statement that its rank is `r`. -/
+lemma leadO_weakBSD_iff {E : WeierstrassCurve.Affine ℚ} {r : ℕ}
+    (h : ∃ L : ℂ → ℂ, HasseWeil.HasMeromorphicContinuation E L ∧
+      meromorphicOrderAt L 1 = (r : WithTop ℤ)) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD E ↔ Module.finrank ℤ E.Point = r := by
+  obtain ⟨L, hmc, hord⟩ := h
+  constructor
+  · rintro ⟨L', hmc', hord'⟩
+    rw [meromorphicOrderAt_congr (hmc'.unique hmc 1), hord] at hord'
+    exact_mod_cast hord'.symm
+  · intro hr
+    exact ⟨L, hmc, by rw [hord, hr]⟩
+
+/-- **Weak BSD for the congruent number curve `y² = x³ - N² x`, for every squarefree `N < 100`
+other than `34`, `41` and `65`, is equivalent to the statement that its rank is `1` if
+`N ≡ 5, 6, 7 (mod 8)` and `0` if `N ≡ 1, 2, 3 (mod 8)`.** -/
+theorem leadO_weakBSD_congruentNumber_iff (N : ℕ) (hN : Squarefree N) (hlt : N < 100)
+    (h34 : N ≠ 34) (h41 : N ≠ 41) (h65 : N ≠ 65) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+        (⟨0, 0, 0, ((-((N : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) ↔
+      Module.finrank ℤ (WeierstrassCurve.Affine.Point
+        (⟨0, 0, 0, ((-((N : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ)) =
+        if N % 8 = 5 ∨ N % 8 = 6 ∨ N % 8 = 7 then 1 else 0 := by
+  obtain ⟨L, -, hmc, hord⟩ := leadO_order_congruentNumber N hN hlt h34 h41 h65
+  refine leadO_weakBSD_iff ⟨L, hmc, ?_⟩
+  rw [hord]
+  split_ifs <;> rfl
+
+end OMAOR
+
 namespace OMACN
 
 /-! ## Weak BSD for the congruent number curves of 3, 5, 6, 7, and statements for prime N -/
@@ -24614,5 +27659,250 @@ theorem weakBSD_C7_iso : WeierstrassCurve.Affine.NumberField.WeakBSD
     (LFunction_ETw_neg_four 7 squarefree_seven (by decide))
     (by rw [OMARK.leadR_finrank_ETw_neg4_7, OMARK.leadR_finrank_ETw_1_7]) h1
   rwa [OMARK.leadR_ETw_eq (b := 196) (by norm_num)] at h
+
+
+/-- Weak BSD passes from `y² = x³ - n² x` to its 2-isogenous companion `y² = x³ + 4 n² x` (`n` odd and
+squarefree) as soon as the two ranks are equal: the two curves have the same L-function. -/
+theorem weakBSD_companion_odd (n : ℕ) (hn : Squarefree n) (hodd : Odd n) {b b' : ℚ}
+    (hb : ((-(1 * (n : ℤ) ^ 2) : ℤ) : ℚ) = b) (hb' : ((-(-4 * (n : ℤ) ^ 2) : ℤ) : ℚ) = b')
+    (hr : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+        (⟨0, 0, 0, b', 0⟩ : WeierstrassCurve.Affine ℚ)) =
+      Module.finrank ℤ (WeierstrassCurve.Affine.Point
+        (⟨0, 0, 0, b, 0⟩ : WeierstrassCurve.Affine ℚ)))
+    (h : WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, b, 0⟩ : WeierstrassCurve.Affine ℚ)) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, b', 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  subst hb hb'
+  exact OMACM8.weakBSD_of_LFunction_eq (OMATW.ETw 1 n) (OMATW.ETw (-4) n)
+    (LFunction_ETw_neg_four n (Int.squarefree_natCast.mpr hn) (by exact_mod_cast hodd)) hr h
+
+/-- Weak BSD passes from `y² = x³ - 4 n² x` to its 2-isogenous companion `y² = x³ + n² x` (`n` odd and
+squarefree) as soon as the two ranks are equal. -/
+theorem weakBSD_companion_even (n : ℕ) (hn : Squarefree n) (hodd : Odd n) {b b' : ℚ}
+    (hb : ((-(4 * (n : ℤ) ^ 2) : ℤ) : ℚ) = b) (hb' : ((-(-1 * (n : ℤ) ^ 2) : ℤ) : ℚ) = b')
+    (hr : Module.finrank ℤ (WeierstrassCurve.Affine.Point
+        (⟨0, 0, 0, b', 0⟩ : WeierstrassCurve.Affine ℚ)) =
+      Module.finrank ℤ (WeierstrassCurve.Affine.Point
+        (⟨0, 0, 0, b, 0⟩ : WeierstrassCurve.Affine ℚ)))
+    (h : WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, b, 0⟩ : WeierstrassCurve.Affine ℚ)) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, b', 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  subst hb hb'
+  exact OMACM8.weakBSD_of_LFunction_eq (OMATW.ETw 4 n) (OMATW.ETw (-1) n)
+    (LFunction_ETw_neg_one n (Int.squarefree_natCast.mpr hn) (by exact_mod_cast hodd)) hr h
+
+
+/-! ## More congruent number curves: N = 10, 11, 13, 14, 15, 19, 23, 29, 31, 37, 43, 47, 59, 67, 83
+
+The orders of vanishing at `s = 1` are those of the namespace `OMAOR` (rigorous numerics for every squarefree
+`N < 100` except 34, 41, 65); the ranks are those of the namespace `OMARK` (2-descent). -/
+
+/-- **Weak BSD for `y² = x³ - 121 x`** (the congruent number curve of 11; rank 0). -/
+theorem weakBSD_C11 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -121, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.weakBSD_C11 OMARK.leadR_finrank_C11
+
+/-- **Weak BSD for `y² = x³ + 484 x`** (2-isogenous to the congruent number curve of 11; rank 0). -/
+theorem weakBSD_C11_iso : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 484, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  weakBSD_companion_odd 11 (Nat.prime_iff.mp (by norm_num : Nat.Prime 11)).squarefree (by decide) (b := -121) (b' := 484) (by norm_num) (by norm_num)
+    (by rw [OMARK.leadR_finrank_C11_iso, OMARK.leadR_finrank_C11]) weakBSD_C11
+
+/-- **Weak BSD for `y² = x³ - 169 x`** (the congruent number curve of 13; rank 1). -/
+theorem weakBSD_C13 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -169, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.weakBSD_C13 OMARK.leadR_finrank_C13
+
+/-- **Weak BSD for `y² = x³ + 676 x`** (2-isogenous to the congruent number curve of 13; rank 1). -/
+theorem weakBSD_C13_iso : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 676, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  weakBSD_companion_odd 13 (Nat.prime_iff.mp (by norm_num : Nat.Prime 13)).squarefree (by decide) (b := -169) (b' := 676) (by norm_num) (by norm_num)
+    (by rw [OMARK.leadR_finrank_C13_iso, OMARK.leadR_finrank_C13]) weakBSD_C13
+
+/-- **Weak BSD for `y² = x³ - 225 x`** (the congruent number curve of 15; rank 1). -/
+theorem weakBSD_C15 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -225, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.weakBSD_C15 OMARK.leadR_finrank_C15
+
+/-- **Weak BSD for `y² = x³ + 900 x`** (2-isogenous to the congruent number curve of 15; rank 1). -/
+theorem weakBSD_C15_iso : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 900, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  weakBSD_companion_odd 15 (by simpa using OMAOR.leadO_squarefree_mul (p := 3) (q := 5) (by norm_num) (by norm_num) (by norm_num)) (by decide) (b := -225) (b' := 900) (by norm_num) (by norm_num)
+    (by rw [OMARK.leadR_finrank_C15_iso, OMARK.leadR_finrank_C15]) weakBSD_C15
+
+/-- **Weak BSD for `y² = x³ - 361 x`** (the congruent number curve of 19; rank 0). -/
+theorem weakBSD_C19 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -361, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.weakBSD_C19 OMARK.leadR_finrank_C19
+
+/-- **Weak BSD for `y² = x³ + 1444 x`** (2-isogenous to the congruent number curve of 19; rank 0). -/
+theorem weakBSD_C19_iso : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 1444, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  weakBSD_companion_odd 19 (Nat.prime_iff.mp (by norm_num : Nat.Prime 19)).squarefree (by decide) (b := -361) (b' := 1444) (by norm_num) (by norm_num)
+    (by rw [OMARK.leadR_finrank_C19_iso, OMARK.leadR_finrank_C19]) weakBSD_C19
+
+/-- **Weak BSD for `y² = x³ - 529 x`** (the congruent number curve of 23; rank 1). -/
+theorem weakBSD_C23 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -529, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.weakBSD_C23 OMARK.leadR_finrank_C23
+
+/-- **Weak BSD for `y² = x³ + 2116 x`** (2-isogenous to the congruent number curve of 23; rank 1). -/
+theorem weakBSD_C23_iso : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 2116, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  weakBSD_companion_odd 23 (Nat.prime_iff.mp (by norm_num : Nat.Prime 23)).squarefree (by decide) (b := -529) (b' := 2116) (by norm_num) (by norm_num)
+    (by rw [OMARK.leadR_finrank_C23_iso, OMARK.leadR_finrank_C23]) weakBSD_C23
+
+/-- **Weak BSD for `y² = x³ - 841 x`** (the congruent number curve of 29; rank 1). -/
+theorem weakBSD_C29 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -841, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.weakBSD_C29 OMARK.leadR_finrank_C29
+
+/-- **Weak BSD for `y² = x³ + 3364 x`** (2-isogenous to the congruent number curve of 29; rank 1). -/
+theorem weakBSD_C29_iso : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 3364, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  weakBSD_companion_odd 29 (Nat.prime_iff.mp (by norm_num : Nat.Prime 29)).squarefree (by decide) (b := -841) (b' := 3364) (by norm_num) (by norm_num)
+    (by rw [OMARK.leadR_finrank_C29_iso, OMARK.leadR_finrank_C29]) weakBSD_C29
+
+/-- **Weak BSD for `y² = x³ - 961 x`** (the congruent number curve of 31; rank 1). -/
+theorem weakBSD_C31 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -961, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.weakBSD_C31 OMARK.leadR_finrank_C31
+
+/-- **Weak BSD for `y² = x³ + 3844 x`** (2-isogenous to the congruent number curve of 31; rank 1). -/
+theorem weakBSD_C31_iso : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 3844, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  weakBSD_companion_odd 31 (Nat.prime_iff.mp (by norm_num : Nat.Prime 31)).squarefree (by decide) (b := -961) (b' := 3844) (by norm_num) (by norm_num)
+    (by rw [OMARK.leadR_finrank_C31_iso, OMARK.leadR_finrank_C31]) weakBSD_C31
+
+/-- **Weak BSD for `y² = x³ - 1369 x`** (the congruent number curve of 37; rank 1). -/
+theorem weakBSD_C37 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -1369, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.weakBSD_C37 OMARK.leadR_finrank_C37
+
+/-- **Weak BSD for `y² = x³ + 5476 x`** (2-isogenous to the congruent number curve of 37; rank 1). -/
+theorem weakBSD_C37_iso : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 5476, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  weakBSD_companion_odd 37 (Nat.prime_iff.mp (by norm_num : Nat.Prime 37)).squarefree (by decide) (b := -1369) (b' := 5476) (by norm_num) (by norm_num)
+    (by rw [OMARK.leadR_finrank_C37_iso, OMARK.leadR_finrank_C37]) weakBSD_C37
+
+/-- **Weak BSD for `y² = x³ - 1849 x`** (the congruent number curve of 43; rank 0). -/
+theorem weakBSD_C43 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -1849, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.weakBSD_C43 OMARK.leadR_finrank_C43
+
+/-- **Weak BSD for `y² = x³ + 7396 x`** (2-isogenous to the congruent number curve of 43; rank 0). -/
+theorem weakBSD_C43_iso : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 7396, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  weakBSD_companion_odd 43 (Nat.prime_iff.mp (by norm_num : Nat.Prime 43)).squarefree (by decide) (b := -1849) (b' := 7396) (by norm_num) (by norm_num)
+    (by rw [OMARK.leadR_finrank_C43_iso, OMARK.leadR_finrank_C43]) weakBSD_C43
+
+/-- **Weak BSD for `y² = x³ - 2209 x`** (the congruent number curve of 47; rank 1). -/
+theorem weakBSD_C47 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -2209, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.weakBSD_C47 OMARK.leadR_finrank_C47
+
+/-- **Weak BSD for `y² = x³ + 8836 x`** (2-isogenous to the congruent number curve of 47; rank 1). -/
+theorem weakBSD_C47_iso : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 8836, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  weakBSD_companion_odd 47 (Nat.prime_iff.mp (by norm_num : Nat.Prime 47)).squarefree (by decide) (b := -2209) (b' := 8836) (by norm_num) (by norm_num)
+    (by rw [OMARK.leadR_finrank_C47_iso, OMARK.leadR_finrank_C47]) weakBSD_C47
+
+/-- **Weak BSD for `y² = x³ - 3481 x`** (the congruent number curve of 59; rank 0). -/
+theorem weakBSD_C59 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -3481, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C59 (OMARK.leadR_finrank_prime_three_mod_eight_of_eq (p := 59) (by norm_num) (by norm_num) (b := 3481) (by norm_num))
+
+/-- **Weak BSD for `y² = x³ + 13924 x`** (2-isogenous to the congruent number curve of 59; rank 0). -/
+theorem weakBSD_C59_iso : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 13924, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  weakBSD_companion_odd 59 (Nat.prime_iff.mp (by norm_num : Nat.Prime 59)).squarefree (by decide) (b := -3481) (b' := 13924) (by norm_num) (by norm_num)
+    (by rw [(OMARK.leadR_iso_finrank_prime_three_mod_eight_of_eq (p := 59) (by norm_num) (by norm_num) (b := 13924) (by norm_num)), (OMARK.leadR_finrank_prime_three_mod_eight_of_eq (p := 59) (by norm_num) (by norm_num) (b := 3481) (by norm_num))]) weakBSD_C59
+
+/-- **Weak BSD for `y² = x³ - 4489 x`** (the congruent number curve of 67; rank 0). -/
+theorem weakBSD_C67 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -4489, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C67 (OMARK.leadR_finrank_prime_three_mod_eight_of_eq (p := 67) (by norm_num) (by norm_num) (b := 4489) (by norm_num))
+
+/-- **Weak BSD for `y² = x³ + 17956 x`** (2-isogenous to the congruent number curve of 67; rank 0). -/
+theorem weakBSD_C67_iso : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 17956, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  weakBSD_companion_odd 67 (Nat.prime_iff.mp (by norm_num : Nat.Prime 67)).squarefree (by decide) (b := -4489) (b' := 17956) (by norm_num) (by norm_num)
+    (by rw [(OMARK.leadR_iso_finrank_prime_three_mod_eight_of_eq (p := 67) (by norm_num) (by norm_num) (b := 17956) (by norm_num)), (OMARK.leadR_finrank_prime_three_mod_eight_of_eq (p := 67) (by norm_num) (by norm_num) (b := 4489) (by norm_num))]) weakBSD_C67
+
+/-- **Weak BSD for `y² = x³ - 6889 x`** (the congruent number curve of 83; rank 0). -/
+theorem weakBSD_C83 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -6889, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.leadO_weakBSD_C83 (OMARK.leadR_finrank_prime_three_mod_eight_of_eq (p := 83) (by norm_num) (by norm_num) (b := 6889) (by norm_num))
+
+/-- **Weak BSD for `y² = x³ + 27556 x`** (2-isogenous to the congruent number curve of 83; rank 0). -/
+theorem weakBSD_C83_iso : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 27556, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  weakBSD_companion_odd 83 (Nat.prime_iff.mp (by norm_num : Nat.Prime 83)).squarefree (by decide) (b := -6889) (b' := 27556) (by norm_num) (by norm_num)
+    (by rw [(OMARK.leadR_iso_finrank_prime_three_mod_eight_of_eq (p := 83) (by norm_num) (by norm_num) (b := 27556) (by norm_num)), (OMARK.leadR_finrank_prime_three_mod_eight_of_eq (p := 83) (by norm_num) (by norm_num) (b := 6889) (by norm_num))]) weakBSD_C83
+
+/-- **Weak BSD for `y² = x³ - 100 x`** (the congruent number curve of 10; rank 0). -/
+theorem weakBSD_C10 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -100, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.weakBSD_C10 OMARK.leadR_finrank_C10
+
+/-- **Weak BSD for `y² = x³ + 25 x`** (2-isogenous to the congruent number curve of 10; rank 0). -/
+theorem weakBSD_C10_iso : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 25, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  weakBSD_companion_even 5 (Nat.prime_iff.mp (by norm_num : Nat.Prime 5)).squarefree (by decide) (b := -100) (b' := 25) (by norm_num) (by norm_num)
+    (by rw [OMARK.leadR_finrank_C10_iso, OMARK.leadR_finrank_C10]) weakBSD_C10
+
+/-- **Weak BSD for `y² = x³ - 196 x`** (the congruent number curve of 14; rank 1). -/
+theorem weakBSD_C14 : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, -196, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  OMAOR.weakBSD_C14 OMARK.leadR_finrank_C14
+
+/-- **Weak BSD for `y² = x³ + 49 x`** (2-isogenous to the congruent number curve of 14; rank 1). -/
+theorem weakBSD_C14_iso : WeierstrassCurve.Affine.NumberField.WeakBSD
+    (⟨0, 0, 0, 49, 0⟩ : WeierstrassCurve.Affine ℚ) :=
+  weakBSD_companion_even 7 (Nat.prime_iff.mp (by norm_num : Nat.Prime 7)).squarefree (by decide) (b := -196) (b' := 49) (by norm_num) (by norm_num)
+    (by rw [OMARK.leadR_finrank_C14_iso, OMARK.leadR_finrank_C14]) weakBSD_C14
+
+/-- **Weak BSD for the congruent number curve `y² = x³ - N² x` for twenty-one values of `N`**: every squarefree
+`N ≤ 15`, and `N = 19, 23, 29, 31, 37, 43, 47, 59, 67, 83`. -/
+theorem weakBSD_congruent_table (N : ℕ)
+    (hN : N ∈ ({1, 2, 3, 5, 6, 7, 10, 11, 13, 14, 15, 19, 23, 29, 31, 37, 43, 47, 59, 67, 83} : Finset ℕ)) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+      (⟨0, 0, 0, ((-((N : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) := by
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hN
+  rcases hN with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact weakBSD_congr (curve_ext (by norm_num)) (OMAJ1728.weakBSD 1 (by decide))
+  · exact weakBSD_congr (curve_ext (by norm_num)) (OMAJ1728.weakBSD 4 (by decide))
+  · exact weakBSD_congr (curve_ext (by norm_num)) weakBSD_C3
+  · exact weakBSD_congr (curve_ext (by norm_num)) weakBSD_C5
+  · exact weakBSD_congr (curve_ext (by norm_num)) weakBSD_C6
+  · exact weakBSD_congr (curve_ext (by norm_num)) weakBSD_C7
+  · exact weakBSD_congr (curve_ext (by norm_num)) weakBSD_C10
+  · exact weakBSD_congr (curve_ext (by norm_num)) weakBSD_C11
+  · exact weakBSD_congr (curve_ext (by norm_num)) weakBSD_C13
+  · exact weakBSD_congr (curve_ext (by norm_num)) weakBSD_C14
+  · exact weakBSD_congr (curve_ext (by norm_num)) weakBSD_C15
+  · exact weakBSD_congr (curve_ext (by norm_num)) weakBSD_C19
+  · exact weakBSD_congr (curve_ext (by norm_num)) weakBSD_C23
+  · exact weakBSD_congr (curve_ext (by norm_num)) weakBSD_C29
+  · exact weakBSD_congr (curve_ext (by norm_num)) weakBSD_C31
+  · exact weakBSD_congr (curve_ext (by norm_num)) weakBSD_C37
+  · exact weakBSD_congr (curve_ext (by norm_num)) weakBSD_C43
+  · exact weakBSD_congr (curve_ext (by norm_num)) weakBSD_C47
+  · exact weakBSD_congr (curve_ext (by norm_num)) weakBSD_C59
+  · exact weakBSD_congr (curve_ext (by norm_num)) weakBSD_C67
+  · exact weakBSD_congr (curve_ext (by norm_num)) weakBSD_C83
+
+/-- For every squarefree `N < 100` other than 34, 41, 65: weak BSD for `y² = x³ - N² x` is equivalent to the
+statement that its rank is 1 if `N ≡ 5, 6, 7 (mod 8)` and 0 otherwise (the order of vanishing is proved). -/
+theorem weakBSD_congruent_iff_rank (N : ℕ) (hN : Squarefree N) (hlt : N < 100) (h34 : N ≠ 34)
+    (h41 : N ≠ 41) (h65 : N ≠ 65) :
+    WeierstrassCurve.Affine.NumberField.WeakBSD
+        (⟨0, 0, 0, ((-((N : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ) ↔
+      Module.finrank ℤ (WeierstrassCurve.Affine.Point
+        (⟨0, 0, 0, ((-((N : ℤ) ^ 2) : ℤ) : ℚ), 0⟩ : WeierstrassCurve.Affine ℚ)) =
+        if N % 8 = 5 ∨ N % 8 = 6 ∨ N % 8 = 7 then 1 else 0 :=
+  OMAOR.leadO_weakBSD_congruentNumber_iff N hN hlt h34 h41 h65
 
 end OMACN
